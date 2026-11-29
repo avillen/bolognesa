@@ -12,7 +12,10 @@ defmodule BolognesaWeb.SessionControllerTest do
     %{actor: actor}
   end
 
-  test "valid credentials create a cookie session and reach the protected page", %{conn: conn} do
+  test "valid credentials create a cookie session and reach the protected page", %{
+    conn: conn,
+    actor: actor
+  } do
     conn =
       post(conn, ~p"/login", %{
         "login" => %{"email" => "ada@example.com", "password" => @password}
@@ -21,6 +24,7 @@ defmodule BolognesaWeb.SessionControllerTest do
     assert redirected_to(conn) == ~p"/"
     assert token = get_session(conn, :user_token)
     assert {:ok, _actor} = Accounts.fetch_authenticated_user(token)
+    assert get_session(conn, :live_socket_id) == "users_sessions:#{actor.id}"
     assert conn |> recycle() |> get(~p"/") |> html_response(200)
   end
 

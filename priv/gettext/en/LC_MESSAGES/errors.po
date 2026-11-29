@@ -132,3 +132,13 @@ msgstr "must contain between 12 and 72 bytes and no NUL characters"
 #, elixir-autogen, elixir-format
 msgid "debe ser una ruta absoluta"
 msgstr "must be an absolute path"
+
+#: lib/bolognesa_web/live/users/reducer/create.ex
+#, elixir-autogen, elixir-format
+msgid "ya está en uso"
+msgstr "is already in use"
+
+#: lib/bolognesa_web/live/users/reducer/create.ex
+#, elixir-autogen, elixir-format
+msgid "no es válido"
+msgstr "is invalid"

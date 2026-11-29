@@ -1,6 +1,6 @@
 # 0002. Initial access and sessions
 
-Status: Accepted for the initial account flow on 2026-10-02.
+Status: Accepted for the initial account flow on 2026-10-02. Extended by [0033](0033-member-accounts.md), which adds administrator-created member accounts.
 
 ## Context
 
@@ -16,4 +16,4 @@ Bolognesa needs a real administrator before libraries can be configured. The ini
 
 ## Consequences
 
-There is a setup window before the first account is created, so initial setup should be completed promptly after installation. There is no password recovery in this flow; losing the password can lock out the operator. The HTTP deployment is limited to a trusted private network.
+There is a setup window before the first account is created, so initial setup should be completed promptly after installation. There is no password recovery in this flow; losing the password can lock out the operator. The HTTP deployment is limited to a trusted private network. Member accounts and their password resets follow [0033](0033-member-accounts.md).

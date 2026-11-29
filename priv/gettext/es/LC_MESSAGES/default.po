@@ -2254,3 +2254,103 @@ msgstr "Vistas recientemente"
 #, elixir-autogen, elixir-format
 msgid "Ver ficha"
 msgstr "Ver ficha"
+
+#: lib/bolognesa_web/components/layouts.ex
+#, elixir-autogen, elixir-format
+msgid "Usuarios"
+msgstr "Usuarios"
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Crea cuentas para las personas de tu casa. Entrega la contraseña en persona; podrán ver todas las bibliotecas."
+msgstr "Crea cuentas para las personas de tu casa. Entrega la contraseña en persona; podrán ver todas las bibliotecas."
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Contraseña de %{name}"
+msgstr "Contraseña de %{name}"
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Cópiala y entrégala en persona junto con el correo %{email}. No se volverá a mostrar."
+msgstr "Cópiala y entrégala en persona junto con el correo %{email}. No se volverá a mostrar."
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Hecho"
+msgstr "Hecho"
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Nuevo usuario"
+msgstr "Nuevo usuario"
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Creando…"
+msgstr "Creando…"
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Crear usuario"
+msgstr "Crear usuario"
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Cuentas"
+msgstr "Cuentas"
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Administrador"
+msgstr "Administrador"
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "¿Borrar a %{name}? Se perderán sus sesiones y lo que ha visto y escuchado."
+msgstr "¿Borrar a %{name}? Se perderán sus sesiones y lo que ha visto y escuchado."
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Borrar"
+msgstr "Borrar"
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Restablecer contraseña"
+msgstr "Restablecer contraseña"
+
+#: lib/bolognesa_web/live/users/reducer/load_users.ex
+#, elixir-autogen, elixir-format
+msgid "No se han podido cargar los usuarios."
+msgstr "No se han podido cargar los usuarios."
+
+#: lib/bolognesa_web/live/users/reducer/create.ex
+#, elixir-autogen, elixir-format
+msgid "No se ha podido crear el usuario. Inténtalo de nuevo."
+msgstr "No se ha podido crear el usuario. Inténtalo de nuevo."
+
+#: lib/bolognesa_web/live/users/reducer/reset_password.ex
+#, elixir-autogen, elixir-format
+msgid "No se ha podido restablecer la contraseña. Inténtalo de nuevo."
+msgstr "No se ha podido restablecer la contraseña. Inténtalo de nuevo."
+
+#: lib/bolognesa_web/live/users/reducer/delete.ex
+#, elixir-autogen, elixir-format
+msgid "Usuario borrado."
+msgstr "Usuario borrado."
+
+#: lib/bolognesa_web/live/users/reducer/delete.ex
+#, elixir-autogen, elixir-format
+msgid "No se ha podido borrar el usuario. Inténtalo de nuevo."
+msgstr "No se ha podido borrar el usuario. Inténtalo de nuevo."
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Restablecer"
+msgstr "Restablecer"
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "¿Restablecer la contraseña de %{name}? La actual dejará de funcionar y se cerrarán todas sus sesiones."
+msgstr "¿Restablecer la contraseña de %{name}? La actual dejará de funcionar y se cerrarán todas sus sesiones."

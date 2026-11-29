@@ -127,3 +127,13 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "debe ser una ruta absoluta"
 msgstr ""
+
+#: lib/bolognesa_web/live/users/reducer/create.ex
+#, elixir-autogen, elixir-format
+msgid "ya está en uso"
+msgstr ""
+
+#: lib/bolognesa_web/live/users/reducer/create.ex
+#, elixir-autogen, elixir-format
+msgid "no es válido"
+msgstr ""

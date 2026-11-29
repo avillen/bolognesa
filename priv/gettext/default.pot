@@ -2263,3 +2263,103 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Ver ficha"
 msgstr ""
+
+#: lib/bolognesa_web/components/layouts.ex
+#, elixir-autogen, elixir-format
+msgid "Usuarios"
+msgstr ""
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Crea cuentas para las personas de tu casa. Entrega la contraseña en persona; podrán ver todas las bibliotecas."
+msgstr ""
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Contraseña de %{name}"
+msgstr ""
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Cópiala y entrégala en persona junto con el correo %{email}. No se volverá a mostrar."
+msgstr ""
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Hecho"
+msgstr ""
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Nuevo usuario"
+msgstr ""
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Creando…"
+msgstr ""
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Crear usuario"
+msgstr ""
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Cuentas"
+msgstr ""
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Administrador"
+msgstr ""
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "¿Borrar a %{name}? Se perderán sus sesiones y lo que ha visto y escuchado."
+msgstr ""
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Borrar"
+msgstr ""
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Restablecer contraseña"
+msgstr ""
+
+#: lib/bolognesa_web/live/users/reducer/load_users.ex
+#, elixir-autogen, elixir-format
+msgid "No se han podido cargar los usuarios."
+msgstr ""
+
+#: lib/bolognesa_web/live/users/reducer/create.ex
+#, elixir-autogen, elixir-format
+msgid "No se ha podido crear el usuario. Inténtalo de nuevo."
+msgstr ""
+
+#: lib/bolognesa_web/live/users/reducer/reset_password.ex
+#, elixir-autogen, elixir-format
+msgid "No se ha podido restablecer la contraseña. Inténtalo de nuevo."
+msgstr ""
+
+#: lib/bolognesa_web/live/users/reducer/delete.ex
+#, elixir-autogen, elixir-format
+msgid "Usuario borrado."
+msgstr ""
+
+#: lib/bolognesa_web/live/users/reducer/delete.ex
+#, elixir-autogen, elixir-format
+msgid "No se ha podido borrar el usuario. Inténtalo de nuevo."
+msgstr ""
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Restablecer"
+msgstr ""
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "¿Restablecer la contraseña de %{name}? La actual dejará de funcionar y se cerrarán todas sus sesiones."
+msgstr ""

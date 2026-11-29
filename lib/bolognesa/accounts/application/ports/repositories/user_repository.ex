@@ -5,6 +5,7 @@ defmodule Bolognesa.Accounts.Application.Ports.Repositories.UserRepository do
   alias Bolognesa.Accounts.Domain.Entities.User
   alias Bolognesa.Accounts.Domain.ValueObjects.Locale
   alias Bolognesa.Accounts.Domain.ValueObjects.Sessions.NewAdmin
+  alias Bolognesa.Accounts.Domain.ValueObjects.Sessions.NewMember
 
   @typedoc "Module implementing the repository behaviour."
   @type adapter :: atom()
@@ -24,6 +25,16 @@ defmodule Bolognesa.Accounts.Application.Ports.Repositories.UserRepository do
               :ok | {:error, :unavailable}
   @callback fetch_active_session(Session.token_hash(), checked_at :: DateTime.t()) ::
               {:ok, User.t()} | :not_found | {:error, :unavailable}
+  @callback insert_member(NewMember.t(), PasswordHasher.hash()) ::
+              {:ok, User.t()} | {:error, :email_taken | :unavailable}
+  @doc "Every account, admin first, then by name and ID; bounded by the household's account count."
+  @callback list_users() :: {:ok, [User.t()]} | {:error, :unavailable}
+  @doc "Atomically replace a member's password hash and revoke all of that member's sessions."
+  @callback replace_member_password(User.id(), PasswordHasher.hash()) ::
+              {:ok, User.t()} | {:error, :not_found | :unavailable}
+  @doc "Delete a member; sessions and personal state cascade in the database."
+  @callback delete_member(User.id()) ::
+              {:ok, User.t()} | {:error, :not_found | :unavailable}
   @callback delete_session(Session.token_hash()) ::
               {:ok, :deleted | :not_found} | {:error, :unavailable}
 end

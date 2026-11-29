@@ -5,6 +5,7 @@ defmodule Bolognesa.Infrastructure.Observability.Events do
     {:accounts, :setup} => [:completed, :failed],
     {:accounts, :session} => [:completed, :failed, :rejected],
     {:accounts, :preference} => [:completed, :failed],
+    {:accounts, :member} => [:completed, :failed],
     {:libraries, :scan} => [
       :requested,
       :started,
@@ -55,6 +56,7 @@ defmodule Bolognesa.Infrastructure.Observability.Events do
     setup: [:user_id, :reason, :failure_stage, :result],
     session: [:user_id, :reason, :failure_stage, :operation, :result],
     preference: [:user_id, :reason, :failure_stage, :result, :operation],
+    member: [:user_id, :reason, :operation],
     scan: [:library_id, :scan_id, :job_id, :attempt, :reason, :failure_stage, :operation, :result],
     inspection: [:library_id, :file_id, :job_id, :attempt, :revision, :reason, :failure_stage],
     identification: [
@@ -162,7 +164,20 @@ defmodule Bolognesa.Infrastructure.Observability.Events do
       :chunk,
       :session_lookup
     ],
-    operation: [:retry, :search, :scan, :inspection, :start, :resolve, :locale, :revoke, :request],
+    operation: [
+      :retry,
+      :search,
+      :scan,
+      :inspection,
+      :start,
+      :resolve,
+      :locale,
+      :revoke,
+      :request,
+      :create,
+      :reset,
+      :delete
+    ],
     result: [
       :completed,
       :matched,
@@ -189,6 +204,7 @@ defmodule Bolognesa.Infrastructure.Observability.Events do
           :setup
           | :session
           | :preference
+          | :member
           | :scan
           | :inspection
           | :identification

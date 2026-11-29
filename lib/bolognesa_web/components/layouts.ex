@@ -124,6 +124,15 @@ defmodule BolognesaWeb.Layouts do
                 <.icon name="hero-folder" class="size-5" /> <span>{gettext("Bibliotecas")}</span>
               </.link>
               <.link
+                :if={admin?(@current_scope)}
+                navigate={~p"/users"}
+                id="nav-users"
+                class={nav_link_class()}
+                aria-current={@active_section == :users && "page"}
+              >
+                <.icon name="hero-users" class="size-5" /> <span>{gettext("Usuarios")}</span>
+              </.link>
+              <.link
                 navigate={~p"/settings"}
                 id="nav-settings"
                 class={nav_link_class()}

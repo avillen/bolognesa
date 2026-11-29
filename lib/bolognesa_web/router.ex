@@ -69,6 +69,7 @@ defmodule BolognesaWeb.Router do
       live "/episodes/:id", Series.Episode.Live, :show
       live "/movies/:id", Movie.Show.Live, :show
       live "/settings", Settings.Live, :index
+      live "/users", Users.Live, :index
       live "/about", About.Live, :index
     end
   end
