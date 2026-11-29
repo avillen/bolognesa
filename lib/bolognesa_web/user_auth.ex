@@ -2,6 +2,7 @@ defmodule BolognesaWeb.UserAuth do
   alias Bolognesa.Accounts
   alias Bolognesa.Accounts.Domain.Entities.AuthenticatedUser
   alias Bolognesa.Accounts.Domain.Entities.User
+  alias BolognesaWeb.Endpoint
   alias BolognesaWeb.Locale
   alias Phoenix.Component
   use Gettext, backend: BolognesaWeb.Gettext
@@ -57,7 +58,7 @@ defmodule BolognesaWeb.UserAuth do
   @doc "Disconnect an account's open LiveViews; on reconnect they resolve the session again."
   @spec disconnect_user(User.id()) :: :ok | {:error, term()}
   def disconnect_user(user_id),
-    do: BolognesaWeb.Endpoint.broadcast(live_socket_id(user_id), "disconnect", %{})
+    do: Endpoint.broadcast(live_socket_id(user_id), "disconnect", %{})
 
   @doc "Whether the scope belongs to the administrator, to show admin-only controls."
   @spec admin?(map() | nil) :: boolean()

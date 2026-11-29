@@ -2,6 +2,7 @@ defmodule BolognesaWeb.Users.LiveTest do
   use BolognesaWeb.ConnCase, async: false
   import Phoenix.LiveViewTest
   alias Bolognesa.Accounts
+  alias BolognesaWeb.Endpoint
 
   @password "correct horse battery staple"
 
@@ -59,7 +60,7 @@ defmodule BolognesaWeb.Users.LiveTest do
     refute has_element?(view, "#reset-password-#{admin.id}")
     refute has_element?(view, "#delete-#{admin.id}")
 
-    BolognesaWeb.Endpoint.subscribe("users_sessions:#{member.id}")
+    Endpoint.subscribe("users_sessions:#{member.id}")
 
     view |> element("#reset-password-#{member.id}") |> render_click()
     view |> element("#cancel-confirm-#{member.id}") |> render_click()
