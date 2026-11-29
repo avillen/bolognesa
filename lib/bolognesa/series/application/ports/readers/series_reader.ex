@@ -8,9 +8,12 @@ defmodule Bolognesa.Series.Application.Ports.Readers.SeriesReader do
   @type adapter :: module()
   @type library_id :: pos_integer() | nil
   @type page_number :: pos_integer()
+  @typedoc "Maximum number of items in one catalog or season page."
+  @type page_size :: pos_integer()
 
   @callback list_series(query :: String.t(), page :: page_number(), library_id :: library_id()) ::
-              {:ok, {[{Series.t(), Episode.count(), Episode.count()}], Series.count()}}
+              {:ok,
+               {[{Series.t(), Episode.count(), Episode.count()}], Series.count(), page_size()}}
               | {:error, :unavailable}
 
   @doc "At most 100 seasons, ordered by number then ID; larger collections return an error."
@@ -24,7 +27,7 @@ defmodule Bolognesa.Series.Application.Ports.Readers.SeriesReader do
                 [
                   {Episode.t(), pos_integer() | nil, EpisodeVersion.count(),
                    EpisodeVersion.count()}
-                ], Episode.count()}}
+                ], Episode.count(), page_size()}}
               | {:error, :not_found | :unavailable}
 
   @doc "At most 100 versions by file ID."

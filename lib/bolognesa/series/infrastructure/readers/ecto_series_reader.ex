@@ -54,7 +54,7 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReader do
     {:ok,
      {Enum.map(rows, fn {series, count, available} ->
         {SeriesMapper.series(series), count, available}
-      end), total}}
+      end), total, @catalog_page_size}}
   rescue
     DBConnection.ConnectionError -> {:error, :unavailable}
     Postgrex.Error -> {:error, :unavailable}
@@ -151,7 +151,7 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReader do
      {SeriesMapper.season(season), SeriesMapper.series(series),
       Enum.map(rows, fn {episode, part, count, available} ->
         {SeriesMapper.episode(episode), part, count, available}
-      end), total}}
+      end), total, @episodes_page_size}}
   end
 
   @impl true

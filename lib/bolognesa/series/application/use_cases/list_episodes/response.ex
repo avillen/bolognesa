@@ -1,5 +1,6 @@
 defmodule Bolognesa.Series.Application.UseCases.ListEpisodes.Response do
   @moduledoc "Public episode page result."
+  alias Bolognesa.Series.Application.Ports.Readers.SeriesReader
   alias Bolognesa.Series.Application.UseCases.ListEpisodes.Item, as: EpisodeListItem
   alias Bolognesa.Series.Domain.ReadModels.EntryStatus
   alias Bolognesa.Series.Domain.ReadModels.Episode
@@ -12,18 +13,19 @@ defmodule Bolognesa.Series.Application.UseCases.ListEpisodes.Response do
           season: Season.t(),
           series: Series.t(),
           items: [EpisodeListItem.t()],
-          total: non_neg_integer()
+          total: non_neg_integer(),
+          page_size: SeriesReader.page_size()
         }
 
-  defstruct [:season, :series, :items, :total]
+  defstruct [:season, :series, :items, :total, :page_size]
 
   @spec from_domain(
           {Season.t(), Series.t(),
            [{Episode.t(), pos_integer() | nil, EpisodeVersion.count(), EpisodeVersion.count()}],
-           Episode.count()},
+           Episode.count(), SeriesReader.page_size()},
           [EntryStatus.t()]
         ) :: t()
-  def from_domain({season, series, rows, total}, watched) do
+  def from_domain({season, series, rows, total, page_size}, watched) do
     watched_at = Map.new(watched, &{EntryStatus.entry(&1), &1.last_watched_at})
 
     %__MODULE__{
@@ -34,7 +36,8 @@ defmodule Bolognesa.Series.Application.UseCases.ListEpisodes.Response do
           entry = %Entry{episode_id: episode.id, part_number: part}
           EpisodeListItem.from_domain(row, watched_at[entry])
         end),
-      total: total
+      total: total,
+      page_size: page_size
     }
   end
 end

@@ -4,8 +4,9 @@ defmodule Bolognesa.Series.Application.UseCases.ListSeriesReviewItems.Response d
 
   @type t :: %__MODULE__{
           items: [SeriesReviewItem.t()],
-          total: non_neg_integer()
+          total: non_neg_integer(),
+          page_size: pos_integer()
         }
 
-  defstruct items: [], total: 0
+  defstruct [:page_size, items: [], total: 0]
 end

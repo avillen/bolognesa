@@ -12,9 +12,13 @@ defmodule Bolognesa.Series.Application.UseCases.ListSeriesReviewItems do
   def call(actor, page, reader) do
     with :ok <- Accounts.authorize(actor, :admin),
          :ok <- ReadQuery.validate_page(page),
-         {:ok, {rows, total}} <- reader.list_series_review_items(page) do
+         {:ok, {rows, total, page_size}} <- reader.list_series_review_items(page) do
       {:ok,
-       %SeriesReviewPage{items: Enum.map(rows, &SeriesReviewItem.from_domain/1), total: total}}
+       %SeriesReviewPage{
+         items: Enum.map(rows, &SeriesReviewItem.from_domain/1),
+         total: total,
+         page_size: page_size
+       }}
     end
   end
 end

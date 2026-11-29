@@ -16,7 +16,13 @@ defmodule BolognesaWeb.Series.Review.Reducer.ApplyReviewsResult do
 
   defp apply_result(socket, {:ok, {:ok, {page, item}}}) do
     socket
-    |> assign(loading?: false, error: nil, total: page.total, selected_item: item)
+    |> assign(
+      loading?: false,
+      error: nil,
+      total: page.total,
+      page_size: page.page_size,
+      selected_item: item
+    )
     |> stream(:reviews, page.items, reset: true)
   end
 
