@@ -6,6 +6,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-29
+
+Movies now remember what you have watched.
+
+### Added
+
+- See which movies you have watched, and mark a movie as watched or unwatched from its page.
+- Spot watched movies in the Movies catalog at a glance.
+- Return to recently watched movies from a shelf at the top of the Movies library.
+
+### Changed
+
+- Lay out the Movies library like the Series library.
+- Load music, movie and series catalogs faster, especially on large libraries.
+
+### Fixed
+
+- Reloading a video in the same tab resumes at the saved position and keeps it paused if it was paused.
+- Movie and series grids fill every row.
+
+### Limitations
+
+The position within a movie or episode is still not saved across tabs or devices. Video compatibility remains experimental.
+
+### Upgrading
+
+Includes a database migration. Before updating, keep a validated database backup and its matching application image; an older image does not undo migrations.
+
 ## [0.3.0] - 2026-11-22
 
 Series now remember what you have watched.
@@ -82,7 +110,8 @@ Playback depends on the browser, container, codecs, and hardware. Video recovery
 
 Database compatibility is not guaranteed during 0.x development. Before updating, keep a validated backup and its matching application image. Follow the [backup and recovery guide](deploy/compose/README.md#backup-update-and-recovery).
 
-[Unreleased]: https://github.com/avillen/bolognesa/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/avillen/bolognesa/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/avillen/bolognesa/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/avillen/bolognesa/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/avillen/bolognesa/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/avillen/bolognesa/releases/tag/v0.1.0
