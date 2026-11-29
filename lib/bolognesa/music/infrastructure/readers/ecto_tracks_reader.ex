@@ -20,6 +20,8 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoTracksReader do
   alias Bolognesa.Music.Infrastructure.Readers.QueryFilters
   alias Bolognesa.Repo
 
+  @page_size 50
+
   # Only the columns row/1 and state/4 read; inspection JSON payloads stay unloaded.
   @file_fields [:id, :relative_path, :revision]
   @inspection_fields [:id, :token, :observed_revision, :state, :failure_reason, :duration_ms]
@@ -47,7 +49,7 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoTracksReader do
   def list_tracks(query, page, library_id, user_id) do
     with :ok <- QueryFilters.library_scope(library_id) do
       base = base_query(library_id, user_id) |> search(query)
-      {:ok, read_page(base, page, 50, :title)}
+      {:ok, read_page(base, page, @page_size, :title)}
     end
   rescue
     DBConnection.ConnectionError -> {:error, :unavailable}
@@ -63,7 +65,7 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoTracksReader do
         |> where([_file, _library, _inspection, track], track.album_id == ^album_id)
         |> search(query)
 
-      result = read_page(base, page, limit, :album)
+      result = read_page(base, page, size(limit), :album)
       total = Repo.aggregate(base, :count, :id, log: false)
 
       {:ok,
@@ -98,9 +100,12 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoTracksReader do
     end
   end
 
-  defp read_page(base, page, limit, order) do
-    {rows, has_next?} = base |> ordered(order) |> QueryFilters.lookahead_page(page, limit)
-    %TrackPage{items: Enum.map(rows, &row/1), has_next?: has_next?, page: page}
+  defp size(:page), do: @page_size
+  defp size(limit), do: limit
+
+  defp read_page(base, page, size, order) do
+    {rows, has_next?} = base |> ordered(order) |> QueryFilters.lookahead_page(page, size)
+    %TrackPage{items: Enum.map(rows, &row/1), has_next?: has_next?, page: page, page_size: size}
   end
 
   defp ordered(query, :album),

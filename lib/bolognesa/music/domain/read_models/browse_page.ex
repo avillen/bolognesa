@@ -5,8 +5,10 @@ defmodule Bolognesa.Music.Domain.ReadModels.BrowsePage do
           items: [Bolognesa.Music.Domain.ReadModels.BrowseItem.t()],
           has_next?: boolean(),
           page: pos_integer(),
+          page_size: pos_integer(),
           heading: String.t() | nil
         }
 
-  defstruct [:items, :page, :heading, has_next?: false]
+  @enforce_keys [:page_size]
+  defstruct [:items, :page, :page_size, :heading, has_next?: false]
 end

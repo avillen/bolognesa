@@ -37,7 +37,7 @@ defmodule BolognesaWeb.Music.Index.Live do
      |> assign(:total, 0)
      |> assign(:has_next?, false)
      |> assign(:empty?, false)
-     |> assign(:page_size, 50)
+     |> assign(:page_size, 0)
      |> assign(:loading?, true)
      |> assign(:error, nil)
      |> assign(:request_id, nil)

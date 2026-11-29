@@ -19,6 +19,6 @@ defmodule Bolognesa.Music.StaleCountTracksReader do
             duration_ms: 1000
           }
 
-    {:ok, %TrackPage{total: 500, items: items}}
+    {:ok, %TrackPage{page_size: 501, total: 500, items: items}}
   end
 end

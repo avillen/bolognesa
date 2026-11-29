@@ -20,6 +20,7 @@ defmodule BolognesaWeb.Music.Index.Reducer.ApplyPage do
     |> assign(:error, nil)
     |> assign(:has_next?, page.has_next?)
     |> assign(:empty?, empty?(page))
+    |> assign(:page_size, page.page_size)
     |> assign(:heading, page.heading)
     |> assign(:visible_track_ids, MapSet.new())
     |> stream(:groups, page.items, reset: true)
