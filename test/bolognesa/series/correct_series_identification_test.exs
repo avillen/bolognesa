@@ -182,6 +182,7 @@ defmodule Bolognesa.Series.CorrectSeriesIdentificationTest do
   test "manual lookup APIs authorize and bound their input" do
     assert {:error, :forbidden} = Series.search_candidates(nil, "Serie")
     assert {:error, :forbidden} = Series.fetch_series_season(nil, 201, 0)
+    assert {:error, :forbidden} = Series.fetch_series_season(%{@actor | role: :member}, 201, 0)
 
     assert {:error, :invalid_query} =
              SearchSeriesCandidates.call(
