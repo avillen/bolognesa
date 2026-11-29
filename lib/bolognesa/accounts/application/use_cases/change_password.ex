@@ -10,6 +10,7 @@ defmodule Bolognesa.Accounts.Application.UseCases.ChangePassword do
   alias Bolognesa.Accounts.Domain.Entities.AuthenticatedUser
   alias Bolognesa.Accounts.Domain.Entities.Session
   alias Bolognesa.Accounts.Domain.Entities.User
+  alias Bolognesa.Accounts.Domain.Policies.Authorization
   alias Bolognesa.Accounts.Domain.ValueObjects.Sessions.AccountFields
   alias Bolognesa.Accounts.Domain.ValueObjects.Sessions.SessionToken
   alias Bolognesa.Infrastructure.Observability.Events
@@ -25,9 +26,9 @@ defmodule Bolognesa.Accounts.Application.UseCases.ChangePassword do
           UserRepository.adapter(),
           PasswordHasher.adapter()
         ) :: result()
-  def call(%AuthenticatedUser{role: role} = actor, token, current, new, repository, hasher)
-      when role in [:admin, :member] do
-    with {:ok, token_hash} <- SessionToken.decode(token),
+  def call(actor, token, current, new, repository, hasher) do
+    with :ok <- Authorization.authorize(actor, :browse),
+         {:ok, token_hash} <- SessionToken.decode(token),
          {:ok, current_hash} <- verify_current(actor, current, repository, hasher),
          :ok <- validate_new(new),
          {:ok, _} <-
@@ -39,7 +40,8 @@ defmodule Bolognesa.Accounts.Application.UseCases.ChangePassword do
 
       :ok
     else
-      {:error, :unauthenticated} ->
+      # Anonymous callers, and tokens that cannot identify the session to keep.
+      {:error, reason} when reason in [:forbidden, :unauthenticated] ->
         {:error, :forbidden}
 
       # The verified hash was replaced, or the account deleted, before the write.
@@ -62,8 +64,6 @@ defmodule Bolognesa.Accounts.Application.UseCases.ChangePassword do
         error
     end
   end
-
-  def call(_, _, _, _, _repository, _hasher), do: {:error, :forbidden}
 
   defp verify_current(actor, password, repository, hasher) do
     case Credentials.verify(actor.email, password, repository, hasher) do
