@@ -1,4 +1,5 @@
 defmodule BolognesaWeb.Series.Episode.LiveTest do
+  alias Bolognesa.Infrastructure.Persistence.SeriesIdentificationSchema
   alias Bolognesa.Playback, as: PlaybackContext
   alias Bolognesa.Repo
   alias Bolognesa.Series
@@ -57,17 +58,21 @@ defmodule BolognesaWeb.Series.Episode.LiveTest do
   end
 
   test "only the administrator can open manual correction from a version", ctx do
+    Repo.update_all(SeriesIdentificationSchema, set: [needs_review: true])
+    version = "#episode-version-#{ctx.media_file.id}"
     correction = "#episode-correct-#{ctx.media_file.id}"
     {:ok, view, _} = live(ctx.conn, "/episodes/#{ctx.episode_id}")
     render_async(view)
     assert has_element?(view, correction)
+    assert has_element?(view, version, "· Revisar")
 
     {:ok, member_view, _} =
       live(log_in_member(ctx.conn, ctx.token), "/episodes/#{ctx.episode_id}")
 
     render_async(member_view)
-    assert has_element?(member_view, "#episode-version-#{ctx.media_file.id}")
+    assert has_element?(member_view, version)
     refute has_element?(member_view, correction)
+    refute has_element?(member_view, version, "Revisar")
   end
 
   test "watched reports require the current attempt and record at most once", ctx do

@@ -67,9 +67,12 @@
       id="series-empty"
       class="rounded-xl border border-dashed border-border p-6 text-muted"
     >
-      <span :if={@query == ""}>{gettext(
-        "No hay series para esta búsqueda. Añade una biblioteca de series y escanéala para empezar."
-      )}</span>
+      <span :if={@query == ""}>{if admin?(@current_scope),
+        do:
+          gettext(
+            "No hay series para esta búsqueda. Añade una biblioteca de series y escanéala para empezar."
+          ),
+        else: gettext("Todavía no hay series aquí.")}</span>
       <span :if={@query != ""}>{gettext("No hay series que coincidan con tu búsqueda.")}</span>
       <.link
         :if={@query != ""}

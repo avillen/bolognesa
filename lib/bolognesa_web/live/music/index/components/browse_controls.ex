@@ -87,6 +87,8 @@ defmodule BolognesaWeb.Music.Index.Components.BrowseControls do
   attr :error, :any, default: nil
   attr :browse_kind, :atom, required: true
   attr :empty?, :boolean, required: true
+  attr :query, :string, required: true
+  attr :admin?, :boolean, required: true
 
   @spec feedback(map()) :: Phoenix.LiveView.Rendered.t()
   def feedback(assigns) do
@@ -102,8 +104,14 @@ defmodule BolognesaWeb.Music.Index.Components.BrowseControls do
       id="music-empty"
       class="music-feedback"
     >
-      {gettext("No hay resultados. Prueba otra búsqueda o escanea tu biblioteca de música.")}
+      {empty_message(@admin?, @query)}
     </p>
     """
   end
+
+  defp empty_message(true, _query),
+    do: gettext("No hay resultados. Prueba otra búsqueda o escanea tu biblioteca de música.")
+
+  defp empty_message(false, ""), do: gettext("Todavía no hay música aquí.")
+  defp empty_message(false, _query), do: gettext("No hay resultados. Prueba otra búsqueda.")
 end

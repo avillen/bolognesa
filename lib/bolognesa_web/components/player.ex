@@ -17,7 +17,7 @@ defmodule BolognesaWeb.Player do
     assigns =
       assigns
       |> assign(
-        playback_error: error_message(attempt.error),
+        playback_error: error_message(attempt.error, assigns.admin?),
         playback_error_reason: error_reason(attempt.error),
         video_id: video_id(assigns.prefix, attempt),
         video_src: video_src(assigns.kind, assigns.entry_id, attempt)
@@ -180,6 +180,14 @@ defmodule BolognesaWeb.Player do
   end
 
   @file_unavailable [:missing, :source_changed, :source_inaccessible, :unreadable, :unsafe_entry]
+
+  # These failures are fixed by rescanning or reinspecting, which members cannot do.
+  @admin_fixable [:metadata_required | @file_unavailable]
+
+  defp error_message({:preparation, reason}, false) when reason in @admin_fixable,
+    do: gettext("No se puede reproducir este archivo. Avisa al administrador.")
+
+  defp error_message(error, _admin?), do: error_message(error)
 
   defp error_message(nil), do: nil
 

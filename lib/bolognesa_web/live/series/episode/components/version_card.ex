@@ -48,7 +48,7 @@ defmodule BolognesaWeb.Series.Episode.Components.VersionCard do
         <p>
           {if @version.origin == :manual,
             do: gettext("Identificación manual"),
-            else: gettext("Identificación automática")}{if @version.needs_review?,
+            else: gettext("Identificación automática")}{if @admin? && @version.needs_review?,
             do: gettext(" · Revisar"),
             else: ""}
         </p>

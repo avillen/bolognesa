@@ -69,9 +69,12 @@
       id="movies-empty"
       class="rounded-xl border border-dashed border-border p-6 text-muted"
     >
-      <span :if={@query == ""}>{gettext(
-        "No hay películas en esta biblioteca. Escanea una biblioteca de películas o revisa las identificaciones."
-      )}</span>
+      <span :if={@query == ""}>{if admin?(@current_scope),
+        do:
+          gettext(
+            "No hay películas en esta biblioteca. Escanea una biblioteca de películas o revisa las identificaciones."
+          ),
+        else: gettext("Todavía no hay películas aquí.")}</span>
       <span :if={@query != ""}>{gettext("No hay películas que coincidan con tu búsqueda.")}</span>
       <.link
         :if={@query != ""}

@@ -2391,3 +2391,28 @@ msgstr "Restablecer"
 #, elixir-autogen, elixir-format
 msgid "¿Restablecer la contraseña de %{name}? La actual dejará de funcionar y se cerrarán todas sus sesiones."
 msgstr "¿Restablecer la contraseña de %{name}? La actual dejará de funcionar y se cerrarán todas sus sesiones."
+
+#: lib/bolognesa_web/live/movie/index/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Todavía no hay películas aquí."
+msgstr "Todavía no hay películas aquí."
+
+#: lib/bolognesa_web/live/series/index/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Todavía no hay series aquí."
+msgstr "Todavía no hay series aquí."
+
+#: lib/bolognesa_web/live/music/index/components/browse_controls.ex
+#, elixir-autogen, elixir-format
+msgid "Todavía no hay música aquí."
+msgstr "Todavía no hay música aquí."
+
+#: lib/bolognesa_web/live/music/index/components/browse_controls.ex
+#, elixir-autogen, elixir-format
+msgid "No hay resultados. Prueba otra búsqueda."
+msgstr "No hay resultados. Prueba otra búsqueda."
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "No se puede reproducir este archivo. Avisa al administrador."
+msgstr "No se puede reproducir este archivo. Avisa al administrador."
