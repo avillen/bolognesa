@@ -134,25 +134,25 @@ defmodule Bolognesa.Movies.CatalogQueriesTest do
     second = SeriesFixtures.library(:movie)
 
     movies =
-      for index <- 1..25 do
+      for index <- 1..41 do
         movie = Repo.insert!(movie_changeset(%{provider_id: 1000 + index, title: "Paged"}))
         insert_version(first.id, movie.id, index)
         movie
       end
 
     last = List.last(movies)
-    missing = Repo.get!(MediaFileSchema, insert_version(first.id, last.id, 26).media_file_id)
+    missing = Repo.get!(MediaFileSchema, insert_version(first.id, last.id, 42).media_file_id)
     Repo.update!(Changeset.change(missing, availability: :missing))
-    insert_version(second.id, last.id, 27)
+    insert_version(second.id, last.id, 43)
     ids = Enum.map(movies, & &1.id)
 
-    assert {:ok, %{total: 25, items: items}} = Movies.list_movies(actor, "Paged", 1)
-    assert Enum.map(items, & &1.id) == Enum.take(ids, 24)
+    assert {:ok, %{total: 41, items: items}} = Movies.list_movies(actor, "Paged", 1)
+    assert Enum.map(items, & &1.id) == Enum.take(ids, 40)
     assert Enum.all?(items, &(&1.version_count == 1 and &1.available_count == 1))
 
     for {library_id, total, versions, available} <- [
-          {nil, 25, 3, 2},
-          {first.id, 25, 2, 1}
+          {nil, 41, 3, 2},
+          {first.id, 41, 2, 1}
         ] do
       assert {:ok, %{total: ^total, items: [item]}} =
                Movies.list_movies(actor, "Paged", 2, library_id)

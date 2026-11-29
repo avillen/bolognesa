@@ -221,7 +221,7 @@ defmodule Bolognesa.Series.SeriesQueriesTest do
     first = SeriesFixtures.library()
     second = SeriesFixtures.library()
 
-    for index <- 1..24 do
+    for index <- 1..40 do
       SeriesFixtures.identify(
         SeriesFixtures.file(first.id, "f#{index}.mkv"),
         1,
@@ -231,19 +231,19 @@ defmodule Bolognesa.Series.SeriesQueriesTest do
     end
 
     double = SeriesFixtures.file(first.id, "last S01E01E02.mkv")
-    SeriesFixtures.identify(double, 1, [1, 2], 1025)
+    SeriesFixtures.identify(double, 1, [1, 2], 1041)
     double |> Changeset.change(availability: :missing) |> Repo.update!()
-    SeriesFixtures.identify(SeriesFixtures.file(first.id, "last S01E01.mp4"), 1, [1], 1025)
-    SeriesFixtures.identify(SeriesFixtures.file(second.id, "last S01E02.mkv"), 1, [2], 1025)
+    SeriesFixtures.identify(SeriesFixtures.file(first.id, "last S01E01.mp4"), 1, [1], 1041)
+    SeriesFixtures.identify(SeriesFixtures.file(second.id, "last S01E02.mkv"), 1, [2], 1041)
 
-    assert {:ok, %{total: 25, items: items}} = Series.search_series(@actor, "Serie", 1)
+    assert {:ok, %{total: 41, items: items}} = Series.search_series(@actor, "Serie", 1)
     ids = Enum.map(items, & &1.id)
-    assert ids == Enum.sort(ids) and length(ids) == 24
+    assert ids == Enum.sort(ids) and length(ids) == 40
     assert Enum.all?(items, &(&1.episode_count == 1 and &1.available_episode_count == 1))
 
     for {library_id, total, episodes, available} <- [
-          {nil, 25, 2, 2},
-          {first.id, 25, 2, 1}
+          {nil, 41, 2, 2},
+          {first.id, 41, 2, 1}
         ] do
       assert {:ok, %{total: ^total, items: [item]}} =
                Series.search_series(@actor, "Serie", 2, library_id)

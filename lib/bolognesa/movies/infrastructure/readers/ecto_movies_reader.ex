@@ -12,7 +12,7 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMoviesReader do
   alias Bolognesa.Movies.Infrastructure.Readers.EctoMoviesReader.MovieMapper
   alias Bolognesa.Repo
 
-  @page_size 24
+  @page_size 40
   @max_versions 100
 
   @impl true
