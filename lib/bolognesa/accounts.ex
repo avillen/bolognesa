@@ -1,8 +1,11 @@
 defmodule Bolognesa.Accounts do
   @moduledoc "Public accounts and access facade."
+  alias Bolognesa.Accounts.Application.UseCases.CreateMember
+  alias Bolognesa.Accounts.Application.UseCases.DeleteMember
   alias Bolognesa.Accounts.Application.UseCases.EndSession
   alias Bolognesa.Accounts.Application.UseCases.FetchAuthenticatedAdmin
   alias Bolognesa.Accounts.Application.UseCases.InstallAdmin
+  alias Bolognesa.Accounts.Application.UseCases.ResetMemberPassword
   alias Bolognesa.Accounts.Application.UseCases.ResolveSession
   alias Bolognesa.Accounts.Application.UseCases.StartSession
   alias Bolognesa.Accounts.Application.UseCases.UpdateLocale
@@ -13,6 +16,7 @@ defmodule Bolognesa.Accounts do
   alias Bolognesa.Accounts.Domain.Policies.Authorization
   alias Bolognesa.Accounts.Domain.ValueObjects.Locale
   alias Bolognesa.Accounts.Domain.ValueObjects.Sessions.NewAdmin
+  alias Bolognesa.Accounts.Domain.ValueObjects.Sessions.NewMember
   alias Bolognesa.Accounts.Infrastructure.Repositories.EctoUserRepository
   alias Bolognesa.Accounts.Infrastructure.Services.BcryptHasher
 
@@ -57,4 +61,25 @@ defmodule Bolognesa.Accounts do
 
   @spec end_session(Session.token() | nil) :: :ok | {:error, :unavailable}
   def end_session(token), do: EndSession.call(token, EctoUserRepository)
+
+  @spec create_member(AuthenticatedUser.t() | nil, NewMember.attrs()) ::
+          {:ok, {User.t(), User.password()}}
+          | {:error, :forbidden | {:invalid, NewMember.validation_errors()} | :unavailable}
+  def create_member(actor, attrs),
+    do: CreateMember.call(actor, attrs, EctoUserRepository, BcryptHasher)
+
+  @spec list_users(AuthenticatedUser.t() | nil) ::
+          {:ok, [User.t()]} | {:error, :forbidden | :unavailable}
+  def list_users(actor) do
+    with :ok <- authorize(actor, :admin), do: EctoUserRepository.list_users()
+  end
+
+  @spec reset_member_password(AuthenticatedUser.t() | nil, User.id()) ::
+          {:ok, {User.t(), User.password()}} | {:error, :forbidden | :not_found | :unavailable}
+  def reset_member_password(actor, user_id),
+    do: ResetMemberPassword.call(actor, user_id, EctoUserRepository, BcryptHasher)
+
+  @spec delete_member(AuthenticatedUser.t() | nil, User.id()) ::
+          :ok | {:error, :forbidden | :not_found | :unavailable}
+  def delete_member(actor, user_id), do: DeleteMember.call(actor, user_id, EctoUserRepository)
 end

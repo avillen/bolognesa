@@ -9,6 +9,7 @@ defmodule Bolognesa.Infrastructure.Observability.LiveViewMetrics do
     BolognesaWeb.Setup.Live => "accounts",
     BolognesaWeb.Login.Live => "accounts",
     BolognesaWeb.Settings.Live => "accounts",
+    BolognesaWeb.Users.Live => "accounts",
     BolognesaWeb.Library.Index.Live => "libraries",
     BolognesaWeb.Movie.Index.Live => "movies",
     BolognesaWeb.Movie.Review.Live => "movies",

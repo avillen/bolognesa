@@ -71,6 +71,15 @@ defmodule BolognesaWeb.Router do
       live "/settings", Settings.Live, :index
       live "/about", About.Live, :index
     end
+
+    live_session :admin,
+      on_mount: [
+        {BolognesaWeb.UserAuth, :require_admin},
+        {Locale, :default},
+        {BolognesaWeb.LibraryNavigation, :default}
+      ] do
+      live "/users", Users.Live, :index
+    end
   end
 
   scope "/", BolognesaWeb do

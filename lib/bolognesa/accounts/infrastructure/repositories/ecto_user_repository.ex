@@ -45,6 +45,66 @@ defmodule Bolognesa.Accounts.Infrastructure.Repositories.EctoUserRepository do
   end
 
   @impl true
+  def insert_member(member, hashed_password) do
+    attrs = %{name: member.name, email: member.email}
+    record = %UserSchema{role: "member", hashed_password: hashed_password}
+
+    case record |> UserSchema.changeset(attrs) |> Repo.insert(log: false) do
+      {:ok, stored} -> {:ok, UserMapper.to_user(stored)}
+      {:error, changeset} -> {:error, member_insert_error(changeset)}
+    end
+  rescue
+    DBConnection.ConnectionError -> {:error, :unavailable}
+  end
+
+  @impl true
+  def list_users do
+    query =
+      from u in UserSchema,
+        order_by: [asc: u.role, asc: u.name, asc: u.id]
+
+    {:ok, query |> Repo.all(log: false) |> Enum.map(&UserMapper.to_user/1)}
+  rescue
+    DBConnection.ConnectionError -> {:error, :unavailable}
+  end
+
+  @impl true
+  def replace_member_password(user_id, hashed_password) do
+    Repo.transact(
+      fn ->
+        query = from u in UserSchema, where: u.id == ^user_id and u.role == "member", select: u
+        now = DateTime.utc_now()
+
+        case Repo.update_all(query, [set: [hashed_password: hashed_password, updated_at: now]],
+               log: false
+             ) do
+          {1, [stored]} ->
+            Repo.delete_all(from(s in SessionSchema, where: s.user_id == ^user_id), log: false)
+            {:ok, UserMapper.to_user(stored)}
+
+          {0, _} ->
+            {:error, :not_found}
+        end
+      end,
+      log: false
+    )
+  rescue
+    DBConnection.ConnectionError -> {:error, :unavailable}
+  end
+
+  @impl true
+  def delete_member(user_id) do
+    query = from u in UserSchema, where: u.id == ^user_id and u.role == "member", select: u
+
+    case Repo.delete_all(query, log: false) do
+      {1, [stored]} -> {:ok, UserMapper.to_user(stored)}
+      {0, _} -> {:error, :not_found}
+    end
+  rescue
+    DBConnection.ConnectionError -> {:error, :unavailable}
+  end
+
+  @impl true
   def fetch_user_by_email(email) do
     case Repo.get_by(UserSchema, [email: email], log: false) do
       nil -> :not_found
@@ -111,6 +171,9 @@ defmodule Bolognesa.Accounts.Infrastructure.Repositories.EctoUserRepository do
   rescue
     DBConnection.ConnectionError -> {:error, :unavailable}
   end
+
+  defp member_insert_error(changeset),
+    do: if(Keyword.has_key?(changeset.errors, :email), do: :email_taken, else: :unavailable)
 
   defp map_insert_error(changeset) do
     # The email index can fire before accounts_one_admin when the admin's email is reused.
