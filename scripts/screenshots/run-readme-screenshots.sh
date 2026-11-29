@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# The capture scripts sign in with fixed credentials, so exported demo ones must not reach the seed.
+unset BOLOGNESA_DEMO_EMAIL BOLOGNESA_DEMO_PASSWORD
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
