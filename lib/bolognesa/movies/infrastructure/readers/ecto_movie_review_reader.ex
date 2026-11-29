@@ -56,7 +56,7 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMovieReviewReader do
         }
       end)
 
-    {:ok, {entries, total}}
+    {:ok, {entries, total, @page_size}}
   rescue
     DBConnection.ConnectionError -> {:error, :unavailable}
     Postgrex.Error -> {:error, :unavailable}

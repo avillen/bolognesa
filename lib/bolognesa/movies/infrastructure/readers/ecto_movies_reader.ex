@@ -54,7 +54,7 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMoviesReader do
         {MovieMapper.to_movie(movie), version_count, available_count, last_watched_at}
       end)
 
-    {:ok, {entries, total}}
+    {:ok, {entries, total, @page_size}}
   rescue
     DBConnection.ConnectionError -> {:error, :unavailable}
     Postgrex.Error -> {:error, :unavailable}

@@ -7,12 +7,19 @@ defmodule Bolognesa.Movies.Application.UseCases.ListMovies.Response do
 
   @type t :: %__MODULE__{
           items: [MovieListItem.t()],
-          total: Movie.count()
+          total: Movie.count(),
+          page_size: MoviesReader.page_size()
         }
 
-  defstruct [:items, :total]
+  defstruct [:items, :total, :page_size]
 
-  @spec from_domain({[MoviesReader.listed_movie()], Movie.count()}) :: t()
-  def from_domain({rows, total}),
-    do: %__MODULE__{items: Enum.map(rows, &MovieListItem.from_domain/1), total: total}
+  @spec from_domain({[MoviesReader.listed_movie()], Movie.count(), MoviesReader.page_size()}) ::
+          t()
+  def from_domain({rows, total, page_size}) do
+    %__MODULE__{
+      items: Enum.map(rows, &MovieListItem.from_domain/1),
+      total: total,
+      page_size: page_size
+    }
+  end
 end

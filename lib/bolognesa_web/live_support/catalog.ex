@@ -17,7 +17,7 @@ defmodule BolognesaWeb.LiveSupport.Catalog do
     socket
     |> assign(:query, "")
     |> assign(:page, 1)
-    |> assign(:page_size, 40)
+    |> assign(:page_size, 0)
     |> assign(:total, 0)
     |> assign(:loading?, true)
     |> assign(:error, nil)
@@ -47,10 +47,11 @@ defmodule BolognesaWeb.LiveSupport.Catalog do
   @spec apply_result(Socket.t(), atom(), reference(), term(), String.t()) :: Socket.t()
   def apply_result(%{assigns: %{request_id: request_id}} = socket, key, request_id, result, error) do
     case result do
-      {:ok, {:ok, %{items: items, total: total}}} ->
+      {:ok, {:ok, %{items: items, total: total, page_size: page_size}}} ->
         socket
         |> assign(:loading?, false)
         |> assign(:total, total)
+        |> assign(:page_size, page_size)
         |> stream(key, items, reset: true)
 
       _ ->

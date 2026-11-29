@@ -81,13 +81,18 @@ defmodule Bolognesa.Movies.MovieReviewQueriesTest do
 
     assert {:error, :forbidden} = Movies.list_review_items(nil, 1)
 
-    assert {:ok, %MovieReviewPage{items: [%MovieReviewItem{} | _] = items, total: 4}} =
+    assert {:ok,
+            %MovieReviewPage{
+              items: [%MovieReviewItem{} | _] = items,
+              total: 4,
+              page_size: 24
+            }} =
              Movies.list_review_items(%AuthenticatedUser{id: 1, role: :admin}, 1)
 
     assert Enum.map(items, & &1.filename) == ["a.mkv", "b.mkv", "c.mkv", "d.mkv"]
     assert List.last(items).movie_title == "Película dudosa"
 
-    assert {:ok, {[{%IdentificationDecision{}, file, nil} | _] = entries, 4}} =
+    assert {:ok, {[{%IdentificationDecision{}, file, nil} | _] = entries, 4, 24}} =
              EctoMovieReviewReader.list_review_items(1)
 
     assert file.__struct__ == ReviewMovieFile
