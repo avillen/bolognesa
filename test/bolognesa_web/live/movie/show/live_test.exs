@@ -105,6 +105,11 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
              view,
              "#movie-correct-#{file.id}[href='/movies/review?file_id=#{file.id}']"
            )
+
+    {:ok, member_view, _} = live(log_in_member(conn, token), ~p"/movies/#{movie.id}")
+    render_async(member_view)
+    assert has_element?(member_view, "#movie-version-#{file.id}")
+    refute has_element?(member_view, "#movie-correct-#{file.id}")
   end
 
   describe "video playback" do

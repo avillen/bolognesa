@@ -51,6 +51,18 @@ defmodule BolognesaWeb.Router do
 
     delete "/logout", SessionController, :delete
 
+    # Declared first so "/movies/review" and "/series/review" win over the ":id" routes.
+    live_session :admin,
+      on_mount: [
+        {BolognesaWeb.UserAuth, :require_admin},
+        {Locale, :default},
+        {BolognesaWeb.LibraryNavigation, :default}
+      ] do
+      live "/libraries", Library.Index.Live, :index
+      live "/movies/review", Movie.Review.Live, :index
+      live "/series/review", Series.Review.Live, :index
+    end
+
     live_session :authenticated,
       on_mount: [
         {BolognesaWeb.UserAuth, :require_authenticated},
@@ -58,12 +70,9 @@ defmodule BolognesaWeb.Router do
         {BolognesaWeb.LibraryNavigation, :default}
       ] do
       live "/", Home.Live, :index
-      live "/libraries", Library.Index.Live, :index
       live "/music", Music.Index.Live, :index
       live "/movies", Movie.Index.Live, :index
-      live "/movies/review", Movie.Review.Live, :index
       live "/series", Series.Index.Live, :index
-      live "/series/review", Series.Review.Live, :index
       live "/series/seasons/:id", Series.Season.Live, :show
       live "/series/:id", Series.Show.Live, :show
       live "/episodes/:id", Series.Episode.Live, :show

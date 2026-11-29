@@ -9,6 +9,7 @@ defmodule BolognesaWeb.Player do
   attr :class, :string, default: "mt-10 space-y-3"
   attr :poster, :string, default: nil
   attr :retry_file_id, :integer, default: nil
+  attr :admin?, :boolean, default: false
   @spec player(map()) :: Phoenix.LiveView.Rendered.t()
   def player(assigns) do
     attempt = assigns.attempt
@@ -122,7 +123,7 @@ defmodule BolognesaWeb.Player do
               {gettext("Probar archivo original")}
             </Button.button>
             <Button.button
-              :if={@attempt.file_id && !@attempt.refresh_used?}
+              :if={@admin? && @attempt.file_id && !@attempt.refresh_used?}
               type="button"
               phx-click="playback_refresh"
               variant="outline"

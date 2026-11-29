@@ -5,6 +5,7 @@ defmodule BolognesaWeb.LibraryNavigation do
   import Phoenix.LiveView, only: [attach_hook: 4, push_navigate: 2, put_flash: 3]
   alias Bolognesa.Libraries
   alias BolognesaWeb.Params
+  alias BolognesaWeb.UserAuth
 
   @spec on_mount(:default, map(), map(), Phoenix.LiveView.Socket.t()) ::
           {:cont, Phoenix.LiveView.Socket.t()}
@@ -52,7 +53,7 @@ defmodule BolognesaWeb.LibraryNavigation do
 
   defp select_library(%{assigns: %{navigation_error: error}} = socket, _value, _path)
        when is_binary(error) do
-    {:halt, socket |> put_flash(:error, error) |> push_navigate(to: "/libraries")}
+    {:halt, socket |> put_flash(:error, error) |> push_navigate(to: fallback_path(socket))}
   end
 
   defp select_library(socket, value, path) do
@@ -66,7 +67,7 @@ defmodule BolognesaWeb.LibraryNavigation do
   end
 
   defp apply_selection(socket, nil, _path),
-    do: {:halt, push_navigate(socket, to: "/libraries")}
+    do: {:halt, push_navigate(socket, to: fallback_path(socket))}
 
   defp apply_selection(socket, library, path) do
     if matching_type?(library.content_type, path) do
@@ -76,9 +77,12 @@ defmodule BolognesaWeb.LibraryNavigation do
        |> assign(:library_name, library.name)
        |> assign(:library_params, %{library_id: library.id})}
     else
-      {:halt, push_navigate(socket, to: "/libraries")}
+      {:halt, push_navigate(socket, to: fallback_path(socket))}
     end
   end
+
+  defp fallback_path(socket),
+    do: if(UserAuth.admin?(socket.assigns.current_scope), do: "/libraries", else: "/")
 
   defp matching_type?(:music, "/music"), do: true
   defp matching_type?(:movie, "/movies" <> _), do: true

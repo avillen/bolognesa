@@ -26,4 +26,25 @@ defmodule BolognesaWeb.PlayerTest do
     refute html =~ " autoplay"
     assert html =~ ~s(data-playback-phase="checking")
   end
+
+  test "only the administrator is offered an inspection refresh after a failure" do
+    render = fn admin? ->
+      render_component(&BolognesaWebPlayer.player/1,
+        prefix: "movie",
+        kind: :movie,
+        entry_id: 1,
+        viewer_id: 1,
+        admin?: admin?,
+        attempt: %PlaybackAttempt{
+          file_id: 2,
+          phase: :error,
+          error: {:preparation, :metadata_required}
+        }
+      )
+    end
+
+    assert render.(true) =~ ~s(phx-click="playback_refresh")
+    refute render.(false) =~ ~s(phx-click="playback_refresh")
+    assert render.(false) =~ ~s(phx-click="playback_original")
+  end
 end

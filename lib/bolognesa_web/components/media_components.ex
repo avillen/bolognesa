@@ -65,6 +65,11 @@ defmodule BolognesaWeb.MediaComponents do
   attr :search_id, :string, required: true
   attr :search_label, :string, required: true
   attr :options_id, :string, required: true
+
+  attr :admin?, :boolean,
+    required: true,
+    doc: "whether to show the library options menu, whose entries are admin-only"
+
   slot :inner_block, required: true, doc: "the links inside the library options menu"
 
   @spec catalog_header(map()) :: Phoenix.LiveView.Rendered.t()
@@ -100,7 +105,7 @@ defmodule BolognesaWeb.MediaComponents do
           <span class="hidden sm:inline">{gettext("Buscar")}</span>
         </Button.button>
       </.form>
-      <details id={@options_id} class="media-library-options">
+      <details :if={@admin?} id={@options_id} class="media-library-options">
         <summary
           aria-label={gettext("Opciones de biblioteca")}
           class={

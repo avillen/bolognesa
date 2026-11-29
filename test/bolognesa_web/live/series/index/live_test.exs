@@ -23,6 +23,14 @@ defmodule BolognesaWeb.Series.Index.LiveTest do
     assert has_element?(view, "#series-empty")
   end
 
+  test "a member sees the catalog without the library options menu", ctx do
+    {:ok, view, _} = live(log_in_member(ctx.conn, ctx.token), "/series")
+    render_async(view)
+    assert has_element?(view, "#series-search")
+    refute has_element?(view, "#series-library-options")
+    refute has_element?(view, "#series-review-link")
+  end
+
   test "rejects anonymous visitors", %{conn: _conn} do
     assert {:error, {:redirect, %{to: "/login"}}} = live(ConnTest.build_conn(), "/series")
   end

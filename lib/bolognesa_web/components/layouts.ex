@@ -116,6 +116,7 @@ defmodule BolognesaWeb.Layouts do
             <div class="app-nav-secondary">
               <p class="app-nav-caption">{gettext("Mi cuenta")}</p>
               <.link
+                :if={admin?(@current_scope)}
                 navigate={~p"/libraries"}
                 class={nav_link_class()}
                 aria-current={@active_section == :libraries && "page"}

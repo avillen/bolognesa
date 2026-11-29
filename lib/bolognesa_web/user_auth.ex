@@ -49,6 +49,11 @@ defmodule BolognesaWeb.UserAuth do
     end
   end
 
+  @doc "Whether the scope belongs to the administrator, to show admin-only controls."
+  @spec admin?(map() | nil) :: boolean()
+  def admin?(%{actor: %AuthenticatedUser{role: :admin}}), do: true
+  def admin?(_scope), do: false
+
   @spec require_authenticated_media(PlugConn.t(), keyword()) :: PlugConn.t()
   def require_authenticated_media(conn, _opts) do
     if conn.assigns.current_scope do

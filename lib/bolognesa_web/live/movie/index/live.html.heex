@@ -13,6 +13,7 @@
     class="media-catalog mx-auto max-w-6xl space-y-8"
   >
     <MediaComponents.catalog_header
+      admin?={admin?(@current_scope)}
       title={@library_name || gettext("Películas")}
       form={@form}
       search_id="movie-search-form"

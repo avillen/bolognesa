@@ -7,6 +7,7 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
   import Phoenix.LiveViewTest
   import Bolognesa.MusicFixtures
   alias Bolognesa.Accounts
+  alias Bolognesa.Infrastructure.Persistence.MusicImportSchema
   alias Bolognesa.Repo
 
   setup do
@@ -513,6 +514,36 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     assert has_element?(view, "#tracks-#{failed.file.id}[data-state=inspection_failed]")
     Repo.update!(Changeset.change(ready.file, revision: 2))
     assert has_element?(view, "#play-track-#{ready.track.id}[data-music-action=track]")
+  end
+
+  test "only the administrator is offered import retry and reinspection", %{
+    conn: conn,
+    token: token
+  } do
+    inspection_failed = music_fixture(inspection_state: :failed)
+    import_failed = music_fixture(relative_path: "album/broken.mp3")
+
+    Repo.insert!(%MusicImportSchema{
+      media_file_id: import_failed.file.id,
+      observed_revision: 1,
+      inspection_token: import_failed.inspection.token,
+      state: :failed,
+      failure_reason: :attempts_exhausted
+    })
+
+    retry = "#tracks-#{import_failed.file.id} [phx-click=retry-import]"
+    reinspect = "#tracks-#{inspection_failed.file.id} a[href='/libraries']"
+
+    {:ok, view, _} = live(init_test_session(conn, user_token: token), "/music?view=tracks")
+    render_async(view)
+    assert has_element?(view, retry)
+    assert has_element?(view, reinspect)
+
+    {:ok, member_view, _} = live(log_in_member(conn, token), "/music?view=tracks")
+    render_async(member_view)
+    assert has_element?(member_view, "#tracks-#{import_failed.file.id}[data-state=import_failed]")
+    refute has_element?(member_view, retry)
+    refute has_element?(member_view, reinspect)
   end
 
   test "browse artist albums and expose an album play command", %{conn: conn, token: token} do
