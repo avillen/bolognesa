@@ -14,7 +14,8 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReader do
   alias Bolognesa.Series.Infrastructure.Readers.EctoSeriesReader.SeriesMapper
   alias Bolognesa.Series.Infrastructure.Readers.EpisodeEntries
 
-  @page_size 24
+  @catalog_page_size 40
+  @episodes_page_size 24
   @max_seasons 100
   @max_versions 100
 
@@ -64,8 +65,8 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReader do
     do:
       from(series in query,
         order_by: [asc: series.title, asc: series.id],
-        limit: @page_size,
-        offset: ^((page - 1) * @page_size),
+        limit: @catalog_page_size,
+        offset: ^((page - 1) * @catalog_page_size),
         select: %{id: series.id}
       )
 
@@ -137,8 +138,8 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReader do
           join: episode in EpisodeSchema,
           on: episode.id == entry.id,
           order_by: [asc: entry.number, asc: entry.part_number, asc: entry.id],
-          limit: @page_size,
-          offset: ^((page - 1) * @page_size),
+          limit: @episodes_page_size,
+          offset: ^((page - 1) * @episodes_page_size),
           select: {episode, entry.part_number, entry.version_count, entry.available_version_count}
         ),
         log: false

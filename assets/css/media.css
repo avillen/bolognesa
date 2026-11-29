@@ -11,7 +11,7 @@
 .media-search-field:focus-within { outline: 2px solid var(--color-accent-soft); outline-offset: 3px; }
 .media-search-input:focus-visible { outline: none; }
 .media-result-count { color: var(--color-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-.media-poster-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 18px; }
+.media-poster-grid { display: grid; gap: 32px 18px; }
 .media-catalog-link { display: block; border-radius: 9px; }
 .media-catalog-link:hover h2 { color: var(--color-accent-soft); }
 .media-poster-art { position: relative; display: flex; aspect-ratio: 2 / 3; align-items: center; justify-content: center; overflow: hidden; border: 1px solid var(--color-border); border-radius: 9px; background: var(--color-raised); }
@@ -32,15 +32,9 @@
 .media-hero-copy h1 { margin-top: 12px; font-size: clamp(32px, 4vw, 52px); line-height: 1.08; overflow-wrap: anywhere; }
 .media-synopsis { max-width: 640px; margin-top: 24px; font-size: 14px; line-height: 1.85; color: var(--color-muted); }
 @media (min-width: 640px) {
-  .media-poster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
+  .media-poster-grid { gap: 32px 24px; }
   .media-hero-poster { display: block; }
   .media-hero-content { min-height: 430px; padding: 100px 32px 32px; }
-}
-@media (min-width: 1024px) {
-  .media-poster-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@media (min-width: 1440px) {
-  .media-poster-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
 .media-expandable-synopsis { margin-bottom: 24px; color: var(--color-muted); font-size: 13px; line-height: 1.75; }
@@ -60,7 +54,14 @@
 
 /* Catalog index: title, search and library options share one heading; columns follow the content width, including the sidebar. */
 .media-catalog { container-type: inline-size; }
-.media-catalog .media-poster-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(130px, 25cqi, 180px)), 1fr)); }
+/* 2, 4 or 5 columns, never 3, so every row of a 40 title page is full. */
+.media-catalog .media-poster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container (min-width: 520px) {
+  .media-catalog .media-poster-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container (min-width: 996px) {
+  .media-catalog .media-poster-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
 .media-catalog .media-search-form { gap: 0; border: 1px solid var(--color-border-strong); border-radius: 7px; background: var(--color-surface); }
 .media-catalog .media-search-field { border: 0; background: transparent; }
 .media-catalog .media-search-field:focus-within { outline: none; }

@@ -38,7 +38,7 @@ export async function verifySeriesUI(page, {baseUrl, ids, waitForStablePage}) {
           `Series route ${route} overflows at ${width}px`);
         if (index === 0) {
           const cardWidth = await page.locator(".series-catalog-card").first().evaluate(el => el.getBoundingClientRect().width);
-          assert(cardWidth >= 130 && cardWidth < 280, `Unexpected poster width ${cardWidth} at ${width}px`);
+          assert(cardWidth >= 115 && cardWidth < 280, `Unexpected poster width ${cardWidth} at ${width}px`);
           catalogWidths.set(width, cardWidth);
           catalogLeft = await page.locator("main h1").first().evaluate(el => el.getBoundingClientRect().left);
         }
@@ -48,7 +48,8 @@ export async function verifySeriesUI(page, {baseUrl, ids, waitForStablePage}) {
         }
       }
     }
-    assert(Math.abs(catalogWidths.get(1024) - catalogWidths.get(1023)) < 40, "Sidebar causes an abrupt poster size change");
+    // Both sides of the sidebar breakpoint keep four columns, so posters only shrink with the content.
+    assert(Math.abs(catalogWidths.get(1024) - catalogWidths.get(1023)) < 60, "Sidebar causes an abrupt poster size change");
 
     await page.setViewportSize({width: 390, height: 844});
     await page.goto(`${baseUrl}${routes[0]}`);
