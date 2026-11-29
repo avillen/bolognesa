@@ -1,7 +1,6 @@
 defmodule BolognesaWeb.ConnCase do
+  alias Bolognesa.Accounts
   alias Bolognesa.DataCase, as: BolognesaDataCase
-  alias Bolognesa.Infrastructure.Persistence.UserSchema
-  alias Bolognesa.Repo
 
   alias Phoenix.ConnTest
   alias Plug.Test, as: PlugTest
@@ -38,10 +37,13 @@ defmodule BolognesaWeb.ConnCase do
     end
   end
 
-  @doc "Signs in the account behind `token` after demoting it to member."
+  @doc "Signs in a new member account, created by the administrator behind `admin_token`."
   @spec log_in_member(Plug.Conn.t(), String.t()) :: Plug.Conn.t()
-  def log_in_member(conn, token) do
-    Repo.update_all(UserSchema, set: [role: "member"])
+  def log_in_member(conn, admin_token) do
+    {:ok, admin} = Accounts.fetch_authenticated_user(admin_token)
+    email = "member-#{System.unique_integer([:positive])}@example.com"
+    {:ok, {_user, password}} = Accounts.create_member(admin, %{name: "Grace", email: email})
+    {:ok, token} = Accounts.start_session(email, password)
     PlugTest.init_test_session(conn, user_token: token)
   end
 

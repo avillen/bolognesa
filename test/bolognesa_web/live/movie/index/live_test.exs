@@ -57,6 +57,13 @@ defmodule BolognesaWeb.Movie.Index.LiveTest do
     refute has_element?(view, "#movies-review-link")
   end
 
+  test "a member sees an empty catalog without scan instructions", %{conn: conn, token: token} do
+    {:ok, view, _} = live(log_in_member(conn, token), ~p"/movies")
+    render_async(view)
+    assert has_element?(view, "#movies-empty", "Todavía no hay películas aquí.")
+    refute has_element?(view, "#movies-empty", "Escanea")
+  end
+
   test "a member with an unknown library goes home instead of to libraries", %{
     conn: conn,
     token: token

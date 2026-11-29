@@ -47,4 +47,36 @@ defmodule BolognesaWeb.PlayerTest do
     refute render.(false) =~ ~s(phx-click="playback_refresh")
     assert render.(false) =~ ~s(phx-click="playback_original")
   end
+
+  test "only the administrator is asked to rescan or reinspect after a failure" do
+    Gettext.put_locale(BolognesaWeb.Gettext, "es")
+
+    render = fn reason, admin? ->
+      render_component(&BolognesaWebPlayer.player/1,
+        prefix: "movie",
+        kind: :movie,
+        entry_id: 1,
+        viewer_id: 1,
+        admin?: admin?,
+        attempt: %PlaybackAttempt{file_id: 2, phase: :error, error: {:preparation, reason}}
+      )
+    end
+
+    member_message = "No se puede reproducir este archivo. Avisa al administrador."
+
+    for {reason, admin_message} <- [
+          metadata_required: "Actualiza el análisis",
+          missing: "vuelve a escanear"
+        ] do
+      admin = render.(reason, true)
+      assert admin =~ admin_message
+      refute admin =~ member_message
+
+      member = render.(reason, false)
+      assert member =~ member_message
+      refute member =~ admin_message
+    end
+
+    assert render.(:no_video, false) =~ "no contiene una pista de vídeo"
+  end
 end

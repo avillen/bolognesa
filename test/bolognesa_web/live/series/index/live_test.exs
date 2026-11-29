@@ -31,6 +31,19 @@ defmodule BolognesaWeb.Series.Index.LiveTest do
     refute has_element?(view, "#series-review-link")
   end
 
+  test "only the administrator is told to scan an empty catalog", ctx do
+    library = Bolognesa.SeriesFixtures.library()
+    route = "/series?library_id=#{library.id}"
+    {:ok, view, _} = live(ctx.conn, route)
+    render_async(view)
+    assert has_element?(view, "#series-empty", "Añade una biblioteca de series y escanéala")
+
+    {:ok, member_view, _} = live(log_in_member(ctx.conn, ctx.token), route)
+    render_async(member_view)
+    assert has_element?(member_view, "#series-empty", "Todavía no hay series aquí.")
+    refute has_element?(member_view, "#series-empty", "escanéala")
+  end
+
   test "rejects anonymous visitors", %{conn: _conn} do
     assert {:error, {:redirect, %{to: "/login"}}} = live(ConnTest.build_conn(), "/series")
   end

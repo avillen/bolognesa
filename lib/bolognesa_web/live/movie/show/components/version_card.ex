@@ -29,7 +29,7 @@ defmodule BolognesaWeb.Movie.Show.Components.VersionCard do
           <p class="mt-1 text-xs text-muted">
             {if @version.origin == :manual,
               do: gettext("Identificación manual"),
-              else: gettext("Identificación automática")}{if @version.needs_review,
+              else: gettext("Identificación automática")}{if @admin? && @version.needs_review,
               do: gettext(" · Revisar"),
               else: ""}
           </p>

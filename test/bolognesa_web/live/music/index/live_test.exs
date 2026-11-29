@@ -546,6 +546,26 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     refute has_element?(member_view, reinspect)
   end
 
+  test "only the administrator is told to scan when music results are empty", %{
+    conn: conn,
+    token: token
+  } do
+    {:ok, view, _} = live(init_test_session(conn, user_token: token), "/music?view=tracks")
+    render_async(view)
+    assert has_element?(view, "#music-empty", "escanea tu biblioteca de música")
+
+    member = log_in_member(conn, token)
+    {:ok, member_view, _} = live(member, "/music?view=tracks")
+    render_async(member_view)
+    assert has_element?(member_view, "#music-empty", "Todavía no hay música aquí.")
+    refute has_element?(member_view, "#music-empty", "escanea")
+
+    {:ok, searched, _} = live(member, "/music?view=tracks&query=Unknown")
+    render_async(searched)
+    assert has_element?(searched, "#music-empty", "No hay resultados. Prueba otra búsqueda.")
+    refute has_element?(searched, "#music-empty", "escanea")
+  end
+
   test "browse artist albums and expose an album play command", %{conn: conn, token: token} do
     f =
       refresh_fixture(

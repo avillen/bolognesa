@@ -93,7 +93,8 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
         observed_revision: 1,
         token: UUID.generate(),
         state: :automatic,
-        origin: :automatic
+        origin: :automatic,
+        needs_review: true
       },
       movie.id
     )
@@ -106,10 +107,13 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
              "#movie-correct-#{file.id}[href='/movies/review?file_id=#{file.id}']"
            )
 
+    assert has_element?(view, "#movie-version-#{file.id}", "· Revisar")
+
     {:ok, member_view, _} = live(log_in_member(conn, token), ~p"/movies/#{movie.id}")
     render_async(member_view)
     assert has_element?(member_view, "#movie-version-#{file.id}")
     refute has_element?(member_view, "#movie-correct-#{file.id}")
+    refute has_element?(member_view, "#movie-version-#{file.id}", "Revisar")
   end
 
   describe "video playback" do
