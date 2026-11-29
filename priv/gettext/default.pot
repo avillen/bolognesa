@@ -207,6 +207,11 @@ msgstr ""
 msgid "Buscar series"
 msgstr ""
 
+#: lib/bolognesa_web/live/settings/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Cambiar contraseña"
+msgstr ""
+
 #: lib/bolognesa_web/live/library/index/components/library_form.ex:105
 #: lib/bolognesa_web/live/library/index/components/reinspect_confirmation.ex:44
 #, elixir-autogen, elixir-format
@@ -315,8 +320,24 @@ msgstr ""
 
 #: lib/bolognesa_web/live/login/live.html.heex:30
 #: lib/bolognesa_web/live/setup/live.html.heex:45
+#: lib/bolognesa_web/live/settings/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Contraseña"
+msgstr ""
+
+#: lib/bolognesa_web/live/settings/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Contraseña actual"
+msgstr ""
+
+#: lib/bolognesa_web/live/settings/reducer/change_password.ex
+#, elixir-autogen, elixir-format
+msgid "Contraseña cambiada. Se han cerrado tus otras sesiones."
+msgstr ""
+
+#: lib/bolognesa_web/live/settings/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Contraseña nueva"
 msgstr ""
 
 #: lib/bolognesa_web/live/movie/review/reducer/apply_correction_result.ex:16
@@ -498,6 +519,7 @@ msgstr ""
 #: lib/bolognesa_web/live/movie/review/live.html.heex:138
 #: lib/bolognesa_web/live/series/review/live.html.heex:160
 #: lib/bolognesa_web/live/settings/live.html.heex:37
+#: lib/bolognesa_web/live/settings/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Guardando…"
 msgstr ""
@@ -727,6 +749,11 @@ msgstr ""
 #: lib/bolognesa_web/live/movie/show/reducer/apply_result.ex:29
 #, elixir-autogen, elixir-format
 msgid "No se encontró la película."
+msgstr ""
+
+#: lib/bolognesa_web/live/settings/reducer/change_password.ex
+#, elixir-autogen, elixir-format
+msgid "No se ha podido cambiar la contraseña. Inténtalo de nuevo."
 msgstr ""
 
 #: lib/bolognesa_web/live/settings/reducer/save.ex:34
@@ -1214,6 +1241,11 @@ msgstr ""
 #: lib/bolognesa_web/components/player.ex:79
 #, elixir-autogen, elixir-format
 msgid "Tu navegador no admite la reproducción de vídeo."
+msgstr ""
+
+#: lib/bolognesa_web/live/settings/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Usa al menos 12 caracteres. Al cambiarla se cerrarán tus sesiones en otros navegadores y dispositivos."
 msgstr ""
 
 #: lib/bolognesa_web/live/library/index/components/library_form.ex:39

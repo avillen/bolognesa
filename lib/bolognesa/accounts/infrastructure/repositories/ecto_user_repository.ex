@@ -76,6 +76,19 @@ defmodule Bolognesa.Accounts.Infrastructure.Repositories.EctoUserRepository do
   end
 
   @impl true
+  def replace_own_password(user_id, verified_hash, hashed_password, kept_token_hash) do
+    user =
+      from u in UserSchema,
+        where: u.id == ^user_id and u.hashed_password == ^verified_hash,
+        select: u
+
+    sessions =
+      from s in SessionSchema, where: s.user_id == ^user_id and s.token_hash != ^kept_token_hash
+
+    replace_password(user, hashed_password, sessions)
+  end
+
+  @impl true
   def delete_member(user_id) do
     query = from u in UserSchema, where: u.id == ^user_id and u.role == "member", select: u
 

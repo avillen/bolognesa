@@ -46,6 +46,11 @@ msgstr ""
 msgid "are still associated with this entry"
 msgstr ""
 
+#: lib/bolognesa_web/live/settings/forms/password.ex
+#, elixir-autogen, elixir-format
+msgid "no es correcta"
+msgstr ""
+
 ## From Ecto.Changeset.validate_length/3
 msgid "should have %{count} item(s)"
 msgid_plural "should have %{count} item(s)"
@@ -119,6 +124,7 @@ msgid "Selecciona episodios válidos sin repetir."
 msgstr ""
 
 #: lib/bolognesa_web/live/setup/forms/admin.ex:27
+#: lib/bolognesa_web/live/settings/forms/password.ex
 #, elixir-autogen, elixir-format
 msgid "debe tener entre 12 y 72 bytes y no contener caracteres nulos"
 msgstr ""

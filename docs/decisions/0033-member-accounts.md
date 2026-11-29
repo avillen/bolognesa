@@ -33,6 +33,8 @@ permission and returns `:forbidden` otherwise.
 
 ## Consequences
 
-Members cannot change their own password or recover it; the administrator resets it
+Every account, including the administrator's, can change its own password in
+`/settings` after confirming the current one; this keeps that session and revokes
+the others. Members cannot recover a forgotten password; the administrator resets it
 and hands over the new one. Names and emails cannot be edited after creation.
 Losing the administrator password still locks out management, as in 0002.

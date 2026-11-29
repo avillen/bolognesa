@@ -199,6 +199,11 @@ msgstr "Search for a series on TMDb"
 msgid "Buscar series"
 msgstr "Search series"
 
+#: lib/bolognesa_web/live/settings/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Cambiar contraseña"
+msgstr "Change password"
+
 #: lib/bolognesa_web/live/library/index/components/library_form.ex:105
 #: lib/bolognesa_web/live/library/index/components/reinspect_confirmation.ex:44
 #, elixir-autogen, elixir-format
@@ -307,9 +312,25 @@ msgstr "Contains episodes"
 
 #: lib/bolognesa_web/live/login/live.html.heex:30
 #: lib/bolognesa_web/live/setup/live.html.heex:45
+#: lib/bolognesa_web/live/settings/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Contraseña"
 msgstr "Password"
+
+#: lib/bolognesa_web/live/settings/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Contraseña actual"
+msgstr "Current password"
+
+#: lib/bolognesa_web/live/settings/reducer/change_password.ex
+#, elixir-autogen, elixir-format
+msgid "Contraseña cambiada. Se han cerrado tus otras sesiones."
+msgstr "Password changed. Your other sessions have been signed out."
+
+#: lib/bolognesa_web/live/settings/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Contraseña nueva"
+msgstr "New password"
 
 #: lib/bolognesa_web/live/movie/review/reducer/apply_correction_result.ex:16
 #, elixir-autogen, elixir-format
@@ -490,6 +511,7 @@ msgstr "Saving correction…"
 #: lib/bolognesa_web/live/movie/review/live.html.heex:138
 #: lib/bolognesa_web/live/series/review/live.html.heex:160
 #: lib/bolognesa_web/live/settings/live.html.heex:37
+#: lib/bolognesa_web/live/settings/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Guardando…"
 msgstr "Saving…"
@@ -720,6 +742,11 @@ msgstr "Library not found."
 #, elixir-autogen, elixir-format
 msgid "No se encontró la película."
 msgstr "Movie not found."
+
+#: lib/bolognesa_web/live/settings/reducer/change_password.ex
+#, elixir-autogen, elixir-format
+msgid "No se ha podido cambiar la contraseña. Inténtalo de nuevo."
+msgstr "The password could not be changed. Try again."
 
 #: lib/bolognesa_web/live/settings/reducer/save.ex:34
 #, elixir-autogen, elixir-format
@@ -1207,6 +1234,11 @@ msgstr "Your choice is saved to your account and applies on all your devices whe
 #, elixir-autogen, elixir-format
 msgid "Tu navegador no admite la reproducción de vídeo."
 msgstr "Your browser does not support video playback."
+
+#: lib/bolognesa_web/live/settings/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Usa al menos 12 caracteres. Al cambiarla se cerrarán tus sesiones en otros navegadores y dispositivos."
+msgstr "Use at least 12 characters. Changing it signs you out of other browsers and devices."
 
 #: lib/bolognesa_web/live/library/index/components/library_form.ex:39
 #, elixir-autogen, elixir-format

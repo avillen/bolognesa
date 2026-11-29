@@ -1,5 +1,6 @@
 defmodule Bolognesa.Accounts do
   @moduledoc "Public accounts and access facade."
+  alias Bolognesa.Accounts.Application.UseCases.ChangePassword
   alias Bolognesa.Accounts.Application.UseCases.CreateMember
   alias Bolognesa.Accounts.Application.UseCases.DeleteMember
   alias Bolognesa.Accounts.Application.UseCases.EndSession
@@ -61,6 +62,23 @@ defmodule Bolognesa.Accounts do
 
   @spec end_session(Session.token() | nil) :: :ok | {:error, :unavailable}
   def end_session(token), do: EndSession.call(token, EctoUserRepository)
+
+  @spec change_password(
+          AuthenticatedUser.t() | nil,
+          Session.token() | nil,
+          User.password(),
+          User.password()
+        ) :: ChangePassword.result()
+  def change_password(actor, session_token, current_password, new_password) do
+    ChangePassword.call(
+      actor,
+      session_token,
+      current_password,
+      new_password,
+      EctoUserRepository,
+      BcryptHasher
+    )
+  end
 
   @spec create_member(AuthenticatedUser.t() | nil, NewMember.attrs()) ::
           {:ok, {User.t(), User.password()}}

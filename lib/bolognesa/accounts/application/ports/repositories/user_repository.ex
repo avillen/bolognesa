@@ -32,6 +32,16 @@ defmodule Bolognesa.Accounts.Application.Ports.Repositories.UserRepository do
   @doc "Atomically replace a member's password hash and revoke all of that member's sessions."
   @callback replace_member_password(User.id(), PasswordHasher.hash()) ::
               {:ok, User.t()} | {:error, :not_found | :unavailable}
+  @doc """
+  Atomically replace an account's password hash while it still equals the verified one,
+  and revoke every session of the account except the kept one.
+  """
+  @callback replace_own_password(
+              User.id(),
+              verified :: PasswordHasher.hash(),
+              replacement :: PasswordHasher.hash(),
+              kept :: Session.token_hash()
+            ) :: {:ok, User.t()} | {:error, :not_found | :unavailable}
   @doc "Delete a member; sessions and personal state cascade in the database."
   @callback delete_member(User.id()) ::
               {:ok, User.t()} | {:error, :not_found | :unavailable}

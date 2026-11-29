@@ -176,7 +176,8 @@ defmodule Bolognesa.Infrastructure.Observability.Events do
       :request,
       :create,
       :reset,
-      :delete
+      :delete,
+      :change_password
     ],
     result: [
       :completed,
