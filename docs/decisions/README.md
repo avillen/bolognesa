@@ -5,7 +5,7 @@
 | Record | Status | Decision |
 | --- | --- | --- |
 | [0001](0001-architecture-foundation.md) | Accepted | One Phoenix application, bounded contexts, domain independent of Ecto |
-| [0002](0002-initial-access.md) | Accepted | One-time administrator setup and revocable sessions |
+| [0002](0002-initial-access.md) | Accepted, extended by 0033 | One-time administrator setup and revocable sessions |
 | [0003](0003-recoverable-library-scans.md) | Accepted | Durable PostgreSQL-backed scans with per-attempt generations |
 | [0004](0004-technical-media-inspection.md) | Accepted | Durable revision-based inspection through an outbox |
 | [0005](0005-catalog-identification.md) | Partially superseded by 0012 and 0019 | TMDb matching, review, and protected manual correction |
@@ -36,3 +36,4 @@
 | [0030](0030-shared-identification-jobs.md) | Implemented locally | Shared Movies and Series job mechanics without shared business rules |
 | [0031](0031-copied-ui-components.md) | Implemented | SaladUI Button, Card and Alert copied in, adapted to the house and mapped onto the dark palette tokens |
 | [0032](0032-movies-watched-state.md) | Implemented locally | Account-owned watched movies, file-independent and recorded with the shared 0029 threshold |
+| [0033](0033-member-accounts.md) | Implemented locally | Administrator-created member accounts with a generated initial password handed over in person |

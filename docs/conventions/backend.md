@@ -45,7 +45,7 @@ Organize domain modules by concept type where useful: `entities/`, `value_object
 
 | Context | Owns | Contract reference |
 | --- | --- | --- |
-| Accounts | Credentials, revocable sessions, authorization, and account preferences | [Initial access](../decisions/0002-initial-access.md), [locale](../decisions/0016-user-locale-and-settings.md) |
+| Accounts | Credentials, revocable sessions, authorization, and account preferences | [Initial access](../decisions/0002-initial-access.md), [members](../decisions/0033-member-accounts.md), [locale](../decisions/0016-user-locale-and-settings.md) |
 | Libraries | Read-only sources, inventory, recoverable scans, and technical inspection | [Scans](../decisions/0003-recoverable-library-scans.md), [inspection](../decisions/0004-technical-media-inspection.md) |
 | Movies and Series | Independent identities, metadata, matching, manual corrections, file associations, and recovery | [Content boundaries](../decisions/0019-content-context-boundaries.md), [episode parts](../decisions/0025-consecutive-episode-parts.md) |
 | Music | Library-local tracks, artists, albums, imports, listening activity, and musical read models | [Local music](../decisions/0018-local-music-catalog.md), listening rules below |
