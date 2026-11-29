@@ -8,6 +8,6 @@ defmodule Bolognesa.Movies.Application.UseCases.UnmarkWatchedMovie do
   @spec call(AuthenticatedUser.t() | nil, Movie.id(), WatchedMoviesRepository.adapter()) ::
           :ok | {:error, :forbidden | :unavailable}
   def call(actor, movie_id, repository) do
-    with :ok <- Accounts.authorize(actor, :admin), do: repository.delete(actor.id, movie_id)
+    with :ok <- Accounts.authorize(actor, :browse), do: repository.delete(actor.id, movie_id)
   end
 end

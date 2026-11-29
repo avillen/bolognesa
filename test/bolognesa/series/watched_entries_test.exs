@@ -266,16 +266,16 @@ defmodule Bolognesa.Series.WatchedEntriesTest do
     assert {:ok, []} = Series.list_watched_entries(ctx.actor, {:series, ctx.series_id})
   end
 
-  test "marking a season includes unavailable entries and requires an admin", ctx do
+  test "a member marks a season, including unavailable entries, only for their account", ctx do
     missing = SeriesFixtures.file(ctx.library.id, "Example S01E02.mp4")
     [missing_id] = SeriesFixtures.identify(missing, 1, [2]).episode_ids
     missing |> Changeset.change(availability: :missing) |> Repo.update!()
 
-    assert {:error, :forbidden} =
-             Series.mark_entries_watched(%{ctx.actor | role: :member}, {:season, ctx.season_id})
-
-    assert :ok = Series.mark_entries_watched(ctx.actor, {:season, ctx.season_id})
-    assert {:ok, entries} = Series.list_watched_entries(ctx.actor, {:season, ctx.season_id})
+    member = %AuthenticatedUser{id: ctx.other.id, role: :member}
+    assert :ok = Series.mark_entries_watched(member, {:season, ctx.season_id})
+    assert {:ok, entries} = Series.list_watched_entries(member, {:season, ctx.season_id})
     assert Enum.map(entries, & &1.episode_id) == [ctx.episode_id, missing_id]
+    assert {:ok, []} = Series.list_watched_entries(ctx.actor, {:season, ctx.season_id})
+    assert {:error, :forbidden} = Series.list_review_items(member, 1)
   end
 end

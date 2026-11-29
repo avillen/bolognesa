@@ -193,11 +193,11 @@ defmodule Bolognesa.Libraries.LibraryTest do
     end
   end
 
-  test "requires an administrator for writes and reads", %{path: path} do
+  test "members list libraries but only administrators create them", %{path: path} do
     assert {:error, :forbidden} =
              Libraries.create_library(@member, %{name: "A", path: path, content_type: :movie})
 
-    assert {:error, :forbidden} = Libraries.list_libraries(@member)
+    assert {:ok, []} = Libraries.list_libraries(@member)
     assert {:error, :forbidden} = Libraries.list_libraries(nil)
   end
 end

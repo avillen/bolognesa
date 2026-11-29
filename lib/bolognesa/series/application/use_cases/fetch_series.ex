@@ -11,7 +11,7 @@ defmodule Bolognesa.Series.Application.UseCases.FetchSeries do
           {:ok, SeriesDetail.t()}
           | {:error, :forbidden | :not_found | :unavailable | :too_many_seasons}
   def call(actor, id, reader) do
-    with :ok <- Accounts.authorize(actor, :admin),
+    with :ok <- Accounts.authorize(actor, :browse),
          :ok <- ReadQuery.validate_id(id),
          {:ok, result} <- reader.fetch_series(id) do
       {:ok, SeriesDetail.from_domain(result)}

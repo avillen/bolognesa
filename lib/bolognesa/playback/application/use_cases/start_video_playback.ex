@@ -11,7 +11,7 @@ defmodule Bolognesa.Playback.Application.UseCases.StartVideoPlayback do
           {:ok, Source.t()}
           | {:error, :forbidden | :not_found | :missing | :unavailable}
   def call(actor, content_ref, file_id, repository) do
-    with :ok <- Accounts.authorize(actor, :admin),
+    with :ok <- Accounts.authorize(actor, :browse),
          true <-
            ContentRef.valid?(content_ref) and is_integer(file_id) and
              file_id > 0 do

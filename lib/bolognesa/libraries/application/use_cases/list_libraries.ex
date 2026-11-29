@@ -8,6 +8,6 @@ defmodule Bolognesa.Libraries.Application.UseCases.ListLibraries do
   @spec call(AuthenticatedUser.t() | nil, LibraryRepository.adapter()) ::
           {:ok, [Library.t()]} | {:error, :forbidden | :unavailable}
   def call(actor, repository) do
-    with :ok <- Accounts.authorize(actor, :admin), do: repository.list_libraries()
+    with :ok <- Accounts.authorize(actor, :browse), do: repository.list_libraries()
   end
 end

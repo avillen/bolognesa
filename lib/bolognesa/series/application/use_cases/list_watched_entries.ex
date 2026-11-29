@@ -12,7 +12,7 @@ defmodule Bolognesa.Series.Application.UseCases.ListWatchedEntries do
         ) ::
           {:ok, [EntryStatus.t()]} | {:error, :forbidden | :unavailable}
   def call(actor, scope, reader) do
-    with :ok <- Accounts.authorize(actor, :admin),
+    with :ok <- Accounts.authorize(actor, :browse),
          {:ok, entries} <- reader.list_entries(actor.id, scope) do
       {:ok, Enum.filter(entries, & &1.last_watched_at)}
     end

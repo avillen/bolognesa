@@ -17,7 +17,7 @@ defmodule Bolognesa.Movies.Application.UseCases.GetMovie do
           {:ok, MovieDetail.t()}
           | {:error, :forbidden | :not_found | :unavailable | :too_many_versions}
   def call(actor, id, reader, watched_reader) do
-    with :ok <- Accounts.authorize(actor, :admin),
+    with :ok <- Accounts.authorize(actor, :browse),
          :ok <- ReadQuery.validate_id(id),
          {:ok, result} <- reader.get_movie(id),
          {:ok, last_watched_at} <- watched_reader.fetch_last_watched_at(actor.id, id) do

@@ -159,4 +159,13 @@ defmodule Bolognesa.Accounts.InstallAdminTest do
 
     assert {:error, :forbidden} = Accounts.authorize(nil, :admin)
   end
+
+  test "any verified actor is authorized to browse" do
+    for role <- [:admin, :member] do
+      assert :ok = Accounts.authorize(%AuthenticatedUser{id: 1, role: role}, :browse)
+    end
+
+    assert {:error, :forbidden} = Accounts.authorize(nil, :browse)
+    assert {:error, :forbidden} = Accounts.authorize(%AuthenticatedUser{id: 2}, :browse)
+  end
 end

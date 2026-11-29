@@ -18,7 +18,7 @@ defmodule Bolognesa.Series.Application.UseCases.ListEpisodes do
           {:ok, EpisodePage.t()}
           | {:error, :forbidden | :not_found | :invalid_page | :unavailable}
   def call(actor, id, page, series_reader, watched_reader) do
-    with :ok <- Accounts.authorize(actor, :admin),
+    with :ok <- Accounts.authorize(actor, :browse),
          :ok <- ReadQuery.validate_id(id),
          :ok <- ReadQuery.validate_page(page),
          {:ok, result} <- series_reader.list_episodes(id, page),

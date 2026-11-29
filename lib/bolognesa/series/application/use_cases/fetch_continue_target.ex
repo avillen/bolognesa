@@ -10,7 +10,7 @@ defmodule Bolognesa.Series.Application.UseCases.FetchContinueTarget do
   @spec call(AuthenticatedUser.t() | nil, Series.id(), WatchedEntriesReader.adapter()) ::
           {:ok, ContinueTarget.t() | nil} | {:error, :forbidden | :unavailable}
   def call(actor, series_id, reader) do
-    with :ok <- Accounts.authorize(actor, :admin),
+    with :ok <- Accounts.authorize(actor, :browse),
          {:ok, entries} <- reader.list_entries(actor.id, {:series, series_id}) do
       {:ok, ContinueTargetPolicy.call(entries)}
     end
