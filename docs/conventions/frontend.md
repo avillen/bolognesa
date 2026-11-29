@@ -32,6 +32,7 @@ Each reducer exposes `call(socket, ...)`, takes the socket first, and always ret
 - Steps that are not screen operations, such as cancelling a pending request, live in screen-local helper modules beside the LiveView (for example `library_rows.ex`), not in `reducer/`.
 - A public reducer represents a coherent operation; do not make a module for each simple `assign`.
 - Keep reducers with their screen instead of creating a global reducer module.
+- When screens share the same loading steps, keep each screen's reducers and have them call a shared `BolognesaWeb.LiveSupport` helper, passing what to read (for example, `LiveSupport.Catalog` for the movie and series indexes).
 
 ## Presentation state and forms
 
