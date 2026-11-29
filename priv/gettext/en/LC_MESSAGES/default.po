@@ -2344,3 +2344,13 @@ msgstr "User deleted."
 #, elixir-autogen, elixir-format
 msgid "No se ha podido borrar el usuario. Inténtalo de nuevo."
 msgstr "The user could not be deleted. Try again."
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Restablecer"
+msgstr "Reset"
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "¿Restablecer la contraseña de %{name}? La actual dejará de funcionar y se cerrarán todas sus sesiones."
+msgstr "Reset the password for %{name}? The current one will stop working and all their sessions will be closed."

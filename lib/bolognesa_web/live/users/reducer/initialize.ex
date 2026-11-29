@@ -12,7 +12,7 @@ defmodule BolognesaWeb.Users.Reducer.Initialize do
       users: [],
       load_error: nil,
       generated: nil,
-      delete_target: nil
+      confirm: nil
     )
   end
 end

@@ -3,6 +3,7 @@ defmodule BolognesaWeb.SessionController do
 
   alias Bolognesa.Accounts
   alias Bolognesa.Playback
+  alias BolognesaWeb.UserAuth
 
   @spec create(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def create(conn, %{"login" => %{"email" => email, "password" => password}}) do
@@ -11,6 +12,7 @@ defmodule BolognesaWeb.SessionController do
         conn
         |> configure_session(renew: true)
         |> put_session(:user_token, token)
+        |> put_live_socket_id(token)
         |> redirect(to: "/")
 
       {:error, :invalid_credentials} ->
@@ -27,6 +29,14 @@ defmodule BolognesaWeb.SessionController do
     conn
     |> put_flash(:error, gettext("Correo o contraseña incorrectos"))
     |> redirect(to: "/login")
+  end
+
+  # A failed lookup only leaves the tabs of this sign-in without remote disconnect.
+  defp put_live_socket_id(conn, token) do
+    case Accounts.fetch_authenticated_user(token) do
+      {:ok, actor} -> put_session(conn, :live_socket_id, UserAuth.live_socket_id(actor.id))
+      {:error, _} -> conn
+    end
   end
 
   @spec delete(Plug.Conn.t(), map()) :: Plug.Conn.t()

@@ -2353,3 +2353,13 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "No se ha podido borrar el usuario. Inténtalo de nuevo."
 msgstr ""
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Restablecer"
+msgstr ""
+
+#: lib/bolognesa_web/live/users/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "¿Restablecer la contraseña de %{name}? La actual dejará de funcionar y se cerrarán todas sus sesiones."
+msgstr ""

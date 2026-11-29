@@ -91,49 +91,50 @@
               <p class="break-all text-sm text-muted">{user.email}</p>
             </div>
             <div :if={user.role == :member} class="flex flex-wrap gap-2">
-              <%= if @delete_target == user.id do %>
-                <p class="w-full text-sm text-accent-soft">
-                  {gettext(
-                    "¿Borrar a %{name}? Se perderán sus sesiones y lo que ha visto y escuchado.",
-                    name: user.name
-                  )}
-                </p>
-                <Button.button
-                  id={"confirm-delete-#{user.id}"}
-                  type="button"
-                  phx-click="delete"
-                  phx-value-id={user.id}
-                  phx-mounted={JS.focus()}
-                >
-                  {gettext("Borrar")}
-                </Button.button>
-                <Button.button
-                  id={"cancel-delete-#{user.id}"}
-                  type="button"
-                  variant="outline"
-                  phx-click="cancel_delete"
-                >
-                  {gettext("Cancelar")}
-                </Button.button>
-              <% else %>
-                <Button.button
-                  id={"reset-password-#{user.id}"}
-                  type="button"
-                  variant="outline"
-                  phx-click="reset_password"
-                  phx-value-id={user.id}
-                >
-                  {gettext("Restablecer contraseña")}
-                </Button.button>
-                <Button.button
-                  id={"delete-#{user.id}"}
-                  type="button"
-                  variant="outline"
-                  phx-click="ask_delete"
-                  phx-value-id={user.id}
-                >
-                  {gettext("Borrar")}
-                </Button.button>
+              <%= case @confirm do %>
+                <% {:reset, id} when id == user.id -> %>
+                  <.confirmation
+                    action={:reset}
+                    user_id={user.id}
+                    event="reset_password"
+                    label={gettext("Restablecer")}
+                  >
+                    {gettext(
+                      "¿Restablecer la contraseña de %{name}? La actual dejará de funcionar y se cerrarán todas sus sesiones.",
+                      name: user.name
+                    )}
+                  </.confirmation>
+                <% {:delete, id} when id == user.id -> %>
+                  <.confirmation
+                    action={:delete}
+                    user_id={user.id}
+                    event="delete"
+                    label={gettext("Borrar")}
+                  >
+                    {gettext(
+                      "¿Borrar a %{name}? Se perderán sus sesiones y lo que ha visto y escuchado.",
+                      name: user.name
+                    )}
+                  </.confirmation>
+                <% _ -> %>
+                  <Button.button
+                    id={"reset-password-#{user.id}"}
+                    type="button"
+                    variant="outline"
+                    phx-click="ask_reset"
+                    phx-value-id={user.id}
+                  >
+                    {gettext("Restablecer contraseña")}
+                  </Button.button>
+                  <Button.button
+                    id={"delete-#{user.id}"}
+                    type="button"
+                    variant="outline"
+                    phx-click="ask_delete"
+                    phx-value-id={user.id}
+                  >
+                    {gettext("Borrar")}
+                  </Button.button>
               <% end %>
             </div>
           </Card.card>

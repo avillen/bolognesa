@@ -48,7 +48,7 @@ defmodule BolognesaWeb.Users.LiveTest do
     refute has_element?(view, "#generated-password")
   end
 
-  test "resetting shows a new password and deleting needs confirmation", %{
+  test "resetting and deleting need confirmation and disconnect the member's tabs", %{
     conn: conn,
     admin: admin
   } do
@@ -59,17 +59,27 @@ defmodule BolognesaWeb.Users.LiveTest do
     refute has_element?(view, "#reset-password-#{admin.id}")
     refute has_element?(view, "#delete-#{admin.id}")
 
+    BolognesaWeb.Endpoint.subscribe("users_sessions:#{member.id}")
+
     view |> element("#reset-password-#{member.id}") |> render_click()
+    view |> element("#cancel-confirm-#{member.id}") |> render_click()
+    refute_received %Phoenix.Socket.Broadcast{}
+    assert {:ok, _} = Accounts.start_session("bea@example.com", old_password)
+
+    view |> element("#reset-password-#{member.id}") |> render_click()
+    view |> element("#confirm-reset-#{member.id}") |> render_click()
+    assert_receive %Phoenix.Socket.Broadcast{event: "disconnect"}
     password = view |> element("#generated-password-value") |> render() |> password_text()
     refute password == old_password
     assert {:ok, _} = Accounts.start_session("bea@example.com", password)
 
     view |> element("#delete-#{member.id}") |> render_click()
-    view |> element("#cancel-delete-#{member.id}") |> render_click()
+    view |> element("#cancel-confirm-#{member.id}") |> render_click()
     assert has_element?(view, "#user-#{member.id}")
 
     view |> element("#delete-#{member.id}") |> render_click()
     view |> element("#confirm-delete-#{member.id}") |> render_click()
+    assert_receive %Phoenix.Socket.Broadcast{event: "disconnect"}
     refute has_element?(view, "#user-#{member.id}")
     assert {:error, :invalid_credentials} = Accounts.start_session("bea@example.com", password)
   end
