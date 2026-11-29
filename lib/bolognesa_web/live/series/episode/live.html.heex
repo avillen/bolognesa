@@ -103,6 +103,7 @@
         }
         attempt={@playback}
         entry_id={elem(@content_ref, 1)}
+        admin?={admin?(@current_scope)}
       />
       <EpisodeNavigation.episode_navigation
         :if={@previous_target || @next_target}
@@ -178,6 +179,7 @@
             version={version}
             parts={@parts}
             selected_file_id={@playback.file_id}
+            admin?={admin?(@current_scope)}
           />
         </div>
         <p :if={@detail.versions == []} id="episode-no-versions" class="mt-4 text-sm text-muted">

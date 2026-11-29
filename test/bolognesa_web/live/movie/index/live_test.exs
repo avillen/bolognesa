@@ -46,6 +46,25 @@ defmodule BolognesaWeb.Movie.Index.LiveTest do
            )
   end
 
+  test "a member sees the catalog without the library options menu", %{
+    conn: conn,
+    token: token
+  } do
+    {:ok, view, _} = live(log_in_member(conn, token), ~p"/movies")
+    render_async(view)
+    assert has_element?(view, "#movie-search-form")
+    refute has_element?(view, "#movies-library-options")
+    refute has_element?(view, "#movies-review-link")
+  end
+
+  test "a member with an unknown library goes home instead of to libraries", %{
+    conn: conn,
+    token: token
+  } do
+    assert {:error, {:live_redirect, %{to: "/"}}} =
+             live(log_in_member(conn, token), "/movies?library_id=9999999")
+  end
+
   test "search without matches offers a reset", %{conn: conn, token: token} do
     {:ok, view, _} = live(init_test_session(conn, user_token: token), ~p"/movies?query=Nada")
     render_async(view)

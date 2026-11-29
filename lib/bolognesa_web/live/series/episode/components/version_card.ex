@@ -5,6 +5,7 @@ defmodule BolognesaWeb.Series.Episode.Components.VersionCard do
   attr :version, :any, required: true
   attr :parts, :list, required: true
   attr :selected_file_id, :any, required: true
+  attr :admin?, :boolean, required: true
 
   @spec version_card(map()) :: Phoenix.LiveView.Rendered.t()
   def version_card(assigns) do
@@ -52,6 +53,7 @@ defmodule BolognesaWeb.Series.Episode.Components.VersionCard do
             else: ""}
         </p>
         <.link
+          :if={@admin?}
           navigate={~p"/series/review?#{%{file_id: @version.id}}"}
           id={"episode-correct-#{@version.id}"}
           class="inline-flex min-h-11 items-center text-accent-soft"

@@ -7,6 +7,7 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
   attr :browse_kind, :atom, required: true
   attr :album_id, :integer, default: nil
   attr :active_library_id, :integer, default: nil
+  attr :admin?, :boolean, required: true
 
   @spec track_row(map()) :: Phoenix.LiveView.Rendered.t()
   def track_row(assigns) do
@@ -41,6 +42,7 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
         browse_kind={@browse_kind}
         album_id={@album_id}
         active_library_id={@active_library_id}
+        admin?={@admin?}
       />
     </article>
     """
@@ -50,6 +52,7 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
   attr :browse_kind, :atom, required: true
   attr :album_id, :integer, default: nil
   attr :active_library_id, :integer, default: nil
+  attr :admin?, :boolean, required: true
 
   defp track_actions(assigns) do
     ~H"""
@@ -87,14 +90,14 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
       <.icon name="hero-pause-solid" class="music-pause-icon size-5" />
     </Button.button>
     <Button.button
-      :if={@track.state == :import_failed}
+      :if={@admin? && @track.state == :import_failed}
       type="button"
       phx-click="retry-import"
       phx-value-file_id={@track.id}
       variant="outline"
     >{gettext("Reintentar importación")}</Button.button>
     <.link
-      :if={@track.state == :inspection_failed}
+      :if={@admin? && @track.state == :inspection_failed}
       navigate={~p"/libraries"}
       class={button_variant(%{variant: "outline"})}
     >{gettext("Reanalizar en bibliotecas")}</.link>

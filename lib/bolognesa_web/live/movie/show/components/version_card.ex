@@ -4,6 +4,7 @@ defmodule BolognesaWeb.Movie.Show.Components.VersionCard do
 
   attr :version, :map, required: true
   attr :selected_file_id, :any, required: true
+  attr :admin?, :boolean, required: true
 
   def card(assigns) do
     ~H"""
@@ -52,6 +53,7 @@ defmodule BolognesaWeb.Movie.Show.Components.VersionCard do
           {gettext("Reproducir")}
         </Button.button>
         <.link
+          :if={@admin?}
           navigate={~p"/movies/review?#{%{file_id: @version.id}}"}
           id={"movie-correct-#{@version.id}"}
           class={button_variant(%{variant: "outline"})}

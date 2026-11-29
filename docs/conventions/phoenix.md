@@ -8,6 +8,9 @@ Ecto, query, and transaction rules.
 
 - Group routes by browser/session requirements. Authenticate in the HTTP pipeline and in
   LiveView `mount`/`on_mount`; navigation within a `live_session` bypasses the plug pipeline.
+- Admin-only LiveViews stay in the authenticated `live_session` and declare
+  `on_mount {BolognesaWeb.UserAuth, :ensure_admin}`. A separate session would reload the document
+  on navigation and stop the [persistent music player](../decisions/0027-persistent-music-player.md).
 - Pass the trusted caller to protected backend operations, which enforce authorization
   on every read and mutation, including events and parameter changes. Hidden controls,
   client-supplied IDs, and authenticated mounts do not grant resource access.

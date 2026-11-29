@@ -39,6 +39,7 @@
         }
         attempt={@playback}
         entry_id={elem(@content_ref, 1)}
+        admin?={admin?(@current_scope)}
       />
       <MediaComponents.watched_action id="movie-watched-action" watched?={!!@watched_at} />
       <section id="movie-synopsis" class="movie-synopsis">
@@ -67,6 +68,7 @@
             :for={version <- @detail.versions}
             version={version}
             selected_file_id={@playback.file_id}
+            admin?={admin?(@current_scope)}
           />
         </div>
         <p :if={@detail.versions == []} id="movie-no-versions" class="mt-4 text-sm text-muted">

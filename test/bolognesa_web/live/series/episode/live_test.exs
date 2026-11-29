@@ -56,6 +56,20 @@ defmodule BolognesaWeb.Series.Episode.LiveTest do
     assert {:reply, %{ok: false}, _} = Live.handle_event("record_watched_entries", %{}, saved)
   end
 
+  test "only the administrator can open manual correction from a version", ctx do
+    correction = "#episode-correct-#{ctx.media_file.id}"
+    {:ok, view, _} = live(ctx.conn, "/episodes/#{ctx.episode_id}")
+    render_async(view)
+    assert has_element?(view, correction)
+
+    {:ok, member_view, _} =
+      live(log_in_member(ctx.conn, ctx.token), "/episodes/#{ctx.episode_id}")
+
+    render_async(member_view)
+    assert has_element?(member_view, "#episode-version-#{ctx.media_file.id}")
+    refute has_element?(member_view, correction)
+  end
+
   test "watched reports require the current attempt and record at most once", ctx do
     {:ok, view, _} = live(ctx.conn, "/episodes/#{ctx.episode_id}")
     render_async(view)

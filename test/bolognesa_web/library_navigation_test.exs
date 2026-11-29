@@ -37,7 +37,7 @@ defmodule BolognesaWeb.LibraryNavigationTest do
              %{id: library.id, name: library.name, content_type: :movie}
            ]
 
-    assert {:live, :redirect, %{to: "/libraries"}} = socket.redirected
+    assert {:live, :redirect, %{to: "/"}} = socket.redirected
     assert Flash.get(socket.assigns.flash, :error) =~ "Libraries"
   end
 end

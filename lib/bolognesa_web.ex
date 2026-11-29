@@ -93,6 +93,7 @@ defmodule BolognesaWeb do
       import Phoenix.HTML
       # Core UI components
       import BolognesaWeb.CoreComponents
+      import BolognesaWeb.UserAuth, only: [admin?: 1]
       # Copied SaladUI components; aliased because their names overlap CoreComponents
       import BolognesaWeb.Components.UI.Helpers, only: [button_variant: 1, button_variant: 2]
       alias BolognesaWeb.Components.UI.Alert
