@@ -10,7 +10,7 @@ defmodule Bolognesa.Playback.Application.UseCases.StartTrackPlayback do
           {:ok, Source.t()}
           | {:error, :forbidden | :not_found | :missing | :unavailable}
   def call(actor, track_id, file_id, repository) do
-    with :ok <- Accounts.authorize(actor, :admin),
+    with :ok <- Accounts.authorize(actor, :browse),
          true <-
            is_integer(track_id) and track_id > 0 and is_integer(file_id) and
              file_id > 0 do

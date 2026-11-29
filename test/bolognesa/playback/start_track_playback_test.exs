@@ -11,6 +11,8 @@ defmodule Bolognesa.Playback.StartTrackPlaybackTest do
     first = refresh_fixture()
     second = refresh_fixture()
     assert {:ok, %Source{}} = Playback.start_track(first.actor, first.track.id, first.file.id)
+    member = %{first.actor | role: :member}
+    assert {:ok, %Source{}} = Playback.start_track(member, first.track.id, first.file.id)
     assert {:error, :forbidden} = Playback.start_track(nil, first.track.id, first.file.id)
 
     assert {:error, :not_found} =

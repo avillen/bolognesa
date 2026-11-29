@@ -210,7 +210,9 @@ defmodule Bolognesa.Music.BrowseTest do
 
     assert {:ok, %{items: [album]}} = Music.browse(actor, :albums, nil, "", 1, nil)
     assert album.last_played_at == nil
-    assert {:error, :forbidden} = Music.browse(other, :albums, nil, "", 1, nil)
+    assert {:ok, %{items: [own]}} = Music.browse(other, :albums, nil, "", 1, nil)
+    assert own.last_played_at == ~U[2026-10-03 10:00:00.000000Z]
+    assert {:error, :forbidden} = Music.retry_import(other, f.file.id)
 
     record_activity(actor.id, f.track.id, ~U[2026-10-04 10:00:00.000000Z])
     assert {:ok, %{items: [artist]}} = Music.browse(actor, :artists, nil, "", 1, nil)

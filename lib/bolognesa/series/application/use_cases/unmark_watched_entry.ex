@@ -8,6 +8,6 @@ defmodule Bolognesa.Series.Application.UseCases.UnmarkWatchedEntry do
   @spec call(AuthenticatedUser.t() | nil, Entry.t(), WatchedEntriesRepository.adapter()) ::
           :ok | {:error, :forbidden | :unavailable}
   def call(actor, entry, repository) do
-    with :ok <- Accounts.authorize(actor, :admin), do: repository.delete(actor.id, entry)
+    with :ok <- Accounts.authorize(actor, :browse), do: repository.delete(actor.id, entry)
   end
 end

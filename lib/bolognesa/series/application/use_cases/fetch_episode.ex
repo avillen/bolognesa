@@ -17,7 +17,7 @@ defmodule Bolognesa.Series.Application.UseCases.FetchEpisode do
           {:ok, EpisodeDetail.t()}
           | {:error, :forbidden | :not_found | :unavailable | :too_many_versions}
   def call(actor, id, series_reader, watched_reader) do
-    with :ok <- Accounts.authorize(actor, :admin),
+    with :ok <- Accounts.authorize(actor, :browse),
          :ok <- ReadQuery.validate_id(id),
          {:ok, {_episode, season, _series, _versions} = result} <- series_reader.fetch_episode(id),
          {:ok, entries} <- watched_reader.list_entries(actor.id, {:season, season.id}) do

@@ -15,7 +15,7 @@ defmodule Bolognesa.Series.Application.UseCases.ListRecentSeries do
   @spec call(AuthenticatedUser.t() | nil, pos_integer() | nil, WatchedEntriesReader.adapter()) ::
           result()
   def call(actor, library_id, reader) do
-    with :ok <- Accounts.authorize(actor, :admin),
+    with :ok <- Accounts.authorize(actor, :browse),
          :ok <- ReadQuery.validate_optional_id(library_id),
          {:ok, recent} <- reader.list_recent_series(actor.id, library_id) do
       targets =

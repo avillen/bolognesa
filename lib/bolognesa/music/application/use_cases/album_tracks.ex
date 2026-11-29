@@ -50,7 +50,7 @@ defmodule Bolognesa.Music.Application.UseCases.AlbumTracks do
   end
 
   defp validate(actor, id, query, page, library) do
-    with :ok <- Accounts.authorize(actor, :admin),
+    with :ok <- Accounts.authorize(actor, :browse),
          :ok <- ReadQuery.validate_id(id) do
       ReadQuery.validate(query, page, library)
     end

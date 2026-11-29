@@ -16,7 +16,7 @@ defmodule Bolognesa.Music.Application.UseCases.ListTracks do
           TracksReader.adapter()
         ) :: result()
   def call(actor, query, page, library_id, reader) do
-    with :ok <- Accounts.authorize(actor, :admin),
+    with :ok <- Accounts.authorize(actor, :browse),
          :ok <- ReadQuery.validate(query, page, library_id) do
       reader.list_tracks(query, page, library_id, actor.id)
     end

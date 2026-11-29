@@ -18,7 +18,7 @@ defmodule Bolognesa.Series.Application.UseCases.RecordWatchedEntries do
         ) :: result()
   def call(actor, episode_id, file_id, reader, repository) do
     result =
-      with :ok <- Accounts.authorize(actor, :admin),
+      with :ok <- Accounts.authorize(actor, :browse),
            {:ok, entries} <- reader.fetch_played_entries(episode_id, file_id) do
         repository.upsert(actor.id, entries, DateTime.utc_now())
       end

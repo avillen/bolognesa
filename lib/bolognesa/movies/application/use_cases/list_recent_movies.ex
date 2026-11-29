@@ -11,7 +11,7 @@ defmodule Bolognesa.Movies.Application.UseCases.ListRecentMovies do
   @spec call(AuthenticatedUser.t() | nil, pos_integer() | nil, WatchedMoviesReader.adapter()) ::
           result()
   def call(actor, library_id, reader) do
-    with :ok <- Accounts.authorize(actor, :admin),
+    with :ok <- Accounts.authorize(actor, :browse),
          :ok <- ReadQuery.validate_optional_id(library_id) do
       reader.list_recent_movies(actor.id, library_id)
     end

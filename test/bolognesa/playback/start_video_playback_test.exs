@@ -36,6 +36,9 @@ defmodule Bolognesa.Playback.StartVideoPlaybackTest do
 
     assert source.__struct__ == Source
 
+    assert {:ok, ^source} =
+             Playback.start_video(%{actor | role: :member}, {:movie, movie.id}, file.id)
+
     assert {:error, :forbidden} = Playback.start_video(nil, {:movie, movie.id}, file.id)
     assert {:error, :not_found} = Playback.start_video(actor, {:movie, other.id}, file.id)
     assert :not_found = EctoPlaybackRepository.fetch_video_source({:movie, other.id}, file.id)

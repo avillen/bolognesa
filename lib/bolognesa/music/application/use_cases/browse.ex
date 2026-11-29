@@ -20,7 +20,7 @@ defmodule Bolognesa.Music.Application.UseCases.Browse do
           BrowseReader.adapter()
         ) :: result()
   def call(actor, kind, artist_id, query, page, library_id, reader) do
-    with :ok <- Accounts.authorize(actor, :admin),
+    with :ok <- Accounts.authorize(actor, :browse),
          :ok <- validate_kind(kind),
          :ok <- ReadQuery.validate_optional_id(artist_id),
          :ok <- ReadQuery.validate(query, page, library_id) do

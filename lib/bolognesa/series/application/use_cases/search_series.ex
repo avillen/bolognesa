@@ -16,7 +16,7 @@ defmodule Bolognesa.Series.Application.UseCases.SearchSeries do
           {:ok, SeriesPage.t()}
           | {:error, :forbidden | :invalid_query | :invalid_page | :unavailable}
   def call(actor, query, page, reader, library_id \\ nil) do
-    with :ok <- Accounts.authorize(actor, :admin),
+    with :ok <- Accounts.authorize(actor, :browse),
          :ok <- ReadQuery.validate(query, page, library_id),
          {:ok, result} <- reader.list_series(String.trim(query), page, library_id) do
       {:ok, SeriesPage.from_domain(result)}

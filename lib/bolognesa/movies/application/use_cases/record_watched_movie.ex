@@ -17,7 +17,7 @@ defmodule Bolognesa.Movies.Application.UseCases.RecordWatchedMovie do
         ) :: result()
   def call(actor, movie_id, file_id, reader, repository) do
     result =
-      with :ok <- Accounts.authorize(actor, :admin),
+      with :ok <- Accounts.authorize(actor, :browse),
            :ok <- reader.fetch_played_movie(movie_id, file_id) do
         repository.upsert(actor.id, movie_id, DateTime.utc_now())
       end

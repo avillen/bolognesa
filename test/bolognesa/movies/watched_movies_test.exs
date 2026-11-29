@@ -170,6 +170,18 @@ defmodule Bolognesa.Movies.WatchedMoviesTest do
     assert {:error, :invalid_query} = Movies.list_recent_movies(ctx.actor, 0)
   end
 
+  test "a member browses without seeing or removing another account's watched state", ctx do
+    member = actor("member@example.com")
+    assert :ok = Movies.mark_watched(ctx.actor, ctx.movie.id)
+
+    assert {:ok, %{last_watched_at: nil}} = Movies.get_movie(member, ctx.movie.id)
+    assert {:ok, %{items: [%{last_watched_at: nil}]}} = Movies.list_movies(member, "", 1)
+    assert {:ok, []} = Movies.list_recent_movies(member, nil)
+    assert :ok = Movies.unmark_watched(member, ctx.movie.id)
+    assert {:ok, %{last_watched_at: %DateTime{}}} = Movies.get_movie(ctx.actor, ctx.movie.id)
+    assert {:error, :forbidden} = Movies.list_review_items(member, 1)
+  end
+
   defp watch(user_id, movie, days_ago),
     do:
       :ok =
@@ -184,7 +196,7 @@ defmodule Bolognesa.Movies.WatchedMoviesTest do
     user =
       Repo.insert!(%UserSchema{name: "Viewer", email: email, hashed_password: "hash", role: role})
 
-    %AuthenticatedUser{id: user.id, role: :admin}
+    %AuthenticatedUser{id: user.id, role: String.to_existing_atom(role)}
   end
 
   defp movie(provider_id) do

@@ -10,7 +10,7 @@ defmodule Bolognesa.Series.Application.UseCases.FetchNextPlayableEpisode do
           {:ok, EntryStatus.t()}
           | {:error, :forbidden | :not_found | :unavailable | :part_unavailable}
   def call(actor, episode_id, file_id, reader) do
-    with :ok <- Accounts.authorize(actor, :admin),
+    with :ok <- Accounts.authorize(actor, :browse),
          {:ok, played} <- reader.fetch_played_entries(episode_id, file_id),
          {:ok, entries} <- reader.list_entries(actor.id, {:series_of, episode_id}) do
       AutoAdvancePolicy.call(entries, played)

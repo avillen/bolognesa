@@ -9,7 +9,7 @@ defmodule Bolognesa.Series.Application.UseCases.FetchSeriesSeason do
           {:ok, ProviderSeason.t()}
           | {:error, :forbidden | :invalid_selection | SeriesProvider.reason()}
   def call(actor, id, number, provider) do
-    with :ok <- Accounts.authorize(actor, :admin),
+    with :ok <- Accounts.authorize(actor, :browse),
          :ok <- valid_ids(id, number) do
       provider.season(id, number)
     end

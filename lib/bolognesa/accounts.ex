@@ -34,7 +34,7 @@ defmodule Bolognesa.Accounts do
     end
   end
 
-  @spec authorize(AuthenticatedUser.t() | nil, :admin) :: :ok | {:error, :forbidden}
+  @spec authorize(AuthenticatedUser.t() | nil, :admin | :browse) :: :ok | {:error, :forbidden}
   def authorize(actor, permission), do: Authorization.authorize(actor, permission)
 
   @spec fetch_authenticated_admin() ::
