@@ -69,16 +69,8 @@ defmodule BolognesaWeb.Router do
       live "/episodes/:id", Series.Episode.Live, :show
       live "/movies/:id", Movie.Show.Live, :show
       live "/settings", Settings.Live, :index
-      live "/about", About.Live, :index
-    end
-
-    live_session :admin,
-      on_mount: [
-        {BolognesaWeb.UserAuth, :require_admin},
-        {Locale, :default},
-        {BolognesaWeb.LibraryNavigation, :default}
-      ] do
       live "/users", Users.Live, :index
+      live "/about", About.Live, :index
     end
   end
 

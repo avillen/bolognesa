@@ -14,6 +14,12 @@ defmodule BolognesaWeb.Users.LiveTest do
   end
 
   test "the administrator creates a member and sees the password only once", %{conn: conn} do
+    # Same live_session as the rest of the app: navigating must not reload the page (ADR 0027).
+    {:ok, settings, _} = live(conn, "/settings")
+
+    assert {:error, {:live_redirect, %{to: "/users"}}} =
+             settings |> element("#nav-users") |> render_click()
+
     {:ok, view, _} = live(conn, "/users")
     assert has_element?(view, "#nav-users[aria-current=page]")
 
