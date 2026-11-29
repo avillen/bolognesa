@@ -70,26 +70,9 @@ defmodule Bolognesa.Accounts.Infrastructure.Repositories.EctoUserRepository do
 
   @impl true
   def replace_member_password(user_id, hashed_password) do
-    Repo.transact(
-      fn ->
-        query = from u in UserSchema, where: u.id == ^user_id and u.role == "member", select: u
-        now = DateTime.utc_now()
-
-        case Repo.update_all(query, [set: [hashed_password: hashed_password, updated_at: now]],
-               log: false
-             ) do
-          {1, [stored]} ->
-            Repo.delete_all(from(s in SessionSchema, where: s.user_id == ^user_id), log: false)
-            {:ok, UserMapper.to_user(stored)}
-
-          {0, _} ->
-            {:error, :not_found}
-        end
-      end,
-      log: false
-    )
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
+    user = from u in UserSchema, where: u.id == ^user_id and u.role == "member", select: u
+    sessions = from s in SessionSchema, where: s.user_id == ^user_id
+    replace_password(user, hashed_password, sessions)
   end
 
   @impl true
@@ -168,6 +151,26 @@ defmodule Bolognesa.Accounts.Infrastructure.Repositories.EctoUserRepository do
       {0, _} -> {:ok, :not_found}
       {_count, _} -> {:ok, :deleted}
     end
+  rescue
+    DBConnection.ConnectionError -> {:error, :unavailable}
+  end
+
+  defp replace_password(user_query, hashed_password, revoked_sessions) do
+    Repo.transact(
+      fn ->
+        changes = [hashed_password: hashed_password, updated_at: DateTime.utc_now()]
+
+        case Repo.update_all(user_query, [set: changes], log: false) do
+          {1, [stored]} ->
+            Repo.delete_all(revoked_sessions, log: false)
+            {:ok, UserMapper.to_user(stored)}
+
+          {0, _} ->
+            {:error, :not_found}
+        end
+      end,
+      log: false
+    )
   rescue
     DBConnection.ConnectionError -> {:error, :unavailable}
   end
