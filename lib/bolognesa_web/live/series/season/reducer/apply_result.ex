@@ -18,7 +18,7 @@ defmodule BolognesaWeb.Series.Season.Reducer.ApplyResult do
   defp apply_result(socket, {:ok, {:ok, detail}}),
     do:
       socket
-      |> assign(detail: detail, loading?: false, total: detail.total)
+      |> assign(detail: detail, loading?: false, total: detail.total, page_size: detail.page_size)
       |> stream(:episodes, detail.items, reset: true)
 
   defp apply_result(socket, _),

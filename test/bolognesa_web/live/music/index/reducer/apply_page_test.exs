@@ -10,7 +10,9 @@ defmodule BolognesaWeb.Music.Index.Reducer.ApplyPageTest do
       assigns: %{__changed__: %{}, request_id: current, total: 99, loading?: true, error: nil}
     }
 
-    assert socket == ApplyPage.call(socket, make_ref(), {:ok, {:ok, %TrackPage{total: 0}}})
+    assert socket ==
+             ApplyPage.call(socket, make_ref(), {:ok, {:ok, %TrackPage{page_size: 50, total: 0}}})
+
     assert socket == ApplyPage.call(socket, make_ref(), {:ok, {:error, :unavailable}})
     failed = ApplyPage.call(socket, current, {:ok, {:error, :unavailable}})
     assert failed.assigns.total == 99

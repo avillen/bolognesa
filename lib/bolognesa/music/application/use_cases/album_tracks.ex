@@ -27,7 +27,7 @@ defmodule Bolognesa.Music.Application.UseCases.AlbumTracks do
         ) :: result()
   def call(actor, id, query, page, library, reader) do
     with :ok <- validate(actor, id, query, page, library) do
-      reader.list_album_tracks(id, query, page, library, 50, actor.id)
+      reader.list_album_tracks(id, query, page, library, :page, actor.id)
     end
   end
 

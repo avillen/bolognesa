@@ -7,7 +7,7 @@ defmodule Bolognesa.Movies.Application.Ports.Readers.MovieReviewReader do
 
   @type adapter :: atom()
   @type entry :: {Identification.t(), ReviewMovieFile.t(), ReviewMovie.t() | nil}
-  @type result :: {[entry()], non_neg_integer()}
+  @type result :: {[entry()], non_neg_integer(), page_size :: pos_integer()}
 
   @callback list_review_items(pos_integer()) :: {:ok, result()} | {:error, :unavailable}
 end

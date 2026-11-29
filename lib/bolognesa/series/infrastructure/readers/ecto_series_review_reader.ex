@@ -50,7 +50,7 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReviewReader do
         review_row(row, Map.get(episodes, decision.id, []))
       end)
 
-    {:ok, {values, total}}
+    {:ok, {values, total, @page_size}}
   rescue
     DBConnection.ConnectionError -> {:error, :unavailable}
     Postgrex.Error -> {:error, :unavailable}

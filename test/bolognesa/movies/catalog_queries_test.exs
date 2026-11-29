@@ -65,13 +65,14 @@ defmodule Bolognesa.Movies.CatalogQueriesTest do
     assert {:ok,
             %MoviePage{
               items: [%MovieListItem{id: id, version_count: 2, available_count: 1}],
-              total: 1
+              total: 1,
+              page_size: 40
             }} =
              Movies.list_movies(actor, "Mi", 1)
 
     assert id == movie.id
 
-    assert {:ok, {[{%Movie{id: ^id}, 2, 1, nil}], 1}} =
+    assert {:ok, {[{%Movie{id: ^id}, 2, 1, nil}], 1, 40}} =
              EctoMoviesReader.list_movies(actor.id, "Mi", 1, nil)
 
     assert {:ok, {%Movie{id: ^id}, [version | _]}} =

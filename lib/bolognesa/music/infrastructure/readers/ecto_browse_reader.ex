@@ -15,6 +15,8 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoBrowseReader do
   alias Bolognesa.Music.Infrastructure.Readers.QueryFilters
   alias Bolognesa.Repo
 
+  @page_size 50
+
   @impl true
   def list_recent_albums(library_id, user_id) do
     with :ok <- QueryFilters.library_scope(library_id) do
@@ -113,10 +115,18 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoBrowseReader do
         |> search(text, kind)
         |> order_by([row], asc: row.id)
         |> with_activity(kind, user_id)
-        |> QueryFilters.lookahead_page(page, 50)
+        |> QueryFilters.lookahead_page(page, @page_size)
 
       items = Enum.map(rows, &struct!(BrowseItem, &1))
-      {:ok, %BrowsePage{items: items, has_next?: has_next?, page: page, heading: heading}}
+
+      {:ok,
+       %BrowsePage{
+         items: items,
+         has_next?: has_next?,
+         page: page,
+         page_size: @page_size,
+         heading: heading
+       }}
     end
   rescue
     DBConnection.ConnectionError -> {:error, :unavailable}

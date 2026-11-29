@@ -16,9 +16,13 @@ defmodule Bolognesa.Movies.Application.UseCases.ListMovieReviewItems do
   def call(actor, page, reader) do
     with :ok <- Accounts.authorize(actor, :admin),
          :ok <- ReadQuery.validate_page(page),
-         {:ok, {entries, total}} <- reader.list_review_items(page) do
+         {:ok, {entries, total, page_size}} <- reader.list_review_items(page) do
       {:ok,
-       %MovieReviewPage{items: Enum.map(entries, &MovieReviewItem.from_domain/1), total: total}}
+       %MovieReviewPage{
+         items: Enum.map(entries, &MovieReviewItem.from_domain/1),
+         total: total,
+         page_size: page_size
+       }}
     end
   end
 end

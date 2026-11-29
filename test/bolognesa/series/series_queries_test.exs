@@ -22,12 +22,14 @@ defmodule Bolognesa.Series.SeriesQueriesTest do
     assert {:ok, detail} = Series.fetch_episode(@actor, hd(next_decision.episode_ids))
     assert {:ok, page} = Series.list_episodes(@actor, detail.season.id, 1)
     assert page.total == 3
+    assert page.page_size == 24
 
     assert Enum.map(page.items, &{&1.number, &1.part_number, &1.version_count}) ==
              [{1, 1, 1}, {1, 2, 2}, {2, nil, 1}]
 
     assert Enum.uniq_by(page.items, & &1.key) == page.items
     assert {:ok, catalog} = Series.search_series(@actor, "", 1)
+    assert catalog.page_size == 40
     assert hd(catalog.items).episode_count == 2
   end
 

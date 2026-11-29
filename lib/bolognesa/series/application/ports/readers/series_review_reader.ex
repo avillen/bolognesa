@@ -7,6 +7,8 @@ defmodule Bolognesa.Series.Application.Ports.Readers.SeriesReviewReader do
               {:ok, {ReviewSeriesFile.t(), [ReviewEpisode.t()]}}
               | {:error, :not_found | :unavailable}
   @callback list_series_review_items(page :: pos_integer()) ::
-              {:ok, {[{ReviewSeriesFile.t(), [ReviewEpisode.t()]}], non_neg_integer()}}
+              {:ok,
+               {[{ReviewSeriesFile.t(), [ReviewEpisode.t()]}], non_neg_integer(),
+                page_size :: pos_integer()}}
               | {:error, :unavailable}
 end

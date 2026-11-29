@@ -185,7 +185,7 @@ defmodule Bolognesa.Music.BrowseTest do
     record_activity(actor.id, second.id, ~U[2026-10-02 10:00:00.123456Z])
     record_activity(other.id, f.track.id, ~U[2026-10-03 10:00:00.000000Z])
 
-    assert {:ok, %{items: [album], has_next?: false}} =
+    assert {:ok, %{items: [album], has_next?: false, page_size: 50}} =
              Music.browse(actor, :albums, nil, "", 1, f.library.id)
 
     assert album.last_played_at == ~U[2026-10-02 10:00:00.123456Z]
@@ -376,7 +376,7 @@ defmodule Bolognesa.Music.BrowseTest do
     f = refresh_fixture(tags: %{"artist" => "Ensemble", "album" => "First"})
     add_tracks(f, 50)
 
-    assert {:ok, %{items: page, total: 51, has_next?: true}} =
+    assert {:ok, %{items: page, total: 51, has_next?: true, page_size: 50}} =
              Music.list_album_tracks(f.actor, f.track.album_id, "", 1, f.library.id)
 
     assert length(page) == 50

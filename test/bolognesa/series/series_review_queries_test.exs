@@ -41,6 +41,7 @@ defmodule Bolognesa.Series.SeriesReviewQueriesTest do
 
     assert {:ok, page} = Series.list_review_items(@actor, 1)
     assert page.total == 2
+    assert page.page_size == 24
     assert length(page.items) == 2
     assert hd(page.items).episode_numbers == [1, 2]
     assert List.last(page.items).failure_reason == "unusable_name"

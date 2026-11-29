@@ -16,12 +16,15 @@ defmodule Bolognesa.Music.Domain.ReadModels.TrackPage do
           album_year: pos_integer() | nil
         }
 
-  defstruct items: [],
-            total: nil,
-            has_next?: false,
-            page: 1,
-            page_size: 50,
-            heading: nil,
-            album_artist: nil,
-            album_year: nil
+  @enforce_keys [:page_size]
+  defstruct [
+    :page_size,
+    items: [],
+    total: nil,
+    has_next?: false,
+    page: 1,
+    heading: nil,
+    album_artist: nil,
+    album_year: nil
+  ]
 end
