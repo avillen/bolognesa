@@ -31,6 +31,11 @@ defmodule Bolognesa.Accounts.ChangePasswordTest do
     assert {:ok, _} = Accounts.start_session("ada@example.com", @new_password)
   end
 
+  test "accepts a new password of 8 bytes", %{admin: admin, token: token} do
+    assert :ok = Accounts.change_password(admin, token, @password, "12345678")
+    assert {:ok, _} = Accounts.start_session("ada@example.com", "12345678")
+  end
+
   test "a member changes their own password without touching other accounts", %{
     admin: admin,
     token: admin_token
@@ -59,7 +64,7 @@ defmodule Bolognesa.Accounts.ChangePasswordTest do
                Accounts.change_password(admin, token, current, @new_password)
     end
 
-    for new <- ["short", String.duplicate("a", 73), "long enough with" <> <<0>>, nil] do
+    for new <- ["1234567", String.duplicate("a", 73), "long enough with" <> <<0>>, nil] do
       assert {:error, {:invalid, %{new_password: "invalid"}}} =
                Accounts.change_password(admin, token, @password, new)
     end

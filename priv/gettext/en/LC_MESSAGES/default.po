@@ -1237,8 +1237,8 @@ msgstr "Your browser does not support video playback."
 
 #: lib/bolognesa_web/live/settings/live.html.heex
 #, elixir-autogen, elixir-format
-msgid "Usa al menos 12 caracteres. Al cambiarla se cerrarán tus sesiones en otros navegadores y dispositivos."
-msgstr "Use at least 12 characters. Changing it signs you out of other browsers and devices."
+msgid "Usa al menos 8 caracteres. Al cambiarla se cerrarán tus sesiones en otros navegadores y dispositivos."
+msgstr "Use at least 8 characters. Changing it signs you out of other browsers and devices."
 
 #: lib/bolognesa_web/live/library/index/components/library_form.ex:39
 #, elixir-autogen, elixir-format

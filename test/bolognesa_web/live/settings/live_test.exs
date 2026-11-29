@@ -50,7 +50,7 @@ defmodule BolognesaWeb.Settings.LiveTest do
     refute html =~ "another long enough password"
 
     html = change_password(view, @password, "short")
-    assert html =~ "debe tener entre 12 y 72 bytes"
+    assert html =~ "debe tener entre 8 y 72 bytes"
     refute html =~ @password
     assert {:ok, _} = Accounts.start_session("ada@example.com", @password)
   end

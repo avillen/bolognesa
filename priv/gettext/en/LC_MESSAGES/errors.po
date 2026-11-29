@@ -131,8 +131,8 @@ msgstr "Select valid episodes without duplicates."
 #: lib/bolognesa_web/live/setup/forms/admin.ex:27
 #: lib/bolognesa_web/live/settings/forms/password.ex
 #, elixir-autogen, elixir-format
-msgid "debe tener entre 12 y 72 bytes y no contener caracteres nulos"
-msgstr "must contain between 12 and 72 bytes and no NUL characters"
+msgid "debe tener entre 8 y 72 bytes y no contener caracteres nulos"
+msgstr "must contain between 8 and 72 bytes and no NUL characters"
 
 #: lib/bolognesa_web/live/library/index/forms/library.ex:24
 #, elixir-autogen, elixir-format

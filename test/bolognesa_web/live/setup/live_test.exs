@@ -34,6 +34,16 @@ defmodule BolognesaWeb.Setup.LiveTest do
     assert {:ok, :open} = Accounts.setup_status()
   end
 
+  test "setup asks for at least 8 bytes", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/setup")
+    error = "debe tener entre 8 y 72 bytes"
+    short = %{@valid | password: "1234567", password_confirmation: "1234567"}
+    enough = %{@valid | password: "12345678", password_confirmation: "12345678"}
+
+    assert view |> form("#setup-form", admin: short) |> render_change() =~ error
+    refute view |> form("#setup-form", admin: enough) |> render_change() =~ error
+  end
+
   test "setup rejects a password containing NUL before sending it to the backend", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/setup")
     password = "a\0" <> String.duplicate("b", 11)

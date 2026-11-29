@@ -19,5 +19,5 @@ defmodule BolognesaWeb.Settings.Forms.Password do
   defp message(:current_password), do: dgettext_noop("errors", "no es correcta")
 
   defp message(:new_password),
-    do: dgettext_noop("errors", "debe tener entre 12 y 72 bytes y no contener caracteres nulos")
+    do: dgettext_noop("errors", "debe tener entre 8 y 72 bytes y no contener caracteres nulos")
 end

@@ -46,7 +46,7 @@ defmodule Bolognesa.Accounts.Domain.ValueObjects.Sessions.AccountFields do
 
   @spec valid_password?(term()) :: boolean()
   def valid_password?(password) do
-    is_binary(password) and byte_size(password) in 12..72 and
+    is_binary(password) and byte_size(password) in 8..72 and
       :binary.match(password, <<0>>) == :nomatch
   end
 

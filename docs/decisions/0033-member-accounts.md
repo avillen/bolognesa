@@ -31,6 +31,12 @@ unknown ID returns `:not_found`, so the administrator cannot be removed or reset
 from this screen. Every member management operation requires the `:admin`
 permission and returns `:forbidden` otherwise.
 
+Passwords chosen by a person, at setup or in `/settings`, are 8 to 72 bytes. The
+floor is the 8-character minimum of NIST SP 800-63B revision 3; revision 4 asks
+for 15 when the password is the only factor. Eight is accepted because access is
+limited to the LAN or a VPN and bcrypt slows online guessing. The accepted risk is
+offline cracking of a hash leaked from a backup.
+
 ## Consequences
 
 Every account, including the administrator's, can change its own password in

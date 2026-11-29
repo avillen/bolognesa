@@ -1245,7 +1245,7 @@ msgstr ""
 
 #: lib/bolognesa_web/live/settings/live.html.heex
 #, elixir-autogen, elixir-format
-msgid "Usa al menos 12 caracteres. Al cambiarla se cerrarán tus sesiones en otros navegadores y dispositivos."
+msgid "Usa al menos 8 caracteres. Al cambiarla se cerrarán tus sesiones en otros navegadores y dispositivos."
 msgstr ""
 
 #: lib/bolognesa_web/live/library/index/components/library_form.ex:39

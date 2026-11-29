@@ -22,13 +22,13 @@ defmodule BolognesaWeb.Setup.Forms.Admin do
     |> validate_length(:name, max: 120)
     |> validate_format(:email, ~r/\A[^\s@]+@[^\s@]+\.[^\s@]+\z/)
     |> validate_change(:password, fn :password, password ->
-      if byte_size(password) in 12..72 and :binary.match(password, <<0>>) == :nomatch,
+      if byte_size(password) in 8..72 and :binary.match(password, <<0>>) == :nomatch,
         do: [],
         else: [
           password:
             dgettext_noop(
               "errors",
-              "debe tener entre 12 y 72 bytes y no contener caracteres nulos"
+              "debe tener entre 8 y 72 bytes y no contener caracteres nulos"
             )
         ]
     end)

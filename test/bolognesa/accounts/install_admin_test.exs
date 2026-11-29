@@ -53,7 +53,7 @@ defmodule Bolognesa.Accounts.InstallAdminTest do
           %{name: "Ada", email: "invalid", password: @password},
           %{name: "Ada", email: "àda@example.com", password: @password},
           %{name: "Ada", email: "K@example.com", password: @password},
-          %{name: "Ada", email: "ada@example.com", password: "too short"},
+          %{name: "Ada", email: "ada@example.com", password: "1234567"},
           %{name: "Ada", email: "ada@example.com", password: String.duplicate("a", 73)},
           %{name: "Ada", email: "ada@example.com", password: "a\0" <> String.duplicate("b", 11)}
         ] do
