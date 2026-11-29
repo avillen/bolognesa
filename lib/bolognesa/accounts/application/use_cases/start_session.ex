@@ -1,5 +1,6 @@
 defmodule Bolognesa.Accounts.Application.UseCases.StartSession do
   @moduledoc "Authenticate credentials and create a durable session."
+  alias Bolognesa.Accounts.Application.Credentials
   alias Bolognesa.Accounts.Application.Ports.Repositories.UserRepository
   alias Bolognesa.Accounts.Application.Ports.Services.PasswordHasher
   alias Bolognesa.Accounts.Domain.Entities.Session
@@ -12,37 +13,16 @@ defmodule Bolognesa.Accounts.Application.UseCases.StartSession do
   def call(email, password, repository, hasher) when is_binary(email) and is_binary(password) do
     normalized_email = email |> String.trim() |> String.downcase()
 
-    if byte_size(password) in 1..72 and :binary.match(password, <<0>>) == :nomatch do
-      result = authenticate(normalized_email, password, repository, hasher)
-      observe(result)
-      result
-    else
-      hasher.dummy_verify(password)
-      reject_credentials()
-    end
+    result = authenticate(normalized_email, password, repository, hasher)
+    observe(result)
+    result
   end
 
   def call(_, _, _repository, _hasher), do: reject_credentials()
 
   defp authenticate(email, password, repository, hasher) do
-    case repository.fetch_user_by_email(email) do
-      {:ok, {user, hash}} ->
-        verify_and_start_session(user, password, hash, repository, hasher)
-
-      :not_found ->
-        hasher.dummy_verify(password)
-        {:error, :invalid_credentials}
-
-      {:error, :unavailable} = error ->
-        error
-    end
-  end
-
-  defp verify_and_start_session(user, password, hash, repository, hasher) do
-    if hasher.verify(password, hash) do
+    with {:ok, {user, _hash}} <- Credentials.verify(email, password, repository, hasher) do
       create_session(user, repository)
-    else
-      {:error, :invalid_credentials}
     end
   end
 

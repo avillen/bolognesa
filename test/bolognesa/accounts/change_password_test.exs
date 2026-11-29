@@ -87,6 +87,18 @@ defmodule Bolognesa.Accounts.ChangePasswordTest do
     assert {:ok, _} = Accounts.start_session("ada@example.com", @password)
   end
 
+  test "an actor whose email belongs to another account changes nothing", %{
+    admin: admin,
+    token: token
+  } do
+    stale = %{admin | id: admin.id + 1}
+
+    assert {:error, {:invalid, %{current_password: "invalid"}}} =
+             Accounts.change_password(stale, token, @password, @new_password)
+
+    assert {:ok, _} = Accounts.start_session("ada@example.com", @password)
+  end
+
   test "a hash replaced after verification is not overwritten", %{admin: admin, token: token} do
     {:ok, other} = Accounts.start_session("ada@example.com", @password)
     {:ok, token_hash} = SessionToken.decode(token)
