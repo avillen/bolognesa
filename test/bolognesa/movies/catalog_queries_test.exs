@@ -66,7 +66,7 @@ defmodule Bolognesa.Movies.CatalogQueriesTest do
             %MoviePage{
               items: [%MovieListItem{id: id, version_count: 2, available_count: 1}],
               total: 1,
-              page_size: 24
+              page_size: 40
             }} =
              Movies.list_movies(actor, "Mi", 1)
 

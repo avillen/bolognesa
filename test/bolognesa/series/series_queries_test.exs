@@ -29,7 +29,7 @@ defmodule Bolognesa.Series.SeriesQueriesTest do
 
     assert Enum.uniq_by(page.items, & &1.key) == page.items
     assert {:ok, catalog} = Series.search_series(@actor, "", 1)
-    assert catalog.page_size == 24
+    assert catalog.page_size == 40
     assert hd(catalog.items).episode_count == 2
   end
 
