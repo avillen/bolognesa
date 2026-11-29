@@ -983,6 +983,11 @@ msgstr ""
 msgid "Repite la contraseña"
 msgstr ""
 
+#: lib/bolognesa_web/live/settings/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Repite la contraseña nueva"
+msgstr ""
+
 #: lib/bolognesa_web/components/music_player.ex:46
 #: lib/bolognesa_web/components/music_player.ex:48
 #: lib/bolognesa_web/live/movie/show/live.html.heex:129

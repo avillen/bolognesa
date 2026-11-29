@@ -48,6 +48,11 @@ msgstr ""
 
 #: lib/bolognesa_web/live/settings/forms/password.ex
 #, elixir-autogen, elixir-format
+msgid "no coincide con la contraseña nueva"
+msgstr ""
+
+#: lib/bolognesa_web/live/settings/forms/password.ex
+#, elixir-autogen, elixir-format
 msgid "no es correcta"
 msgstr ""
 

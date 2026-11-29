@@ -67,6 +67,15 @@
           autocomplete="new-password"
           required
         />
+        <.input
+          field={@password_form[:new_password_confirmation]}
+          id="new-password-confirmation"
+          type="password"
+          value=""
+          label={gettext("Repite la contraseña nueva")}
+          autocomplete="new-password"
+          required
+        />
         <Button.button
           id="change-password"
           type="submit"

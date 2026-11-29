@@ -10,8 +10,16 @@ defmodule BolognesaWeb.Settings.Reducer.ChangePassword do
 
   @spec call(Phoenix.LiveView.Socket.t(), map()) :: Phoenix.LiveView.Socket.t()
   def call(socket, params) do
-    actor = socket.assigns.current_scope.actor
     socket = clear_flash(socket)
+
+    if params["new_password"] == params["new_password_confirmation"],
+      do: change(socket, params),
+      else:
+        assign(socket, :password_form, Password.build(%{new_password_confirmation: "mismatch"}))
+  end
+
+  defp change(socket, params) do
+    actor = socket.assigns.current_scope.actor
 
     case Accounts.change_password(
            actor,

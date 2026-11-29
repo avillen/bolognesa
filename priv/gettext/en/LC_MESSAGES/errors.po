@@ -53,6 +53,11 @@ msgstr "are still associated with this entry"
 
 #: lib/bolognesa_web/live/settings/forms/password.ex
 #, elixir-autogen, elixir-format
+msgid "no coincide con la contraseña nueva"
+msgstr "does not match the new password"
+
+#: lib/bolognesa_web/live/settings/forms/password.ex
+#, elixir-autogen, elixir-format
 msgid "no es correcta"
 msgstr "is incorrect"
 
