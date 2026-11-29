@@ -49,7 +49,9 @@ defmodule BolognesaWeb.PlayerTest do
   end
 
   test "only the administrator is asked to rescan or reinspect after a failure" do
-    render = fn reason, admin? ->
+    Gettext.put_locale(BolognesaWeb.Gettext, "es")
+
+    render =fn reason, admin? ->
       render_component(&BolognesaWebPlayer.player/1,
         prefix: "movie",
         kind: :movie,
