@@ -9,7 +9,6 @@ defmodule BolognesaWeb.Settings.Reducer.Initialize do
     socket
     |> assign(:page_title, gettext("Ajustes"))
     |> assign(:password_form, Password.build())
-    |> assign(:password_version, 0)
     |> assign(
       :form,
       to_form(Preferences.changeset(socket.assigns.current_scope.actor.locale), as: :preferences)

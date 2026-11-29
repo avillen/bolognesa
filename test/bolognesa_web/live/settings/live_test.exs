@@ -63,15 +63,18 @@ defmodule BolognesaWeb.Settings.LiveTest do
     {:ok, view, _} = live(conn, "/settings")
     Endpoint.subscribe(UserAuth.live_socket_id(actor.id))
 
-    html = change_password(view, @password, "another long enough password")
+    assert {:ok, view, html} =
+             view
+             |> change_password(@password, "another long enough password")
+             |> follow_redirect(conn, "/settings")
 
     assert_receive %Phoenix.Socket.Broadcast{event: "disconnect"}
     assert html =~ "Contraseña cambiada."
     refute html =~ @password
     refute html =~ "another long enough password"
     refute html =~ token
-    assert has_element?(view, "#current-password-1")
-    assert has_element?(view, "#new-password-1")
+    assert has_element?(view, "#current-password")
+    assert has_element?(view, "#new-password")
     assert {:ok, _} = Accounts.fetch_authenticated_user(token)
     assert {:ok, _} = Accounts.start_session("ada@example.com", "another long enough password")
   end

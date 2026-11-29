@@ -49,10 +49,9 @@
         phx-submit="change_password"
         class="mt-6 space-y-5"
       >
-        <%!-- New IDs after a change replace the inputs, which empties what was typed. --%>
         <.input
           field={@password_form[:current_password]}
-          id={"current-password-#{@password_version}"}
+          id="current-password"
           type="password"
           value=""
           label={gettext("Contraseña actual")}
@@ -61,7 +60,7 @@
         />
         <.input
           field={@password_form[:new_password]}
-          id={"new-password-#{@password_version}"}
+          id="new-password"
           type="password"
           value=""
           label={gettext("Contraseña nueva")}

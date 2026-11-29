@@ -1,7 +1,8 @@
 defmodule BolognesaWeb.Settings.Reducer.ChangePassword do
   @moduledoc false
-  import Phoenix.Component, only: [assign: 2, assign: 3]
-  import Phoenix.LiveView, only: [put_flash: 3, clear_flash: 1]
+  import Phoenix.Component, only: [assign: 3]
+  import Phoenix.LiveView, only: [put_flash: 3, clear_flash: 1, push_navigate: 2]
+  use BolognesaWeb, :verified_routes
   use Gettext, backend: BolognesaWeb.Gettext
   alias Bolognesa.Accounts
   alias BolognesaWeb.Settings.Forms.Password
@@ -23,11 +24,8 @@ defmodule BolognesaWeb.Settings.Reducer.ChangePassword do
         UserAuth.disconnect_user(actor.id, socket.transport_pid)
 
         socket
-        |> assign(
-          password_form: Password.build(),
-          password_version: socket.assigns.password_version + 1
-        )
         |> put_flash(:info, gettext("Contraseña cambiada. Se han cerrado tus otras sesiones."))
+        |> push_navigate(to: ~p"/settings")
 
       {:error, {:invalid, errors}} ->
         assign(socket, :password_form, Password.build(errors))
