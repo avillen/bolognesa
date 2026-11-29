@@ -67,7 +67,7 @@ defmodule BolognesaWeb.UserAuth do
   end
 
   @spec on_mount(
-          :require_authenticated | :require_admin,
+          :require_authenticated | :require_admin | :ensure_admin,
           map(),
           map(),
           LiveView.Socket.t()
@@ -103,15 +103,16 @@ defmodule BolognesaWeb.UserAuth do
 
   def on_mount(:require_admin, params, session, socket) do
     case on_mount(:require_authenticated, params, session, socket) do
-      {:cont, %{assigns: %{current_scope: %{actor: %AuthenticatedUser{role: :admin}}}} = socket} ->
-        {:cont, socket}
-
-      {:cont, socket} ->
-        {:halt, LiveView.redirect(socket, to: "/")}
-
-      {:halt, socket} ->
-        {:halt, socket}
+      {:cont, socket} -> on_mount(:ensure_admin, params, session, socket)
+      {:halt, socket} -> {:halt, socket}
     end
+  end
+
+  # For admin LiveViews inside the authenticated session; keeps the locale already applied.
+  def on_mount(:ensure_admin, _params, _session, socket) do
+    if admin?(socket.assigns.current_scope),
+      do: {:cont, socket},
+      else: {:halt, LiveView.redirect(socket, to: "/")}
   end
 
   defp redirect_unauthenticated(conn) do

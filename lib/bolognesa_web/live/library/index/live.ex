@@ -1,6 +1,7 @@
 defmodule BolognesaWeb.Library.Index.Live do
   @moduledoc false
   use BolognesaWeb, :live_view
+  on_mount {BolognesaWeb.UserAuth, :ensure_admin}
 
   alias BolognesaWeb.Library.Index.Components.LibraryForm
   alias BolognesaWeb.Library.Index.Components.LibraryList

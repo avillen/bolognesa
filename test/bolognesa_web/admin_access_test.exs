@@ -35,6 +35,15 @@ defmodule BolognesaWeb.AdminAccessTest do
     end
   end
 
+  test "admin screens keep the account language", %{conn: conn, token: token} do
+    {:ok, actor} = Accounts.fetch_authenticated_user(token)
+    {:ok, _} = Accounts.update_locale(actor, "en")
+
+    {:ok, view, _} = live(init_test_session(conn, user_token: token), "/libraries")
+    render_async(view)
+    assert has_element?(view, "#libraries-screen h1", "Libraries")
+  end
+
   test "only the administrator is offered library configuration", %{conn: conn, token: token} do
     {:ok, view, _} = live(init_test_session(conn, user_token: token), "/")
     assert has_element?(view, ".app-nav-secondary a[href='/libraries']")

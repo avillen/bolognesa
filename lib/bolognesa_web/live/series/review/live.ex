@@ -1,6 +1,7 @@
 defmodule BolognesaWeb.Series.Review.Live do
   @moduledoc false
   use BolognesaWeb, :live_view
+  on_mount {BolognesaWeb.UserAuth, :ensure_admin}
   alias Bolognesa.Series
   alias BolognesaWeb.MediaComponents
   alias BolognesaWeb.Params
