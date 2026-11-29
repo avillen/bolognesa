@@ -17,6 +17,7 @@ defmodule BolognesaWeb.Users.Forms.Member do
     |> cast(params, [:name, :email])
     |> validate_required([:name, :email])
     |> validate_length(:name, max: 120)
+    |> update_change(:email, &String.trim/1)
     |> validate_format(:email, ~r/\A[^\s@]+@[^\s@]+\.[^\s@]+\z/)
   end
 end
