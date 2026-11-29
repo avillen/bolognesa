@@ -3,6 +3,8 @@ defmodule BolognesaWeb.Settings.LiveTest do
   use BolognesaWeb.ConnCase, async: false
   import Phoenix.LiveViewTest
   alias Bolognesa.Accounts
+  alias BolognesaWeb.Endpoint
+  alias BolognesaWeb.UserAuth
 
   @password "correct horse battery staple"
   setup %{conn: conn} do
@@ -39,6 +41,65 @@ defmodule BolognesaWeb.Settings.LiveTest do
     assert {:ok, %{locale: nil}} = Accounts.fetch_authenticated_user(token)
   end
 
+  test "password errors are shown on the form without the typed values", %{conn: conn} do
+    {:ok, view, _} = live(conn, "/settings")
+
+    html = change_password(view, "wrong password here", "another long enough password")
+    assert html =~ "no es correcta"
+    refute html =~ "wrong password here"
+    refute html =~ "another long enough password"
+
+    html = change_password(view, @password, "short")
+    assert html =~ "debe tener entre 8 y 72 bytes"
+    refute html =~ @password
+    assert {:ok, _} = Accounts.start_session("ada@example.com", @password)
+  end
+
+  test "a confirmation that does not match keeps the password", %{conn: conn, actor: actor} do
+    {:ok, view, _} = live(conn, "/settings")
+    Endpoint.subscribe(UserAuth.live_socket_id(actor.id))
+
+    html =
+      change_password(view, @password, "another long enough password", "a different password")
+
+    assert html =~ "no coincide con la contraseña nueva"
+    refute html =~ "another long enough password"
+    refute html =~ "a different password"
+    refute_received %Phoenix.Socket.Broadcast{}
+    assert {:ok, _} = Accounts.start_session("ada@example.com", @password)
+  end
+
+  test "changing the password confirms, empties the form and disconnects other tabs", %{
+    conn: conn,
+    actor: actor,
+    token: token
+  } do
+    {:ok, view, _} = live(conn, "/settings")
+    Endpoint.subscribe(UserAuth.live_socket_id(actor.id))
+
+    assert {:ok, view, html} =
+             view
+             |> change_password(@password, "another long enough password")
+             |> follow_redirect(conn, "/settings")
+
+    assert_receive %Phoenix.Socket.Broadcast{event: "disconnect"}
+    assert html =~ "Contraseña cambiada."
+    refute html =~ @password
+    refute html =~ "another long enough password"
+    refute html =~ token
+    assert has_element?(view, "#current-password")
+    assert has_element?(view, "#new-password")
+    assert has_element?(view, "#new-password-confirmation")
+    assert {:ok, _} = Accounts.fetch_authenticated_user(token)
+    assert {:ok, _} = Accounts.start_session("ada@example.com", "another long enough password")
+  end
+
+  test "the excluded transport is not disconnected", %{actor: actor} do
+    Endpoint.subscribe(UserAuth.live_socket_id(actor.id))
+    UserAuth.disconnect_user(actor.id, self())
+    refute_received %Phoenix.Socket.Broadcast{}
+  end
+
   test "invalid and manipulated parameters never modify identity", %{conn: conn, token: token} do
     {:ok, view, _} = live(conn, "/settings")
 
@@ -48,5 +109,17 @@ defmodule BolognesaWeb.Settings.LiveTest do
 
     assert has_element?(view, "#locale-form")
     assert {:ok, %{locale: nil, role: :admin}} = Accounts.fetch_authenticated_user(token)
+  end
+
+  defp change_password(view, current, new), do: change_password(view, current, new, new)
+
+  defp change_password(view, current, new, confirmation) do
+    params = %{
+      current_password: current,
+      new_password: new,
+      new_password_confirmation: confirmation
+    }
+
+    view |> form("#password-form", password: params) |> render_submit()
   end
 end

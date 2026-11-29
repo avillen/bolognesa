@@ -55,10 +55,19 @@ defmodule BolognesaWeb.UserAuth do
   @spec live_socket_id(User.id()) :: String.t()
   def live_socket_id(user_id), do: "users_sessions:#{user_id}"
 
-  @doc "Disconnect an account's open LiveViews; on reconnect they resolve the session again."
-  @spec disconnect_user(User.id()) :: :ok | {:error, term()}
-  def disconnect_user(user_id),
+  @doc """
+  Disconnect an account's open LiveViews; on reconnect they resolve the session again.
+
+  `except` is the transport of a tab that stays connected.
+  """
+  @spec disconnect_user(User.id(), except :: pid() | nil) :: :ok | {:error, term()}
+  def disconnect_user(user_id, except \\ nil)
+
+  def disconnect_user(user_id, nil),
     do: Endpoint.broadcast(live_socket_id(user_id), "disconnect", %{})
+
+  def disconnect_user(user_id, except),
+    do: Endpoint.broadcast_from(except, live_socket_id(user_id), "disconnect", %{})
 
   @doc "Whether the scope belongs to the administrator, to show admin-only controls."
   @spec admin?(map() | nil) :: boolean()

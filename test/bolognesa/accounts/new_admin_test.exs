@@ -14,4 +14,13 @@ defmodule Bolognesa.Accounts.NewAdminTest do
     assert registration.password == password
     refute inspect(registration) =~ password
   end
+
+  test "passwords need at least 8 bytes" do
+    attrs = %{name: "Ada", email: "ada@example.com"}
+
+    assert {:error, {:invalid, %{password: "invalid"}}} =
+             NewAdmin.new(Map.put(attrs, :password, "1234567"))
+
+    assert {:ok, _} = NewAdmin.new(Map.put(attrs, :password, "12345678"))
+  end
 end

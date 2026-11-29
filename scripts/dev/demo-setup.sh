@@ -5,7 +5,7 @@ set -eu
 case "${BOLOGNESA_DB_NAME:-}" in bolognesa_demo_[0-9]*) ;; *) echo 'Use local.sh demo-setup.' >&2; exit 1 ;; esac
 : "${BOLOGNESA_LIBRARY_ROOTS:?Missing demo media root}"
 BOLOGNESA_DEMO_EMAIL=${BOLOGNESA_DEMO_EMAIL:-admin@example.com}
-BOLOGNESA_DEMO_PASSWORD=${BOLOGNESA_DEMO_PASSWORD:-123456}
+BOLOGNESA_DEMO_PASSWORD=${BOLOGNESA_DEMO_PASSWORD:-12345678}
 export BOLOGNESA_DEMO_EMAIL BOLOGNESA_DEMO_PASSWORD
 
 command -v ffmpeg >/dev/null

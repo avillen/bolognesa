@@ -51,6 +51,16 @@ msgstr "todavía está asociado a este registro"
 msgid "are still associated with this entry"
 msgstr "todavía están asociados a este registro"
 
+#: lib/bolognesa_web/live/settings/forms/password.ex
+#, elixir-autogen, elixir-format
+msgid "no coincide con la contraseña nueva"
+msgstr "no coincide con la contraseña nueva"
+
+#: lib/bolognesa_web/live/settings/forms/password.ex
+#, elixir-autogen, elixir-format
+msgid "no es correcta"
+msgstr "no es correcta"
+
 ## From Ecto.Changeset.validate_length/3
 msgid "should have %{count} item(s)"
 msgid_plural "should have %{count} item(s)"
@@ -124,9 +134,10 @@ msgid "Selecciona episodios válidos sin repetir."
 msgstr "Selecciona episodios válidos sin repetir."
 
 #: lib/bolognesa_web/live/setup/forms/admin.ex:27
+#: lib/bolognesa_web/live/settings/forms/password.ex
 #, elixir-autogen, elixir-format
-msgid "debe tener entre 12 y 72 bytes y no contener caracteres nulos"
-msgstr "debe tener entre 12 y 72 bytes y no contener caracteres nulos"
+msgid "debe tener entre 8 y 72 bytes y no contener caracteres nulos"
+msgstr "debe tener entre 8 y 72 bytes y no contener caracteres nulos"
 
 #: lib/bolognesa_web/live/library/index/forms/library.ex:24
 #, elixir-autogen, elixir-format
