@@ -31,7 +31,11 @@ defmodule BolognesaWeb.Users.Reducer.Create do
         assign(socket, :form, to_form(%{changeset | action: :insert}))
 
       {:error, _} ->
-        put_flash(socket, :error, gettext("No se ha podido crear el usuario. Inténtalo de nuevo."))
+        put_flash(
+          socket,
+          :error,
+          gettext("No se ha podido crear el usuario. Inténtalo de nuevo.")
+        )
     end
   end
 

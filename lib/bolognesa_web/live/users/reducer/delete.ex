@@ -15,7 +15,11 @@ defmodule BolognesaWeb.Users.Reducer.Delete do
         put_flash(socket, :info, gettext("Usuario borrado."))
 
       {:error, _} ->
-        put_flash(socket, :error, gettext("No se ha podido borrar el usuario. Inténtalo de nuevo."))
+        put_flash(
+          socket,
+          :error,
+          gettext("No se ha podido borrar el usuario. Inténtalo de nuevo.")
+        )
     end
   end
 end

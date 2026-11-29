@@ -82,6 +82,7 @@ defmodule Bolognesa.Accounts.MemberAccountsTest do
     {member, password} = member!(admin)
     {:ok, token} = Accounts.start_session(member.email, password)
     {:ok, member_actor} = Accounts.fetch_authenticated_user(token)
+
     movie =
       Repo.insert!(
         MovieSchema.changeset(%MovieSchema{}, %{provider: :tmdb, provider_id: 1, title: "Movie"})

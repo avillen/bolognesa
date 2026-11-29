@@ -93,7 +93,8 @@
             <div :if={user.role == :member} class="flex flex-wrap gap-2">
               <%= if @delete_target == user.id do %>
                 <p class="w-full text-sm text-accent-soft">
-                  {gettext("¿Borrar a %{name}? Se perderán sus sesiones y lo que ha visto y escuchado.",
+                  {gettext(
+                    "¿Borrar a %{name}? Se perderán sus sesiones y lo que ha visto y escuchado.",
                     name: user.name
                   )}
                 </p>
