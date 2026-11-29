@@ -1,7 +1,7 @@
 defmodule BolognesaWeb.Users.Live do
   @moduledoc false
   use BolognesaWeb, :live_view
-  on_mount {BolognesaWeb.UserAuth, :require_admin}
+  on_mount {BolognesaWeb.UserAuth, :ensure_admin}
   alias BolognesaWeb.Users.Reducer.Create
   alias BolognesaWeb.Users.Reducer.Delete
   alias BolognesaWeb.Users.Reducer.Initialize

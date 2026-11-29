@@ -37,6 +37,13 @@ defmodule BolognesaWeb.Users.LiveTest do
     refute has_element?(reloaded, "#generated-password")
   end
 
+  test "the users screen keeps the account language", %{conn: conn, admin: admin} do
+    {:ok, _} = Accounts.update_locale(admin, "en")
+
+    {:ok, view, _} = conn |> put_req_header("accept-language", "es") |> live("/users")
+    assert has_element?(view, "#users-screen h1", "Users")
+  end
+
   test "a duplicate email is shown on the form", %{conn: conn} do
     {:ok, view, _} = live(conn, "/users")
 
