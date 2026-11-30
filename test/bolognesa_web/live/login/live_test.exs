@@ -23,4 +23,24 @@ defmodule BolognesaWeb.Login.LiveTest do
   test "login leads to setup until the first administrator exists", %{conn: conn} do
     assert {:error, {:redirect, %{to: "/setup"}}} = live(conn, ~p"/login")
   end
+
+  test "an approval from a signed-in device signs this screen in", %{conn: conn} do
+    {:ok, actor} =
+      Accounts.install_admin(%{
+        name: "Ada",
+        email: "ada@example.com",
+        password: "correct horse battery staple"
+      })
+
+    {:ok, view, _html} = live(conn, ~p"/login")
+    assert has_element?(view, "#login-pairing-qr svg")
+    refute has_element?(view, "#pairing-form[phx-trigger-action]")
+
+    send(view.pid, {:approved, actor.id})
+    assert has_element?(view, "#pairing-form[phx-trigger-action]")
+
+    conn = view |> form("#pairing-form") |> follow_trigger_action(conn)
+    assert redirected_to(conn) == ~p"/"
+    assert {:ok, _actor} = Accounts.fetch_authenticated_user(get_session(conn, :user_token))
+  end
 end

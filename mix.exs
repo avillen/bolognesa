@@ -49,6 +49,7 @@ defmodule Bolognesa.MixProject do
       {:postgrex, ">= 0.0.0"},
       {:oban, "~> 2.19.4"},
       {:bcrypt_elixir, "~> 3.0"},
+      {:eqrcode, "~> 0.3"},
       {:phoenix_html, "~> 4.1"},
       {:phoenix_live_reload, "~> 1.2", only: :dev},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
