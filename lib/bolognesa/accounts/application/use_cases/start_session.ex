@@ -22,7 +22,11 @@ defmodule Bolognesa.Accounts.Application.UseCases.StartSession do
 
   defp authenticate(email, password, repository, hasher) do
     with {:ok, {user, _hash}} <- Credentials.verify(email, password, repository, hasher) do
-      SessionIssuer.issue(user.id, repository)
+      case SessionIssuer.issue(user.id, repository) do
+        # The account was deleted after its password was verified.
+        {:error, :not_found} -> {:error, :invalid_credentials}
+        result -> result
+      end
     end
   end
 

@@ -53,7 +53,8 @@ defmodule Bolognesa.Accounts do
     do: StartSession.call(email, password, EctoUserRepository, BcryptHasher)
 
   @doc "Start a session for an account whose approval the caller has already verified."
-  @spec start_paired_session(User.id()) :: {:ok, Session.token()} | {:error, :unavailable}
+  @spec start_paired_session(User.id()) ::
+          {:ok, Session.token()} | {:error, :not_found | :unavailable}
   def start_paired_session(user_id), do: StartPairedSession.call(user_id, EctoUserRepository)
 
   @spec fetch_authenticated_user(Session.token() | nil) ::

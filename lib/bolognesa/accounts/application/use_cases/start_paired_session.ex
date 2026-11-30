@@ -11,11 +11,16 @@ defmodule Bolognesa.Accounts.Application.UseCases.StartPairedSession do
   alias Bolognesa.Infrastructure.Observability.Events
 
   @spec call(User.id(), UserRepository.adapter()) ::
-          {:ok, Session.token()} | {:error, :unavailable}
+          {:ok, Session.token()} | {:error, :not_found | :unavailable}
   def call(user_id, repository) when is_integer(user_id) and user_id > 0 do
     case SessionIssuer.issue(user_id, repository) do
       {:ok, _token} = result ->
         result
+
+      # The account was deleted after it approved the pairing.
+      {:error, :not_found} = error ->
+        Events.emit(:accounts, :session, :rejected, %{operation: :start, reason: :not_found})
+        error
 
       {:error, :unavailable} = error ->
         Events.emit(:accounts, :session, :failed, %{

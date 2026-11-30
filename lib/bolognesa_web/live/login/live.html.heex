@@ -55,11 +55,12 @@
         {@pairing_qr_code}
       </div>
       <.form
+        :if={@pairing_token}
         for={%{}}
         action={~p"/login/pair"}
         method="post"
         id="pairing-form"
-        phx-trigger-action={@pairing_token != nil}
+        phx-trigger-action
       >
         <input type="hidden" name="token" value={@pairing_token} />
       </.form>

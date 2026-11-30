@@ -85,4 +85,21 @@ defmodule BolognesaWeb.SessionControllerTest do
 
     assert Repo.aggregate(SessionSchema, :count) == 0
   end
+
+  test "a pairing token for a member deleted after approval creates no session", %{
+    conn: conn,
+    actor: actor
+  } do
+    {:ok, {member, _password}} =
+      Accounts.create_member(actor, %{name: "Grace", email: "grace@example.com"})
+
+    pairing_token = DevicePairing.sign(member.id)
+    :ok = Accounts.delete_member(actor, member.id)
+
+    conn = post(conn, ~p"/login/pair", %{"token" => pairing_token})
+
+    assert redirected_to(conn) == ~p"/login"
+    assert get_session(conn, :user_token) == nil
+    assert Repo.aggregate(SessionSchema, :count) == 0
+  end
 end

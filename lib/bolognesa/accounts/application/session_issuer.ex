@@ -7,7 +7,7 @@ defmodule Bolognesa.Accounts.Application.SessionIssuer do
   alias Bolognesa.Infrastructure.Observability.Events
 
   @spec issue(User.id(), UserRepository.adapter()) ::
-          {:ok, Session.token()} | {:error, :unavailable}
+          {:ok, Session.token()} | {:error, :not_found | :unavailable}
   def issue(user_id, repository) do
     raw = :crypto.strong_rand_bytes(SessionToken.raw_byte_length())
     token = Base.url_encode64(raw, padding: false)
@@ -18,7 +18,7 @@ defmodule Bolognesa.Accounts.Application.SessionIssuer do
         Events.emit(:accounts, :session, :completed, %{operation: :start, user_id: user_id})
         {:ok, token}
 
-      {:error, :unavailable} = error ->
+      {:error, _reason} = error ->
         error
     end
   end
