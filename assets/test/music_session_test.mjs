@@ -94,6 +94,27 @@ test("an ended queue source authorizes its next track once", async () => {
   assert.equal(finishedSnapshots.includes(true), false)
 })
 
+test("a queue entry with a server route starts synchronously when the source ends", async () => {
+  const audio = new FakeAudio()
+  const selections = []
+  const rows = [1, 2].map(id => ({id, file_id: id + 10, title: `Track ${id}`, state: "ready", src: `/music/tracks/${id}/media/${id + 10}`}))
+  const session = createMusicSession({audio, transport: {
+    async loadAlbum() { return {tracks: rows} },
+    async selectTrack({trackId, fileId}) {
+      selections.push(trackId)
+      return {track: rows[trackId - 1], src: `/music/tracks/${trackId}/media/${fileId}`}
+    },
+  }})
+  await session.playAlbum({albumId: 4, libraryId: null})
+  const plays = audio.playCalls
+  audio.dispatchEvent(new Event("ended"))
+  // No await: a backgrounded iOS home-screen app may not run again until the user returns.
+  assert.equal(audio.src, "/music/tracks/2/media/12")
+  assert.equal(audio.playCalls, plays + 1)
+  assert.equal(session.getSnapshot().selected.id, 2)
+  assert.deepEqual(selections, [1])
+})
+
 test("clearing invalidates a pending track response", async () => {
   const audio = new FakeAudio()
   let resolveSelection

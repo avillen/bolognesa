@@ -24,7 +24,7 @@ defmodule BolognesaWeb.MusicPlaybackController do
          :ok <- matching_file(track.file_id, file_id) do
       json(conn, %{
         track: public_track(track),
-        src: ~p"/music/tracks/#{track_id}/media/#{file_id}"
+        src: track_src(track_id, file_id)
       })
     else
       {:error, reason} -> error(conn, reason)
@@ -52,7 +52,7 @@ defmodule BolognesaWeb.MusicPlaybackController do
     with {:ok, actor} <- actor(conn),
          true <- valid_id?(album_id) and (is_nil(library_id) or valid_id?(library_id)),
          {:ok, tracks} <- Music.album_queue(actor, album_id, library_id) do
-      json(conn, %{tracks: Enum.map(tracks, &public_track/1)})
+      json(conn, %{tracks: Enum.map(tracks, &queue_track/1)})
     else
       false -> error(conn, :invalid_request)
       {:error, reason} -> error(conn, reason)
@@ -86,6 +86,15 @@ defmodule BolognesaWeb.MusicPlaybackController do
       state: track.state
     }
   end
+
+  # Ready queue entries carry their route so progression needs no request between tracks;
+  # the media request repeats the authorization.
+  defp queue_track(%{state: :ready} = track),
+    do: Map.put(public_track(track), :src, track_src(track.id, track.file_id))
+
+  defp queue_track(track), do: public_track(track)
+
+  defp track_src(track_id, file_id), do: ~p"/music/tracks/#{track_id}/media/#{file_id}"
 
   defp error(conn, reason) do
     {status, code} = Map.get(@error_responses, reason, {503, :unavailable})

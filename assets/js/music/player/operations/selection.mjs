@@ -52,7 +52,7 @@ export function createSelectionOperations({playback, queue, source, activity, co
   }
 
   async function authorizeTrack(trackId, fileId, queueIndex, command,
-    {clearOutgoing = false, replacementQueue = null, replacementAlbum = null} = {}) {
+    {clearOutgoing = false, replacementQueue = null, replacementAlbum = null, authorized = null} = {}) {
     const signal = commands.signal()
     if (clearOutgoing) {
       playback.sourceGeneration++
@@ -62,7 +62,7 @@ export function createSelectionOperations({playback, queue, source, activity, co
     if (queueIndex !== undefined && !replacementQueue) queue.select(queueIndex)
     startSelection()
     try {
-      const result = await transport.selectTrack({trackId, fileId}, {signal})
+      const result = authorized || await transport.selectTrack({trackId, fileId}, {signal})
       if (!isCurrent(command)) return
       acceptSelection(result, {queueIndex, replacementQueue})
       await play(command)
