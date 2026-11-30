@@ -4,6 +4,7 @@ defmodule Bolognesa.Accounts.Infrastructure.Repositories.EctoUserRepository do
 
   import Ecto.Query
   alias Bolognesa.Repo
+  alias Ecto.Changeset
 
   alias Bolognesa.Accounts.Infrastructure.Repositories.EctoUserRepository.UserMapper
 
@@ -126,16 +127,18 @@ defmodule Bolognesa.Accounts.Infrastructure.Repositories.EctoUserRepository do
       log: false
     )
 
-    case Repo.insert(
-           %SessionSchema{
-             user_id: session.user_id,
-             token_hash: session.token_hash,
-             expires_at: session.expires_at,
-             inserted_at: session.issued_at
-           },
-           log: false
-         ) do
+    %SessionSchema{
+      user_id: session.user_id,
+      token_hash: session.token_hash,
+      expires_at: session.expires_at,
+      inserted_at: session.issued_at
+    }
+    |> Changeset.change()
+    |> Changeset.foreign_key_constraint(:user_id)
+    |> Repo.insert(log: false)
+    |> case do
       {:ok, _} -> :ok
+      {:error, %Changeset{errors: [user_id: _]}} -> {:error, :not_found}
       {:error, _} -> {:error, :unavailable}
     end
   rescue

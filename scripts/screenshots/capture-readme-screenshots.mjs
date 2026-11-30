@@ -194,7 +194,14 @@ try {
     await page.getByRole("heading").first().waitFor();
     await waitForStablePage();
     await waitForTheme();
-    await page.screenshot({ animations: "disabled", path: screenshotPath("login.png"), fullPage: true });
+    // The pairing QR code is random on every load, so it is masked to keep the capture stable.
+    await page.screenshot({
+      animations: "disabled",
+      path: screenshotPath("login.png"),
+      fullPage: true,
+      mask: [page.locator("#login-pairing-qr")],
+      maskColor: "#ffffff"
+    });
     const csrfToken = await page.locator('input[name="_csrf_token"]').inputValue();
     const loginResponse = await page.request.post(`${baseUrl}/login`, {
       form: {

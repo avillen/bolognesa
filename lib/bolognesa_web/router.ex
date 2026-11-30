@@ -36,6 +36,7 @@ defmodule BolognesaWeb.Router do
     pipe_through :browser
 
     post "/login", SessionController, :create
+    post "/login/pair", SessionController, :pair
     post "/music/playback/track", MusicPlaybackController, :track
     post "/music/playback/activity", MusicPlaybackController, :activity
     post "/music/playback/album", MusicPlaybackController, :album
@@ -71,6 +72,7 @@ defmodule BolognesaWeb.Router do
       live "/settings", Settings.Live, :index
       live "/users", Users.Live, :index
       live "/about", About.Live, :index
+      live "/pair/:code", Pair.Live, :show
     end
   end
 

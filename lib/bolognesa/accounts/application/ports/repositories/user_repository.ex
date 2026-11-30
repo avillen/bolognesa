@@ -21,8 +21,9 @@ defmodule Bolognesa.Accounts.Application.Ports.Repositories.UserRepository do
   @callback fetch_user_by_email(User.email()) ::
               {:ok, user_credentials()} | :not_found | {:error, :unavailable}
   @callback fetch_admin() :: {:ok, User.t()} | :not_found | {:error, :unavailable}
+  @doc "Returns `{:error, :not_found}` when the account no longer exists."
   @callback insert_session(Session.t()) ::
-              :ok | {:error, :unavailable}
+              :ok | {:error, :not_found | :unavailable}
   @callback fetch_active_session(Session.token_hash(), checked_at :: DateTime.t()) ::
               {:ok, User.t()} | :not_found | {:error, :unavailable}
   @callback insert_member(NewMember.t(), PasswordHasher.hash()) ::

@@ -8,6 +8,7 @@ defmodule Bolognesa.Accounts do
   alias Bolognesa.Accounts.Application.UseCases.InstallAdmin
   alias Bolognesa.Accounts.Application.UseCases.ResetMemberPassword
   alias Bolognesa.Accounts.Application.UseCases.ResolveSession
+  alias Bolognesa.Accounts.Application.UseCases.StartPairedSession
   alias Bolognesa.Accounts.Application.UseCases.StartSession
   alias Bolognesa.Accounts.Application.UseCases.UpdateLocale
 
@@ -50,6 +51,11 @@ defmodule Bolognesa.Accounts do
           {:ok, Session.token()} | {:error, :invalid_credentials | :unavailable}
   def start_session(email, password),
     do: StartSession.call(email, password, EctoUserRepository, BcryptHasher)
+
+  @doc "Start a session for an account whose approval the caller has already verified."
+  @spec start_paired_session(User.id()) ::
+          {:ok, Session.token()} | {:error, :not_found | :unavailable}
+  def start_paired_session(user_id), do: StartPairedSession.call(user_id, EctoUserRepository)
 
   @spec fetch_authenticated_user(Session.token() | nil) ::
           {:ok, AuthenticatedUser.t()} | {:error, :unauthenticated | :unavailable}

@@ -1,6 +1,6 @@
 # 0002. Initial access and sessions
 
-Status: Accepted for the initial account flow on 2026-10-02. Extended by [0033](0033-member-accounts.md), which adds administrator-created member accounts.
+Status: Accepted for the initial account flow on 2026-10-02. Extended by [0033](0033-member-accounts.md), which adds administrator-created member accounts, and by [0034](0034-qr-code-device-pairing.md), which adds QR code sign-in from a signed-in device.
 
 ## Context
 

@@ -2416,3 +2416,35 @@ msgstr "No results. Try another search."
 #, elixir-autogen, elixir-format
 msgid "No se puede reproducir este archivo. Avisa al administrador."
 msgstr "This file cannot be played. Tell the administrator."
+
+#, elixir-autogen, elixir-format
+msgid "Entrar con el móvil"
+msgstr "Sign in with your phone"
+
+#, elixir-autogen, elixir-format
+msgid "Escanea el código con un móvil que ya tenga la sesión iniciada y confirma allí. El código cambia cada pocos minutos."
+msgstr "Scan the code with a phone that is already signed in and confirm there. The code changes every few minutes."
+
+#, elixir-autogen, elixir-format
+msgid "Código QR para entrar desde otro dispositivo"
+msgstr "QR code to sign in from another device"
+
+#, elixir-autogen, elixir-format
+msgid "¿Entrar en otro dispositivo?"
+msgstr "Sign in on another device?"
+
+#, elixir-autogen, elixir-format
+msgid "Hecho. Si el código seguía vigente, el otro dispositivo entrará con tu cuenta en unos segundos."
+msgstr "Done. If the code was still valid, the other device will sign in with your account in a few seconds."
+
+#, elixir-autogen, elixir-format
+msgid "Confirma solo si el código QR está en una pantalla tuya. El otro dispositivo entrará con tu cuenta, %{name}."
+msgstr "Confirm only if the QR code is on a screen of yours. The other device will sign in with your account, %{name}."
+
+#, elixir-autogen, elixir-format
+msgid "Entrar en el dispositivo"
+msgstr "Sign in on the device"
+
+#, elixir-autogen, elixir-format
+msgid "El código ha caducado. Escanéalo de nuevo."
+msgstr "The code has expired. Scan it again."

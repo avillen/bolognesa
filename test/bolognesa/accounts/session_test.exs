@@ -35,6 +35,22 @@ defmodule Bolognesa.Accounts.SessionTest do
     assert DateTime.diff(stored.expires_at, stored.inserted_at, :second) == 30 * 24 * 60 * 60
   end
 
+  test "a paired session has the same lifetime and revocation as a password session", %{
+    actor: actor
+  } do
+    assert {:ok, token} = Accounts.start_paired_session(actor.id)
+    assert byte_size(token) == 43
+
+    assert {:ok, %AuthenticatedUser{id: actor_id}} = Accounts.fetch_authenticated_user(token)
+    assert actor_id == actor.id
+    stored = Repo.one!(SessionSchema)
+    refute stored.token_hash == token
+    assert DateTime.diff(stored.expires_at, stored.inserted_at, :second) == 30 * 24 * 60 * 60
+
+    assert :ok = Accounts.end_session(token)
+    assert {:error, :unauthenticated} = Accounts.fetch_authenticated_user(token)
+  end
+
   test "persistence preserves the supplied issue and expiry times", %{actor: actor} do
     session = %Session{
       user_id: actor.id,

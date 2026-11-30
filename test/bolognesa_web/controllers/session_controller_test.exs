@@ -2,6 +2,11 @@ defmodule BolognesaWeb.SessionControllerTest do
   use BolognesaWeb.ConnCase, async: false
 
   alias Bolognesa.Accounts
+  alias Bolognesa.Infrastructure.Persistence.SessionSchema
+  alias Bolognesa.Repo
+  alias BolognesaWeb.DevicePairing
+  alias BolognesaWeb.Endpoint
+  alias Phoenix.Token
 
   @password "correct horse battery staple"
 
@@ -49,5 +54,52 @@ defmodule BolognesaWeb.SessionControllerTest do
     assert {:error, :unauthenticated} = Accounts.fetch_authenticated_user(token)
     assert get_session(logout, :user_token) == nil
     assert redirected_to(login |> recycle() |> get(~p"/")) == ~p"/login"
+  end
+
+  test "an approved pairing token signs the device in like a password session", %{
+    conn: conn,
+    actor: actor
+  } do
+    conn = post(conn, ~p"/login/pair", %{"token" => DevicePairing.sign(actor.id)})
+
+    assert redirected_to(conn) == ~p"/"
+    assert token = get_session(conn, :user_token)
+    assert {:ok, _actor} = Accounts.fetch_authenticated_user(token)
+    assert get_session(conn, :live_socket_id) == "users_sessions:#{actor.id}"
+
+    logout = conn |> recycle() |> delete(~p"/logout")
+    assert redirected_to(logout) == ~p"/login"
+    assert {:error, :unauthenticated} = Accounts.fetch_authenticated_user(token)
+  end
+
+  test "an invalid, expired or missing pairing token creates no session", %{actor: actor} do
+    signed_at = System.system_time(:second) - 60
+    expired = Token.sign(Endpoint, "device pairing", actor.id, signed_at: signed_at)
+
+    for params <- [%{"token" => "invalid"}, %{"token" => expired}, %{}] do
+      conn = post(build_conn(), ~p"/login/pair", params)
+
+      assert redirected_to(conn) == ~p"/login"
+      assert get_session(conn, :user_token) == nil
+    end
+
+    assert Repo.aggregate(SessionSchema, :count) == 0
+  end
+
+  test "a pairing token for a member deleted after approval creates no session", %{
+    conn: conn,
+    actor: actor
+  } do
+    {:ok, {member, _password}} =
+      Accounts.create_member(actor, %{name: "Grace", email: "grace@example.com"})
+
+    pairing_token = DevicePairing.sign(member.id)
+    :ok = Accounts.delete_member(actor, member.id)
+
+    conn = post(conn, ~p"/login/pair", %{"token" => pairing_token})
+
+    assert redirected_to(conn) == ~p"/login"
+    assert get_session(conn, :user_token) == nil
+    assert Repo.aggregate(SessionSchema, :count) == 0
   end
 end
