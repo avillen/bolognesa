@@ -69,7 +69,7 @@ defmodule BolognesaWeb.MusicPlaybackControllerTest do
     conn: conn,
     token: token
   } do
-    fixture = refresh_fixture()
+    fixture = refresh_fixture(tags: %{"album" => "Example album"})
     conn = authenticated_with_csrf(conn, token)
 
     response =
