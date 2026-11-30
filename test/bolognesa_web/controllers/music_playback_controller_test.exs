@@ -65,6 +65,26 @@ defmodule BolognesaWeb.MusicPlaybackControllerTest do
     assert Jason.decode!(response.resp_body) == %{"error" => %{"code" => "unauthenticated"}}
   end
 
+  test "album queue entries carry the local route of each ready track", %{
+    conn: conn,
+    token: token
+  } do
+    fixture = refresh_fixture()
+    conn = authenticated_with_csrf(conn, token)
+
+    response =
+      json_post(conn, "/music/playback/album", %{
+        album_id: fixture.track.album_id,
+        library_id: fixture.library.id
+      })
+
+    assert response.status == 200
+    assert %{"tracks" => [entry]} = Jason.decode!(response.resp_body)
+    assert entry["state"] == "ready"
+    assert entry["src"] == "/music/tracks/#{fixture.track.id}/media/#{fixture.file.id}"
+    refute response.resp_body =~ fixture.library.path
+  end
+
   test "invalid and mismatched IDs never expose a source", %{conn: conn, token: token} do
     fixture = refresh_fixture()
     conn = authenticated_with_csrf(conn, token)

@@ -2,9 +2,11 @@ const validId = value => Number.isSafeInteger(value) && value > 0
 const failure = code => Object.assign(new Error(code), {code})
 const validTrack = track => track && (track.id === null || validId(track.id)) && validId(track.file_id) && typeof track.title === "string" && typeof track.state === "string"
 
+const validSource = (src, track) => validId(track.id) && validId(track.file_id) &&
+  src === `/music/tracks/${track.id}/media/${track.file_id}`
+
 function validateSource(src, track) {
-  if (typeof src !== "string" || !validId(track.id) || !validId(track.file_id)) throw failure("unavailable")
-  if (!new RegExp(`^/music/tracks/${track.id}/media/${track.file_id}$`).test(src)) throw failure("unavailable")
+  if (!validSource(src, track)) throw failure("unavailable")
   return src
 }
 
@@ -40,7 +42,8 @@ export function createMusicTransport({fetch: fetcher = globalThis.fetch, csrfTok
     async loadAlbum({albumId, libraryId}, {signal} = {}) {
       if (!validId(albumId) || (libraryId !== null && !validId(libraryId))) throw failure("invalid_request")
       const data = await post("/music/playback/album", {album_id: albumId, library_id: libraryId}, signal)
-      if (!Array.isArray(data?.tracks) || data.tracks.length > 500 || !data.tracks.every(validTrack)) throw failure("unavailable")
+      const validEntry = track => validTrack(track) && (track.src === undefined || validSource(track.src, track))
+      if (!Array.isArray(data?.tracks) || data.tracks.length > 500 || !data.tracks.every(validEntry)) throw failure("unavailable")
       return {tracks: data.tracks}
     },
   }

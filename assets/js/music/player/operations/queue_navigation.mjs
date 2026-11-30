@@ -20,7 +20,10 @@ export function createQueueNavigation({playback, queue, source, activity, comman
       notify()
       return
     }
-    await selection.authorizeTrack(track.id, track.file_id, index, command, {clearOutgoing: true})
+    // A server-issued route swaps the source without a network wait; a backgrounded iOS
+    // home-screen app is suspended once audio stops, so a request after `ended` would stall the queue.
+    const authorized = !retry && track.src ? {track, src: track.src} : null
+    await selection.authorizeTrack(track.id, track.file_id, index, command, {clearOutgoing: !authorized, authorized})
   }
   function next() {
     const index = queue.nextIndex()
@@ -56,10 +59,10 @@ export function createQueueNavigation({playback, queue, source, activity, comman
   return {
     moveTo, next, previous,
     appendTrack({trackId, fileId}) {
-      return appendRequest(transport.selectTrack({trackId, fileId}).then(({track}) => [track]))
+      return appendRequest(transport.selectTrack({trackId, fileId}).then(({track, src}) => [{...track, src}]))
     },
     playNext({trackId, fileId}) {
-      return appendRequest(transport.selectTrack({trackId, fileId}).then(({track}) => [track]), {next: true})
+      return appendRequest(transport.selectTrack({trackId, fileId}).then(({track, src}) => [{...track, src}]), {next: true})
     },
     appendAlbum({albumId, libraryId}) {
       return appendRequest(transport.loadAlbum({albumId, libraryId}).then(({tracks}) => tracks))
