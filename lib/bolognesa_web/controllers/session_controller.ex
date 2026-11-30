@@ -9,11 +9,7 @@ defmodule BolognesaWeb.SessionController do
   def create(conn, %{"login" => %{"email" => email, "password" => password}}) do
     case Accounts.start_session(email, password) do
       {:ok, token} ->
-        conn
-        |> configure_session(renew: true)
-        |> put_session(:user_token, token)
-        |> put_live_socket_id(token)
-        |> redirect(to: "/")
+        sign_in(conn, token)
 
       {:error, :invalid_credentials} ->
         conn
@@ -29,6 +25,14 @@ defmodule BolognesaWeb.SessionController do
     conn
     |> put_flash(:error, gettext("Correo o contraseña incorrectos"))
     |> redirect(to: "/login")
+  end
+
+  defp sign_in(conn, token) do
+    conn
+    |> configure_session(renew: true)
+    |> put_session(:user_token, token)
+    |> put_live_socket_id(token)
+    |> redirect(to: "/")
   end
 
   # A failed lookup only leaves the tabs of this sign-in without remote disconnect.

@@ -3,9 +3,9 @@ defmodule Bolognesa.Accounts.Application.UseCases.StartSession do
   alias Bolognesa.Accounts.Application.Credentials
   alias Bolognesa.Accounts.Application.Ports.Repositories.UserRepository
   alias Bolognesa.Accounts.Application.Ports.Services.PasswordHasher
+  alias Bolognesa.Accounts.Application.SessionIssuer
   alias Bolognesa.Accounts.Domain.Entities.Session
   alias Bolognesa.Accounts.Domain.Entities.User
-  alias Bolognesa.Accounts.Domain.ValueObjects.Sessions.SessionToken
   alias Bolognesa.Infrastructure.Observability.Events
 
   @spec call(User.email(), User.password(), UserRepository.adapter(), PasswordHasher.adapter()) ::
@@ -22,22 +22,7 @@ defmodule Bolognesa.Accounts.Application.UseCases.StartSession do
 
   defp authenticate(email, password, repository, hasher) do
     with {:ok, {user, _hash}} <- Credentials.verify(email, password, repository, hasher) do
-      create_session(user, repository)
-    end
-  end
-
-  defp create_session(user, repository) do
-    raw = :crypto.strong_rand_bytes(SessionToken.raw_byte_length())
-    token = Base.url_encode64(raw, padding: false)
-    session = Session.new(user.id, SessionToken.hash(raw), DateTime.utc_now())
-
-    case repository.insert_session(session) do
-      :ok ->
-        Events.emit(:accounts, :session, :completed, %{operation: :start, user_id: user.id})
-        {:ok, token}
-
-      {:error, :unavailable} = error ->
-        error
+      SessionIssuer.issue(user.id, repository)
     end
   end
 
