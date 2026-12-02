@@ -4,6 +4,7 @@ operation=${1:?Usage: operate.sh OPERATION [ARGUMENTS]}
 shift
 . "$(dirname -- "$0")/common.sh"
 export DEPLOY_DIR DOCKER_BIN COMPOSE_FILE
+media_services='sonarr radarr prowlarr'
 case "$operation" in
   init)
     umask 077
@@ -46,13 +47,13 @@ case "$operation" in
   status) require_runtime; compose ps ;;
   media-up)
     require_runtime
-    compose pull sonarr radarr prowlarr
-    compose up -d --no-deps sonarr radarr prowlarr
-    compose ps sonarr radarr prowlarr
+    compose pull $media_services
+    compose up -d --no-deps $media_services
+    compose ps $media_services
     ;;
-  media-status) require_runtime; compose ps sonarr radarr prowlarr ;;
-  media-logs) require_runtime; compose logs --tail 100 --follow sonarr radarr prowlarr ;;
-  media-stop) require_runtime; compose stop sonarr radarr prowlarr ;;
+  media-status) require_runtime; compose ps $media_services ;;
+  media-logs) require_runtime; compose logs --tail 100 --follow $media_services ;;
+  media-stop) require_runtime; compose stop $media_services ;;
   logs) require_runtime; compose logs --tail 100 --follow app db ;;
   console) require_runtime; compose exec app /app/bin/bolognesa remote ;;
   psql) require_runtime; compose exec db psql -U bolognesa -d bolognesa ;;
