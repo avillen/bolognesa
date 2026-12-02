@@ -14,8 +14,10 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
 
   @registry __MODULE__.Registry
   @sessions __MODULE__.Sessions
+  @admission __MODULE__.Admission
   # Matches the session's shutdown: FFmpeg's grace period, the kill and the directory removal.
   @stop_timeout 10_000
+  @admit_timeout 15_000
 
   @type stop_reason :: TranscodeSession.stop_reason()
 
@@ -76,11 +78,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
       }
 
       # Serialized so another actor cannot take the slot freed by replacing an own session.
-      :global.trans(
-        {{__MODULE__, :admission}, self()},
-        fn -> admit(actor_id, replace_reason, launch) end,
-        [node()]
-      )
+      Agent.get(@admission, fn _ -> admit(actor_id, replace_reason, launch) end, @admit_timeout)
     end
   end
 
@@ -130,10 +128,11 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
 
     children = [
       {Registry, keys: :unique, name: @registry},
-      {DynamicSupervisor, name: @sessions, strategy: :one_for_one, max_children: max_sessions}
+      {DynamicSupervisor, name: @sessions, strategy: :one_for_one, max_children: max_sessions},
+      %{id: @admission, start: {Agent, :start_link, [fn -> nil end, [name: @admission]]}}
     ]
 
-    Supervisor.init(children, strategy: :one_for_all)
+    Supervisor.init(children, strategy: :rest_for_one)
   end
 
   defp admit(actor_id, replace_reason, launch) do
