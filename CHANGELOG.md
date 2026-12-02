@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Several people can convert video at the same time when `TRANSCODE_MAX_SESSIONS` is raised (default 1). Each conversion uses one FFmpeg process and up to 512 MiB of temporary storage.
+
+### Fixed
+
+- Stopping a conversion kills FFmpeg if it has not exited within five seconds.
+
 ## [0.4.0] - 2026-11-29
 
 Movies now remember what you have watched.
