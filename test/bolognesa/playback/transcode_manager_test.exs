@@ -2,6 +2,7 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
   alias Bolognesa.Playback, as: PlaybackContext
   use ExUnit.Case, async: false
   import Bolognesa.TranscodeFixtures
+  import ExUnit.CaptureLog
   alias Bolognesa.Playback.Infrastructure.TranscodeManager
 
   setup :transcode_source
@@ -335,9 +336,7 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
   end
 
   test "supervised shutdown stops a suspended FFmpeg", %{source: source} do
-    :ok = Supervisor.terminate_child(Bolognesa.Supervisor, TranscodeManager)
-    on_exit(fn -> Supervisor.restart_child(Bolognesa.Supervisor, TranscodeManager) end)
-    start_supervised!(TranscodeManager)
+    restart_manager([])
 
     {:ok, session} =
       TranscodeManager.start(1, {:movie, 2}, 3, source, plan(source, :full_conversion), 0)
@@ -349,6 +348,82 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
 
     :ok = stop_supervised(TranscodeManager)
 
+    refute File.exists?(session.directory)
+    assert eventually(fn -> not os_process_alive?(os_pid) end)
+  end
+
+  # The application's manager uses the configured limit; tests run their own tree instead.
+  defp restart_manager(opts) do
+    :ok = Supervisor.terminate_child(Bolognesa.Supervisor, TranscodeManager)
+    on_exit(fn -> Supervisor.restart_child(Bolognesa.Supervisor, TranscodeManager) end)
+    start_supervised!({TranscodeManager, opts})
+  end
+
+  defp session_directories do
+    Application.fetch_env!(:bolognesa, :transcode_root)
+    |> File.ls!()
+    |> Enum.filter(&String.starts_with?(&1, "session-"))
+  end
+
+  test "different actors convert in parallel up to the configured limit", %{source: source} do
+    restart_manager(max_sessions: 2)
+    conversion = plan(source, :full_conversion)
+
+    assert {:ok, first} = TranscodeManager.start(1, {:movie, 2}, 3, source, conversion, 0)
+    assert {:ok, second} = TranscodeManager.start(2, {:movie, 2}, 3, source, conversion, 0)
+    assert {:error, :busy} = TranscodeManager.start(3, {:movie, 2}, 3, source, conversion, 0)
+    assert length(session_directories()) == 2
+
+    # Replacing an actor's own session succeeds while the limit is full.
+    assert {:ok, next} = TranscodeManager.start(1, {:movie, 4}, 5, source, conversion, 0)
+    assert {:error, :not_found} = TranscodeManager.lookup(first.id)
+    refute File.exists?(first.directory)
+    assert {:ok, ^second} = TranscodeManager.lookup(second.id)
+    assert {:ok, ^next} = TranscodeManager.lookup(next.id)
+    assert length(session_directories()) == 2
+
+    assert :ok = TranscodeManager.stop_by_actor(2)
+    assert {:ok, _} = TranscodeManager.start(3, {:movie, 2}, 3, source, conversion, 0)
+  end
+
+  test "a crashing session is cleaned up without affecting another one", %{source: source} do
+    restart_manager(max_sessions: 2)
+    conversion = plan(source, :full_conversion)
+    {:ok, crashing} = TranscodeManager.start(1, {:movie, 2}, 3, source, conversion, 0)
+    {:ok, other} = TranscodeManager.start(2, {:movie, 2}, 3, source, conversion, 0)
+    pid = server(crashing)
+    ref = Process.monitor(pid)
+
+    capture_log(fn ->
+      catch_exit(GenServer.call(pid, :unexpected))
+      assert_receive {:DOWN, ^ref, :process, ^pid, _}
+    end)
+
+    assert {:error, :not_found} = TranscodeManager.lookup(crashing.id)
+    refute File.exists?(crashing.directory)
+    assert {:ok, ^other} = TranscodeManager.lookup(other.id)
+    assert {:ok, _} = TranscodeManager.start(3, {:movie, 2}, 3, source, conversion, 0)
+  end
+
+  test "an FFmpeg that ignores termination is killed and its directory removed", %{
+    source: source
+  } do
+    stubborn = Path.join(source.path, "stubborn-ffmpeg")
+    ready = stubborn <> ".ready"
+    File.write!(
+      stubborn,
+      "#!/bin/sh\ntrap '' TERM\n: > \"$0.ready\"\nwhile :; do sleep 1; done\n"
+    )
+    File.chmod!(stubborn, 0o700)
+    Application.put_env(:bolognesa, :ffmpeg_executable, stubborn)
+
+    {:ok, session} =
+      TranscodeManager.start(1, {:movie, 2}, 3, source, plan(source, :full_conversion), 0)
+
+    {:os_pid, os_pid} = Port.info(:sys.get_state(server(session)).port, :os_pid)
+    assert eventually(fn -> File.exists?(ready) end)
+
+    assert :ok = TranscodeManager.stop(session.id)
     refute File.exists?(session.directory)
     assert eventually(fn -> not os_process_alive?(os_pid) end)
   end

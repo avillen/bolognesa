@@ -49,6 +49,17 @@ if config_env() != :test do
     end
 
   config :bolognesa, :transcode_threads, transcode_threads
+
+  transcode_max_sessions =
+    case Integer.parse(System.get_env("BOLOGNESA_TRANSCODE_MAX_SESSIONS", "1")) do
+      {sessions, ""} when sessions in 1..8 ->
+        sessions
+
+      _ ->
+        raise "BOLOGNESA_TRANSCODE_MAX_SESSIONS must be an integer from 1 to 8"
+    end
+
+  config :bolognesa, :transcode_max_sessions, transcode_max_sessions
 end
 
 # config/runtime.exs is executed for all environments, including

@@ -26,7 +26,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.SessionServer do
           requested_at: integer()
         }
 
-  @spec start_link({GenServer.server(), launch()}) :: GenServer.on_start()
+  @spec start_link({GenServer.name(), launch()}) :: GenServer.on_start()
   def start_link({name, launch}), do: GenServer.start_link(__MODULE__, launch, name: name)
 
   @impl true

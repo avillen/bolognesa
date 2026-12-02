@@ -1,5 +1,5 @@
 defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
-  @moduledoc "Supervise one process per transcode session, each owning its FFmpeg and HLS directory."
+  @moduledoc "Supervise one process per transcode session, up to a concurrent session limit."
   alias Bolognesa.Playback.Domain.ReadModels.Source
   alias Bolognesa.Playback.Domain.ReadModels.TranscodeSession
   alias Bolognesa.Playback.Domain.ValueObjects.ContentRef
@@ -26,6 +26,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
           | :unsafe_root
           | :storage_unavailable
 
+  @doc "Options: `max_sessions`, the concurrent session limit (defaults to the configured one)."
   @spec start_link(keyword()) :: Supervisor.on_start() | {:error, Storage.failure()}
   def start_link(opts) do
     with {:ok, root} <- Storage.root() do
@@ -110,7 +111,8 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
 
   @spec stop_all() :: :ok
   def stop_all do
-    for {_, pid, _, _} <- DynamicSupervisor.which_children(@sessions), is_pid(pid),
+    for {_, pid, _, _} <- DynamicSupervisor.which_children(@sessions),
+        is_pid(pid),
         do: stop_session(pid, :operator_stop)
 
     :ok
@@ -120,10 +122,16 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
   def stop_by_actor(actor_id), do: stop_actor(actor_id, :logout)
 
   @impl true
-  def init(_opts) do
+  def init(opts) do
+    # Each session is one FFmpeg producer; suspended sessions still hold a slot.
+    max_sessions =
+      Keyword.get_lazy(opts, :max_sessions, fn ->
+        Application.get_env(:bolognesa, :transcode_max_sessions, 1)
+      end)
+
     children = [
       {Registry, keys: :unique, name: @registry},
-      {DynamicSupervisor, name: @sessions, strategy: :one_for_one, max_children: 1}
+      {DynamicSupervisor, name: @sessions, strategy: :one_for_one, max_children: max_sessions}
     ]
 
     Supervisor.init(children, strategy: :one_for_all)
