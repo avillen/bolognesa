@@ -53,6 +53,13 @@ defmodule Bolognesa.Playback.VideoEncoderTest do
     assert ms >= 0
   end
 
+  test "a probe that never exits is killed and falls back to libx264", %{directory: directory} do
+    fake_ffmpeg(directory, "exec sleep 30")
+
+    capture_log(fn -> assert VideoEncoder.probe(:rkmpp, 100) == :software end)
+    assert_received {:probed, _, %{encoder: :rkmpp, result: :timeout}}
+  end
+
   test "a missing FFmpeg falls back to libx264", %{directory: directory} do
     Application.put_env(:bolognesa, :ffmpeg_executable, Path.join(directory, "missing"))
 

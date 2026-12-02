@@ -29,17 +29,21 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.VideoEncoder do
   def h264_profile(:software), do: :constrained_baseline
   def h264_profile(_hardware), do: :main
 
-  @doc "Return `backend` when a one-second encode with it succeeds, otherwise `:software`."
-  @spec probe(backend()) :: backend()
-  def probe(:software), do: :software
+  @doc """
+  Return `backend` when a one-second encode with it succeeds within `timeout` milliseconds,
+  otherwise `:software`.
+  """
+  @spec probe(backend(), non_neg_integer()) :: backend()
+  def probe(backend, timeout \\ @probe_timeout)
+  def probe(:software, _timeout), do: :software
 
-  def probe(backend) do
+  def probe(backend, timeout) do
     started = System.monotonic_time(:millisecond)
 
     result =
       with {:ok, executable} <- FfmpegProcess.executable(),
            {:ok, port} <- FfmpegProcess.open(executable, FfmpegArgs.probe(backend)) do
-        await(port, started + @probe_timeout)
+        await(port, started + timeout)
       else
         {:error, :tool_unavailable} -> :tool_unavailable
       end
