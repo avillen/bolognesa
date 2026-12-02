@@ -162,6 +162,20 @@ make deploy-release COMMIT_SHA=<40-hex-characters>
 
 This verifies the image workflow's commit, branch, success, and digest artifact before deployment. Artifacts expire after 30 days; an already verified digest can be used with `deploy-update`. Select `DEPLOY_RUN_ID` if repeated workflow runs need disambiguation. Forks can set `IMAGE_REPOSITORY`, `DEPLOY_WORKFLOW`, and `DEPLOY_ARTIFACT`.
 
+### Nightly release
+
+To deploy new `main` images unattended, the server pulls from GitHub; nothing is inbound and no deploy secrets live in GitHub. `make deploy-release-scheduled` finds the newest successful image run on `main`, skips it if it is already deployed, and otherwise checks out that commit (refusing a dirty tree) and runs `make deploy-release`. The deployed SHA is recorded in the checkout's `.git` directory only after success, so a failed night is retried on the next run.
+
+Run it from a repository checkout on the server with `DEPLOY_TRANSPORT=local` and an authenticated `gh` (a fine-grained read-only token with Actions, Contents and Metadata read). Adjust the user and path in [`systemd/bolognesa-release.service`](systemd/bolognesa-release.service), then:
+
+```sh
+sudo cp deploy/compose/systemd/bolognesa-release.* /etc/systemd/system/
+sudo systemctl enable --now bolognesa-release.timer
+journalctl -u bolognesa-release.service
+```
+
+Without systemd, use cron: `0 4 * * * cd /srv/bolognesa-src && DEPLOY_TRANSPORT=local make deploy-release-scheduled`. Every merged `main` commit reaches the server unattended; the safety net is the backup and recovery in `deploy-update`.
+
 ## Local build and daily operation
 
 Build an HTTP image on the operator machine and load it on the server. Select the server's architecture; cross-building may need emulation. For ARM64:
