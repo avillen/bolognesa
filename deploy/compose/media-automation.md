@@ -93,6 +93,26 @@ Open `http://localhost:8989`, `:7878`, `:9696`, `:8686` and `:5030` the same way
 Alternatively, set `MEDIA_AUTOMATION_BIND_IP` to a private LAN/Tailscale interface.
 The exception is the Soulseek listen port (`SLSKD_LISTEN_PORT`, default 50300/TCP),
 published on all interfaces because peers must reach it: forward it on the router/NAS.
+
+To reach panels bound to a LAN IP from your tailnet, proxy them with
+[`tailscale serve`](https://tailscale.com/kb/1312/serve) on the server instead of
+changing the bind address:
+
+```sh
+for port in 8989 7878 9696 8686 5030; do
+  tailscale serve --bg --http=$port http://<lan-ip>:$port
+done
+tailscale serve status
+```
+
+Open `http://<server>.<tailnet>.ts.net:8989` (and `:7878`, `:9696`, `:8686`, `:5030`)
+by name; the Tailscale IP returns 404 because Serve routes by hostname. This needs
+MagicDNS. Use `--http`, not `--https`: the panels redirect to an `http://` login URL
+on the same port, which fails against an HTTPS listener. The WireGuard tunnel still
+encrypts the traffic. Binding directly to the Tailscale IP also works, but the
+containers fail to start if Docker comes up before `tailscaled`. On QNAP, the
+Tailscale package is not on `PATH`; call it as
+`/share/CACHEDEV1_DATA/.qpkg/Tailscale/tailscale`.
 Complete authentication setup in each panel; keep access within a trusted private
 network. All services use bridge networking even if Bolognesa uses host mode.
 
