@@ -386,6 +386,45 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
     assert {:ok, _} = TranscodeManager.start(3, {:movie, 2}, 3, source, conversion, 0)
   end
 
+  test "a replacement keeps the actor's slot while another actor starts at the same time", %{
+    source: source
+  } do
+    restart_manager(max_sessions: 1)
+    conversion = plan(source, :full_conversion)
+
+    for _attempt <- 1..20 do
+      holder = owned_start([1, {:movie, 2}, 3, source, conversion, 0])
+      send(holder, :go)
+      assert_receive {:started, ^holder, {:ok, _}}
+
+      replacing = owned_start([1, {:movie, 2}, 3, source, conversion, 1_000, :seek])
+      other = owned_start([2, {:movie, 2}, 3, source, conversion, 0])
+      send(other, :go)
+      send(replacing, :go)
+
+      assert_receive {:started, ^replacing, {:ok, _}}
+      assert_receive {:started, ^other, {:error, :busy}}
+
+      TranscodeManager.stop_all()
+      Enum.each([holder, replacing, other], &send(&1, :close))
+    end
+  end
+
+  # The starting process owns the session, so it stays alive until told to close.
+  defp owned_start(args) do
+    test = self()
+
+    spawn_link(fn ->
+      receive do
+        :go -> send(test, {:started, self(), apply(TranscodeManager, :start, args)})
+      end
+
+      receive do
+        :close -> :ok
+      end
+    end)
+  end
+
   test "a crashing session is cleaned up without affecting another one", %{source: source} do
     restart_manager(max_sessions: 2)
     conversion = plan(source, :full_conversion)

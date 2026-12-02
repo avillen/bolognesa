@@ -14,8 +14,8 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
 
   @registry __MODULE__.Registry
   @sessions __MODULE__.Sessions
-  # Covers FFmpeg's grace period before it is killed and the directory removal.
-  @stop_timeout 15_000
+  # Matches the session's shutdown: FFmpeg's grace period, the kill and the directory removal.
+  @stop_timeout 10_000
 
   @type stop_reason :: TranscodeSession.stop_reason()
 
@@ -66,8 +66,6 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
     requested_at = System.monotonic_time(:millisecond)
 
     with {:ok, session, executable, args} <- prepare_session(request) do
-      stop_actor(actor_id, replace_reason)
-
       launch = %{
         session: session,
         executable: executable,
@@ -77,11 +75,12 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
         requested_at: requested_at
       }
 
-      case DynamicSupervisor.start_child(@sessions, {SessionServer, {via(session.id), launch}}) do
-        {:ok, _pid} -> {:ok, session}
-        {:error, :max_children} -> {:error, :busy}
-        {:error, reason} -> {:error, reason}
-      end
+      # Serialized so another actor cannot take the slot freed by replacing an own session.
+      :global.trans(
+        {{__MODULE__, :admission}, self()},
+        fn -> admit(actor_id, replace_reason, launch) end,
+        [node()]
+      )
     end
   end
 
@@ -137,6 +136,17 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
     Supervisor.init(children, strategy: :one_for_all)
   end
 
+  defp admit(actor_id, replace_reason, launch) do
+    stop_actor(actor_id, replace_reason)
+    child = {SessionServer, {via(launch.session.id), launch}}
+
+    case DynamicSupervisor.start_child(@sessions, child) do
+      {:ok, _pid} -> {:ok, launch.session}
+      {:error, :max_children} -> {:error, :busy}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
   defp via(id), do: {:via, Registry, {@registry, {:id, id}}}
 
   defp call(id, message, missing) do
@@ -155,8 +165,9 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
     end
   end
 
-  # The call returns once the session has cleaned up; terminate_child then frees its slot
-  # synchronously, so a start that follows is not refused as busy.
+  # gen_server runs terminate/2 before replying to a {:stop, _, reply, _} result, so the call
+  # returns once the session has cleaned up. terminate_child then removes the child from the
+  # supervisor synchronously (or kills it after its shutdown), so the slot is free on return.
   defp stop_session(pid, reason) do
     try do
       GenServer.call(pid, {:stop, reason}, @stop_timeout)
