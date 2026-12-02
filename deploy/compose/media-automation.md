@@ -2,8 +2,8 @@
 
 Add Sonarr (series), Radarr (movies), Prowlarr (indexers), Lidarr (music) and slskd
 (Soulseek client) to an existing [Bolognesa deployment](README.md). A torrent client
-runs separately; the examples below use Transmission. Setup in each application's web interface is manual.
-Bolognesa does not depend on these services or trigger rescans after their imports.
+runs separately; the examples below use Transmission. Setup in each application's
+web interface is manual. Bolognesa does not depend on these services or trigger rescans after their imports.
 
 ## Configure
 
@@ -14,7 +14,11 @@ Bolognesa does not depend on these services or trigger rescans after their impor
    DEPLOY_COMPOSE_FILES=compose.yaml:media-automation.yaml
    ```
 
-2. Add the following to the **server's private `.env`**. Replace the image version
+2. If you already installed this override: `media-automation.yaml` now requires
+   `LIDARR_IMAGE`, `SLSKD_IMAGE` and the four slskd credentials below, and Compose
+   (including `deploy-update`) fails until they are in the server's `.env`.
+
+   Add the following to the **server's private `.env`**. Replace the image version
    placeholders with published tags, or use immutable `@sha256:…` references.
    Choose images supporting your server architecture; see the LinuxServer
    [Sonarr](https://docs.linuxserver.io/images/docker-sonarr/),
@@ -41,8 +45,8 @@ Bolognesa does not depend on these services or trigger rescans after their impor
 
    These paths and IDs are examples. Use a non-root media user and a group with
    access to downloads and final libraries. Coordinate permissions with the download
-   client; the services use umask `002` (slskd runs directly as that UID/GID). Avoid recursive ownership changes
-   to existing media.
+   client; the services use umask `002` (slskd runs directly as that UID/GID). Avoid
+   recursive ownership changes to existing media.
 
 3. Pre-create `sonarr`, `radarr`, `prowlarr`, `lidarr` and `slskd` directories under
    `MEDIA_AUTOMATION_CONFIG_PATH`, writable by that UID/GID. Keep this directory
@@ -78,7 +82,8 @@ five images and starts only these services. It does not restart or migrate
 Bolognesa/PostgreSQL. Container status alone does not verify setup or importing.
 
 The panels bind to `127.0.0.1` by default: Sonarr on 8989, Radarr on 7878, Prowlarr
-on 9696, Lidarr on 8686 and slskd on 5030. For an SSH deployment, forward them from the operator machine:
+on 9696, Lidarr on 8686 and slskd on 5030. For an SSH deployment, forward them from
+the operator machine:
 
 ```sh
 ssh -N -L 8989:127.0.0.1:8989 -L 7878:127.0.0.1:7878 -L 9696:127.0.0.1:9696 -L 8686:127.0.0.1:8686 -L 5030:127.0.0.1:5030 user@server.local
@@ -107,11 +112,12 @@ network. All services use bridge networking even if Bolognesa uses host mode.
    Radarr at `http://radarr:7878`, using their API keys. The Prowlarr URL visible to
    those apps is `http://prowlarr:9696`. Internal ports stay the same when published
    ports change. Prowlarr syncs indexers; download clients are configured separately.
-5. In Prowlarr also add Lidarr at `http://lidarr:8686`. In Lidarr, set the root folder
-   to `/data/music` and add slskd as a download client (slskd is not a native Lidarr
-   client; the optional [Soularr](https://github.com/mrusse/soularr) bridges Lidarr's
-   wanted list to it and is not part of this stack). slskd saves to
-   `SLSKD_DOWNLOADS_DIR` (default `/data/downloads/soulseek`) and shares
+5. In Prowlarr also add Lidarr at `http://lidarr:8686`. Lidarr cannot use slskd
+   directly: search from the slskd interface, or use the optional
+   [Soularr](https://github.com/mrusse/soularr), outside this stack, which sends
+   Lidarr's wanted list to slskd. For Lidarr to import the results, set its root
+   folder to `/data/music`; slskd's downloads folder (`SLSKD_DOWNLOADS_DIR`, default
+   `/data/downloads/soulseek`) lives under the same `/data`. slskd shares
    `SLSKD_SHARED_DIR` (default `/data/music`): Soulseek expects users to share files.
 
 Verify a controlled download, import, continued seeding and Bolognesa playback after
@@ -129,13 +135,14 @@ These commands affect only the five optional services and preserve their data.
 Ordinary Bolognesa releases do not update them; `deploy-stop` stops only Bolognesa
 and PostgreSQL. Stop the optional services before removing their Compose override.
 
-Before changing their images, stop them and privately back up all
-configuration directories, image references and private overrides. Keep a copy off the server.
+Before changing their images, stop them and privately back up all configuration
+directories, image references and private overrides. Keep a copy off the server.
 Then use `deploy-media-up` to start/update them. For recovery, stop the services and
 restore matching configurations and images: older images may not read upgraded
 databases. Bolognesa's PostgreSQL backups do not include these service configurations.
 
 Optional runtime settings: `MEDIA_AUTOMATION_TZ` (default `Etc/UTC`),
-`SONARR_PORT`/`RADARR_PORT`/`PROWLARR_PORT`/`LIDARR_PORT`/`SLSKD_PORT`, and per-service `*_MEMORY_LIMIT`/`*_CPUS`
-(default 512 MiB and one CPU each). Existing `LOG_MAX_SIZE`/`LOG_MAX_FILES` apply.
+`SONARR_PORT`/`RADARR_PORT`/`PROWLARR_PORT`/`LIDARR_PORT`/`SLSKD_PORT`, and
+per-service `*_MEMORY_LIMIT`/`*_CPUS` (default 512 MiB and one CPU each). Existing
+`LOG_MAX_SIZE`/`LOG_MAX_FILES` apply.
 Resource defaults are initial budgets, not measured hardware requirements.
