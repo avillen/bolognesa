@@ -18,14 +18,14 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.Storage do
     end
   end
 
-  @spec create_session_directory(Path.t(), String.t()) ::
-          {:ok, Path.t()} | {:error, :storage_unavailable}
-  def create_session_directory(root, id) do
-    directory = Path.join(root, "session-#{id}")
+  @spec session_directory(Path.t(), String.t()) :: Path.t()
+  def session_directory(root, id), do: Path.join(root, "session-#{id}")
 
+  @spec create_session_directory(Path.t()) :: :ok | {:error, :storage_unavailable}
+  def create_session_directory(directory) do
     with :ok <- File.mkdir(directory),
          :ok <- secure(directory) do
-      {:ok, directory}
+      :ok
     else
       {:error, _} -> {:error, :storage_unavailable}
     end

@@ -87,7 +87,7 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
     assert_receive {[:bolognesa, :playback, :session, :started], started, _}
     assert started.prelaunch_ms >= 0
     assert started.spawn_ms >= 0
-    %{port: port} = :sys.get_state(TranscodeManager)
+    %{port: port} = :sys.get_state(server(session))
     Port.command(port, "start\n")
 
     assert_receive {[:bolognesa, :playback, :session, :preparation], first,
@@ -253,7 +253,7 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
       end)
 
     assert_receive {:started, {:ok, session}}, 5_000
-    %{port: port} = :sys.get_state(TranscodeManager)
+    %{port: port} = :sys.get_state(server(session))
     ref = :erlang.monitor(:port, port)
     send(owner, :close)
     assert_receive {:DOWN, ^ref, :port, ^port, _}, 5_000
@@ -278,12 +278,12 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
 
     publish(session, 0..6)
     assert :ok = TranscodeManager.touch(session.id, 0)
-    refute suspended?()
+    refute suspended?(session)
 
     # Eight segments ahead of the last request is the bound.
     publish(session, 0..8)
-    send(TranscodeManager, :tick)
-    assert suspended?()
+    send(server(session), :tick)
+    assert suspended?(session)
 
     assert_receive {[:bolognesa, :playback, :session, :paced], %{count: 1} = suspend,
                     %{action: :suspend, session_id: id}}
@@ -293,9 +293,9 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
 
     # Requests while paused keep it suspended until the lead drops to five segments.
     assert :ok = TranscodeManager.touch(session.id, 2)
-    assert suspended?()
+    assert suspended?(session)
     assert :ok = TranscodeManager.touch(session.id, 3)
-    refute suspended?()
+    refute suspended?(session)
 
     assert_receive {[:bolognesa, :playback, :session, :paced], %{count: 1, duration_ms: ms},
                     %{action: :resume}}
@@ -315,7 +315,7 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
     publish(session, 0..9)
     assert :ok = TranscodeManager.touch(session.id, 4)
     assert :ok = TranscodeManager.touch(session.id, 0)
-    refute suspended?()
+    refute suspended?(session)
   end
 
   defp publish(session, numbers) do
@@ -327,7 +327,12 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
     File.write!(Path.join(session.directory, "index.m3u8"), "#EXTM3U\n" <> entries)
   end
 
-  defp suspended?, do: :sys.get_state(TranscodeManager).suspended?
+  defp suspended?(session), do: :sys.get_state(server(session)).suspended?
+
+  defp server(session) do
+    [{pid, _}] = Registry.lookup(TranscodeManager.Registry, {:id, session.id})
+    pid
+  end
 
   test "supervised shutdown stops a suspended FFmpeg", %{source: source} do
     :ok = Supervisor.terminate_child(Bolognesa.Supervisor, TranscodeManager)
@@ -337,10 +342,10 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
     {:ok, session} =
       TranscodeManager.start(1, {:movie, 2}, 3, source, plan(source, :full_conversion), 0)
 
-    {:os_pid, os_pid} = Port.info(:sys.get_state(TranscodeManager).port, :os_pid)
+    {:os_pid, os_pid} = Port.info(:sys.get_state(server(session)).port, :os_pid)
     publish(session, 0..8)
-    send(TranscodeManager, :tick)
-    assert suspended?()
+    send(server(session), :tick)
+    assert suspended?(session)
 
     :ok = stop_supervised(TranscodeManager)
 
@@ -377,8 +382,10 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
     :ok = :file.truncate(file)
     :ok = :file.close(file)
 
-    send(TranscodeManager, :tick)
-    _ = :sys.get_state(TranscodeManager)
+    pid = server(session)
+    ref = Process.monitor(pid)
+    send(pid, :tick)
+    assert_receive {:DOWN, ^ref, :process, ^pid, _}
 
     assert {:error, :not_found} = TranscodeManager.lookup(session.id)
     refute File.exists?(session.directory)
@@ -395,17 +402,18 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
     assert {:ok, session} =
              TranscodeManager.start(1, {:movie, 2}, 3, source, plan(source, :full_conversion), 0)
 
-    %{port: port} = :sys.get_state(TranscodeManager)
+    pid = server(session)
+    %{port: port} = :sys.get_state(pid)
     ref = :erlang.monitor(:port, port)
     Port.command(port, "\n")
     assert_receive {:DOWN, ^ref, :port, ^port, _}, 5_000
-    _ = :sys.get_state(TranscodeManager)
+    _ = :sys.get_state(pid)
 
     assert {:ok, %{status: :finished}} = TranscodeManager.lookup(session.id)
     assert File.dir?(session.directory)
     publish(session, 0..8)
     assert :ok = TranscodeManager.touch(session.id, 0)
-    refute suspended?()
+    refute suspended?(session)
   end
 
   test "logout cleanup only stops the matching actor", %{source: source} do
@@ -435,11 +443,10 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
     assert {:ok, session} =
              TranscodeManager.start(1, {:movie, 2}, 3, source, plan(source, :full_conversion), 0)
 
-    %{port: port} = :sys.get_state(TranscodeManager)
-    ref = :erlang.monitor(:port, port)
-    Port.command(port, "\n")
-    assert_receive {:DOWN, ^ref, :port, ^port, _}, 5_000
-    _ = :sys.get_state(TranscodeManager)
+    pid = server(session)
+    ref = Process.monitor(pid)
+    Port.command(:sys.get_state(pid).port, "\n")
+    assert_receive {:DOWN, ^ref, :process, ^pid, _}, 5_000
     assert {:error, :not_found} = TranscodeManager.lookup(session.id)
     Application.put_env(:bolognesa, :ffmpeg_executable, good)
 
