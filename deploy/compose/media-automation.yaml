@@ -1,20 +1,30 @@
-# Optional Sonarr/Radarr/Prowlarr. Configure a download client separately.
+# Optional Sonarr/Radarr/Prowlarr/Lidarr/slskd. Configure a download client separately.
+x-media-service: &media-service
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: ${LOG_MAX_SIZE:-10m}
+      max-file: "${LOG_MAX_FILES:-3}"
+x-media-environment: &media-environment
+  PUID: ${MEDIA_AUTOMATION_PUID:?Set MEDIA_AUTOMATION_PUID to the media user ID}
+  PGID: ${MEDIA_AUTOMATION_PGID:?Set MEDIA_AUTOMATION_PGID to the shared media group ID}
+  TZ: ${MEDIA_AUTOMATION_TZ:-Etc/UTC}
+  UMASK: "002"
+x-media-data: &media-data
+  type: bind
+  source: ${MEDIA_AUTOMATION_DATA_PATH:?Set MEDIA_AUTOMATION_DATA_PATH to the common download/library parent}
+  target: /data
+  bind:
+    create_host_path: false
+
 services:
   sonarr:
+    <<: *media-service
     image: ${SONARR_IMAGE:?Set SONARR_IMAGE to a pinned LinuxServer image}
-    restart: unless-stopped
     mem_limit: ${SONARR_MEMORY_LIMIT:-512m}
     cpus: ${SONARR_CPUS:-1.0}
-    logging:
-      driver: json-file
-      options:
-        max-size: ${LOG_MAX_SIZE:-10m}
-        max-file: "${LOG_MAX_FILES:-3}"
-    environment:
-      PUID: ${MEDIA_AUTOMATION_PUID:?Set MEDIA_AUTOMATION_PUID to the media user ID}
-      PGID: ${MEDIA_AUTOMATION_PGID:?Set MEDIA_AUTOMATION_PGID to the shared media group ID}
-      TZ: ${MEDIA_AUTOMATION_TZ:-Etc/UTC}
-      UMASK: "002"
+    environment: *media-environment
     ports:
       - "${MEDIA_AUTOMATION_BIND_IP:-127.0.0.1}:${SONARR_PORT:-8989}:8989"
     volumes:
@@ -23,27 +33,14 @@ services:
         target: /config
         bind:
           create_host_path: false
-      - type: bind
-        source: ${MEDIA_AUTOMATION_DATA_PATH:?Set MEDIA_AUTOMATION_DATA_PATH to the common download/library parent}
-        target: /data
-        bind:
-          create_host_path: false
+      - *media-data
 
   radarr:
+    <<: *media-service
     image: ${RADARR_IMAGE:?Set RADARR_IMAGE to a pinned LinuxServer image}
-    restart: unless-stopped
     mem_limit: ${RADARR_MEMORY_LIMIT:-512m}
     cpus: ${RADARR_CPUS:-1.0}
-    logging:
-      driver: json-file
-      options:
-        max-size: ${LOG_MAX_SIZE:-10m}
-        max-file: "${LOG_MAX_FILES:-3}"
-    environment:
-      PUID: ${MEDIA_AUTOMATION_PUID:?Set MEDIA_AUTOMATION_PUID to the media user ID}
-      PGID: ${MEDIA_AUTOMATION_PGID:?Set MEDIA_AUTOMATION_PGID to the shared media group ID}
-      TZ: ${MEDIA_AUTOMATION_TZ:-Etc/UTC}
-      UMASK: "002"
+    environment: *media-environment
     ports:
       - "${MEDIA_AUTOMATION_BIND_IP:-127.0.0.1}:${RADARR_PORT:-7878}:7878"
     volumes:
@@ -52,27 +49,14 @@ services:
         target: /config
         bind:
           create_host_path: false
-      - type: bind
-        source: ${MEDIA_AUTOMATION_DATA_PATH:?Set MEDIA_AUTOMATION_DATA_PATH to the common download/library parent}
-        target: /data
-        bind:
-          create_host_path: false
+      - *media-data
 
   prowlarr:
+    <<: *media-service
     image: ${PROWLARR_IMAGE:?Set PROWLARR_IMAGE to a pinned LinuxServer image}
-    restart: unless-stopped
     mem_limit: ${PROWLARR_MEMORY_LIMIT:-512m}
     cpus: ${PROWLARR_CPUS:-1.0}
-    logging:
-      driver: json-file
-      options:
-        max-size: ${LOG_MAX_SIZE:-10m}
-        max-file: "${LOG_MAX_FILES:-3}"
-    environment:
-      PUID: ${MEDIA_AUTOMATION_PUID:?Set MEDIA_AUTOMATION_PUID to the media user ID}
-      PGID: ${MEDIA_AUTOMATION_PGID:?Set MEDIA_AUTOMATION_PGID to the shared media group ID}
-      TZ: ${MEDIA_AUTOMATION_TZ:-Etc/UTC}
-      UMASK: "002"
+    environment: *media-environment
     ports:
       - "${MEDIA_AUTOMATION_BIND_IP:-127.0.0.1}:${PROWLARR_PORT:-9696}:9696"
     volumes:
@@ -81,3 +65,47 @@ services:
         target: /config
         bind:
           create_host_path: false
+
+  lidarr:
+    <<: *media-service
+    image: ${LIDARR_IMAGE:?Set LIDARR_IMAGE to a pinned LinuxServer image}
+    mem_limit: ${LIDARR_MEMORY_LIMIT:-512m}
+    cpus: ${LIDARR_CPUS:-1.0}
+    environment: *media-environment
+    ports:
+      - "${MEDIA_AUTOMATION_BIND_IP:-127.0.0.1}:${LIDARR_PORT:-8686}:8686"
+    volumes:
+      - type: bind
+        source: ${MEDIA_AUTOMATION_CONFIG_PATH:?Set MEDIA_AUTOMATION_CONFIG_PATH}/lidarr
+        target: /config
+        bind:
+          create_host_path: false
+      - *media-data
+
+  slskd:
+    <<: *media-service
+    image: ${SLSKD_IMAGE:?Set SLSKD_IMAGE to a pinned slskd image}
+    # Not a LinuxServer image: run directly as the media user.
+    user: "${MEDIA_AUTOMATION_PUID:?Set MEDIA_AUTOMATION_PUID to the media user ID}:${MEDIA_AUTOMATION_PGID:?Set MEDIA_AUTOMATION_PGID to the shared media group ID}"
+    mem_limit: ${SLSKD_MEMORY_LIMIT:-512m}
+    cpus: ${SLSKD_CPUS:-1.0}
+    environment:
+      SLSKD_UMASK: "002"
+      SLSKD_USERNAME: ${SLSKD_USERNAME:?Set SLSKD_USERNAME for the slskd web interface}
+      SLSKD_PASSWORD: ${SLSKD_PASSWORD:?Set SLSKD_PASSWORD for the slskd web interface}
+      SLSKD_SLSK_USERNAME: ${SLSKD_SLSK_USERNAME:?Set SLSKD_SLSK_USERNAME to the Soulseek account name}
+      SLSKD_SLSK_PASSWORD: ${SLSKD_SLSK_PASSWORD:?Set SLSKD_SLSK_PASSWORD to the Soulseek account password}
+      SLSKD_SLSK_LISTEN_PORT: ${SLSKD_LISTEN_PORT:-50300}
+      SLSKD_DOWNLOADS_DIR: ${SLSKD_DOWNLOADS_DIR:-/data/downloads/soulseek}
+      SLSKD_SHARED_DIR: ${SLSKD_SHARED_DIR:-/data/music}
+    ports:
+      - "${MEDIA_AUTOMATION_BIND_IP:-127.0.0.1}:${SLSKD_PORT:-5030}:5030"
+      # Soulseek peers connect here: publish on all interfaces and forward it on the router.
+      - "${SLSKD_LISTEN_PORT:-50300}:${SLSKD_LISTEN_PORT:-50300}/tcp"
+    volumes:
+      - type: bind
+        source: ${MEDIA_AUTOMATION_CONFIG_PATH:?Set MEDIA_AUTOMATION_CONFIG_PATH}/slskd
+        target: /app
+        bind:
+          create_host_path: false
+      - *media-data
