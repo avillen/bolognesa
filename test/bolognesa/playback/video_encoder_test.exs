@@ -7,6 +7,7 @@ defmodule Bolognesa.Playback.VideoEncoderTest do
   setup do
     directory =
       Path.join(System.tmp_dir!(), "encoder-probe-#{System.unique_integer([:positive])}")
+
     File.mkdir_p!(directory)
     previous = Application.get_env(:bolognesa, :ffmpeg_executable)
     handler = {__MODULE__, make_ref()}
