@@ -7,6 +7,7 @@ defmodule Bolognesa.Infrastructure.Observability.PlaybackEvents do
     [:bolognesa, :playback, :session, :exited],
     [:bolognesa, :playback, :session, :preparation],
     [:bolognesa, :playback, :session, :paced],
+    [:bolognesa, :playback, :encoder, :probed],
     [:bolognesa, :playback, :liveview, :terminated],
     [:bolognesa, :playback, :hls, :failed],
     [:bolognesa, :playback, :browser, :diagnostic]

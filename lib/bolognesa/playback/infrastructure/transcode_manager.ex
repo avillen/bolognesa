@@ -1,5 +1,6 @@
 defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
   @moduledoc "Supervise one process per transcode session, up to a concurrent session limit."
+  alias Bolognesa.Playback.Domain.Policies.Negotiation
   alias Bolognesa.Playback.Domain.ReadModels.Source
   alias Bolognesa.Playback.Domain.ReadModels.TranscodeSession
   alias Bolognesa.Playback.Domain.ValueObjects.ContentRef
@@ -9,6 +10,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
   alias Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegProcess
   alias Bolognesa.Playback.Infrastructure.TranscodeManager.SessionServer
   alias Bolognesa.Playback.Infrastructure.TranscodeManager.Storage
+  alias Bolognesa.Playback.Infrastructure.TranscodeManager.VideoEncoder
   alias Ecto.UUID
   use Supervisor
 
@@ -118,8 +120,14 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
   @spec stop_by_actor(pos_integer()) :: :ok
   def stop_by_actor(actor_id), do: stop_actor(actor_id, :logout)
 
+  @doc "H.264 profile of converted video with the encoder resolved at boot."
+  @spec h264_profile() :: Negotiation.h264_profile()
+  def h264_profile, do: VideoEncoder.h264_profile(VideoEncoder.effective())
+
   @impl true
   def init(opts) do
+    VideoEncoder.resolve()
+
     # Each session is one FFmpeg producer; suspended sessions still hold a slot.
     max_sessions =
       Keyword.get_lazy(opts, :max_sessions, fn ->
@@ -205,7 +213,8 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
           Path.join(source.path, source.relative_path),
           directory,
           session.offset_ms,
-          threads: Application.get_env(:bolognesa, :transcode_threads, 2)
+          threads: Application.get_env(:bolognesa, :transcode_threads, 2),
+          encoder: VideoEncoder.effective()
         )
 
       {:ok, session, executable, args}

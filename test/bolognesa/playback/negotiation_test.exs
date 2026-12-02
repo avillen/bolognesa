@@ -251,6 +251,28 @@ defmodule Bolognesa.Playback.NegotiationTest do
     end
   end
 
+  test "a hardware encoder advertises Main for converted video and keeps copied codecs" do
+    source = source()
+    {:ok, baseline} = Negotiation.candidates(source)
+    assert {:ok, main} = Negotiation.candidates(source, :main)
+
+    for {b, m} <- Enum.zip(baseline, main) do
+      if m.plan.video_action == :h264 do
+        assert m.plan.configuration.video.codec_string == "avc1.4D4029"
+        assert b.plan.configuration.video.codec_string == "avc1.42C029"
+      else
+        assert m == b
+      end
+    end
+
+    assert Enum.any?(main, &(&1.plan.video_action == :h264))
+    report = Map.put(report(main, :all), "preference", "compatible")
+    {:ok, observations} = CapabilityReport.new(report, main, "generation")
+    assert {:ok, plan} = Negotiation.select(source, main, observations, :main)
+    assert :ok = Negotiation.validate_plan(source, plan, :main)
+    assert {:error, :unsupported} = Negotiation.validate_plan(source, plan)
+  end
+
   test "compatible preference selects the verified full conversion envelope" do
     source = source()
     {:ok, candidates} = Negotiation.candidates(source)

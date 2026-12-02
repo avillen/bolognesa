@@ -21,6 +21,8 @@ for network in ('bridge', 'host'):
         assert result.returncode == 0, result.stderr
         c = json.loads(result.stdout); app=c['services']['app']; db=c['services']['db']
         assert app.get('init') is True, app
+        assert not app.get('devices'), app
+        assert app['environment']['BOLOGNESA_VIDEO_ENCODER'] == 'software'
         assert db.get('init') is True, db
         assert not db.get('ports'), db
         assert all(v['read_only'] for v in app['volumes']), app['volumes']

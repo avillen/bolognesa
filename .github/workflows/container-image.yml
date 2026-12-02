@@ -65,9 +65,37 @@ jobs:
           bash test/deploy/compose-release-test.sh
           bash test/deploy/compose-scheduled-release-test.sh
 
+  verify-ffmpeg:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: amd64, runner: ubuntu-24.04, encoders: "h264_vaapi h264_qsv"}
+          - {arch: arm64, runner: ubuntu-24.04-arm, encoders: "h264_vaapi h264_rkmpp"}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v4
+      - name: Build the runtime stage
+        run: docker buildx build --target runtime --load --tag bolognesa-runtime .
+      - name: Verify the bundled FFmpeg
+        env:
+          ENCODERS: ${{ matrix.encoders }}
+        run: |
+          docker image inspect --format 'Runtime stage size: {{.Size}} bytes' bolognesa-runtime
+          docker run --rm bolognesa-runtime ffmpeg -hide_banner -version | head -n 1
+          major=$(docker run --rm bolognesa-runtime ffmpeg -hide_banner -version | sed -n 's/^ffmpeg version \([0-9]*\)\..*/\1/p')
+          test "$major" -ge 8
+          encoders=$(docker run --rm bolognesa-runtime ffmpeg -hide_banner -encoders)
+          for encoder in libx264 $ENCODERS; do
+            printf '%s\n' "$encoders" | grep -qw "$encoder" || { echo "Missing encoder $encoder" >&2; exit 1; }
+          done
+          docker run --rm --user nobody bolognesa-runtime ffmpeg -hide_banner -nostdin -loglevel error \
+            -f lavfi -i testsrc2=size=320x240:rate=30 -t 1 -c:v libx264 -profile:v baseline -f null -
+
   build:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: validate-compose
+    needs: [validate-compose, verify-ffmpeg]
     strategy:
       fail-fast: false
       matrix:

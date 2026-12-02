@@ -44,6 +44,7 @@ defmodule Bolognesa.Infrastructure.Observability.PlaybackMetrics do
   ]
 
   @preparation_stages [:first_progress, :first_segment, :ready, :timeout]
+  @encoder_probe_results [:ready, :failed, :timeout, :tool_unavailable]
   @duration_buckets [1, 5, 10, 25, 50, 100, 250, 500, 1_000, 5_000, 15_000, 30_000, 60_000]
 
   @impl true
@@ -64,6 +65,16 @@ defmodule Bolognesa.Infrastructure.Observability.PlaybackMetrics do
         tags: [:action],
         tag_values: fn metadata ->
           %{action: bounded(metadata[:action], [:suspend, :resume])}
+        end
+      ),
+      counter("bolognesa.playback.encoder.probes.total",
+        event_name: [:bolognesa, :playback, :encoder, :probed],
+        tags: [:encoder, :result],
+        tag_values: fn metadata ->
+          %{
+            encoder: bounded(metadata[:encoder], [:vaapi, :rkmpp]),
+            result: bounded(metadata[:result], @encoder_probe_results)
+          }
         end
       ),
       counter("bolognesa.playback.session.closures.total",
