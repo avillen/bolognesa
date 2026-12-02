@@ -1,0 +1,12 @@
+[Unit]
+Description=Deploy the latest verified Bolognesa main image
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+# Non-root user with Docker access and an authenticated gh.
+User=bolognesa
+WorkingDirectory=/srv/bolognesa-src
+Environment=DEPLOY_TRANSPORT=local
+ExecStart=/usr/bin/make deploy-release-scheduled

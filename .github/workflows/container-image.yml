@@ -63,6 +63,7 @@ jobs:
           python3 test/deploy/backup-retention-test.py
           bash test/deploy/compose-transport-test.sh
           bash test/deploy/compose-release-test.sh
+          bash test/deploy/compose-scheduled-release-test.sh
 
   build:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

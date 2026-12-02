@@ -16,6 +16,7 @@ help:
 	  'deploy-install       Install a new project with migrations and HTTP verification' \
 	  'deploy-update        Update an existing project with backup and recovery guards' \
 	  'deploy-release       Deploy the verified digest of a published main commit' \
+	  'deploy-release-scheduled  Deploy the newest verified main image if it is new (nightly timer)' \
 	  'deploy-media-up/status/logs/stop  Operate optional Sonarr, Radarr, Prowlarr, Lidarr and slskd' \
 	  'deploy-backup        Save a validated private PostgreSQL backup' \
 	  'deploy-restore       Restore BACKUP_FILE with explicit confirmation' \
@@ -61,8 +62,8 @@ export DEPLOY_CONFIG DEPLOY_TRANSPORT DEPLOY_HOST DEPLOY_DIR DEPLOY_SOURCE_DIR D
 export BUILD_DOCKER_BIN IMAGE_REF BACKUP_FILE DEPLOY_MIN_FREE_KIB
 export ALLOW_DATABASE_CONFIG_CHANGE EXPECTED_DATABASE_SOURCE IMAGE_REPOSITORY DEPLOY_WORKFLOW DEPLOY_ARTIFACT DEPLOY_RUN_ID COMMIT_SHA
 
-.PHONY: deploy-preflight deploy-init deploy-build deploy-upload deploy-install deploy-update deploy-release deploy-backup deploy-restore deploy-status deploy-logs deploy-console deploy-psql deploy-stop
-.NOTPARALLEL: deploy-install deploy-update deploy-release deploy-media-up
+.PHONY: deploy-preflight deploy-init deploy-build deploy-upload deploy-install deploy-update deploy-release deploy-release-scheduled deploy-backup deploy-restore deploy-status deploy-logs deploy-console deploy-psql deploy-stop
+.NOTPARALLEL: deploy-install deploy-update deploy-release deploy-release-scheduled deploy-media-up
 
 deploy-install: deploy-upload deploy-preflight
 	@bash $(DEPLOY_SCRIPT) install "$${IMAGE_REF:-}"
@@ -72,6 +73,9 @@ deploy-update: deploy-upload deploy-preflight
 
 deploy-release:
 	@bash deploy/compose/scripts/release.sh
+
+deploy-release-scheduled:
+	@bash deploy/compose/scripts/scheduled-release.sh
 
 deploy-restore:
 	@test -n "$${BACKUP_FILE:-}" || { echo 'Set BACKUP_FILE to an existing backup on the server' >&2; exit 2; }
