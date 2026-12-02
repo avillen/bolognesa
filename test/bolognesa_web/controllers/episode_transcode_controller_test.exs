@@ -15,7 +15,7 @@ defmodule BolognesaWeb.EpisodeTranscodeControllerTest do
   setup %{conn: conn} do
     ctx = SeriesFixtures.setup(conn)
     executable = Path.join(ctx.directory, "fake-ffmpeg")
-    File.write!(executable, "#!/bin/sh\nwhile :; do sleep 1; done\n")
+    File.write!(executable, "#!/bin/sh\nexec tail -f /dev/null\n")
     File.chmod!(executable, 0o700)
     old = Application.get_env(:bolognesa, :ffmpeg_executable)
     Application.put_env(:bolognesa, :ffmpeg_executable, executable)

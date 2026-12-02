@@ -126,7 +126,7 @@ defmodule BolognesaWeb.Series.Episode.LiveTest do
            )
 
     executable = Path.join(ctx.directory, "fake-ffmpeg")
-    File.write!(executable, "#!/bin/sh\nwhile :; do sleep 1; done\n")
+    File.write!(executable, "#!/bin/sh\nexec tail -f /dev/null\n")
     File.chmod!(executable, 0o700)
     old_executable = Application.get_env(:bolognesa, :ffmpeg_executable)
     Application.put_env(:bolognesa, :ffmpeg_executable, executable)
@@ -246,7 +246,7 @@ defmodule BolognesaWeb.Series.Episode.LiveTest do
     first = add_part(ctx, 1)
     add_part(ctx, 2)
     executable = Path.join(ctx.directory, "part-ffmpeg")
-    File.write!(executable, "#!/bin/sh\nwhile :; do sleep 1; done\n")
+    File.write!(executable, "#!/bin/sh\nexec tail -f /dev/null\n")
     File.chmod!(executable, 0o700)
     old = Application.get_env(:bolognesa, :ffmpeg_executable)
     Application.put_env(:bolognesa, :ffmpeg_executable, executable)
@@ -294,7 +294,7 @@ defmodule BolognesaWeb.Series.Episode.LiveTest do
   test "failed episode navigation releases conversion and cannot reuse the previous detail",
        ctx do
     executable = Path.join(ctx.directory, "navigation-ffmpeg")
-    File.write!(executable, "#!/bin/sh\nwhile :; do sleep 1; done\n")
+    File.write!(executable, "#!/bin/sh\nexec tail -f /dev/null\n")
     File.chmod!(executable, 0o700)
     old = Application.get_env(:bolognesa, :ffmpeg_executable)
     Application.put_env(:bolognesa, :ffmpeg_executable, executable)
@@ -591,7 +591,7 @@ defmodule BolognesaWeb.Series.Episode.LiveTest do
 
   test "finishing transcode playback advances and releases the session", ctx do
     executable = Path.join(ctx.directory, "fake-ffmpeg")
-    File.write!(executable, "#!/bin/sh\nwhile :; do sleep 1; done\n")
+    File.write!(executable, "#!/bin/sh\nexec tail -f /dev/null\n")
     File.chmod!(executable, 0o700)
     old = Application.get_env(:bolognesa, :ffmpeg_executable)
     Application.put_env(:bolognesa, :ffmpeg_executable, executable)
