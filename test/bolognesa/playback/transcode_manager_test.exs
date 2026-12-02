@@ -415,6 +415,7 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
       stubborn,
       "#!/bin/sh\ntrap '' TERM\n: > \"$0.ready\"\nwhile :; do sleep 1; done\n"
     )
+
     File.chmod!(stubborn, 0o700)
     Application.put_env(:bolognesa, :ffmpeg_executable, stubborn)
 
