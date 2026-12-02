@@ -410,6 +410,7 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
   } do
     stubborn = Path.join(source.path, "stubborn-ffmpeg")
     ready = stubborn <> ".ready"
+
     File.write!(
       stubborn,
       "#!/bin/sh\ntrap '' TERM\n: > \"$0.ready\"\nwhile :; do sleep 1; done\n"
