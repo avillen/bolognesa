@@ -51,10 +51,16 @@ jobs:
         with:
           persist-credentials: ${{ inputs.update == true }}
 
+      - name: Read Elixir and OTP versions from the Dockerfile
+        id: versions
+        run: |
+          echo "elixir=$(sed -n 's/^ARG ELIXIR_VERSION=//p' Dockerfile)" >> "$GITHUB_OUTPUT"
+          echo "otp=$(sed -n 's/^ARG OTP_VERSION=//p' Dockerfile)" >> "$GITHUB_OUTPUT"
+
       - uses: erlef/setup-beam@v1
         with:
-          elixir-version: 1.20.3
-          otp-version: 28.3.3
+          elixir-version: ${{ steps.versions.outputs.elixir }}
+          otp-version: ${{ steps.versions.outputs.otp }}
 
       - uses: actions/setup-node@v5
         with:
@@ -68,9 +74,9 @@ jobs:
           path: |
             deps
             _build/screenshots
-          key: ${{ runner.os }}-screenshots-build-v2-otp-28.3.3-elixir-1.20.3-${{ hashFiles('mix.lock') }}
+          key: ${{ runner.os }}-screenshots-build-v2-otp-${{ steps.versions.outputs.otp }}-elixir-${{ steps.versions.outputs.elixir }}-${{ hashFiles('mix.lock') }}
           restore-keys: |
-            ${{ runner.os }}-screenshots-build-v2-otp-28.3.3-elixir-1.20.3-
+            ${{ runner.os }}-screenshots-build-v2-otp-${{ steps.versions.outputs.otp }}-elixir-${{ steps.versions.outputs.elixir }}-
 
       - name: Install Mix dependencies
         run: mix deps.get --check-locked

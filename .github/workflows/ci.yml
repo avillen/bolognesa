@@ -41,10 +41,16 @@ jobs:
           ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:b109bc5f8f76a38196a3e413704fc5b9e3c32360bce4e4b603bd6f45b3721dbb
           git --redact --log-opts="$GITLEAKS_BASE_SHA..$GITLEAKS_HEAD_SHA"
 
+      - name: Read Elixir and OTP versions from the Dockerfile
+        id: versions
+        run: |
+          echo "elixir=$(sed -n 's/^ARG ELIXIR_VERSION=//p' Dockerfile)" >> "$GITHUB_OUTPUT"
+          echo "otp=$(sed -n 's/^ARG OTP_VERSION=//p' Dockerfile)" >> "$GITHUB_OUTPUT"
+
       - uses: erlef/setup-beam@v1
         with:
-          elixir-version: 1.20.3
-          otp-version: 28.3.3
+          elixir-version: ${{ steps.versions.outputs.elixir }}
+          otp-version: ${{ steps.versions.outputs.otp }}
 
       - name: Cache Mix dependencies and build
         uses: actions/cache@v5
@@ -52,9 +58,9 @@ jobs:
           path: |
             deps
             _build
-          key: ${{ runner.os }}-otp-28.3.3-elixir-1.20.3-${{ hashFiles('mix.lock') }}
+          key: ${{ runner.os }}-otp-${{ steps.versions.outputs.otp }}-elixir-${{ steps.versions.outputs.elixir }}-${{ hashFiles('mix.lock') }}
           restore-keys: |
-            ${{ runner.os }}-otp-28.3.3-elixir-1.20.3-
+            ${{ runner.os }}-otp-${{ steps.versions.outputs.otp }}-elixir-${{ steps.versions.outputs.elixir }}-
 
       - run: mix deps.get --check-locked
 
@@ -71,9 +77,9 @@ jobs:
         uses: actions/cache/restore@v5
         with:
           path: _build/plts
-          key: ${{ runner.os }}-plts-otp-28.3.3-elixir-1.20.3-${{ hashFiles('mix.lock') }}
+          key: ${{ runner.os }}-plts-otp-${{ steps.versions.outputs.otp }}-elixir-${{ steps.versions.outputs.elixir }}-${{ hashFiles('mix.lock') }}
           restore-keys: |
-            ${{ runner.os }}-plts-otp-28.3.3-elixir-1.20.3-
+            ${{ runner.os }}-plts-otp-${{ steps.versions.outputs.otp }}-elixir-${{ steps.versions.outputs.elixir }}-
 
       - name: Build Dialyzer PLTs
         if: steps.plt-cache.outputs.cache-hit != 'true'
