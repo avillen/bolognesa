@@ -174,7 +174,15 @@ sudo systemctl enable --now bolognesa-release.timer
 journalctl -u bolognesa-release.service
 ```
 
-Without systemd, use cron: `0 4 * * * cd /srv/bolognesa-src && DEPLOY_TRANSPORT=local make deploy-release-scheduled`. Every merged `main` commit reaches the server unattended; the safety net is the backup and recovery in `deploy-update`.
+To change the time without editing the shipped file, run `sudo systemctl edit bolognesa-release.timer` and add the following (the empty line clears the default), then check with `systemctl list-timers bolognesa-release.timer`:
+
+```ini
+[Timer]
+OnCalendar=
+OnCalendar=*-*-* 02:30:00
+```
+
+Without systemd, use cron (the time is the first two fields, minute and hour): `0 4 * * * cd /srv/bolognesa-src && DEPLOY_TRANSPORT=local make deploy-release-scheduled`. Every merged `main` commit reaches the server unattended; the safety net is the backup and recovery in `deploy-update`.
 
 ## Local build and daily operation
 
