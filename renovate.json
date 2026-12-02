@@ -1,0 +1,147 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "timezone": "Europe/Madrid",
+  "schedule": [
+    "before 9am on monday"
+  ],
+  "semanticCommits": "enabled",
+  "semanticCommitType": "build",
+  "semanticCommitScope": "deps",
+  "docker-compose": {
+    "managerFilePatterns": [
+      "/(^|/)deploy/compose/[^/]+\\.ya?ml$/"
+    ]
+  },
+  "customDatasources": {
+    "hexpm-elixir": {
+      "description": "hexpm/elixir has about a million tags, so Docker Hub is asked only for the ones matching a name filter (the package name)",
+      "defaultRegistryUrlTemplate": "https://hub.docker.com/v2/namespaces/hexpm/repositories/elixir/tags?page_size=100&ordering=last_updated&name={{packageName}}",
+      "transformTemplates": [
+        "{ \"releases\": [results.{ \"version\": name, \"releaseTimestamp\": tag_last_pushed }] }"
+      ]
+    }
+  },
+  "customManagers": [
+    {
+      "description": "Elixir and Debian in the hexpm/elixir image, keeping the current OTP",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile(\\.dev)?$/"
+      ],
+      "matchStrings": [
+        "ARG ELIXIR_VERSION=(?<elixir>\\S+)\\nARG OTP_VERSION=(?<otp>\\S+)\\nARG DEBIAN_VERSION=(?<debian>\\S+)"
+      ],
+      "depNameTemplate": "elixir",
+      "currentValueTemplate": "{{{elixir}}}-erlang-{{{otp}}}-debian-{{{debian}}}",
+      "datasourceTemplate": "custom.hexpm-elixir",
+      "packageNameTemplate": "-erlang-{{{otp}}}-debian-{{{replace '-.*$' '' debian}}}-",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<compatibility>erlang-.+-debian-[a-z]+)-(?<build>\\d{8})-slim$",
+      "autoReplaceStringTemplate": "ARG ELIXIR_VERSION={{{replace '-erlang-.*$' '' newValue}}}\nARG OTP_VERSION={{{otp}}}\nARG DEBIAN_VERSION={{{replace '^.*-debian-' '' newValue}}}"
+    },
+    {
+      "description": "Erlang/OTP and Debian in the hexpm/elixir image, keeping the current Elixir",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile(\\.dev)?$/"
+      ],
+      "matchStrings": [
+        "ARG ELIXIR_VERSION=(?<elixir>\\S+)\\nARG OTP_VERSION=(?<otp>\\S+)\\nARG DEBIAN_VERSION=(?<debian>\\S+)"
+      ],
+      "depNameTemplate": "erlang",
+      "currentValueTemplate": "{{{elixir}}}-erlang-{{{otp}}}-debian-{{{debian}}}",
+      "datasourceTemplate": "custom.hexpm-elixir",
+      "packageNameTemplate": "{{{elixir}}}-erlang-",
+      "versioningTemplate": "regex:^(?<compatibility>\\d+\\.\\d+\\.\\d+-erlang)-(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?(?:\\.(?<build>\\d+))?-debian-{{{replace '-.*$' '' debian}}}-(?<revision>\\d{8})-slim$",
+      "autoReplaceStringTemplate": "ARG ELIXIR_VERSION={{{elixir}}}\nARG OTP_VERSION={{{replace '^.*-erlang-(.*)-debian-.*$' '$1' newValue}}}\nARG DEBIAN_VERSION={{{replace '^.*-debian-' '' newValue}}}"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "The hexpm/elixir image is handled by the custom managers below; the Dockerfile manager cannot pick a tag that exists",
+      "matchManagers": [
+        "dockerfile"
+      ],
+      "matchPackageNames": [
+        "hexpm/elixir",
+        "docker.io/hexpm/elixir"
+      ],
+      "enabled": false
+    },
+    {
+      "matchManagers": [
+        "mix"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "Hex dependencies"
+    },
+    {
+      "matchManagers": [
+        "npm"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "npm dependencies"
+    },
+    {
+      "matchManagers": [
+        "dockerfile",
+        "docker-compose"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "groupName": "Docker images"
+    },
+    {
+      "matchManagers": [
+        "github-actions"
+      ],
+      "semanticCommitType": "ci"
+    },
+    {
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "groupName": "GitHub Actions"
+    },
+    {
+      "description": "Toolchain updates stay out of groups: each one moves to a hexpm/elixir tag that exists, and the other is recalculated after it merges",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchDepNames": [
+        "elixir",
+        "erlang"
+      ],
+      "commitMessageTopic": "{{depName}} (hexpm/elixir image)"
+    },
+    {
+      "description": "A PostgreSQL major upgrade needs a dump and restore of existing data (see #162)",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "postgres"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    }
+  ]
+}

@@ -14,7 +14,7 @@ Before updating an existing database, read the [upgrade guidance](README.md#befo
 
 ## Native development
 
-Use the CI/Docker versions: Elixir 1.20.3, Erlang/OTP 28.3.3, PostgreSQL 17, and `ffprobe`. The project permits Elixir 1.17+ in the 1.x series; older combinations are unverified. Conversion needs FFmpeg with `-readrate_initial_burst` support.
+Use the Elixir and Erlang/OTP versions pinned in the `Dockerfile` (CI reads them from there), PostgreSQL 17, and `ffprobe`. The project permits Elixir 1.17+ in the 1.x series; older combinations are unverified. Conversion needs FFmpeg with `-readrate_initial_burst` support.
 
 Configure PostgreSQL as in `config/dev.exs`, then run:
 

@@ -1,4 +1,9 @@
-FROM hexpm/elixir:1.20.3-erlang-28.3.3-debian-trixie-20260824-slim
+# Keep these in sync with the production Dockerfile; Renovate updates both.
+ARG ELIXIR_VERSION=1.20.3
+ARG OTP_VERSION=28.3.3
+ARG DEBIAN_VERSION=trixie-20260824-slim
+
+FROM docker.io/hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends build-essential git curl ffmpeg inotify-tools socat ca-certificates \
