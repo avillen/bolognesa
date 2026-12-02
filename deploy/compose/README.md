@@ -231,7 +231,7 @@ File paths are relative to `deploy/compose/` unless `DEPLOY_SOURCE_DIR` changes 
 
 [Monitoring](monitoring.md) and [Sonarr/Radarr/Prowlarr/Lidarr/slskd](media-automation.md) are opt-in, with their own setup instructions. The base installation needs neither. Media automation uses separate commands and does not change Bolognesa's manual rescan behavior.
 
-Runtime budgets are configurable in the server `.env`: app `1024m`/2 CPUs, database `256m`/1 CPU, transcode tmpfs `512m` for one concurrent conversion (`TRANSCODE_MAX_SESSIONS`; allow 512 MiB per conversion), and connection pool `10`. These are defaults, not measured minimum requirements. Watch memory, restarts, and actual workload. `ERL_FLAGS` can constrain the VM; `LOG_MAX_SIZE`/`LOG_MAX_FILES` default to `10m`/3. HTTP health checks default to 20 retries at two-second intervals (`DEPLOY_HTTP_RETRIES`, `DEPLOY_WAIT_INTERVAL`), with a three-minute deadline.
+Runtime budgets are configurable in the server `.env`: app `1024m`/2 CPUs, database `256m`/1 CPU, transcode tmpfs `512m` for one concurrent conversion (`TRANSCODE_MAX_SESSIONS`; allow 512 MiB per conversion: when a smaller tmpfs fills, FFmpeg fails and is logged as `Playback FFmpeg exited` with `reason=failed`), and connection pool `10`. These are defaults, not measured minimum requirements. Watch memory, restarts, and actual workload. `ERL_FLAGS` can constrain the VM; `LOG_MAX_SIZE`/`LOG_MAX_FILES` default to `10m`/3. HTTP health checks default to 20 retries at two-second intervals (`DEPLOY_HTTP_RETRIES`, `DEPLOY_WAIT_INTERVAL`), with a three-minute deadline.
 
 ## Direct job migrations
 

@@ -52,11 +52,11 @@ if config_env() != :test do
 
   transcode_max_sessions =
     case Integer.parse(System.get_env("BOLOGNESA_TRANSCODE_MAX_SESSIONS", "1")) do
-      {sessions, ""} when sessions in 1..8 ->
+      {sessions, ""} when sessions >= 1 ->
         sessions
 
       _ ->
-        raise "BOLOGNESA_TRANSCODE_MAX_SESSIONS must be an integer from 1 to 8"
+        raise "BOLOGNESA_TRANSCODE_MAX_SESSIONS must be a positive integer"
     end
 
   config :bolognesa, :transcode_max_sessions, transcode_max_sessions
