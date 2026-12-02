@@ -24,7 +24,7 @@ defmodule Bolognesa.Playback.Application.UseCases.PrepareVideoDelivery do
           | {:error, :forbidden | :not_found | :missing | :invalid_offset}
   def call(actor, content_ref, file_id, plan, offset_ms, replace_reason, repository, executor) do
     with {:ok, source} <- StartVideoPlayback.call(actor, content_ref, file_id, repository),
-         :ok <- Negotiation.validate_plan(source, plan),
+         :ok <- Negotiation.validate_plan(source, plan, executor.h264_profile()),
          :ok <- valid_offset(source, offset_ms) do
       executor.prepare(actor.id, content_ref, file_id, source, plan, offset_ms, replace_reason)
     end

@@ -16,6 +16,8 @@ defmodule Bolognesa.Infrastructure.Observability do
     :action,
     :offset_ms,
     :reason,
+    :encoder,
+    :result,
     :failure_stage,
     :termination_reason,
     :resource_type,
@@ -142,6 +144,12 @@ defmodule Bolognesa.Infrastructure.Observability do
 
   defp log_message([:bolognesa, :playback, :browser, :diagnostic], %{diagnostic: :error}),
     do: {:warning, "Playback browser diagnostic"}
+
+  defp log_message([:bolognesa, :playback, :encoder, :probed], %{result: :ready}),
+    do: {:info, "Playback video encoder ready"}
+
+  defp log_message([:bolognesa, :playback, :encoder, :probed], _metadata),
+    do: {:warning, "Playback video encoder unavailable, using libx264"}
 
   defp log_message(event, _metadata), do: log_message(event)
 

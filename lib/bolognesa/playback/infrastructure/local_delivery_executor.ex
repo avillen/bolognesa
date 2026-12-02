@@ -6,6 +6,9 @@ defmodule Bolognesa.Playback.Infrastructure.LocalDeliveryExecutor do
   alias Bolognesa.Playback.Infrastructure.TranscodeManager
 
   @impl true
+  defdelegate h264_profile, to: TranscodeManager
+
+  @impl true
   def prepare(_actor_id, _ref, _file_id, source, %DeliveryPlan{mode: :direct}, _offset, _reason) do
     with :ok <- LocalMediaFile.validate(source), do: {:ok, :direct}
   end

@@ -52,6 +52,7 @@ services:
       BOLOGNESA_TRANSCODE_ROOT: /transcode
       BOLOGNESA_TRANSCODE_THREADS: ${TRANSCODE_THREADS:-2}
       BOLOGNESA_TRANSCODE_MAX_SESSIONS: ${TRANSCODE_MAX_SESSIONS:-1}
+      BOLOGNESA_VIDEO_ENCODER: ${VIDEO_ENCODER:-software}
       POOL_SIZE: "${POOL_SIZE:-10}"
       ERL_FLAGS: ${ERL_FLAGS:-}
     ports:
@@ -65,6 +66,20 @@ services:
           create_host_path: false
     tmpfs:
       - /transcode:size=${TRANSCODE_TMPFS_SIZE:-512m},uid=65534,gid=65534,mode=0700
+    # Optional hardware encoding (VIDEO_ENCODER in .env). The app runs as nobody, so also add
+    # the host group IDs that own the devices (`stat -c %g <device>`).
+    # VAAPI (Intel/AMD):
+    # devices:
+    #   - /dev/dri:/dev/dri
+    # group_add:
+    #   - "<render group id>"
+    # Rockchip MPP:
+    # devices:
+    #   - /dev/mpp_service:/dev/mpp_service
+    #   - /dev/rga:/dev/rga
+    #   - /dev/dma_heap:/dev/dma_heap
+    # group_add:
+    #   - "<video group id>"
     command: ["/app/bin/server"]
 
 volumes:

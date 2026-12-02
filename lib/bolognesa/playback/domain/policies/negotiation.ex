@@ -26,25 +26,32 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
   @copy_aac_profiles ["LC", "HE-AAC"]
   @mp3_codec_string "mp4a.40.34"
   @max_output_frame_rate 30
+  # Level 4.1 strings for the profile the configured encoder emits.
+  @h264_codec_strings %{constrained_baseline: "avc1.42C029", main: "avc1.4D4029"}
 
-  @spec candidates(Source.t()) ::
+  @typedoc "H.264 profile of converted video, decided by the effective encoder backend."
+  @type h264_profile :: :constrained_baseline | :main
+
+  @spec candidates(Source.t(), h264_profile()) ::
           {:ok, [PlaybackCandidate.t()]} | {:error, :metadata_required | :no_video}
-  def candidates(%Source{revision: revision} = source)
+  def candidates(source, profile \\ :constrained_baseline)
+
+  def candidates(%Source{revision: revision} = source, profile)
       when is_integer(revision) and revision > 0 do
     with {:ok, video, audio} <- selected_tracks(source.tracks) do
       direct = direct_candidate(source, video, audio)
-      transformed = transformed_candidates(source, video, audio)
+      transformed = transformed_candidates(source, video, audio, profile)
       candidates = Enum.reject([direct | transformed], &is_nil/1)
       if candidates == [], do: {:error, :metadata_required}, else: {:ok, candidates}
     end
   end
 
-  def candidates(_), do: {:error, :metadata_required}
+  def candidates(_, _), do: {:error, :metadata_required}
 
-  @spec select(Source.t(), [PlaybackCandidate.t()], CapabilityReport.t()) ::
+  @spec select(Source.t(), [PlaybackCandidate.t()], CapabilityReport.t(), h264_profile()) ::
           {:ok, DeliveryPlan.t()} | {:error, error()}
-  def select(source, issued, %CapabilityReport{} = report) do
-    with {:ok, current} <- candidates(source),
+  def select(source, issued, %CapabilityReport{} = report, profile \\ :constrained_baseline) do
+    with {:ok, current} <- candidates(source, profile),
          true <- current == issued do
       supported = Enum.filter(issued, &supported?(&1, report))
 
@@ -60,14 +67,16 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
     end
   end
 
-  @spec validate_plan(Source.t(), DeliveryPlan.t()) ::
+  @spec validate_plan(Source.t(), DeliveryPlan.t(), h264_profile()) ::
           :ok | {:error, :source_changed | :unsupported}
-  def validate_plan(%Source{revision: revision}, %DeliveryPlan{revision: expected})
+  def validate_plan(source, plan, profile \\ :constrained_baseline)
+
+  def validate_plan(%Source{revision: revision}, %DeliveryPlan{revision: expected}, _profile)
       when revision != expected,
       do: {:error, :source_changed}
 
-  def validate_plan(source, %DeliveryPlan{} = plan) do
-    with {:ok, candidates} <- candidates(source),
+  def validate_plan(source, %DeliveryPlan{} = plan, profile) do
+    with {:ok, candidates} <- candidates(source, profile),
          true <-
            Enum.any?(
              candidates,
@@ -123,17 +132,19 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
     length(tracks) == length(selected) and Enum.all?(selected, &(&1.default? in [true, false]))
   end
 
-  defp transformed_candidates(source, video, audio) do
-    if complete_video?(video), do: build_transformed_candidates(source, video, audio), else: []
+  defp transformed_candidates(source, video, audio, profile) do
+    if complete_video?(video),
+      do: build_transformed_candidates(source, video, audio, profile),
+      else: []
   end
 
-  defp build_transformed_candidates(source, video, audio) do
+  defp build_transformed_candidates(source, video, audio, profile) do
     copy_video = copy_video?(video)
     encode_video = safe_sdr?(video)
     has_audio = not is_nil(audio)
     copy_audio = not has_audio or copy_audio?(audio)
     copied = %{video: video_config(video), audio: audio_config(audio)}
-    encoded = %{video: encoded_video(video), audio: encoded_audio(audio)}
+    encoded = %{video: encoded_video(video, profile), audio: encoded_audio(audio)}
     copy_or_absent = if has_audio, do: :copy, else: :absent
     aac_or_absent = if has_audio, do: :aac, else: :absent
 
@@ -271,11 +282,11 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
   defp encoded_audio(_),
     do: %{codec_string: "mp4a.40.2", sample_rate: 48_000, channels: 2, bit_rate: 128_000}
 
-  defp encoded_video(video) do
+  defp encoded_video(video, profile) do
     scale = min(1.0, min(1920 / video.width, 1080 / video.height))
 
     %{
-      codec_string: "avc1.42C029",
+      codec_string: Map.fetch!(@h264_codec_strings, profile),
       width: max(2, trunc(video.width * scale / 2) * 2),
       height: max(2, trunc(video.height * scale / 2) * 2),
       frame_rate: output_frame_rate(frame_rate(video.frame_rate)),
