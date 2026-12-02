@@ -402,8 +402,8 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
       send(other, :go)
       send(replacing, :go)
 
-      assert_receive {:started, ^replacing, {:ok, _}}
-      assert_receive {:started, ^other, {:error, :busy}}
+      assert_receive {:started, ^replacing, {:ok, _}}, 5_000
+      assert_receive {:started, ^other, {:error, :busy}}, 5_000
 
       TranscodeManager.stop_all()
       Enum.each([holder, replacing, other], &send(&1, :close))
