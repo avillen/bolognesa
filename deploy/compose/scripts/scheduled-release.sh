@@ -19,7 +19,7 @@ main() {
     echo "Already deployed $sha"
     return 0
   fi
-  [[ -z $(git status --porcelain) ]] || { echo 'Working tree is dirty; refusing to deploy' >&2; return 1; }
+  [[ -z $(git status --porcelain --untracked-files=no) ]] || { echo 'Working tree is dirty; refusing to deploy' >&2; return 1; }
   git fetch --quiet origin main
   git checkout --quiet --detach "$sha"
   make deploy-release "COMMIT_SHA=$sha" "DEPLOY_RUN_ID=$run_id"
