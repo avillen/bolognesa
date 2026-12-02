@@ -10,9 +10,13 @@ env = dict(os.environ, SECRET_KEY_BASE='synthetic', POSTGRES_PASSWORD='synthetic
            MEDIA_AUTOMATION_DATA_PATH='/srv/shared media', MEDIA_AUTOMATION_CONFIG_PATH='/srv/arr config',
            MEDIA_AUTOMATION_PUID='1234', MEDIA_AUTOMATION_PGID='2345',
            SONARR_IMAGE='lscr.io/linuxserver/sonarr:test', RADARR_IMAGE='lscr.io/linuxserver/radarr:test',
-           PROWLARR_IMAGE='lscr.io/linuxserver/prowlarr:test')
+           PROWLARR_IMAGE='lscr.io/linuxserver/prowlarr:test', LIDARR_IMAGE='lscr.io/linuxserver/lidarr:test',
+           SLSKD_IMAGE='slskd/slskd:test', SLSKD_USERNAME='web', SLSKD_PASSWORD='web-secret',
+           SLSKD_SLSK_USERNAME='soul', SLSKD_SLSK_PASSWORD='soul-secret')
 required = ('MEDIA_AUTOMATION_DATA_PATH', 'MEDIA_AUTOMATION_CONFIG_PATH',
-            'MEDIA_AUTOMATION_PUID', 'MEDIA_AUTOMATION_PGID', 'SONARR_IMAGE', 'RADARR_IMAGE', 'PROWLARR_IMAGE')
+            'MEDIA_AUTOMATION_PUID', 'MEDIA_AUTOMATION_PGID', 'SONARR_IMAGE', 'RADARR_IMAGE', 'PROWLARR_IMAGE',
+            'LIDARR_IMAGE', 'SLSKD_IMAGE', 'SLSKD_USERNAME', 'SLSKD_PASSWORD',
+            'SLSKD_SLSK_USERNAME', 'SLSKD_SLSK_PASSWORD')
 def config(files, variables):
     command = ['docker', 'compose', '--env-file', str(root/'.env.example')]
     for name in files:
@@ -28,10 +32,10 @@ for host in (False, True):
     result = config(files, env)
     assert result.returncode == 0, result.stderr
     data = json.loads(result.stdout)
-    assert set(data['services']) == {'app', 'db', 'sonarr', 'radarr', 'prowlarr'}
+    assert set(data['services']) == {'app', 'db', 'sonarr', 'radarr', 'prowlarr', 'lidarr', 'slskd'}
     for name in ('app', 'db'):
         assert data['services'][name] == base['services'][name], name
-    for name, port in (('sonarr', 8989), ('radarr', 7878), ('prowlarr', 9696)):
+    for name, port in (('sonarr', 8989), ('radarr', 7878), ('prowlarr', 9696), ('lidarr', 8686)):
         service = data['services'][name]
         assert service.get('network_mode') != 'host'
         assert service['ports'][0]['host_ip'] == '127.0.0.1'
@@ -47,17 +51,36 @@ for host in (False, True):
         else:
             assert mounts['/data']['source'] == '/srv/shared media'
             assert not mounts['/data'].get('read_only', False)
+    slskd = data['services']['slskd']
+    assert slskd['user'] == '1234:2345'
+    assert slskd['environment']['SLSKD_UMASK'] == '002'
+    assert slskd['environment']['SLSKD_SLSK_USERNAME'] == 'soul'
+    assert slskd['environment']['SLSKD_DOWNLOADS_DIR'] == '/data/downloads/soulseek'
+    assert slskd['environment']['SLSKD_SHARED_DIR'] == '/data/music'
+    assert slskd.get('network_mode') != 'host'
+    web, peer = sorted(slskd['ports'], key=lambda p: p['target'])
+    assert (web['host_ip'], web['target'], str(web['published'])) == ('127.0.0.1', 5030, '5030')
+    assert 'host_ip' not in peer and (peer['target'], str(peer['published']), peer['protocol']) == (50300, '50300', 'tcp')
+    slskd_mounts = {m['target']: m for m in slskd['volumes']}
+    assert slskd_mounts['/app']['source'] == '/srv/arr config/slskd'
+    assert slskd_mounts['/data']['source'] == '/srv/shared media'
+    assert all(m['bind']['create_host_path'] is False for m in slskd_mounts.values())
     for key in required:
         missing = dict(env); missing[key] = ''
         failed = config(files, missing)
         assert failed.returncode != 0 and key in failed.stderr, (key, failed.stderr)
-custom = dict(env, MEDIA_AUTOMATION_BIND_IP='192.0.2.20', SONARR_PORT='18989', RADARR_PORT='17878', PROWLARR_PORT='19696')
+custom = dict(env, MEDIA_AUTOMATION_BIND_IP='192.0.2.20', SONARR_PORT='18989', RADARR_PORT='17878', PROWLARR_PORT='19696',
+              LIDARR_PORT='18686', SLSKD_PORT='15030', SLSKD_LISTEN_PORT='51300')
 result = config(['compose.yaml', 'media-automation.yaml'], custom)
 assert result.returncode == 0, result.stderr
 services = json.loads(result.stdout)['services']
-for name, port in (('sonarr', '18989'), ('radarr', '17878'), ('prowlarr', '19696')):
-    assert services[name]['ports'][0]['host_ip'] == '192.0.2.20'
-    assert str(services[name]['ports'][0]['published']) == port
+for name, port in (('sonarr', '18989'), ('radarr', '17878'), ('prowlarr', '19696'),
+                   ('lidarr', '18686'), ('slskd', '15030')):
+    web = next(p for p in services[name]['ports'] if p['target'] != 51300)
+    assert web['host_ip'] == '192.0.2.20' and str(web['published']) == port
+peer = next(p for p in services['slskd']['ports'] if p['target'] == 51300)
+assert 'host_ip' not in peer and str(peer['published']) == '51300'
+assert services['slskd']['environment']['SLSKD_SLSK_LISTEN_PORT'] == '51300'
 print('Optional media configuration passed: bridge, host app, preserved mounts, required settings and private ports')
 
 # Exercise real operation dispatch at the Docker boundary without starting services.
@@ -80,11 +103,11 @@ case "$*" in pull*) [ "${FAIL_PULL:-no}" != yes ] ;; esac
     runtime = dict(os.environ, DEPLOY_DIR=directory, DOCKER_BIN=str(docker),
                    COMPOSE_FILE='compose.yaml', TRACE=str(trace))
     expected = {
-        'media-up': ['config --quiet', 'pull sonarr radarr prowlarr',
-                     'up -d --no-deps sonarr radarr prowlarr', 'ps sonarr radarr prowlarr'],
-        'media-status': ['config --quiet', 'ps sonarr radarr prowlarr'],
-        'media-stop': ['config --quiet', 'stop sonarr radarr prowlarr'],
-        'media-logs': ['config --quiet', 'logs --tail 100 --follow sonarr radarr prowlarr'],
+        'media-up': ['config --quiet', 'pull sonarr radarr prowlarr lidarr slskd',
+                     'up -d --no-deps sonarr radarr prowlarr lidarr slskd', 'ps sonarr radarr prowlarr lidarr slskd'],
+        'media-status': ['config --quiet', 'ps sonarr radarr prowlarr lidarr slskd'],
+        'media-stop': ['config --quiet', 'stop sonarr radarr prowlarr lidarr slskd'],
+        'media-logs': ['config --quiet', 'logs --tail 100 --follow sonarr radarr prowlarr lidarr slskd'],
     }
     for operation, commands in expected.items():
         trace.write_text('')
@@ -96,6 +119,6 @@ case "$*" in pull*) [ "${FAIL_PULL:-no}" != yes ] ;; esac
     result = subprocess.run(['sh', str(root/'scripts/operate.sh'), 'media-up'],
                             env=dict(runtime, FAIL_PULL='yes'), capture_output=True, text=True)
     assert result.returncode != 0
-    assert trace.read_text().splitlines() == ['config --quiet', 'pull sonarr radarr prowlarr']
+    assert trace.read_text().splitlines() == ['config --quiet', 'pull sonarr radarr prowlarr lidarr slskd']
 print('Media operations passed: scoped lifecycle and failed-pull protection')
 PY

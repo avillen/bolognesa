@@ -16,7 +16,7 @@ help:
 	  'deploy-install       Install a new project with migrations and HTTP verification' \
 	  'deploy-update        Update an existing project with backup and recovery guards' \
 	  'deploy-release       Deploy the verified digest of a published main commit' \
-	  'deploy-media-up/status/logs/stop  Operate optional Sonarr, Radarr and Prowlarr' \
+	  'deploy-media-up/status/logs/stop  Operate optional Sonarr, Radarr, Prowlarr, Lidarr and slskd' \
 	  'deploy-backup        Save a validated private PostgreSQL backup' \
 	  'deploy-restore       Restore BACKUP_FILE with explicit confirmation' \
 	  'deploy-status/logs/console/psql/stop  Operate locally or over SSH using DEPLOY_CONFIG'

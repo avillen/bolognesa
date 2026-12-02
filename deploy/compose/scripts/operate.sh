@@ -4,7 +4,7 @@ operation=${1:?Usage: operate.sh OPERATION [ARGUMENTS]}
 shift
 . "$(dirname -- "$0")/common.sh"
 export DEPLOY_DIR DOCKER_BIN COMPOSE_FILE
-media_services='sonarr radarr prowlarr'
+media_services='sonarr radarr prowlarr lidarr slskd'
 case "$operation" in
   init)
     umask 077
