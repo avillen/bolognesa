@@ -91,7 +91,7 @@ defmodule BolognesaWeb.TranscodeControllerTest do
       )
 
     executable = Path.join(physical, "fake-ffmpeg")
-    File.write!(executable, "#!/bin/sh\nwhile :; do sleep 1; done\n")
+    File.write!(executable, "#!/bin/sh\nexec tail -f /dev/null\n")
     File.chmod!(executable, 0o700)
     old_executable = Application.get_env(:bolognesa, :ffmpeg_executable)
     Application.put_env(:bolognesa, :ffmpeg_executable, executable)

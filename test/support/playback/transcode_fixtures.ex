@@ -23,7 +23,7 @@ defmodule Bolognesa.TranscodeFixtures do
     File.write!(source_path, "controlled source")
     {:ok, stat} = File.stat(source_path, time: :posix)
     executable = Path.join(root, "fake-ffmpeg")
-    File.write!(executable, "#!/bin/sh\nwhile :; do sleep 1; done\n")
+    File.write!(executable, "#!/bin/sh\nexec tail -f /dev/null\n")
     File.chmod!(executable, 0o700)
     previous_root = Application.get_env(:bolognesa, :transcode_root)
     previous_executable = Application.get_env(:bolognesa, :ffmpeg_executable)
