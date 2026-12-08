@@ -66,13 +66,13 @@ RUN mkdir /src/rkmpp && tar -xzf /src/rkmpp.tar.gz -C /src/rkmpp --strip-compone
   && cmake -S /src/rkmpp -B /src/rkmpp/build -GNinja -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX=/opt/ffbuild -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TEST=OFF -DBUILD_SHARED_LIBS=OFF \
   && ninja -C /src/rkmpp/build install \
-  && echo "Libs.private: -lstdc++" >> /opt/ffbuild/lib/pkgconfig/rockchip_mpp.pc \
+  && sed -i "s/^Libs: .*/& -lstdc++/" /opt/ffbuild/lib/pkgconfig/rockchip_mpp.pc \
   && mkdir /src/rkrga && tar -xzf /src/rkrga.tar.gz -C /src/rkrga --strip-components=1 \
   && sed -i 's/shared_library/library/g' /src/rkrga/meson.build \
   && meson setup /src/rkrga/build /src/rkrga --prefix=/opt/ffbuild --libdir=lib --buildtype=release \
     --default-library=static -Dcpp_args=-fpermissive -Dlibdrm=false -Dlibrga_demo=false \
   && ninja -C /src/rkrga/build install \
-  && echo "Libs.private: -lstdc++" >> /opt/ffbuild/lib/pkgconfig/librga.pc
+  && sed -i "s/^Libs: .*/& -lstdc++/" /opt/ffbuild/lib/pkgconfig/librga.pc
 ENV PKG_CONFIG_PATH=/opt/ffbuild/lib/pkgconfig
 ENV FFMPEG_ARCH_FLAGS="--enable-rkmpp --enable-rkrga --pkg-config-flags=--static"
 
@@ -83,6 +83,7 @@ RUN cd /src/ffmpeg \
   && ./configure --prefix=/opt/ffmpeg --disable-autodetect --disable-doc --disable-ffplay --disable-debug \
     --enable-gpl --enable-version3 --enable-pthreads --enable-zlib --enable-libx264 \
     --enable-libdrm --enable-vaapi ${FFMPEG_ARCH_FLAGS} \
+    || { tail -n 40 ffbuild/config.log; exit 1; } \
   && make -j"$(nproc)" \
   && make install
 
