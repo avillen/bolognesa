@@ -23,14 +23,18 @@ natively. Interactive elements are links and buttons, so every one is reachable.
 A non-Escape Back key is redispatched as `Escape`, so the existing Escape bindings of
 the music menus, the expanded music player and the library dialogs close them first.
 Otherwise it leaves fullscreen, closes the open modal `<dialog>` or the `<details>` menu
-holding focus, releases focus from the video player, and only then calls
-`history.back()`.
+holding focus, or releases focus from the video player. Only on TV screens, when
+`matchMedia` matches the same query as the `tv` variant below, does it then call
+`history.back()`; elsewhere Escape and Backspace keep their usual behaviour. Arrows keep
+their native meaning on sliders (Left/Right) and selects (Up/Down); the other axis
+still leaves them.
 
-The video player owns the arrows (seek and volume) only while focus is in its frame or
-it is fullscreen. The frame is focusable, marked `data-captures-arrows`, and takes focus
-when the page opens with nothing focused, so a fresh watch page still seeks with the
-arrows. Elsewhere the page hotkeys stop the arrow event before Video.js and call the
-polyfill's `navigate()`.
+The video frame is focusable, marked `data-captures-arrows`, and takes focus when the
+page opens with nothing focused. While the frame itself is focused, OK (Enter) plays or
+pauses, Left/Right seek, and Up/Down move focus out of it, since remotes have their own
+volume keys. A control inside the player, or fullscreen, keeps every arrow for Video.js.
+Elsewhere the page hotkeys stop the arrow event before Video.js and call the polyfill's
+`navigate()`.
 
 The TV layout uses a Tailwind `tv` custom variant,
 `@media (hover: none) and (min-width: 1280px)`: TV browsers driven by a remote report no
@@ -41,9 +45,11 @@ into view. Other screens keep their layout.
 
 ## Consequences
 
-Escape or Backspace with nothing open now goes back a page in every browser. Large
+On TV screens Escape or Backspace with nothing open goes back a page. Large
 touch tablets in landscape match the `tv` variant and get the TV layout; TVs whose
 remote acts as a pointer report hover and keep the desktop layout, though arrow
-navigation still works. With focus outside the video player, the arrows no longer seek;
-clicking the player or returning to it restores them. Behaviour on physical TVs has
+navigation still works. With focus outside the video player, the arrows no longer seek,
+and Up/Down on the focused frame no longer change the volume. The player's own menus,
+such as subtitles, live in Video.js's shadow root, which spatial navigation does not
+enter; a remote gets play, pause and seeking only. Behaviour on physical TVs has
 not been verified by automated tests.

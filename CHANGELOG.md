@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Use Bolognesa from a smart TV with only the remote: the arrows move between posters and buttons, OK opens or plays, Back closes menus and goes back, and TV screens get larger text and rows of posters.
+- Use Bolognesa from a smart TV with only the remote: the arrows move between posters and buttons, OK opens or plays, Back closes menus and, on TV screens, goes back, and TV screens get larger text and rows of posters.
 - Several people can convert video at the same time when `TRANSCODE_MAX_SESSIONS` is raised (default 1). Each conversion uses one FFmpeg process and up to 512 MiB of temporary storage.
 
 ### Fixed

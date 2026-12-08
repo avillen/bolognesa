@@ -19,14 +19,24 @@ export function entryLinkId(key, position) {
 
 const arrowDirections = {ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down"}
 
-/** Returns the spatial navigation direction of an arrow key the player does not own, or null. */
-export function spatialDirection(key, {playerFocused, fullscreen}) {
-  return playerFocused || fullscreen ? null : arrowDirections[key] || null
+/**
+ * What a key does on the watch page, by where focus is: "frame" (the focused frame itself),
+ * "player" (a control inside the skin) or "page". Returns "toggle" to play or pause, a spatial
+ * navigation direction, or null to leave the key to Video.js or the browser.
+ */
+export function remoteKey(key, {focus, fullscreen}) {
+  // OK on a remote is Enter: on the frame it plays or pauses, on a button it clicks natively.
+  if (key === "Enter") return focus === "frame" ? "toggle" : null
+  const direction = arrowDirections[key]
+  if (!direction || fullscreen || focus === "player") return null
+  // The focused frame keeps Left/Right for seeking; Up/Down leave it, since remotes have volume keys.
+  if (focus === "frame" && (direction === "left" || direction === "right")) return null
+  return direction
 }
 
 /**
  * Binds player hotkeys to the whole page and "n"/"p" to the episode navigation links.
- * Arrows seek and change volume only while focus is in the frame or in fullscreen; elsewhere they move focus.
+ * Arrows move focus outside the player; the focused frame seeks with Left/Right and plays with Enter.
  */
 export function connectPageHotkeys({frame, skin, video}) {
   const document = skin.ownerDocument
@@ -39,14 +49,15 @@ export function connectPageHotkeys({frame, skin, video}) {
   const onKeydown = event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
       event.target.closest?.("input, textarea, select, [contenteditable]")) return
-    const direction = spatialDirection(event.key, {
-      playerFocused: frame.contains(document.activeElement), fullscreen: Boolean(document.fullscreenElement),
-    })
-    if (direction) {
-      // Stopping here keeps the document hotkeys from seeking; the polyfill's own listener never sees it.
+    const active = document.activeElement
+    const focus = active === frame ? "frame" : frame.contains(active) ? "player" : "page"
+    const action = remoteKey(event.key, {focus, fullscreen: Boolean(document.fullscreenElement)})
+    if (action) {
+      // Stopping here keeps the document hotkeys from also seeking or changing the volume.
       event.preventDefault()
       event.stopImmediatePropagation()
-      document.defaultView.navigate?.(direction)
+      if (action === "toggle") video.paused ? video.play().catch(() => {}) : video.pause()
+      else document.defaultView.navigate?.(action)
       return
     }
     if (event.repeat) return

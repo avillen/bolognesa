@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import {backAction, isBackKey, isEditable} from "../js/shared/remote_navigation.mjs"
+import {backAction, isBackKey, isEditable, keepsNativeArrow} from "../js/shared/remote_navigation.mjs"
 
 test("remote Back keys are recognized across TV platforms", () => {
   for (const key of ["Backspace", "Escape", "BrowserBack", "GoBack"]) assert.ok(isBackKey({key}))
@@ -21,12 +21,30 @@ test("Back closes what is open before going back", () => {
   assert.equal(backAction({escape: false, menu: {}}), "close-menu")
   assert.equal(backAction({escape: false, captured: {}}), "release")
   assert.equal(backAction({escape: false, menu: {}, captured: {}}), "close-menu")
-  assert.equal(backAction({escape: false}), "history")
+  assert.equal(backAction({escape: false, tv: true}), "history")
+})
+
+test("with nothing open, only TV screens go back a page", () => {
+  assert.equal(backAction({escape: true, tv: false}), "native")
+  assert.equal(backAction({escape: false, tv: false}), "native")
+  assert.equal(backAction({escape: false, menu: {}, tv: false}), "close-menu")
+  assert.equal(backAction({escape: false, captured: {}, tv: false}), "release")
+})
+
+test("sliders keep Left/Right and selects keep Up/Down; the other axis still navigates", () => {
+  const range = {matches: selector => selector === 'input[type="range"]'}
+  assert.ok(keepsNativeArrow(range, "ArrowLeft"))
+  assert.ok(keepsNativeArrow(range, "ArrowRight"))
+  assert.ok(!keepsNativeArrow(range, "ArrowDown"))
+  const select = {tagName: "SELECT", matches: () => false}
+  assert.ok(keepsNativeArrow(select, "ArrowUp"))
+  assert.ok(!keepsNativeArrow(select, "ArrowRight"))
+  assert.ok(!keepsNativeArrow({tagName: "A", matches: () => false}, "ArrowLeft"))
 })
 
 test("a real Escape is left to native dialogs and to overlays with their own Escape binding", () => {
   assert.equal(backAction({escape: true, modalDialog: {}}), "native")
   assert.equal(backAction({escape: true, ariaModal: {}}), "native")
   assert.equal(backAction({escape: false, ariaModal: {}}), "native")
-  assert.equal(backAction({escape: true}), "history")
+  assert.equal(backAction({escape: true, tv: true}), "history")
 })
