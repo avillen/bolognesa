@@ -646,6 +646,7 @@ try {
     }
 
     await page.goto(`${baseUrl}/libraries`);
+    await waitForStablePage();
     const libraryRow = page.locator('[data-library-name="Movies"]');
     const details = libraryRow.locator('details');
     await details.locator('summary').click();
