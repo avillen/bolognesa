@@ -89,12 +89,25 @@
       {ngettext("%{count} serie", "%{count} series", @total)}
     </p>
     <div id="series-list" phx-update="stream" class="media-poster-grid">
-      <SeriesCard.series_card
+      <MediaComponents.poster_card
         :for={{id, series} <- @streams.series}
         id={id}
-        series={series}
-        series_params={@series_params}
-      />
+        class="series-catalog-card"
+        title={series.title}
+        navigate={~p"/series/#{series.id}?#{@series_params}"}
+        poster_path={series.poster_path}
+        poster_id={"#{id}-poster"}
+        icon="hero-tv"
+        year={series.year}
+      >
+        <p class="mt-2 text-xs leading-5 text-muted">
+          {ngettext(
+            "%{count} episodio disponible",
+            "%{count} episodios disponibles",
+            series.available_episode_count
+          )}
+        </p>
+      </MediaComponents.poster_card>
     </div>
     <MediaComponents.pagination
       id="series"

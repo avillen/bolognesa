@@ -114,6 +114,13 @@ defmodule BolognesaWeb.Series.Episode.LiveTest do
     assert {:ok, []} = Series.list_watched_entries(ctx.actor, {:season, ctx.season_id})
   end
 
+  test "the video frame is reachable with a TV remote and owns the arrow keys", ctx do
+    {:ok, view, _} = live(ctx.conn, "/episodes/#{ctx.episode_id}")
+    render_async(view)
+    if has_element?(view, "[data-playback-probe]"), do: negotiate(view)
+    assert has_element?(view, "#episode-video-frame[tabindex='0'][data-captures-arrows]")
+  end
+
   test "automatically loads the first version and shows the multi episode warning", ctx do
     {:ok, view, _} = live(ctx.conn, "/episodes/#{ctx.episode_id}")
     render_async(view)

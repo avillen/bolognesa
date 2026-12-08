@@ -33,6 +33,10 @@ defmodule BolognesaWeb.Player do
       <div
         id={"#{@prefix}-video-frame"}
         phx-hook="VideoPlayer"
+        tabindex="0"
+        role="group"
+        aria-label={gettext("Reproductor")}
+        data-captures-arrows
         data-attempt-id={@attempt.id}
         data-playback-phase={@attempt.phase}
         data-playback-probe={@attempt.probe && Jason.encode!(@attempt.probe)}

@@ -91,12 +91,28 @@
       {ngettext("%{count} película", "%{count} películas", @total)}
     </p>
     <div id="movies-list" phx-update="stream" class="media-poster-grid">
-      <MovieCard.card
+      <MediaComponents.poster_card
         :for={{dom_id, movie} <- @streams.movies}
-        dom_id={dom_id}
-        movie={movie}
-        library_params={@library_params}
-      />
+        id={dom_id}
+        title={movie.title}
+        navigate={~p"/movies/#{movie.id}?#{@library_params}"}
+        link_id={"movie-link-#{movie.id}"}
+        poster_path={movie.poster_path}
+        poster_id={"movie-poster-#{movie.id}"}
+        poster_size="w500"
+        icon="hero-film"
+        year={movie.year}
+      >
+        <:badge :if={movie.last_watched_at}>
+          <span id={"movie-watched-#{movie.id}"} class="media-watched">{gettext("Visto")}</span>
+        </:badge>
+        <p class="mt-1 text-xs text-muted">
+          {ngettext("%{count} versión", "%{count} versiones", movie.version_count)}
+        </p>
+        <p class="mt-1 text-xs font-medium text-muted">
+          {ngettext("%{count} disponible", "%{count} disponibles", movie.available_count)}
+        </p>
+      </MediaComponents.poster_card>
     </div>
     <MediaComponents.pagination
       id="movies"

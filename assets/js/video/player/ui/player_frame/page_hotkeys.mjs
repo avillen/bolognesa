@@ -1,3 +1,5 @@
+import {isEditable} from "../../../../shared/remote_navigation.mjs"
+
 // The skin's own hotkeys only listen while the player has focus; these also work from the rest of the page.
 const playerHotkeys = [
   ["Space", "togglePaused"], ["k", "togglePaused"], ["m", "toggleMuted"], ["f", "toggleFullscreen"],
@@ -17,8 +19,28 @@ export function entryLinkId(key, position) {
   return null
 }
 
-/** Binds player hotkeys to the whole page and "n"/"p" to the episode navigation links. */
-export function connectPageHotkeys({skin, video}) {
+const arrowDirections = {ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down"}
+
+/**
+ * What a key does on the watch page, by where focus is: "frame" (the focused frame itself),
+ * "player" (a control inside the skin) or "page". Returns "toggle" to play or pause, a spatial
+ * navigation direction, or null to leave the key to Video.js or the browser.
+ */
+export function remoteKey(key, {focus, fullscreen}) {
+  // OK on a remote is Enter: on the frame it plays or pauses, on a button it clicks natively.
+  if (key === "Enter") return focus === "frame" ? "toggle" : null
+  const direction = arrowDirections[key]
+  if (!direction || fullscreen || focus === "player") return null
+  // The focused frame keeps Left/Right for seeking; Up/Down leave it, since remotes have volume keys.
+  if (focus === "frame" && (direction === "left" || direction === "right")) return null
+  return direction
+}
+
+/**
+ * Binds player hotkeys to the whole page and "n"/"p" to the episode navigation links.
+ * Arrows move focus outside the player; the focused frame seeks with Left/Right and plays with Enter.
+ */
+export function connectPageHotkeys({frame, skin, video}) {
   const document = skin.ownerDocument
   for (const [keys, action, value] of playerHotkeys) {
     const hotkey = document.createElement("media-hotkey")
@@ -27,8 +49,20 @@ export function connectPageHotkeys({skin, video}) {
   }
   // Captures before Video.js so a handled entry key never also restarts playback.
   const onKeydown = event => {
-    if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
-      event.target.closest?.("input, textarea, select, [contenteditable]")) return
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
+      isEditable(event.target)) return
+    const active = document.activeElement
+    const focus = active === frame ? "frame" : frame.contains(active) ? "player" : "page"
+    const action = remoteKey(event.key, {focus, fullscreen: Boolean(document.fullscreenElement)})
+    if (action) {
+      // Stopping here keeps the document hotkeys from also seeking or changing the volume.
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      if (action === "toggle") video.paused ? video.play().catch(() => {}) : video.pause()
+      else document.defaultView.navigate?.(action)
+      return
+    }
+    if (event.repeat) return
     const id = entryLinkId(event.key, (video.fileTimeline?.offset || 0) + video.currentTime)
     const link = id && document.getElementById(id)
     if (!link) return

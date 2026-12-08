@@ -9,11 +9,16 @@ import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/bolognesa"
 import topbar from "../vendor/topbar.js"
+// Arrow keys move focus between links and buttons, for TV remotes (decision 0035).
+import "../vendor/spatial-navigation-polyfill.js"
+import {connectRemoteNavigation} from "./shared/remote_navigation.mjs"
 import ImageFallback from "./shared/hooks/image_fallback.js"
 import VideoPlayer from "./video/hooks/video_player.js"
 import NavigationMenu from "./shared/hooks/navigation_menu.js"
 import ExpandableSynopsis from "./shared/hooks/expandable_synopsis.js"
 import BrowsePosition from "./shared/hooks/browse_position.js"
+
+connectRemoteNavigation(window)
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 window.bolognesaRuntime = initializeBrowserRuntime(document, {transport: createMusicTransport({csrfToken})})

@@ -126,6 +126,52 @@ defmodule BolognesaWeb.MediaComponents do
   end
 
   attr :id, :string, required: true
+  attr :class, :string, default: nil
+  attr :title, :string, required: true
+  attr :navigate, :string, required: true, doc: "path of the title's page"
+  attr :link_id, :string, default: nil
+  attr :poster_path, :string, default: nil, doc: "TMDB poster path"
+  attr :poster_id, :string, required: true
+  attr :poster_size, :string, default: "w342", doc: "TMDB image size"
+  attr :icon, :string, required: true, doc: "placeholder shown without art"
+  attr :year, :integer, default: nil
+  slot :badge, doc: "a label over the poster, such as the watched state"
+  slot :inner_block, doc: "details below the title"
+
+  @doc "Poster card of a movie or series catalog listing."
+  @spec poster_card(map()) :: Phoenix.LiveView.Rendered.t()
+  def poster_card(assigns) do
+    ~H"""
+    <article id={@id} class={["poster-card", @class]}>
+      <.link navigate={@navigate} id={@link_id} class="media-catalog-link">
+        <div class="poster-art media-poster-art">
+          <div class="media-art-fallback" aria-hidden="true">
+            <.icon name={@icon} class="size-9" />
+            <span>{@title}</span>
+          </div>
+          <img
+            :if={@poster_path}
+            id={@poster_id}
+            phx-hook="ImageFallback"
+            phx-update="ignore"
+            src={"https://image.tmdb.org/t/p/#{@poster_size}#{@poster_path}"}
+            alt={gettext("Cartel de %{value0}", value0: @title)}
+            loading="lazy"
+            class="absolute inset-0 size-full object-cover"
+          />
+          {render_slot(@badge)}
+          <span class="media-year">{@year || gettext("Año desconocido")}</span>
+        </div>
+        <div class="pt-4">
+          <h2 class="text-base font-semibold leading-snug text-ink">{@title}</h2>
+          {render_slot(@inner_block)}
+        </div>
+      </.link>
+    </article>
+    """
+  end
+
+  attr :id, :string, required: true
   attr :title, :string, required: true
   attr :navigate, :string, required: true, doc: "path of the title's page"
   attr :art, :string, default: nil, doc: "TMDB backdrop or poster path"
