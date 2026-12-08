@@ -174,8 +174,8 @@ make deploy-media-logs
 make deploy-media-stop
 ```
 
-These commands affect only the five services above and preserve their data. Set
-`MEDIA_SERVICES` to a space-separated list to choose others, also for `deploy-media-up`.
+By default these commands affect only the five automation services; they preserve data.
+Set `MEDIA_SERVICES` to a space-separated list to choose others, also for `deploy-media-up`.
 Ordinary Bolognesa releases do not update them; `deploy-stop` stops only Bolognesa
 and PostgreSQL. Stop the optional services before removing their Compose override.
 
