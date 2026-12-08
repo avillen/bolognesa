@@ -3,6 +3,9 @@
   "extends": [
     "config:recommended"
   ],
+  "ignorePresets": [
+    ":semanticPrefixFixDepsChoreOthers"
+  ],
   "timezone": "Europe/Madrid",
   "schedule": [
     "on monday"
