@@ -63,7 +63,7 @@ try {
     await page.locator("video").evaluate(video => {video.muted = true})
     if (await page.locator("video").evaluate(video => video.paused)) {
       await page.locator("video").hover()
-      await page.locator(`#${prefix}-video-frame media-play-button`).click()
+      await page.locator(`#${prefix}-video-frame media-play-button:not(.video-controls-center-play)`).click()
     }
     await page.waitForFunction(prefix => {
       const frame = document.querySelector(`#${prefix}-video-frame`)
@@ -103,11 +103,11 @@ try {
       full_conversion: "Transcodificación de vídeo y audio"}
     assert.ok((await page.locator("#playback-mode").textContent()).includes(expectedLabels[mode]))
     await page.locator("video").hover()
-    await page.locator("#movie-video-frame media-play-button").click()
+    await page.locator("#movie-video-frame media-play-button:not(.video-controls-center-play)").click()
     await page.waitForFunction(() => document.querySelector("video").paused)
     if (session) await page.waitForFunction(() => document.querySelector("#movie-video-frame").dataset.pausedServer === "true")
     await page.locator("video").hover()
-    await page.locator("#movie-video-frame media-play-button").click()
+    await page.locator("#movie-video-frame media-play-button:not(.video-controls-center-play)").click()
     await page.waitForFunction(() => !document.querySelector("video").paused)
     // Commit a seek through the real player control, including HLS session replacement.
     const previous = session

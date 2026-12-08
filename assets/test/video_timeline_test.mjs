@@ -68,3 +68,14 @@ test("per-frame progress is coalesced while seeks, pauses and durations pass imm
   emit({currentTime: 300, seeking: true})
   assert.deepEqual(updates.slice(-2), [{currentTime: 11.01, duration: 600, seeking: false}, {currentTime: 300, seeking: true}])
 })
+
+test("seeks made while dragging are held back from the server", async () => {
+  const seeks = []
+  const media = {scrub: {}, fileTimeline: {offset: 120, duration: 600, seek: time => seeks.push(time)}}
+  const feature = fileTimeFeature(nativeTime)
+  const context = {target: () => ({media}), set() {}}
+  await feature.state(context).seek(200)
+  await feature.state(context).seek(400)
+  assert.deepEqual(seeks, [])
+  assert.equal(media.scrub.position, 400)
+})

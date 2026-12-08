@@ -373,7 +373,7 @@ try {
       const element = document.querySelector("#movie-player video");
       return !element.seeking && Math.abs(element.currentTime - 2) < 0.1;
     });
-    const playButton = page.locator("#movie-player media-play-button");
+    const playButton = page.locator("#movie-player media-play-button:not(.video-controls-center-play)");
     await playButton.click();
     await page.waitForFunction(() => !document.querySelector("#movie-player video").paused);
     await playButton.click();

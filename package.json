@@ -8,8 +8,8 @@
     "test": "node --test assets/test/*.mjs"
   },
   "devDependencies": {
-    "@videojs/html": "10.1.0",
-    "esbuild": "0.25.4",
-    "playwright": "^1.55.1"
+    "@videojs/html": "10.8.0",
+    "esbuild": "0.28.2",
+    "playwright": "^1.65.2"
   }
 }

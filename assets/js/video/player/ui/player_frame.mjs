@@ -18,7 +18,15 @@ export function createPlayerFrame({el, video, pushEvent}) {
   video.controls = false
   video.autoplay = false
   // Dragging is a preview. Only committing the seek should restart FFmpeg.
-  for (const slider of skin.shadowRoot.querySelectorAll("media-time-slider")) slider.pauseOnDrag = false
+  for (const slider of skin.shadowRoot.querySelectorAll("media-time-slider")) {
+    slider.pauseOnDrag = false
+    slider.addEventListener("drag-start", () => { video.scrub = {} })
+    slider.addEventListener("drag-end", () => {
+      const position = video.scrub?.position
+      delete video.scrub
+      if (position !== undefined) video.fileTimeline?.seek(position)
+    })
+  }
   const clearInitialLoading = () => skin.removeAttribute("data-initial-loading")
   video.addEventListener("loadeddata", clearInitialLoading)
   let fileId

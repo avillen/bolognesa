@@ -7,12 +7,15 @@ export const fileTimeFeature = native => ({
   state(context) {
     const state = native.state(context)
     return {...state, async seek(time) {
-      const timeline = context.target().media.fileTimeline
+      const {media} = context.target()
+      const timeline = media.fileTimeline
       if (!timeline) return state.seek(time)
       if (!Number.isFinite(time) || !timeline.duration || timeline.pending) return 0
       const position = Math.max(0, Math.min(time, timeline.duration))
       context.set({currentTime: position, seeking: true})
-      timeline.seek(position)
+      // Video.js also seeks while dragging; the frame commits that position on release.
+      if (media.scrub) media.scrub.position = position
+      else timeline.seek(position)
       return position
     }}
   },
