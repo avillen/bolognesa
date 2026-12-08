@@ -72,7 +72,7 @@ RUN mkdir /src/rkmpp && tar -xzf /src/rkmpp.tar.gz -C /src/rkmpp --strip-compone
   && meson setup /src/rkrga/build /src/rkrga --prefix=/opt/ffbuild --libdir=lib --buildtype=release \
     --default-library=static -Dcpp_args=-fpermissive -Dlibdrm=false -Dlibrga_demo=false \
   && ninja -C /src/rkrga/build install \
-  && sed -i "s/^Libs: .*/& -lstdc++/" /opt/ffbuild/lib/pkgconfig/librga.pc
+  && sed -i "s/^Libs: .*/& -lstdc++ -lm/" /opt/ffbuild/lib/pkgconfig/librga.pc
 ENV PKG_CONFIG_PATH=/opt/ffbuild/lib/pkgconfig
 ENV FFMPEG_ARCH_FLAGS="--enable-rkmpp --enable-rkrga --pkg-config-flags=--static"
 
