@@ -154,7 +154,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .bolognesa-video-frame video-skin[data-player-fullscreen] .bolognesa-playback-feedback:not([hidden]) {
   position: absolute;
   inset: 0;
-  z-index: 30;
+  z-index: 60; /* above every skin layer */
   display: flex;
   flex-direction: column;
   align-items: center;
