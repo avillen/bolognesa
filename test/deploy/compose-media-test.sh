@@ -117,6 +117,12 @@ case "$*" in pull*) [ "${FAIL_PULL:-no}" != yes ] ;; esac
         assert trace.read_text().splitlines() == commands
     trace.write_text('')
     result = subprocess.run(['sh', str(root/'scripts/operate.sh'), 'media-up'],
+                            env=dict(runtime, MEDIA_SERVICES='transmission'), capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert trace.read_text().splitlines() == ['config --quiet', 'pull transmission',
+                                              'up -d --no-deps transmission', 'ps transmission']
+    trace.write_text('')
+    result = subprocess.run(['sh', str(root/'scripts/operate.sh'), 'media-up'],
                             env=dict(runtime, FAIL_PULL='yes'), capture_output=True, text=True)
     assert result.returncode != 0
     assert trace.read_text().splitlines() == ['config --quiet', 'pull sonarr radarr prowlarr lidarr slskd']
