@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Arrow and remote navigation moves one row of posters per press instead of creeping down the page, and stays in the page content instead of jumping to the sidebar.
 - Stopping a conversion kills FFmpeg if it has not exited within five seconds.
 
 ## [0.4.0] - 2026-11-29

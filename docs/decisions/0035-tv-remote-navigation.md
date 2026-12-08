@@ -29,6 +29,14 @@ holding focus, or releases focus from the video player. Only on TV screens, when
 their native meaning on sliders (Left/Right) and selects (Up/Down); the other axis
 still leaves them.
 
+The polyfill's default action only considers visible candidates and otherwise scrolls
+40px, so a row below the fold took many presses. `<html>`, `<main>` and the poster grids
+set `--spatial-navigation-action: focus`: every candidate counts and focusing scrolls it
+into view. `<main>` is also a spatial navigation container, so arrows stay in the page
+content while it has a target in that direction, before reaching the sidebar or player.
+The polyfill reads both properties only from inline `style` attributes, not stylesheets.
+Poster links add `scroll-margin-block` to keep part of the neighbouring row in view.
+
 The video frame is focusable, marked `data-captures-arrows`, and takes focus when the
 page opens with nothing focused. While the frame itself is focused, OK (Enter) plays or
 pauses, Left/Right seek, and Up/Down move focus out of it, since remotes have their own
@@ -45,7 +53,8 @@ into view. Other screens keep their layout.
 
 ## Consequences
 
-On TV screens Escape or Backspace with nothing open goes back a page. Large
+Arrows no longer scroll the page step by step, so content beyond the last link or button in
+a direction cannot be reached with a remote. On TV screens Escape or Backspace with nothing open goes back a page. Large
 touch tablets in landscape match the `tv` variant and get the TV layout; TVs whose
 remote acts as a pointer report hover and keep the desktop layout, though arrow
 navigation still works. With focus outside the video player, the arrows no longer seek,

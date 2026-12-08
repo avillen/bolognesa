@@ -265,6 +265,8 @@ html { @variant tv { font-size: 125%; --focus-ring-width: 4px; --focus-ring-offs
 .media-poster-grid, .music-browse-grid, .music-recent-grid {
   @variant tv { display: flex; overflow-x: auto; scrollbar-width: none; gap: 24px; margin-inline: -12px; padding: 12px; scroll-padding-inline: 12px; }
 }
+/* Exceeds the widest row gap (32px), so remote focus leaves a strip of the neighbouring row in view. */
+:is(.media-catalog-link, .music-group-card, .music-recent-heading) { scroll-margin-block: 4rem; }
 :is(.media-poster-grid, .music-browse-grid, .music-recent-grid)::-webkit-scrollbar { @variant tv { display: none; } }
 .media-poster-grid > *, .music-browse-grid > * { @variant tv { flex: 0 0 15%; } }
 .music-recent-grid > * { @variant tv { flex: 0 0 min(30rem, 40%); } }
