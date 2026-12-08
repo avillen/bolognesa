@@ -87,6 +87,71 @@ defmodule Bolognesa.Playback.FfmpegArgsTest do
     end
   end
 
+  test "software encoding keeps the libx264 arguments" do
+    full = plan(:full_conversion)
+    args = FfmpegArgs.for(full, "/m.mkv", "/tmp/s", 0)
+    assert args == FfmpegArgs.for(full, "/m.mkv", "/tmp/s", 0, encoder: :software)
+
+    video =
+      ~w[-c:v libx264 -preset ultrafast -crf 25 -pix_fmt yuv420p -threads 2] ++
+        ~w[-force_key_frames expr:gte(t,n_forced*4) -profile:v baseline -level:v 4.1] ++
+        ~w[-maxrate:v 8M -bufsize:v 16M -vf scale=1920:1080:flags=fast_bilinear -r 30.0]
+
+    assert video in sublists(args, length(video))
+    refute "-vaapi_device" in args
+  end
+
+  test "hardware encoders keep the envelope with segment-aligned key frames" do
+    full = plan(:full_conversion)
+
+    for {encoder, codec} <- [vaapi: "h264_vaapi", rkmpp: "h264_rkmpp"] do
+      args = FfmpegArgs.for(full, "/m.mkv", "/tmp/s", 0, encoder: encoder, threads: 4)
+
+      pairs = Enum.chunk_every(args, 2, 1, :discard)
+      assert ["-c:v", codec] in pairs
+      assert ["-profile:v", "main"] in pairs
+      assert ["-level:v", "4.1"] in pairs
+      assert ["-b:v", "6M"] in pairs
+      assert ["-maxrate:v", "8M"] in pairs
+      assert ["-bufsize:v", "16M"] in pairs
+      assert ["-force_key_frames", "expr:gte(t,n_forced*4)"] in pairs
+      assert ["-r", "30.0"] in pairs
+      assert ["-c:a", "aac"] in pairs
+      refute "-threads" in args
+      refute "libx264" in args
+    end
+
+    vaapi = FfmpegArgs.for(full, "/m.mkv", "/tmp/s", 0, encoder: :vaapi)
+    # The device is a global option, so it must precede the input.
+    assert ["-vaapi_device", "/dev/dri/renderD128", "-i"] in sublists(vaapi, 3)
+    filter = "scale=1920:1080:flags=fast_bilinear,format=nv12,hwupload"
+    assert ["-vf", filter] in sublists(vaapi, 2)
+
+    rkmpp = FfmpegArgs.for(full, "/m.mkv", "/tmp/s", 0, encoder: :rkmpp)
+    assert ["-pix_fmt", "nv12"] in Enum.chunk_every(rkmpp, 2, 1, :discard)
+    refute "-vaapi_device" in rkmpp
+  end
+
+  test "copied video ignores the encoder backend" do
+    for mode <- [:remux, :audio_conversion], encoder <- [:vaapi, :rkmpp] do
+      assert FfmpegArgs.for(plan(mode), "/m.mkv", "/tmp/s", 0, encoder: encoder) ==
+               FfmpegArgs.for(plan(mode), "/m.mkv", "/tmp/s", 0)
+    end
+  end
+
+  test "the probe encodes one synthetic second with the backend's arguments" do
+    args = FfmpegArgs.probe(:vaapi)
+    pairs = Enum.chunk_every(args, 2, 1, :discard)
+    assert ["-f", "lavfi"] in pairs
+    assert ["-t", "1"] in pairs
+    assert ["-c:v", "h264_vaapi"] in pairs
+    assert ["-vaapi_device", "/dev/dri/renderD128"] in pairs
+    assert Enum.take(args, -3) == ["-f", "null", "-"]
+    assert ["-c:v", "h264_rkmpp"] in Enum.chunk_every(FfmpegArgs.probe(:rkmpp), 2, 1, :discard)
+  end
+
+  defp sublists(list, size), do: Enum.chunk_every(list, size, 1, :discard)
+
   test "negotiated silent output has no audio map or encoder" do
     plan = plan(:video_conversion)
 

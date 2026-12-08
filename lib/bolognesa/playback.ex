@@ -76,7 +76,8 @@ defmodule Bolognesa.Playback do
   def video_candidates(actor, content_ref, file_id) do
     with {:ok, source} <- start_video(actor, content_ref, file_id),
          :ok <- LocalMediaFile.validate(source),
-         {:ok, candidates} <- Negotiation.candidates(source) do
+         {:ok, candidates} <-
+           Negotiation.candidates(source, LocalDeliveryExecutor.h264_profile()) do
       {:ok, source, candidates}
     end
   end
@@ -98,7 +99,8 @@ defmodule Bolognesa.Playback do
       issued,
       raw,
       generation,
-      EctoPlaybackRepository
+      EctoPlaybackRepository,
+      LocalDeliveryExecutor
     )
   end
 

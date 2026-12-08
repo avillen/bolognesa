@@ -186,6 +186,31 @@ defmodule Bolognesa.Infrastructure.PromExTest do
     refute export =~ "private-session"
   end
 
+  test "encoder probes export bounded backend and result labels" do
+    enable_metrics()
+
+    CaptureLog.capture_log(fn ->
+      for {encoder, result} <- [vaapi: :failed, rkmpp: :ready, private: :private_result] do
+        :telemetry.execute(
+          [:bolognesa, :playback, :encoder, :probed],
+          %{count: 1, duration_ms: 250},
+          %{encoder: encoder, result: result}
+        )
+      end
+    end)
+
+    export = PromEx.get_metrics(Metrics)
+
+    assert export =~
+             ~s(bolognesa_playback_encoder_probes_total{encoder="vaapi",result="failed"} 1)
+
+    assert export =~ ~s(bolognesa_playback_encoder_probes_total{encoder="rkmpp",result="ready"} 1)
+    assert export =~ ~s(bolognesa_playback_encoder_probes_total{encoder="other",result="other"} 1)
+    assert export =~ "bolognesa_playback_encoder_probed_count"
+    refute export =~ "private_result"
+    refute export =~ ~s(encoder="private")
+  end
+
   test "preparation exports stage timing and optional progress without inventing missing samples" do
     enable_metrics()
 

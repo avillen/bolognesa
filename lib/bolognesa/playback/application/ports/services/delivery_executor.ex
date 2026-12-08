@@ -1,5 +1,6 @@
 defmodule Bolognesa.Playback.Application.Ports.Services.DeliveryExecutor do
   @moduledoc "Validate physical delivery and start an authorized server-owned plan."
+  alias Bolognesa.Playback.Domain.Policies.Negotiation
   alias Bolognesa.Playback.Domain.ReadModels.Source
   alias Bolognesa.Playback.Domain.ReadModels.TranscodeSession
   alias Bolognesa.Playback.Domain.ValueObjects.ContentRef
@@ -27,4 +28,7 @@ defmodule Bolognesa.Playback.Application.Ports.Services.DeliveryExecutor do
               non_neg_integer(),
               TranscodeSession.stop_reason() | :session_replaced
             ) :: result()
+
+  @doc "H.264 profile that converted video gets from the encoder this executor runs."
+  @callback h264_profile() :: Negotiation.h264_profile()
 end

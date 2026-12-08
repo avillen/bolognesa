@@ -50,6 +50,16 @@ if config_env() != :test do
 
   config :bolognesa, :transcode_threads, transcode_threads
 
+  video_encoder =
+    case System.get_env("BOLOGNESA_VIDEO_ENCODER", "software") do
+      "software" -> :software
+      "vaapi" -> :vaapi
+      "rkmpp" -> :rkmpp
+      _ -> raise "BOLOGNESA_VIDEO_ENCODER must be software, vaapi or rkmpp"
+    end
+
+  config :bolognesa, :video_encoder, video_encoder
+
   transcode_max_sessions =
     case Integer.parse(System.get_env("BOLOGNESA_TRANSCODE_MAX_SESSIONS", "1")) do
       {sessions, ""} when sessions in 1..8 ->
