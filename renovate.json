@@ -5,7 +5,7 @@
   ],
   "timezone": "Europe/Madrid",
   "schedule": [
-    "before 9am on monday"
+    "on monday"
   ],
   "semanticCommits": "enabled",
   "semanticCommitType": "build",
