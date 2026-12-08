@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import {backAction, isBackKey, isEditable, keepsNativeArrow} from "../js/shared/remote_navigation.mjs"
+import {backAction, connectRemoteNavigation, isBackKey, isEditable, keepsNativeArrow, notargetScroll} from "../js/shared/remote_navigation.mjs"
 
 test("remote Back keys are recognized across TV platforms", () => {
   for (const key of ["Backspace", "Escape", "BrowserBack", "GoBack"]) assert.ok(isBackKey({key}))
@@ -47,4 +47,19 @@ test("a real Escape is left to native dialogs and to overlays with their own Esc
   assert.equal(backAction({escape: true, ariaModal: {}}), "native")
   assert.equal(backAction({escape: false, ariaModal: {}}), "native")
   assert.equal(backAction({escape: true, tv: true}), "history")
+})
+
+test("the page scrolls only when the document has nothing further up or down", () => {
+  assert.equal(notargetScroll({atDocument: true, dir: "down", height: 1000}), 800)
+  assert.equal(notargetScroll({atDocument: true, dir: "up", height: 1000}), -800)
+  assert.equal(notargetScroll({atDocument: true, dir: "left", height: 1000}), 0)
+  assert.equal(notargetScroll({atDocument: false, dir: "down", height: 1000}), 0)
+})
+
+test("a search from a scrolled-away focus starts at the focused element", () => {
+  const focused = {getSpatialNavigationContainer: () => "container", spatialNavigationSearch: dir => `target ${dir}`}
+  const window = {document: {activeElement: focused, addEventListener() {}}, addEventListener() {}}
+  connectRemoteNavigation(window)
+  assert.equal(window.getSpatialNavigationContainer(), "container")
+  assert.equal(window.spatialNavigationSearch("up"), "target up")
 })

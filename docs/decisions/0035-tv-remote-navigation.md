@@ -53,12 +53,13 @@ into view. Other screens keep their layout.
 
 ## Consequences
 
-Arrows no longer scroll the page step by step, so content beyond the last link or button in
-a direction cannot be reached with a remote. On TV screens Escape or Backspace with nothing open goes back a page. Large
-touch tablets in landscape match the `tv` variant and get the TV layout; TVs whose
-remote acts as a pointer report hover and keep the desktop layout, though arrow
-navigation still works. With focus outside the video player, the arrows no longer seek,
-and Up/Down on the focused frame no longer change the volume. The player's own menus,
-such as subtitles, live in Video.js's shadow root, which spatial navigation does not
-enter; a remote gets play, pause and seeking only. Behaviour on physical TVs has
-not been verified by automated tests.
+When Up or Down finds nothing else to focus anywhere in the document, the page scrolls
+by most of a screen, so text beyond the last link or button stays reachable. On TV
+screens Escape or Backspace with nothing open goes back a page. Large touch tablets in
+landscape match the `tv` variant and get the TV layout; TVs whose remote acts as a
+pointer report hover and keep the desktop layout, though arrow navigation still works.
+With focus outside the video player, the arrows no longer seek, and Up/Down on the
+focused frame no longer change the volume. The player's own menus, such as subtitles,
+live in Video.js's shadow root, which spatial navigation does not enter; a remote gets
+play, pause and seeking only. Behaviour on physical TVs has not been verified by
+automated tests.
