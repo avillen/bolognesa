@@ -1,0 +1,39 @@
+name: Changelog
+
+# Separate from CI so editing the title or labels re-runs only this check.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  unreleased-entry:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Require a CHANGELOG.md entry for feat, fix and perf pull requests
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          SKIP: ${{ contains(github.event.pull_request.labels.*.name, 'no-changelog') }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if ! printf '%s' "$TITLE" | grep -Eq '^(feat|fix|perf)(\([^)]*\))?!?:'; then
+            echo "Title is not feat/fix/perf; no entry required."
+            exit 0
+          fi
+          if [ "$SKIP" = "true" ]; then
+            echo "Label no-changelog present; skipping."
+            exit 0
+          fi
+          if git diff --name-only "$BASE_SHA...$HEAD_SHA" | grep -qx 'CHANGELOG.md'; then
+            echo "CHANGELOG.md updated."
+            exit 0
+          fi
+          echo "::error file=CHANGELOG.md::Add a line under [Unreleased] describing the change for users or operators, or label the pull request no-changelog if nobody would notice it."
+          exit 1
