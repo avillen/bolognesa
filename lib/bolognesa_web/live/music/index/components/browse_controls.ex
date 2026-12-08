@@ -21,7 +21,7 @@ defmodule BolognesaWeb.Music.Index.Components.BrowseControls do
     ~H"""
     <nav
       aria-label={gettext("Explorar música")}
-      class="flex max-w-full gap-0.5 overflow-x-auto max-sm:self-start rounded-xl border border-border bg-card p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      class="scroll-row max-w-full gap-0.5 max-sm:self-start rounded-xl border border-border bg-card p-1"
     >
       <.link
         id="music-home-link"

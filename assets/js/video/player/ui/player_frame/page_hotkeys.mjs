@@ -17,8 +17,18 @@ export function entryLinkId(key, position) {
   return null
 }
 
-/** Binds player hotkeys to the whole page and "n"/"p" to the episode navigation links. */
-export function connectPageHotkeys({skin, video}) {
+const arrowDirections = {ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down"}
+
+/** Returns the spatial navigation direction of an arrow key the player does not own, or null. */
+export function spatialDirection(key, {playerFocused, fullscreen}) {
+  return playerFocused || fullscreen ? null : arrowDirections[key] || null
+}
+
+/**
+ * Binds player hotkeys to the whole page and "n"/"p" to the episode navigation links.
+ * Arrows seek and change volume only while focus is in the frame or in fullscreen; elsewhere they move focus.
+ */
+export function connectPageHotkeys({frame, skin, video}) {
   const document = skin.ownerDocument
   for (const [keys, action, value] of playerHotkeys) {
     const hotkey = document.createElement("media-hotkey")
@@ -27,8 +37,19 @@ export function connectPageHotkeys({skin, video}) {
   }
   // Captures before Video.js so a handled entry key never also restarts playback.
   const onKeydown = event => {
-    if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
       event.target.closest?.("input, textarea, select, [contenteditable]")) return
+    const direction = spatialDirection(event.key, {
+      playerFocused: frame.contains(document.activeElement), fullscreen: Boolean(document.fullscreenElement),
+    })
+    if (direction) {
+      // Stopping here keeps the document hotkeys from seeking; the polyfill's own listener never sees it.
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      document.defaultView.navigate?.(direction)
+      return
+    }
+    if (event.repeat) return
     const id = entryLinkId(event.key, (video.fileTimeline?.offset || 0) + video.currentTime)
     const link = id && document.getElementById(id)
     if (!link) return

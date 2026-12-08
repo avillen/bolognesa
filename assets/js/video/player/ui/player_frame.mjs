@@ -14,7 +14,9 @@ export function createPlayerFrame({el, video, pushEvent}) {
   const feedback = createPlaybackFeedback({el, pushEvent})
   skin.append(feedback.element)
   const disconnectFullscreen = connectFullscreenState(skin)
-  const disconnectHotkeys = connectPageHotkeys({skin, video})
+  const disconnectHotkeys = connectPageHotkeys({frame: el, skin, video})
+  // The frame owns the arrows while focused, so a fresh page keeps seeking with them as before.
+  if (document.activeElement === document.body) el.focus({preventScroll: true})
   video.controls = false
   video.autoplay = false
   // Dragging is a preview. Only committing the seek should restart FFmpeg.
