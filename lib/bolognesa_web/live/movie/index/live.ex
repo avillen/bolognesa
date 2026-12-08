@@ -2,7 +2,6 @@ defmodule BolognesaWeb.Movie.Index.Live do
   @moduledoc false
   use BolognesaWeb, :live_view
   alias BolognesaWeb.MediaComponents
-  alias BolognesaWeb.Movie.Index.Components.MovieCard
   alias BolognesaWeb.Movie.Index.Reducer.ApplyRecentMovies
   alias BolognesaWeb.Movie.Index.Reducer.ApplyResult
   alias BolognesaWeb.Movie.Index.Reducer.Initialize

@@ -4,7 +4,6 @@ defmodule BolognesaWeb.Series.Index.Live do
   alias BolognesaWeb.MediaComponents
   alias BolognesaWeb.Params
   alias BolognesaWeb.Series.Components.ContinueLink
-  alias BolognesaWeb.Series.Index.Components.SeriesCard
   alias BolognesaWeb.Series.Index.Reducer.ApplyRecentSeries
   alias BolognesaWeb.Series.Index.Reducer.ApplyResult
   alias BolognesaWeb.Series.Index.Reducer.Initialize
