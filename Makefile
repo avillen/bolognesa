@@ -17,7 +17,7 @@ help:
 	  'deploy-update        Update an existing project with backup and recovery guards' \
 	  'deploy-release       Deploy the verified digest of a published main commit' \
 	  'deploy-release-scheduled  Deploy the newest verified main image if it is new (nightly timer)' \
-	  'deploy-media-up/status/logs/stop  Operate optional Sonarr, Radarr, Prowlarr, Lidarr and slskd' \
+	  'deploy-media-up/status/logs/stop  Operate optional media services (default: *arr and slskd; set MEDIA_SERVICES to choose)' \
 	  'deploy-backup        Save a validated private PostgreSQL backup' \
 	  'deploy-restore       Restore BACKUP_FILE with explicit confirmation' \
 	  'deploy-status/logs/console/psql/stop  Operate locally or over SSH using DEPLOY_CONFIG'
@@ -59,7 +59,7 @@ DEPLOY_COMPOSE_FILES ?= compose.yaml
 DEPLOY_HEALTH_URL ?= http://127.0.0.1:4000/
 DEPLOY_SCRIPT := deploy/compose/scripts/deploy.sh
 export DEPLOY_CONFIG DEPLOY_TRANSPORT DEPLOY_HOST DEPLOY_DIR DEPLOY_SOURCE_DIR DOCKER_BIN DEPLOY_COMPOSE_FILES DEPLOY_HEALTH_URL DEPLOY_BACKUP_DIR DEPLOY_BACKUP_KEEP DEPLOY_IMAGE_NAME DEPLOY_IMAGE_TAR DEPLOY_BUILD_PLATFORM
-export BUILD_DOCKER_BIN IMAGE_REF BACKUP_FILE DEPLOY_MIN_FREE_KIB
+export BUILD_DOCKER_BIN IMAGE_REF BACKUP_FILE DEPLOY_MIN_FREE_KIB MEDIA_SERVICES
 export ALLOW_DATABASE_CONFIG_CHANGE EXPECTED_DATABASE_SOURCE IMAGE_REPOSITORY DEPLOY_WORKFLOW DEPLOY_ARTIFACT DEPLOY_RUN_ID COMMIT_SHA
 
 .PHONY: deploy-preflight deploy-init deploy-build deploy-upload deploy-install deploy-update deploy-release deploy-release-scheduled deploy-backup deploy-restore deploy-status deploy-logs deploy-console deploy-psql deploy-stop

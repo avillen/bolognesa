@@ -1,4 +1,4 @@
-# Optional Sonarr/Radarr/Prowlarr/Lidarr/slskd. Configure a download client separately.
+# Optional Sonarr/Radarr/Prowlarr/Lidarr/slskd. Add transmission.yaml or your own download client.
 x-media-service: &media-service
   restart: unless-stopped
   logging:
