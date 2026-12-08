@@ -37,7 +37,7 @@ import "@videojs/html/i18n/locales/es/register";`,
     },
   }],
   // Preserve notices in the final Phoenix asset as well as the source distribution.
-  banner: {js: `/*! Video.js 10.1.0 and bundled dependencies\n${license}\n*/`},
+  banner: {js: `/*! Video.js 10.8.0 and bundled dependencies\n${license}\n*/`},
   legalComments: "inline", outfile: "assets/vendor/videojs.min.mjs",
 })
 await writeFile("assets/vendor/videojs.LICENSE", license)
