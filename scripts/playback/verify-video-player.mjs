@@ -170,7 +170,7 @@ try {
   await legacyPage.waitForFunction(() => document.querySelector("video").currentTime > 0.1)
   assert.deepEqual(legacyErrors, [], "Timeline must work with delayed unit NumberFormat TypeErrors")
   await legacyPage.locator("video").hover()
-  await legacyPage.locator("media-play-button").click()
+  await legacyPage.locator("media-play-button:not(.video-controls-center-play)").click()
   await legacyPage.waitForFunction(() => document.querySelector("video").paused)
   const legacySlider = legacyPage.locator("media-time-slider")
   const legacyTrack = await legacySlider.locator("media-slider-track").boundingBox()
@@ -229,7 +229,7 @@ try {
   assert.equal(await page.locator("media-time-slider").count(), 1)
   assert.equal(await page.locator("video").evaluate(video => video.controls), false)
   await page.locator("video").hover()
-  await page.locator("media-play-button").click()
+  await page.locator("media-play-button:not(.video-controls-center-play)").click()
   await page.waitForFunction(() => document.querySelector("video").paused)
   const slider = page.locator("media-time-slider")
   assert.equal(await slider.locator("media-slider-track").count(), 1)
@@ -282,14 +282,14 @@ try {
   assert.equal(await page.evaluate(() => window.originalPlayer === document.querySelector("bolognesa-video-player") && !!document.fullscreenElement), true)
   assert.ok((await readTime()).currentTime >= 400)
   await page.locator("video").hover()
-  await page.locator("media-play-button").click()
+  await page.locator("media-play-button:not(.video-controls-center-play)").click()
   await page.waitForFunction(() => window.events.some(([name, data]) => name === "playback_pause" && data.session_id === "b"))
   await page.evaluate(() => {
     window.context.el.dataset.pausedServer = "true"
     window.hook.updated.call(window.context)
   })
   await page.locator("video").hover()
-  await page.locator("media-play-button").click()
+  await page.locator("media-play-button:not(.video-controls-center-play)").click()
   await page.waitForFunction(() => window.events.some(([name, data]) => name === "playback_resume" && data.session_id === "b"))
   events = await page.evaluate(() => window.events)
   assert.ok(Number(events.find(([name]) => name === "playback_resume")[1].position_ms) >= 400000)
@@ -300,7 +300,7 @@ try {
     window.hook.updated.call(window.context)
   })
   await page.locator("video").hover()
-  await page.locator("media-play-button").click()
+  await page.locator("media-play-button:not(.video-controls-center-play)").click()
   await page.waitForFunction(() => document.querySelector("video").paused)
   await page.evaluate(() => {
     window.context.el.dataset.pausedServer = "true"
