@@ -68,7 +68,7 @@ services:
       - /transcode:size=${TRANSCODE_TMPFS_SIZE:-512m},uid=65534,gid=65534,mode=0700
     # Optional hardware encoding (VIDEO_ENCODER in .env). The app runs as nobody, so also add
     # the host group IDs that own the devices (`stat -c %g <device>`).
-    # VAAPI (Intel/AMD):
+    # VAAPI (Intel):
     # devices:
     #   - /dev/dri:/dev/dri
     # group_add:

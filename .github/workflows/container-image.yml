@@ -77,7 +77,18 @@ jobs:
       - uses: actions/checkout@v5
       - uses: docker/setup-buildx-action@v4
       - name: Build the runtime stage
-        run: docker buildx build --target runtime --load --tag bolognesa-runtime .
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          target: runtime
+          load: true
+          tags: bolognesa-runtime
+          provenance: false
+          sbom: false
+          cache-from: |
+            type=gha,scope=bolognesa-runtime-${{ matrix.arch }}
+          cache-to: type=gha,scope=bolognesa-runtime-${{ matrix.arch }},mode=max,ignore-error=true
       - name: Verify the bundled FFmpeg
         env:
           ENCODERS: ${{ matrix.encoders }}
@@ -86,6 +97,13 @@ jobs:
           docker run --rm bolognesa-runtime ffmpeg -hide_banner -version | head -n 1
           major=$(docker run --rm bolognesa-runtime ffmpeg -hide_banner -version | sed -n 's/^ffmpeg version \([0-9]*\)\..*/\1/p')
           test "$major" -ge 8
+          buildconf=$(docker run --rm bolognesa-runtime ffmpeg -hide_banner -buildconf)
+          if printf '%s\n' "$buildconf" | grep -qiE 'fdk|nonfree'; then
+            echo "FFmpeg build includes nonfree components" >&2; exit 1
+          fi
+          if docker run --rm bolognesa-runtime ffmpeg -hide_banner -L | grep -qi 'not redistributable'; then
+            echo "FFmpeg build is not redistributable" >&2; exit 1
+          fi
           encoders=$(docker run --rm bolognesa-runtime ffmpeg -hide_banner -encoders)
           for encoder in libx264 $ENCODERS; do
             printf '%s\n' "$encoders" | grep -qw "$encoder" || { echo "Missing encoder $encoder" >&2; exit 1; }
@@ -131,6 +149,7 @@ jobs:
           sbom: false
           cache-from: |
             type=gha,scope=bolognesa-native-lan-${{ matrix.arch }}
+            type=gha,scope=bolognesa-runtime-${{ matrix.arch }}
           cache-to: type=gha,scope=bolognesa-native-lan-${{ matrix.arch }},mode=max,ignore-error=true
       - name: Record platform digest
         env:
