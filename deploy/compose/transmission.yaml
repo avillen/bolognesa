@@ -1,0 +1,77 @@
+# Optional Transmission download client; see media-automation.md.
+services:
+  transmission:
+    image: ${TRANSMISSION_IMAGE:?Set TRANSMISSION_IMAGE to a pinned LinuxServer image}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: ${LOG_MAX_SIZE:-10m}
+        max-file: "${LOG_MAX_FILES:-3}"
+    mem_limit: ${TRANSMISSION_MEMORY_LIMIT:-512m}
+    cpus: ${TRANSMISSION_CPUS:-1.0}
+    pids_limit: 256
+    environment:
+      PUID: ${MEDIA_AUTOMATION_PUID:?Set MEDIA_AUTOMATION_PUID to the media user ID}
+      PGID: ${MEDIA_AUTOMATION_PGID:?Set MEDIA_AUTOMATION_PGID to the shared media group ID}
+      TZ: ${MEDIA_AUTOMATION_TZ:-Etc/UTC}
+      USER: ${TRANSMISSION_RPC_USERNAME:?Set TRANSMISSION_RPC_USERNAME for the Transmission RPC login}
+      PASS: ${TRANSMISSION_RPC_PASSWORD:?Set TRANSMISSION_RPC_PASSWORD for the Transmission RPC login}
+      HOST_WHITELIST: transmission,localhost,127.0.0.1
+    ports:
+      - "127.0.0.1:${TRANSMISSION_RPC_PORT:-9091}:9091"
+    volumes:
+      - type: bind
+        source: ${TRANSMISSION_CONFIG_PATH:?Set TRANSMISSION_CONFIG_PATH to the Transmission configuration directory}
+        target: /config
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${MEDIA_AUTOMATION_DATA_PATH:?Set MEDIA_AUTOMATION_DATA_PATH to the common download/library parent}
+        target: /media
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${MOVIES_PATH:?Set MOVIES_PATH to the movie library}
+        target: /media/Peliculas
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${SERIES_PATH:?Set SERIES_PATH to the series library}
+        target: /media/Series
+        bind:
+          create_host_path: false
+    configs:
+      - source: transmission-disable-incomplete-dir
+        target: /custom-cont-init.d/10-disable-incomplete-dir
+        mode: 0555
+    healthcheck:
+      test: ["CMD-SHELL", "transmission-remote 127.0.0.1:9091 --auth \"$$USER:$$PASS\" --session-info >/dev/null"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - default
+      - transmission-clients
+
+networks:
+  transmission-clients:
+    # Fixed name: clients in other Compose projects join it as an external network.
+    name: bolognesa_transmission
+
+configs:
+  # Inline because deployment uploads only Compose files and scripts. The image creates
+  # settings.json before running custom init scripts, including on first start.
+  transmission-disable-incomplete-dir:
+    content: |
+      #!/bin/sh
+      set -eu
+      settings_file="$${TRANSMISSION_SETTINGS_FILE:-/config/settings.json}"
+      if [ ! -f "$$settings_file" ]; then echo "Transmission settings file is unavailable" >&2; exit 1; fi
+      temporary_file="$$(mktemp)"
+      trap 'rm -f "$$temporary_file"' EXIT HUP INT TERM
+      sed 's/\("incomplete-dir-enabled"[[:space:]]*:[[:space:]]*\)true/\1false/' "$$settings_file" >"$$temporary_file"
+      if ! grep -Eq '"incomplete-dir-enabled"[[:space:]]*:[[:space:]]*false' "$$temporary_file"; then echo "Transmission incomplete directory setting is unavailable" >&2; exit 1; fi
+      # Keep the original inode, ownership and permissions of the persistent settings file.
+      cat "$$temporary_file" >"$$settings_file"

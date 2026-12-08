@@ -83,6 +83,43 @@ assert 'host_ip' not in peer and str(peer['published']) == '51300'
 assert services['slskd']['environment']['SLSKD_SLSK_LISTEN_PORT'] == '51300'
 print('Optional media configuration passed: bridge, host app, preserved mounts, required settings and private ports')
 
+transmission_env = dict(env, TRANSMISSION_IMAGE='lscr.io/linuxserver/transmission:test',
+                        TRANSMISSION_CONFIG_PATH='/srv/transmission config', TRANSMISSION_RPC_USERNAME='rpc',
+                        TRANSMISSION_RPC_PASSWORD='rpc-secret', MOVIES_PATH='/srv/movies', SERIES_PATH='/srv/series')
+result = config(['compose.yaml', 'media-automation.yaml', 'transmission.yaml'], transmission_env)
+assert result.returncode == 0, result.stderr
+data = json.loads(result.stdout)
+service = data['services']['transmission']
+assert {m['target']: m['source'] for m in service['volumes']} == {
+    '/config': '/srv/transmission config', '/media': '/srv/shared media',
+    '/media/Peliculas': '/srv/movies', '/media/Series': '/srv/series'}
+assert all(m['bind']['create_host_path'] is False for m in service['volumes'])
+assert [(p['host_ip'], p['target'], str(p['published'])) for p in service['ports']] == [('127.0.0.1', 9091, '9091')]
+assert set(service['networks']) == {'default', 'transmission-clients'}
+assert data['networks']['transmission-clients']['name'] == 'bolognesa_transmission'
+mounted, = service['configs']
+assert mounted['target'] == '/custom-cont-init.d/10-disable-incomplete-dir'
+assert mounted['mode'] in (0o555, '0555')
+for key in ('TRANSMISSION_IMAGE', 'TRANSMISSION_CONFIG_PATH', 'TRANSMISSION_RPC_USERNAME', 'TRANSMISSION_RPC_PASSWORD',
+            'MEDIA_AUTOMATION_DATA_PATH', 'MEDIA_AUTOMATION_PUID', 'MEDIA_AUTOMATION_PGID', 'MOVIES_PATH', 'SERIES_PATH'):
+    failed = config(['compose.yaml', 'transmission.yaml'], dict(transmission_env, **{key: ''}))
+    assert failed.returncode != 0 and key in failed.stderr, (key, failed.stderr)
+
+# Run the resolved init script; `compose config` prints literal dollars doubled.
+script = data['configs'][mounted['source']]['content'].replace('$$', '$')
+with tempfile.TemporaryDirectory() as directory:
+    settings = Path(directory)/'settings.json'
+    init = dict(os.environ, TRANSMISSION_SETTINGS_FILE=str(settings))
+    def run_init():
+        return subprocess.run(['sh', '-c', script], env=init, capture_output=True, text=True)
+    assert run_init().returncode != 0
+    settings.write_text('{\n    "incomplete-dir-enabled": true,\n    "other": true\n}\n')
+    for _ in range(2):
+        result = run_init()
+        assert result.returncode == 0, result.stderr
+        assert json.loads(settings.read_text()) == {'incomplete-dir-enabled': False, 'other': True}
+print('Optional Transmission configuration passed: container paths, loopback RPC, shared network and init script')
+
 # Exercise real operation dispatch at the Docker boundary without starting services.
 with tempfile.TemporaryDirectory() as directory:
     target = Path(directory)

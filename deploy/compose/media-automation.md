@@ -1,9 +1,9 @@
 # Optional media automation
 
 Add Sonarr (series), Radarr (movies), Prowlarr (indexers), Lidarr (music) and slskd
-(Soulseek client) to an existing [Bolognesa deployment](README.md). A torrent client
-runs separately; the examples below use Transmission. Setup in each application's
-web interface is manual. Bolognesa does not depend on these services or trigger rescans after their imports.
+(Soulseek client) to an existing [Bolognesa deployment](README.md). For torrents, use
+the [optional Transmission service](#optional-transmission) or your own client. Setup
+in each application's web interface is manual. Bolognesa does not depend on these services or trigger rescans after their imports.
 
 ## Configure
 
@@ -116,11 +116,10 @@ Tailscale package is not on `PATH`; call it as
 Complete authentication setup in each panel; keep access within a trusted private
 network. All services use bridge networking even if Bolognesa uses host mode.
 
-1. In Sonarr and Radarr, add and test the download client. Use an address reachable
-   from their containers: `localhost` refers to the container itself. For a
-   containerized client publishing RPC only on host loopback, attach Sonarr/Radarr
-   to its existing Docker network through a private `*.local.yaml` override, keeping their `default` network
-   for Prowlarr. Use a stable client alias accepted by its access rules.
+1. In Sonarr and Radarr, add and test the download client: `transmission`, port 9091,
+   for the optional service. `localhost` refers to the container itself. For an external
+   containerized client, join Sonarr/Radarr to its network with a private
+   `*.local.yaml` override, keeping their `default` network.
 2. If the client reports a different download path, configure **Remote Path Mapping**
    in both applications. For example, map its `/downloads/` to `/data/downloads/`.
    The host must match the download-client configuration. This translates paths;
@@ -144,6 +143,30 @@ Verify a controlled download, import, continued seeding and Bolognesa playback a
 an explicit library scan. Compare device/inode numbers to confirm actual hardlinks.
 Test the download-client connection again after changing upstream images.
 
+## Optional Transmission
+
+Append `:transmission.yaml` to `DEPLOY_COMPOSE_FILES`, with or without
+`media-automation.yaml`. In the server's `.env` set `TRANSMISSION_IMAGE` (a pinned
+LinuxServer image), `TRANSMISSION_CONFIG_PATH`, `TRANSMISSION_RPC_USERNAME`,
+`TRANSMISSION_RPC_PASSWORD`, `MEDIA_AUTOMATION_DATA_PATH`, `MEDIA_AUTOMATION_PUID`,
+`MEDIA_AUTOMATION_PGID`, `MOVIES_PATH` and `SERIES_PATH`. Pre-create the directories.
+Then start it by name:
+
+```sh
+make deploy-media-up MEDIA_SERVICES=transmission
+```
+
+The data path is mounted at `/media`, and the movie and series libraries at
+`/media/Peliculas` and `/media/Series`. On a new installation, set the download
+directory to a folder under `/media`; incomplete downloads are kept there too, because
+the separate incomplete directory is disabled on every start. For Sonarr/Radarr,
+map `/media/` to `/data/` with Remote Path Mapping.
+
+Sonarr and Radarr reach it at `http://transmission:9091`. Containers from other Compose
+projects can do the same by joining the external network `bolognesa_transmission`.
+The web interface is published only on host loopback (`TRANSMISSION_RPC_PORT`, default
+9091); use an SSH tunnel. The peer port is not published.
+
 ## Operate and back up
 
 ```sh
@@ -151,7 +174,8 @@ make deploy-media-logs
 make deploy-media-stop
 ```
 
-These commands affect only the five optional services and preserve their data.
+These commands affect only the five services above and preserve their data. Set
+`MEDIA_SERVICES` to a space-separated list to choose others, also for `deploy-media-up`.
 Ordinary Bolognesa releases do not update them; `deploy-stop` stops only Bolognesa
 and PostgreSQL. Stop the optional services before removing their Compose override.
 
