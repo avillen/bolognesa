@@ -53,7 +53,7 @@ jobs:
           otp-version: ${{ steps.versions.outputs.otp }}
 
       - name: Cache Mix dependencies and build
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             deps
@@ -74,7 +74,7 @@ jobs:
 
       - name: Restore Dialyzer PLTs
         id: plt-cache
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: _build/plts
           key: ${{ runner.os }}-plts-otp-${{ steps.versions.outputs.otp }}-elixir-${{ steps.versions.outputs.elixir }}-${{ hashFiles('mix.lock') }}
@@ -88,7 +88,7 @@ jobs:
       # Saved before the analysis so a Dialyzer warning does not discard the PLTs.
       - name: Save Dialyzer PLTs
         if: steps.plt-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: _build/plts
           key: ${{ steps.plt-cache.outputs.cache-primary-key }}
