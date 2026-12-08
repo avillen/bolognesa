@@ -2,7 +2,7 @@
 # Select after monitoring.yaml; the application and metrics-only Alloy need no host mounts.
 services:
   alloy-docker:
-    image: grafana/alloy:v1.21.1
+    image: grafana/alloy:v1.22.0
     restart: unless-stopped
     privileged: true
     mem_limit: ${ALLOY_DOCKER_MEMORY_LIMIT:-256m}
