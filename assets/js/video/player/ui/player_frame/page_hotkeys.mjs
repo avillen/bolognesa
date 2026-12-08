@@ -1,3 +1,5 @@
+import {isEditable} from "../../../../shared/remote_navigation.mjs"
+
 // The skin's own hotkeys only listen while the player has focus; these also work from the rest of the page.
 const playerHotkeys = [
   ["Space", "togglePaused"], ["k", "togglePaused"], ["m", "toggleMuted"], ["f", "toggleFullscreen"],
@@ -48,7 +50,7 @@ export function connectPageHotkeys({frame, skin, video}) {
   // Captures before Video.js so a handled entry key never also restarts playback.
   const onKeydown = event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
-      event.target.closest?.("input, textarea, select, [contenteditable]")) return
+      isEditable(event.target)) return
     const active = document.activeElement
     const focus = active === frame ? "frame" : frame.contains(active) ? "player" : "page"
     const action = remoteKey(event.key, {focus, fullscreen: Boolean(document.fullscreenElement)})

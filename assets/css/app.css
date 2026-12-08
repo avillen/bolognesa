@@ -99,10 +99,7 @@ input, select, video, audio {
 @layer base {
   .app-content button { border-radius: 7px; cursor: pointer; }
 }
-a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, audio:focus-visible, [tabindex]:not([tabindex="-1"]):focus-visible { outline: 2px solid var(--color-accent-soft); outline-offset: 4px; }
-/* Horizontal row without a visible scrollbar; on TV screens poster listings become rows too (below). */
-.scroll-row { display: flex; overflow-x: auto; scrollbar-width: none; }
-.scroll-row::-webkit-scrollbar { display: none; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, audio:focus-visible, [tabindex]:not([tabindex="-1"]):focus-visible { outline: var(--focus-ring-width, 2px) solid var(--color-accent-soft); outline-offset: var(--focus-ring-offset, 4px); }
 .poster-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
 .poster-card { min-width: 0; }
 .poster-art { box-shadow: 0 8px 24px #0004; transition: transform .18s, box-shadow .18s; }
@@ -261,11 +258,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 #app-content { padding-bottom: calc(var(--music-player-height, 0px) + env(safe-area-inset-bottom, 0px)); }
 
 /* TV layout (decision 0035): larger text, 5% overscan margins, a focus ring readable from a sofa, and poster rows. */
-html { @variant tv { font-size: 125%; } }
+html { @variant tv { font-size: 125%; --focus-ring-width: 4px; --focus-ring-offset: 6px; } }
 .app-shell { @variant tv { grid-template-columns: calc(200px + 5vw) minmax(0, 1fr); } }
 .app-sidebar { @variant tv { padding: 5vh 16px 5vh 5vw; } }
 .app-content { @variant tv { padding-top: 5vh; padding-inline: 3vw 5vw; } }
-:is(a, button, input, select, summary, audio, [tabindex]:not([tabindex="-1"])):focus-visible { @variant tv { outline-width: 4px; outline-offset: 6px; } }
 .media-poster-grid, .music-browse-grid, .music-recent-grid {
   @variant tv { display: flex; overflow-x: auto; scrollbar-width: none; gap: 24px; margin-inline: -12px; padding: 12px; scroll-padding-inline: 12px; }
 }
