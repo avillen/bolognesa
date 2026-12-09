@@ -167,7 +167,7 @@ defmodule Bolognesa.Playback.NegotiationTest do
     end
   end
 
-  test "absent color facts never establish encoding for high bit depth or modern codecs" do
+  test "absent color facts never establish encoding for other high bit depth or modern codecs" do
     source = source()
     [video, audio] = source.tracks
     untagged = %{video | color_transfer: nil, color_primaries: nil, color_space: nil}
@@ -181,6 +181,34 @@ defmodule Bolognesa.Playback.NegotiationTest do
       result = Negotiation.candidates(%{source | tracks: [changed, audio]})
       modes = with {:ok, candidates} <- result, do: Enum.map(candidates, & &1.plan.mode)
       refute is_list(modes) and Enum.any?(modes, &(&1 in [:video_conversion, :full_conversion]))
+    end
+  end
+
+  test "untagged HEVC Main 10 is encoded to 8-bit H.264 as SDR" do
+    source = untagged_hevc_main10_source()
+
+    assert {:ok, issued} = Negotiation.candidates(source)
+    assert Enum.map(issued, & &1.plan.mode) == [:video_conversion, :full_conversion]
+    assert Enum.all?(issued, &(&1.plan.video_action == :h264))
+    assert Enum.all?(issued, &(&1.plan.configuration.video.codec_string == "avc1.42C029"))
+    assert [_, full] = issued
+
+    {:ok, observations} = CapabilityReport.new(report(issued, full.id), issued, "generation")
+    assert {:ok, %{mode: :full_conversion}} = Negotiation.select(source, issued, observations)
+  end
+
+  test "HEVC Main 10 with declared HDR color facts is not encoded" do
+    source = untagged_hevc_main10_source()
+    [video, audio, subtitle] = source.tracks
+
+    for changed <- [
+          %{video | color_transfer: "smpte2084"},
+          %{video | color_transfer: "arib-std-b67"},
+          %{video | color_primaries: "bt2020"},
+          %{video | color_space: "bt2020nc"}
+        ] do
+      assert {:error, :metadata_required} =
+               Negotiation.candidates(%{source | tracks: [changed, audio, subtitle]})
     end
   end
 
@@ -601,6 +629,38 @@ defmodule Bolognesa.Playback.NegotiationTest do
 
     assert {:ok, [%{plan: %{mode: :direct, configuration: %{container: :matroska}}} | _]} =
              Negotiation.candidates(%{source | format: "matroska,webm"})
+  end
+
+  defp untagged_hevc_main10_source do
+    %Source{
+      revision: 1,
+      format: "matroska,webm",
+      tracks: [
+        %TechnicalTrack{
+          kind: :video,
+          index: 0,
+          codec: "hevc",
+          profile: "Main 10",
+          level: 120,
+          width: 1920,
+          height: 800,
+          frame_rate: "24000/1001",
+          pixel_format: "yuv420p10le",
+          bit_depth: 10,
+          attached_picture?: false,
+          default?: true
+        },
+        %TechnicalTrack{
+          kind: :audio,
+          index: 1,
+          codec: "ac3",
+          channels: 6,
+          sample_rate: 48_000,
+          default?: true
+        },
+        %TechnicalTrack{kind: :subtitle, index: 2, codec: "subrip", default?: false}
+      ]
+    }
   end
 
   defp source do
