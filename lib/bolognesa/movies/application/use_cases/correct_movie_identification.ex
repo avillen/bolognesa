@@ -30,6 +30,9 @@ defmodule Bolognesa.Movies.Application.UseCases.CorrectMovieIdentification do
            :ok <- movie_file(file),
            {:ok, details} <- details(choice, provider) do
         repository.correct(file_id, file.revision, details)
+      else
+        :not_found -> {:error, :not_found}
+        error -> error
       end
 
     observe(result, actor, file_id, started)
@@ -63,16 +66,11 @@ defmodule Bolognesa.Movies.Application.UseCases.CorrectMovieIdentification do
   end
 
   defp observe({:error, :unavailable}, actor, file_id, started) do
-    Events.emit(
+    Events.emit_storage_unavailable(
       :movies,
       :correction,
       :failed,
-      %{
-        user_id: actor.id,
-        file_id: file_id,
-        reason: :storage_unavailable,
-        failure_stage: :persistence
-      },
+      %{user_id: actor.id, file_id: file_id, failure_stage: :persistence},
       %{duration_ms: Events.elapsed(started)}
     )
   end

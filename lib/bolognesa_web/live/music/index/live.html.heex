@@ -1,9 +1,7 @@
 <Layouts.app
   flash={@flash}
   current_scope={@current_scope}
-  navigation_libraries={@navigation_libraries}
-  navigation_error={@navigation_error}
-  active_library_id={@active_library_id}
+  navigation={@navigation}
 >
   <section id="music-screen" class="music-library" phx-hook="AudioPlayer">
     <p
@@ -28,7 +26,7 @@
       albums={@recent_albums}
       status={@last_listened_status}
       library_params={@library_params}
-      library_id={@active_library_id}
+      library_id={@navigation.active_library_id}
     />
     <DetailHeading.detail_heading
       :if={@browse_kind == :album || (@browse_kind == :albums && @artist_id)}
@@ -36,7 +34,7 @@
       library_params={@library_params}
       artist_id={@artist_id}
       album_id={@album_id}
-      active_library_id={@active_library_id}
+      active_library_id={@navigation.active_library_id}
       loading?={@loading?}
       heading={@heading}
       album_artist={@album_artist}
@@ -83,7 +81,7 @@
         track={track}
         browse_kind={@browse_kind}
         album_id={@album_id}
-        active_library_id={@active_library_id}
+        active_library_id={@navigation.active_library_id}
         admin?={admin?(@current_scope)}
       />
     </div>

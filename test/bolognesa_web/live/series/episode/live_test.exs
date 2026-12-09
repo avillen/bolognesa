@@ -345,7 +345,7 @@ defmodule BolognesaWeb.Series.Episode.LiveTest do
 
     {:ok, view, _} = live(ctx.conn, "/episodes/#{ctx.episode_id}?part=2")
     render_async(view)
-    assert has_element?(view, "#episode-watched time[datetime='2026-11-19']", "19/11/2026")
+    assert has_element?(view, "#episode-watched time[datetime='2026-11-19']", "19 nov 2026")
     assert has_element?(view, "#episode-watched", "Visto")
 
     render_patch(view, "/episodes/#{ctx.episode_id}?part=1")

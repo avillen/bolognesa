@@ -17,10 +17,9 @@ defmodule Bolognesa.Accounts.Application.UseCases.UpdateLocale do
       {:ok, AuthenticatedUser.from_user(user)}
     else
       {:error, :unavailable} = error ->
-        Events.emit(:accounts, :preference, :failed, %{
+        Events.emit_storage_unavailable(:accounts, :preference, :failed, %{
           user_id: actor.id,
-          operation: :locale,
-          reason: :storage_unavailable
+          operation: :locale
         })
 
         error

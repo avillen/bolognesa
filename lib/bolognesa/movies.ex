@@ -54,7 +54,7 @@ defmodule Bolognesa.Movies do
 
   @doc "Read a movie with its versions and the account's latest watched date, if any."
   @spec fetch_movie(AuthenticatedUser.t(), Movie.id()) ::
-          {:ok, MovieDetail.t()} | {:error, reason()}
+          {:ok, MovieDetail.t()} | :not_found | {:error, reason()}
   def fetch_movie(actor, id),
     do: FetchMovie.call(actor, id, EctoMoviesReader, EctoWatchedMoviesReader)
 

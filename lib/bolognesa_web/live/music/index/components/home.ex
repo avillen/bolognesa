@@ -2,6 +2,7 @@ defmodule BolognesaWeb.Music.Index.Components.Home do
   @moduledoc "Music home with recent listening."
   use BolognesaWeb, :html
 
+  alias BolognesaWeb.DateFormat
   alias BolognesaWeb.MediaComponents
   alias BolognesaWeb.Music.Index.Components.Artwork
   alias BolognesaWeb.Music.Index.Paths
@@ -82,7 +83,7 @@ defmodule BolognesaWeb.Music.Index.Components.Home do
           <p class="music-recent-date">
             {gettext("Última reproducción:")}
             <time datetime={DateTime.to_iso8601(@album.last_played_at)}>
-              {Calendar.strftime(@album.last_played_at, "%d/%m/%Y")}
+              {DateFormat.date(@album.last_played_at)}
             </time>
           </p>
           <p :if={!@album.track_available?} class="text-sm text-muted">

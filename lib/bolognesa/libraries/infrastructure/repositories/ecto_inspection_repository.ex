@@ -5,6 +5,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
 
   import Ecto.Query
 
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.InspectionSchema
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
@@ -80,25 +81,24 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
 
   @impl true
   def counts_by_library(library_ids) do
-    rows =
-      Repo.all(
-        from file in MediaFileSchema,
-          left_join: inspection in InspectionSchema,
-          on: inspection.media_file_id == file.id,
-          where: file.library_id in ^library_ids and file.availability == :available,
-          group_by: [file.library_id, inspection.state, inspection.failure_reason],
-          select: {file.library_id, inspection.state, inspection.failure_reason, count(file.id)}
-      )
+    Availability.run(fn ->
+      rows =
+        Repo.all(
+          from file in MediaFileSchema,
+            left_join: inspection in InspectionSchema,
+            on: inspection.media_file_id == file.id,
+            where: file.library_id in ^library_ids and file.availability == :available,
+            group_by: [file.library_id, inspection.state, inspection.failure_reason],
+            select: {file.library_id, inspection.state, inspection.failure_reason, count(file.id)}
+        )
 
-    empty = Map.new(library_ids, &{&1, %InspectionCounts{}})
+      empty = Map.new(library_ids, &{&1, %InspectionCounts{}})
 
-    {:ok,
-     Enum.reduce(rows, empty, fn {library_id, state, reason, count}, counts ->
-       Map.update!(counts, library_id, &add_inspection_count({state, reason, count}, &1))
-     end)}
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+      {:ok,
+       Enum.reduce(rows, empty, fn {library_id, state, reason, count}, counts ->
+         Map.update!(counts, library_id, &add_inspection_count({state, reason, count}, &1))
+       end)}
+    end)
   end
 
   defp add_inspection_count({state, reason, count}, counts) do

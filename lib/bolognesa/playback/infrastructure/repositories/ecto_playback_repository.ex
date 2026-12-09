@@ -4,6 +4,7 @@ defmodule Bolognesa.Playback.Infrastructure.Repositories.EctoPlaybackRepository 
 
   import Ecto.Query
 
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.InspectionSchema
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
@@ -40,24 +41,24 @@ defmodule Bolognesa.Playback.Infrastructure.Repositories.EctoPlaybackRepository 
   def fetch_video_source(_, _), do: :not_found
 
   defp video_source(base, content_type, file_id) do
-    query =
-      from identification in subquery(base),
-        join: file in MediaFileSchema,
-        on: file.id == identification.media_file_id,
-        join: library in LibrarySchema,
-        on: library.id == file.library_id,
-        left_join: inspection in InspectionSchema,
-        on:
-          inspection.media_file_id == file.id and inspection.observed_revision == file.revision and
-            inspection.state == :succeeded,
-        where: file.id == ^file_id and library.content_type == ^content_type,
-        where: identification.state in [:automatic, :manual],
-        select: {file, library.path, inspection}
+    Availability.run(fn ->
+      query =
+        from identification in subquery(base),
+          join: file in MediaFileSchema,
+          on: file.id == identification.media_file_id,
+          join: library in LibrarySchema,
+          on: library.id == file.library_id,
+          left_join: inspection in InspectionSchema,
+          on:
+            inspection.media_file_id == file.id and
+              inspection.observed_revision == file.revision and
+              inspection.state == :succeeded,
+          where: file.id == ^file_id and library.content_type == ^content_type,
+          where: identification.state in [:automatic, :manual],
+          select: {file, library.path, inspection}
 
-    video_result(Repo.one(query, log: false))
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+      video_result(Repo.one(query, log: false))
+    end)
   end
 
   defp video_result(nil), do: :not_found
@@ -72,37 +73,36 @@ defmodule Bolognesa.Playback.Infrastructure.Repositories.EctoPlaybackRepository 
 
   @impl true
   def fetch_track_source(track_id, file_id) do
-    query =
-      from(track in MusicTrackSchema,
-        join: file in MediaFileSchema,
-        on: file.id == track.media_file_id,
-        join: library in LibrarySchema,
-        on: library.id == file.library_id,
-        join: inspection in InspectionSchema,
-        on: inspection.media_file_id == file.id,
-        join: import_state in MusicImportSchema,
-        on: import_state.media_file_id == file.id,
-        where: track.id == ^track_id,
-        where: file.id == ^file_id,
-        where:
-          library.content_type == :music and
-            track.library_id == library.id,
-        where: inspection.state == :succeeded,
-        where:
-          inspection.observed_revision == file.revision and
-            track.observed_revision == file.revision and
-            track.inspection_token == inspection.token,
-        where:
-          import_state.state == :succeeded and
-            import_state.inspection_token == inspection.token and
-            import_state.observed_revision == file.revision,
-        select: {file, library.path, inspection}
-      )
+    Availability.run(fn ->
+      query =
+        from(track in MusicTrackSchema,
+          join: file in MediaFileSchema,
+          on: file.id == track.media_file_id,
+          join: library in LibrarySchema,
+          on: library.id == file.library_id,
+          join: inspection in InspectionSchema,
+          on: inspection.media_file_id == file.id,
+          join: import_state in MusicImportSchema,
+          on: import_state.media_file_id == file.id,
+          where: track.id == ^track_id,
+          where: file.id == ^file_id,
+          where:
+            library.content_type == :music and
+              track.library_id == library.id,
+          where: inspection.state == :succeeded,
+          where:
+            inspection.observed_revision == file.revision and
+              track.observed_revision == file.revision and
+              track.inspection_token == inspection.token,
+          where:
+            import_state.state == :succeeded and
+              import_state.inspection_token == inspection.token and
+              import_state.observed_revision == file.revision,
+          select: {file, library.path, inspection}
+        )
 
-    music_source(Repo.one(query, log: false))
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+      music_source(Repo.one(query, log: false))
+    end)
   end
 
   defp music_source(nil), do: :not_found

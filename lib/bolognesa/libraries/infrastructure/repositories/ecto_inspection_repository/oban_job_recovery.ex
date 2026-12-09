@@ -2,6 +2,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
   @moduledoc "Reconciles inspection state against its linked jobs."
   import Ecto.Query
 
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.InspectionSchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
   alias Bolognesa.Libraries.Domain.ReadModels.ReconciliationResult
@@ -11,16 +12,18 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
 
   @spec reconcile(DateTime.t()) :: ReconciliationResult.t()
   def reconcile(now) do
-    cutoff = DateTime.add(now, -InspectionPolicy.rescue_after_ms(), :millisecond)
+    Availability.run(
+      fn ->
+        cutoff = DateTime.add(now, -InspectionPolicy.rescue_after_ms(), :millisecond)
 
-    ids = reconciliation_ids(cutoff)
+        ids = reconciliation_ids(cutoff)
 
-    Enum.reduce_while(ids, %ReconciliationResult{}, fn id, result ->
-      reconcile_id(id, cutoff, result)
-    end)
-  rescue
-    DBConnection.ConnectionError -> %ReconciliationResult{error: :unavailable}
-    Postgrex.Error -> %ReconciliationResult{error: :unavailable}
+        Enum.reduce_while(ids, %ReconciliationResult{}, fn id, result ->
+          reconcile_id(id, cutoff, result)
+        end)
+      end,
+      unavailable: %ReconciliationResult{error: :unavailable}
+    )
   end
 
   defp reconcile_id(id, cutoff, result) do

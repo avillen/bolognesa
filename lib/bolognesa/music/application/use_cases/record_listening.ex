@@ -19,6 +19,7 @@ defmodule Bolognesa.Music.Application.UseCases.RecordListening do
       repository.record(actor.id, track_id)
     else
       false -> {:error, :not_found}
+      :not_found -> {:error, :not_found}
       error -> error
     end
   end

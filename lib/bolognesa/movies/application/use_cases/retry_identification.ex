@@ -30,10 +30,9 @@ defmodule Bolognesa.Movies.Application.UseCases.RetryIdentification do
 
   defp observe({:error, :unavailable}, user_id, file_id),
     do:
-      Events.emit(:movies, :identification, :retryable, %{
+      Events.emit_storage_unavailable(:movies, :identification, :retryable, %{
         user_id: user_id,
         file_id: file_id,
-        reason: :storage_unavailable,
         operation: :retry
       })
 

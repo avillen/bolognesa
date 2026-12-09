@@ -2,6 +2,7 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoTracksReader do
   @moduledoc false
   @behaviour Bolognesa.Music.Application.Ports.Readers.TracksReader
   import Ecto.Query
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.InspectionSchema
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
@@ -37,56 +38,53 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoTracksReader do
 
   @impl true
   def fetch_track(track_id) do
-    row =
-      base_query(nil, 0)
-      |> where([_file, _library, _inspection, track], track.id == ^track_id)
-      |> limit(1)
-      |> Repo.one(log: false)
+    Availability.run(fn ->
+      row =
+        base_query(nil, 0)
+        |> where([_file, _library, _inspection, track], track.id == ^track_id)
+        |> limit(1)
+        |> Repo.one(log: false)
 
-    case row do
-      nil -> {:error, :not_found}
-      value -> {:ok, row(value)}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+      case row do
+        nil -> :not_found
+        value -> {:ok, row(value)}
+      end
+    end)
   end
 
   @impl true
   def list_tracks(query, page, library_id, user_id) do
-    with :ok <- QueryFilters.library_scope(library_id) do
-      base = base_query(library_id, user_id) |> search(query)
-      {:ok, read_page(base, page, QueryFilters.page_size(), :title)}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+    Availability.run(fn ->
+      with :ok <- QueryFilters.library_scope(library_id) do
+        base = base_query(library_id, user_id) |> search(query)
+        {:ok, read_page(base, page, QueryFilters.page_size(), :title)}
+      end
+    end)
   end
 
   @impl true
   def list_album_tracks(album_id, query, page, library_id, limit, user_id) do
-    with :ok <- QueryFilters.library_scope(library_id),
-         {:ok, album, artist} <- fetch_album(album_id, library_id) do
-      base =
-        base_query(library_id, user_id)
-        |> where([_file, _library, _inspection, track], track.album_id == ^album_id)
-        |> search(query)
+    Availability.run(fn ->
+      with :ok <- QueryFilters.library_scope(library_id),
+           {:ok, album, artist} <- fetch_album(album_id, library_id) do
+        base =
+          base_query(library_id, user_id)
+          |> where([_file, _library, _inspection, track], track.album_id == ^album_id)
+          |> search(query)
 
-      result = read_page(base, page, size(limit), :album)
-      total = Repo.aggregate(base, :count, :id, log: false)
+        result = read_page(base, page, size(limit), :album)
+        total = Repo.aggregate(base, :count, :id, log: false)
 
-      {:ok,
-       %{
-         result
-         | total: total,
-           heading: album.title,
-           album_artist: artist,
-           album_year: album.year
-       }}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+        {:ok,
+         %{
+           result
+           | total: total,
+             heading: album.title,
+             album_artist: artist,
+             album_year: album.year
+         }}
+      end
+    end)
   end
 
   defp fetch_album(id, library_id) do

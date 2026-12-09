@@ -20,7 +20,7 @@ defmodule Bolognesa.Movies.Application.UseCases.ReconcileIdentifications do
         :ok
 
       {:error, :unavailable, count} ->
-        Events.emit(:movies, :reconciliation, :failed, %{reason: :storage_unavailable}, %{
+        Events.emit_storage_unavailable(:movies, :reconciliation, :failed, %{}, %{
           recovered_count: count,
           duration_ms: Events.elapsed(started)
         })

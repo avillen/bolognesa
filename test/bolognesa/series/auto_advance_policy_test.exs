@@ -60,12 +60,12 @@ defmodule Bolognesa.Series.AutoAdvancePolicyTest do
 
   test "specials are ordered before the regular seasons" do
     assert next([entry(1, season: 0), entry(2)], played(1)) == {2, nil}
-    assert next([entry(1, season: 0), entry(2)], played(2)) == {:error, :not_found}
+    assert next([entry(1, season: 0), entry(2)], played(2)) == :not_found
   end
 
   test "nothing follows or the played entry is unknown" do
-    assert next([entry(1)], played(1)) == {:error, :not_found}
-    assert next([entry(1), entry(2, available?: false)], played(1)) == {:error, :not_found}
-    assert next([entry(1)], played(9)) == {:error, :not_found}
+    assert next([entry(1)], played(1)) == :not_found
+    assert next([entry(1), entry(2, available?: false)], played(1)) == :not_found
+    assert next([entry(1)], played(9)) == :not_found
   end
 end

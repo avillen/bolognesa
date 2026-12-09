@@ -21,7 +21,7 @@ defmodule Bolognesa.Accounts.Application.UseCases.EndSession do
   defp revoke({:ok, :not_found}), do: :ok
 
   defp revoke({:error, :unavailable} = error) do
-    Events.emit(:accounts, :session, :failed, %{operation: :revoke, reason: :storage_unavailable})
+    Events.emit_storage_unavailable(:accounts, :session, :failed, %{operation: :revoke})
     error
   end
 end

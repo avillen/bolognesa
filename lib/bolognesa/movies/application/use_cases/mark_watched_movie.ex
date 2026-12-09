@@ -17,6 +17,9 @@ defmodule Bolognesa.Movies.Application.UseCases.MarkWatchedMovie do
     with :ok <- Accounts.authorize(actor, :browse),
          :ok <- reader.fetch_movie(movie_id) do
       repository.mark(actor.id, movie_id, DateTime.utc_now())
+    else
+      :not_found -> {:error, :not_found}
+      error -> error
     end
   end
 end

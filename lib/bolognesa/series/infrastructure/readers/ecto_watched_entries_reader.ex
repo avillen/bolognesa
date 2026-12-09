@@ -2,6 +2,7 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoWatchedEntriesReader do
   @moduledoc false
   @behaviour Bolognesa.Series.Application.Ports.Readers.WatchedEntriesReader
   import Ecto.Query
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.EpisodeSchema
   alias Bolognesa.Infrastructure.Persistence.SeasonSchema
   alias Bolognesa.Infrastructure.Persistence.SeriesIdentificationEpisodeSchema
@@ -16,42 +17,40 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoWatchedEntriesReader do
 
   @impl true
   def list_entries(user_id, scope) do
-    {:ok, user_id |> entries() |> in_scope(scope) |> Repo.all(log: false)}
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+    Availability.run(fn ->
+      {:ok, user_id |> entries() |> in_scope(scope) |> Repo.all(log: false)}
+    end)
   end
 
   @impl true
   def list_recent_series(user_id, library_id) do
-    series =
-      from(watched in SeriesWatchedEntrySchema,
-        join: episode in EpisodeSchema,
-        on: episode.id == watched.episode_id,
-        join: season in SeasonSchema,
-        on: season.id == episode.season_id,
-        join: series in SeriesSchema,
-        on: series.id == season.series_id,
-        where: watched.user_id == ^user_id,
-        group_by: series.id,
-        order_by: [desc: max(watched.last_watched_at), asc: series.id],
-        limit: 3,
-        select: series
-      )
-      |> in_library(library_id)
-      |> Repo.all(log: false)
+    Availability.run(fn ->
+      series =
+        from(watched in SeriesWatchedEntrySchema,
+          join: episode in EpisodeSchema,
+          on: episode.id == watched.episode_id,
+          join: season in SeasonSchema,
+          on: season.id == episode.season_id,
+          join: series in SeriesSchema,
+          on: series.id == season.series_id,
+          where: watched.user_id == ^user_id,
+          group_by: series.id,
+          order_by: [desc: max(watched.last_watched_at), asc: series.id],
+          limit: 3,
+          select: series
+        )
+        |> in_library(library_id)
+        |> Repo.all(log: false)
 
-    entries =
-      user_id
-      |> entries()
-      |> in_scope({:series_ids, Enum.map(series, & &1.id)})
-      |> Repo.all(log: false)
-      |> Enum.group_by(& &1.series_id)
+      entries =
+        user_id
+        |> entries()
+        |> in_scope({:series_ids, Enum.map(series, & &1.id)})
+        |> Repo.all(log: false)
+        |> Enum.group_by(& &1.series_id)
 
-    {:ok, Enum.map(series, &{SeriesMapper.series(&1), Map.get(entries, &1.id, [])})}
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+      {:ok, Enum.map(series, &{SeriesMapper.series(&1), Map.get(entries, &1.id, [])})}
+    end)
   end
 
   defp entries(user_id) do
@@ -109,36 +108,35 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoWatchedEntriesReader do
 
   @impl true
   def fetch_played_entries(episode_id, file_id) do
-    # The guard association prevents a file from another episode selecting its entries.
-    decisions =
-      from relation in SeriesIdentificationEpisodeSchema,
-        where: relation.episode_id == ^episode_id,
-        select: relation.identification_id
+    Availability.run(fn ->
+      # The guard association prevents a file from another episode selecting its entries.
+      decisions =
+        from relation in SeriesIdentificationEpisodeSchema,
+          where: relation.episode_id == ^episode_id,
+          select: relation.identification_id
 
-    rows =
-      Repo.all(
-        from([relation, decision, file] in ConfirmedFiles.query(),
-          join: entry in subquery(EpisodeEntries.query()),
-          on: entry.id == relation.episode_id,
-          where:
-            decision.id in subquery(decisions) and file.id == ^file_id and
-              file.availability == :available and
-              (is_nil(decision.part_number) or decision.part_number == entry.part_number),
-          order_by: [entry.id, asc_nulls_first: entry.part_number],
-          select: {entry.id, entry.part_number}
-        ),
-        log: false
-      )
+      rows =
+        Repo.all(
+          from([relation, decision, file] in ConfirmedFiles.query(),
+            join: entry in subquery(EpisodeEntries.query()),
+            on: entry.id == relation.episode_id,
+            where:
+              decision.id in subquery(decisions) and file.id == ^file_id and
+                file.availability == :available and
+                (is_nil(decision.part_number) or decision.part_number == entry.part_number),
+            order_by: [entry.id, asc_nulls_first: entry.part_number],
+            select: {entry.id, entry.part_number}
+          ),
+          log: false
+        )
 
-    case rows do
-      [] ->
-        {:error, :not_found}
+      case rows do
+        [] ->
+          :not_found
 
-      rows ->
-        {:ok, Enum.map(rows, fn {id, part} -> %Entry{episode_id: id, part_number: part} end)}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+        rows ->
+          {:ok, Enum.map(rows, fn {id, part} -> %Entry{episode_id: id, part_number: part} end)}
+      end
+    end)
   end
 end

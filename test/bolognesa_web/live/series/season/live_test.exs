@@ -62,7 +62,7 @@ defmodule BolognesaWeb.Series.Season.LiveTest do
     assert has_element?(
              view,
              "#episode-watched-#{first} time[datetime='2026-11-19']",
-             "19/11/2026"
+             "19 nov 2026"
            )
 
     refute has_element?(view, "#episode-watched-#{second}")

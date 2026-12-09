@@ -64,9 +64,15 @@ jobs:
 
       - run: mix deps.get --check-locked
 
+      # The steps below reproduce `mix precommit`, checking instead of rewriting files.
+      - run: mix deps.unlock --check-unused
+
       - run: mix format --check-formatted
 
+      # precommit compiles in the test environment, which also builds test/support.
       - run: mix compile --warnings-as-errors
+        env:
+          MIX_ENV: test
 
       - run: mix credo --strict
 

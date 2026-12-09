@@ -20,7 +20,7 @@ defmodule Bolognesa.Accounts.Application.UseCases.InstallAdmin do
   defp observe({:ok, user}), do: Events.emit(:accounts, :setup, :completed, %{user_id: user.id})
 
   defp observe({:error, :unavailable}),
-    do: Events.emit(:accounts, :setup, :failed, %{reason: :storage_unavailable})
+    do: Events.emit_storage_unavailable(:accounts, :setup, :failed)
 
   defp observe(_), do: :ok
 end

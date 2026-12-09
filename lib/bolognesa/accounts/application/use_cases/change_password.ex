@@ -52,9 +52,8 @@ defmodule Bolognesa.Accounts.Application.UseCases.ChangePassword do
         reject_current(actor)
 
       {:error, :unavailable} = error ->
-        Events.emit(:accounts, :session, :failed, %{
+        Events.emit_storage_unavailable(:accounts, :session, :failed, %{
           operation: :change_password,
-          reason: :storage_unavailable,
           user_id: actor.id
         })
 

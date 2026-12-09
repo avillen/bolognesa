@@ -4,6 +4,7 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMovieReviewReader do
 
   import Ecto.Query
 
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
   alias Bolognesa.Infrastructure.Persistence.MovieIdentificationSchema
@@ -17,50 +18,48 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMovieReviewReader do
 
   @impl true
   def list_review_items(page) do
-    base =
-      from [identification] in movie_files(),
-        where:
-          identification.state in [:pending, :failed, :unmatched, :manual_unidentified] or
-            identification.needs_review == true
+    Availability.run(fn ->
+      base =
+        from [identification] in movie_files(),
+          where:
+            identification.state in [:pending, :failed, :unmatched, :manual_unidentified] or
+              identification.needs_review == true
 
-    total = Repo.aggregate(base, :count, :id, log: false)
+      total = Repo.aggregate(base, :count, :id, log: false)
 
-    rows =
-      Repo.all(
-        from([identification, file] in base,
-          left_join: movie in MovieSchema,
-          on: movie.id == identification.movie_id,
-          order_by: identification.media_file_id,
-          limit: @page_size,
-          offset: ^((page - 1) * @page_size),
-          select: {identification, file, movie}
-        ),
-        log: false
-      )
+      rows =
+        Repo.all(
+          from([identification, file] in base,
+            left_join: movie in MovieSchema,
+            on: movie.id == identification.movie_id,
+            order_by: identification.media_file_id,
+            limit: @page_size,
+            offset: ^((page - 1) * @page_size),
+            select: {identification, file, movie}
+          ),
+          log: false
+        )
 
-    {:ok, {Enum.map(rows, &entry/1), total, @page_size}}
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+      {:ok, {Enum.map(rows, &entry/1), total, @page_size}}
+    end)
   end
 
   @impl true
   def fetch_review_item(file_id) do
-    row =
-      Repo.one(
-        from([identification, file] in movie_files(),
-          left_join: movie in MovieSchema,
-          on: movie.id == identification.movie_id,
-          where: file.id == ^file_id,
-          select: {identification, file, movie}
-        ),
-        log: false
-      )
+    Availability.run(fn ->
+      row =
+        Repo.one(
+          from([identification, file] in movie_files(),
+            left_join: movie in MovieSchema,
+            on: movie.id == identification.movie_id,
+            where: file.id == ^file_id,
+            select: {identification, file, movie}
+          ),
+          log: false
+        )
 
-    if row, do: {:ok, entry(row)}, else: :not_found
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+      if row, do: {:ok, entry(row)}, else: :not_found
+    end)
   end
 
   defp movie_files do

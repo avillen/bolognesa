@@ -18,6 +18,6 @@ defmodule BolognesaWeb.Home.Reducer.Initialize do
   end
 
   defp load_shelves(socket) do
-    Enum.reduce(socket.assigns.navigation_libraries, socket, &LoadRecent.call(&2, &1))
+    Enum.reduce(socket.assigns.navigation.libraries, socket, &LoadRecent.call(&2, &1))
   end
 end

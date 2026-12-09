@@ -20,10 +20,7 @@ defmodule Bolognesa.Accounts.Application.UseCases.DeleteMember do
           :ok
 
         {:error, :unavailable} = error ->
-          Events.emit(:accounts, :member, :failed, %{
-            operation: :delete,
-            reason: :storage_unavailable
-          })
+          Events.emit_storage_unavailable(:accounts, :member, :failed, %{operation: :delete})
 
           error
 

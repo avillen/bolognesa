@@ -43,11 +43,11 @@ defmodule Bolognesa.Libraries.Application.UseCases.ReconcileLibraryJobs do
 
     if error,
       do:
-        Events.emit(
+        Events.emit_storage_unavailable(
           :libraries,
           :reconciliation,
           :retryable,
-          %{operation: operation, reason: :storage_unavailable},
+          %{operation: operation},
           measurements
         )
 

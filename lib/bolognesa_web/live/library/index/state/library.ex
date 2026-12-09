@@ -5,6 +5,7 @@ defmodule BolognesaWeb.Library.Index.State.Library do
   alias Bolognesa.Libraries.Domain.Entities.Scan
   alias Bolognesa.Libraries.Domain.ReadModels.Scans.InspectionCounts
   alias Bolognesa.Libraries.Domain.ReadModels.Scans.ScanStatus
+  alias BolognesaWeb.DateFormat
 
   @type t :: %__MODULE__{
           id: Library.id(),
@@ -156,7 +157,7 @@ defmodule BolognesaWeb.Library.Index.State.Library do
   defp label(:completed), do: gettext("Escaneo completado")
   defp label(:failed), do: gettext("Escaneo interrumpido")
   defp format_date(nil), do: nil
-  defp format_date(date), do: Calendar.strftime(date, "%d/%m/%Y %H:%M UTC")
+  defp format_date(date), do: DateFormat.date_time(date)
   defp failure(%Scan{failure_reason: reason}) when reason != nil, do: message(reason)
   defp failure(_), do: nil
   defp message(:source_inaccessible), do: gettext("No se puede leer la carpeta de origen.")

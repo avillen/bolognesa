@@ -7,7 +7,7 @@ defmodule BolognesaWeb.Home.Reducer.RetryRecent do
   def call(socket, value) do
     id = Params.positive_integer(value)
 
-    case Enum.find(socket.assigns.navigation_libraries, &(&1.id == id)) do
+    case Enum.find(socket.assigns.navigation.libraries, &(&1.id == id)) do
       nil -> socket
       library -> LoadRecent.call(socket, library)
     end

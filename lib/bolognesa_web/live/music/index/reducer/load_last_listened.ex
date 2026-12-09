@@ -9,7 +9,7 @@ defmodule BolognesaWeb.Music.Index.Reducer.LoadLastListened do
 
   def call(socket) do
     actor = socket.assigns.current_scope.actor
-    library = socket.assigns.active_library_id
+    library = socket.assigns.navigation.active_library_id
     request = make_ref()
 
     socket

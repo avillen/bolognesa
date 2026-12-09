@@ -1,6 +1,7 @@
 defmodule BolognesaWeb.Series.Show.Components.SeriesHero do
   @moduledoc false
   use BolognesaWeb, :html
+  alias BolognesaWeb.MediaComponents
   alias BolognesaWeb.Series.Components.ContinueLink
 
   attr :series, :any, required: true
@@ -17,7 +18,7 @@ defmodule BolognesaWeb.Series.Show.Components.SeriesHero do
           id={"series-backdrop-#{@series.id}"}
           phx-hook="ImageFallback"
           phx-update="ignore"
-          src={"https://image.tmdb.org/t/p/w780#{@series.backdrop_path}"}
+          src={MediaComponents.tmdb_image_url(@series.backdrop_path, "w780")}
           alt={gettext("Imagen de %{value0}", value0: @series.title)}
           class="size-full object-cover"
         />
@@ -32,7 +33,7 @@ defmodule BolognesaWeb.Series.Show.Components.SeriesHero do
             id={"series-detail-poster-#{@series.id}"}
             phx-hook="ImageFallback"
             phx-update="ignore"
-            src={"https://image.tmdb.org/t/p/w342#{@series.poster_path}"}
+            src={MediaComponents.tmdb_image_url(@series.poster_path, "w342")}
             alt={gettext("Cartel de %{value0}", value0: @series.title)}
             class="absolute inset-0 size-full object-cover"
           />

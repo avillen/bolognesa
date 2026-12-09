@@ -13,7 +13,8 @@ defmodule Bolognesa.Music.Application.Ports.Readers.TracksReader do
   @type adapter :: atom()
   @callback fetch_track(Track.id()) ::
               {:ok, Bolognesa.Music.Domain.ReadModels.TrackRow.t()}
-              | {:error, :not_found | :unavailable}
+              | :not_found
+              | {:error, :unavailable}
   @callback list_tracks(
               String.t(),
               pos_integer(),

@@ -1,13 +1,11 @@
 <Layouts.app
-  navigation_libraries={@navigation_libraries}
-  navigation_error={@navigation_error}
-  active_library_id={@active_library_id}
+  navigation={@navigation}
   flash={@flash}
   current_scope={@current_scope}
   active_section={:home}
 >
   <section id="home-screen" class="media-catalog mx-auto max-w-6xl space-y-8">
-    <div :if={@navigation_libraries == []} class="welcome-panel p-7 sm:p-12">
+    <div :if={@navigation.libraries == []} class="welcome-panel p-7 sm:p-12">
       <p class="text-xs font-semibold uppercase tracking-[0.25em] text-accent-soft">
         {gettext("Inicio")}
       </p>
@@ -51,14 +49,14 @@
         }
       >{gettext("Ver series")}</.link>
     </div>
-    <div :if={@navigation_libraries != []} class="space-y-8">
+    <div :if={@navigation.libraries != []} class="space-y-8">
       <header class="media-index-heading">
         <h1 id="home-welcome" class="media-index-title">
           {gettext("Hola, %{name}", name: @admin_name)}
         </h1>
       </header>
       <Shelf.shelf
-        :for={library <- @navigation_libraries}
+        :for={library <- @navigation.libraries}
         library={library}
         shelf={@shelves[library.id]}
       />

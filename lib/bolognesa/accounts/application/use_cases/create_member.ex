@@ -32,10 +32,7 @@ defmodule Bolognesa.Accounts.Application.UseCases.CreateMember do
           {:error, {:invalid, %{email: "taken"}}}
 
         {:error, :unavailable} = error ->
-          Events.emit(:accounts, :member, :failed, %{
-            operation: :create,
-            reason: :storage_unavailable
-          })
+          Events.emit_storage_unavailable(:accounts, :member, :failed, %{operation: :create})
 
           error
       end

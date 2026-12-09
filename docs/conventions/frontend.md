@@ -58,7 +58,7 @@ Extract coherent parts of a screen into function components when a named interfa
 
 Alias screen component modules in the LiveView and use the aliases in its HEEx template, for example `<MovieCard.card ... />`. Keep the component's explicit attributes and the rendered DOM contracts intact when extracting it, including stream child IDs and selectors used by hooks or browser code. Follow the [Phoenix stream and hook rules](phoenix.md#liveview-and-hooks) and verify affected interactions.
 
-LiveView templates start with `<Layouts.app flash={@flash} ...>`. Follow [Phoenix conventions](phoenix.md) for HEEx, hooks, forms, and accessible interactions.
+LiveView templates start with `<Layouts.app flash={@flash} current_scope={@current_scope} ...>`; authenticated screens also pass `navigation={@navigation}`, the single assign `BolognesaWeb.LibraryNavigation` keeps, and their `active_section`. Follow [Phoenix conventions](phoenix.md) for HEEx, hooks, forms, and accessible interactions.
 
 The browser owns immediate player state such as position, volume, and fullscreen. The server owns authorization and durable business state.
 

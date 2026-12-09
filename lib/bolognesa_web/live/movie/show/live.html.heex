@@ -1,7 +1,5 @@
 <Layouts.app
-  navigation_libraries={@navigation_libraries}
-  navigation_error={@navigation_error}
-  active_library_id={@active_library_id}
+  navigation={@navigation}
   flash={@flash}
   current_scope={@current_scope}
   active_section={:movies}
@@ -36,10 +34,7 @@
         kind={:movie}
         viewer_id={@current_scope.actor.id}
         class="movie-player space-y-3"
-        poster={
-          @detail.movie.backdrop_path &&
-            "https://image.tmdb.org/t/p/w780#{@detail.movie.backdrop_path}"
-        }
+        poster={MediaComponents.tmdb_image_url(@detail.movie.backdrop_path, "w780")}
         retry_file_id={
           Enum.find_value(@detail.versions, &(&1.availability == :available && &1.id))
         }

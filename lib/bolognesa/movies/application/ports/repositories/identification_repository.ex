@@ -16,7 +16,7 @@ defmodule Bolognesa.Movies.Application.Ports.Repositories.IdentificationReposito
 
   @type adapter :: atom()
   @callback fetch_file(file_id :: pos_integer()) ::
-              {:ok, FileToIdentify.t()} | {:error, :not_found | :unavailable}
+              {:ok, FileToIdentify.t()} | :not_found | {:error, :unavailable}
   @callback begin_identification(
               file_id :: pos_integer(),
               token :: Identification.token(),

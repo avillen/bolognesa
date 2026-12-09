@@ -3,6 +3,7 @@ defmodule BolognesaWeb.Series.Episode.Live do
   # Capability reports are untrusted; only sanitized playback diagnostics may be logged.
   use BolognesaWeb, {:live_view, log: false}
   alias Bolognesa.Series
+  alias BolognesaWeb.DateFormat
   alias BolognesaWeb.LiveSupport.PlaybackEvents
   alias BolognesaWeb.LiveSupport.WatchedRecording
   alias BolognesaWeb.MediaComponents
@@ -108,25 +109,6 @@ defmodule BolognesaWeb.Series.Episode.Live do
     if updated == socket,
       do: {:noreply, updated},
       else: {:noreply, assign(updated, :advance_request, nil)}
-  end
-
-  defp air_date(date) do
-    months = [
-      pgettext("month", "ene"),
-      pgettext("month", "feb"),
-      pgettext("month", "mar"),
-      pgettext("month", "abr"),
-      pgettext("month", "may"),
-      pgettext("month", "jun"),
-      pgettext("month", "jul"),
-      pgettext("month", "ago"),
-      pgettext("month", "sep"),
-      pgettext("month", "oct"),
-      pgettext("month", "nov"),
-      pgettext("month", "dic")
-    ]
-
-    "#{date.day} #{Enum.at(months, date.month - 1)} #{date.year}"
   end
 
   defp parse_part(nil), do: nil

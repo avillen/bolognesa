@@ -27,8 +27,7 @@ defmodule Bolognesa.Movies.Application.UseCases.IdentifyMovieFile do
         :ok
 
       {:error, :unavailable} ->
-        observe(observation, :retryable, %{
-          reason: :storage_unavailable,
+        Observation.emit_storage_unavailable(observation, :movies, :identification, :retryable, %{
           failure_stage: :admission
         })
 
@@ -103,7 +102,10 @@ defmodule Bolognesa.Movies.Application.UseCases.IdentifyMovieFile do
   end
 
   defp normalize({:error, _reason} = result, observation, _outcome, _metadata) do
-    observe(observation, :retryable, %{reason: :storage_unavailable, failure_stage: :persistence})
+    Observation.emit_storage_unavailable(observation, :movies, :identification, :retryable, %{
+      failure_stage: :persistence
+    })
+
     result
   end
 

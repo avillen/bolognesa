@@ -58,11 +58,11 @@ defmodule Bolognesa.Music.Application.UseCases.RefreshTrack do
   end
 
   defp observe_result({:error, :unavailable} = error, metadata, started) do
-    Events.emit(
+    Events.emit_storage_unavailable(
       :music,
       :import,
       :retryable,
-      Map.merge(metadata, %{reason: :storage_unavailable, failure_stage: :import}),
+      Map.put(metadata, :failure_stage, :import),
       %{duration_ms: Events.elapsed(started)}
     )
 

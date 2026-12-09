@@ -23,10 +23,7 @@ defmodule Bolognesa.Accounts.Application.UseCases.StartPairedSession do
         error
 
       {:error, :unavailable} = error ->
-        Events.emit(:accounts, :session, :failed, %{
-          operation: :start,
-          reason: :storage_unavailable
-        })
+        Events.emit_storage_unavailable(:accounts, :session, :failed, %{operation: :start})
 
         error
     end

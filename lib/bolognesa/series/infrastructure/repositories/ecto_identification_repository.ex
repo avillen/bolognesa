@@ -6,6 +6,7 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoIdentificationReposit
   @behaviour Bolognesa.Series.Application.Ports.Repositories.IdentificationRepository
 
   alias Bolognesa.Infrastructure.Jobs.IdentificationRecovery
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
   alias Bolognesa.Infrastructure.Persistence.SeriesIdentificationSchema
@@ -26,13 +27,12 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoIdentificationReposit
 
   @impl true
   def fetch_file(id) do
-    case Repo.get(MediaFileSchema, id, log: false) do
-      %{availability: :available} = file -> {:ok, file_projection(file)}
-      _ -> {:error, :not_found}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+    Availability.run(fn ->
+      case Repo.get(MediaFileSchema, id, log: false) do
+        %{availability: :available} = file -> {:ok, file_projection(file)}
+        _ -> :not_found
+      end
+    end)
   end
 
   @impl true
@@ -98,13 +98,12 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoIdentificationReposit
   @spec get(pos_integer()) ::
           {:ok, Identification.t()} | {:error, :not_found | :unavailable}
   def get(file_id) do
-    case DecisionStore.get(Repo, file_id) do
-      nil -> {:error, :not_found}
-      row -> {:ok, decision(row)}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+    Availability.run(fn ->
+      case DecisionStore.get(Repo, file_id) do
+        nil -> {:error, :not_found}
+        row -> {:ok, decision(row)}
+      end
+    end)
   end
 
   @spec begin_identification(pos_integer(), Identification.token(), integer() | nil) ::
@@ -183,14 +182,18 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoIdentificationReposit
           {:ok, non_neg_integer()} | {:error, :unavailable, non_neg_integer()}
   @impl true
   def reconcile_jobs_result(now) do
-    IdentificationRecovery.interrupted(Repo, now, SeriesIdentificationSchema, :series)
-    |> Enum.reduce({:ok, 0}, fn {file_id, token, state}, result ->
-      reason = if state == "discarded", do: :attempts_exhausted, else: :unexpected_failure
-      recovery_result(fail(file_id, token, reason), result)
-    end)
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable, 0}
-    Postgrex.Error -> {:error, :unavailable, 0}
+    Availability.run(
+      fn ->
+        IdentificationRecovery.interrupted(Repo, now, SeriesIdentificationSchema, :series)
+        |> Enum.reduce({:ok, 0}, &recover_interrupted/2)
+      end,
+      unavailable: {:error, :unavailable, 0}
+    )
+  end
+
+  defp recover_interrupted({file_id, token, state}, result) do
+    reason = if state == "discarded", do: :attempts_exhausted, else: :unexpected_failure
+    recovery_result(fail(file_id, token, reason), result)
   end
 
   defp recovery_result(:ok, {:ok, count}), do: {:ok, count + 1}
@@ -273,15 +276,15 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoIdentificationReposit
   defp correction_base(existing, _file, _token), do: decision(existing)
 
   defp transaction(fun) do
-    case Repo.transaction(fun) do
-      {:ok, value} -> value
-      {:error, :invalid_response} = error -> error
-      {:error, _} -> {:error, :unavailable}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
-    Ecto.ConstraintError -> {:error, :unavailable}
-    Ecto.InvalidChangesetError -> {:error, :unavailable}
+    Availability.run(
+      fn ->
+        case Repo.transaction(fun) do
+          {:ok, value} -> value
+          {:error, :invalid_response} = error -> error
+          {:error, _} -> {:error, :unavailable}
+        end
+      end,
+      failures: [:connection, :query, :constraint, :invalid_changeset]
+    )
   end
 end

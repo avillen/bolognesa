@@ -20,7 +20,7 @@ defmodule Bolognesa.Series.Application.UseCases.ReconcileIdentifications do
         :ok
 
       {:error, :unavailable, count} ->
-        Events.emit(:series, :reconciliation, :failed, %{reason: :storage_unavailable}, %{
+        Events.emit_storage_unavailable(:series, :reconciliation, :failed, %{}, %{
           recovered_count: count,
           duration_ms: Events.elapsed(started)
         })

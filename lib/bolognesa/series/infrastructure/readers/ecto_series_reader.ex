@@ -3,6 +3,7 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReader do
   @behaviour Bolognesa.Series.Application.Ports.Readers.SeriesReader
   import Ecto.Query
 
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.EpisodeSchema
   alias Bolognesa.Infrastructure.Persistence.InspectionSchema
   alias Bolognesa.Infrastructure.Persistence.SeasonSchema
@@ -21,43 +22,42 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReader do
 
   @impl true
   def list_series(query, page, library_id) do
-    base =
-      from series in SeriesSchema,
-        where: fragment("strpos(lower(?), lower(?)) > 0", series.title, ^query)
+    Availability.run(fn ->
+      base =
+        from series in SeriesSchema,
+          where: fragment("strpos(lower(?), lower(?)) > 0", series.title, ^query)
 
-    base = restrict_library(base, library_id)
+      base = restrict_library(base, library_id)
 
-    total = Repo.aggregate(base, :count, :id, log: false)
+      total = Repo.aggregate(base, :count, :id, log: false)
 
-    rows =
-      Repo.all(
-        from(series in SeriesSchema,
-          join: paged in subquery(page_ids(base, page)),
-          on: paged.id == series.id,
-          left_join: season in SeasonSchema,
-          on: season.series_id == series.id,
-          left_join: episode in EpisodeSchema,
-          on: episode.season_id == season.id,
-          left_join: file in ^ConfirmedFiles.rows(),
-          as: :file,
-          on: file.episode_id == episode.id,
-          group_by: series.id,
-          order_by: [asc: series.title, asc: series.id],
-          select:
-            {series, count(episode.id, :distinct),
-             filter(count(episode.id, :distinct), file.availability == :available)}
+      rows =
+        Repo.all(
+          from(series in SeriesSchema,
+            join: paged in subquery(page_ids(base, page)),
+            on: paged.id == series.id,
+            left_join: season in SeasonSchema,
+            on: season.series_id == series.id,
+            left_join: episode in EpisodeSchema,
+            on: episode.season_id == season.id,
+            left_join: file in ^ConfirmedFiles.rows(),
+            as: :file,
+            on: file.episode_id == episode.id,
+            group_by: series.id,
+            order_by: [asc: series.title, asc: series.id],
+            select:
+              {series, count(episode.id, :distinct),
+               filter(count(episode.id, :distinct), file.availability == :available)}
+          )
+          |> restrict_files(library_id),
+          log: false
         )
-        |> restrict_files(library_id),
-        log: false
-      )
 
-    {:ok,
-     {Enum.map(rows, fn {series, count, available} ->
-        {SeriesMapper.series(series), count, available}
-      end), total, @catalog_page_size}}
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+      {:ok,
+       {Enum.map(rows, fn {series, count, available} ->
+          {SeriesMapper.series(series), count, available}
+        end), total, @catalog_page_size}}
+    end)
   end
 
   # Pages in title/id order before aggregating, so only this page's episodes are counted.
@@ -82,30 +82,29 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReader do
 
   @impl true
   def fetch_series(id) do
-    case series_row(id) do
-      nil ->
-        {:error, :not_found}
+    Availability.run(fn ->
+      case series_row(id) do
+        nil ->
+          :not_found
 
-      series ->
-        seasons =
-          Repo.all(
-            from(season in SeasonSchema,
-              left_join: episode in EpisodeSchema,
-              on: episode.season_id == season.id,
-              where: season.series_id == ^id,
-              group_by: season.id,
-              order_by: [asc: season.number, asc: season.id],
-              limit: ^(@max_seasons + 1),
-              select: {season, count(episode.id)}
-            ),
-            log: false
-          )
+        series ->
+          seasons =
+            Repo.all(
+              from(season in SeasonSchema,
+                left_join: episode in EpisodeSchema,
+                on: episode.season_id == season.id,
+                where: season.series_id == ^id,
+                group_by: season.id,
+                order_by: [asc: season.number, asc: season.id],
+                limit: ^(@max_seasons + 1),
+                select: {season, count(episode.id)}
+              ),
+              log: false
+            )
 
-        series_detail(series, seasons)
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+          series_detail(series, seasons)
+      end
+    end)
   end
 
   defp series_detail(_series, seasons) when length(seasons) > @max_seasons,
@@ -119,13 +118,12 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReader do
 
   @impl true
   def list_episodes(id, page) do
-    case Repo.get(SeasonSchema, id, log: false) do
-      nil -> {:error, :not_found}
-      season -> list_season_episodes(season, page)
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+    Availability.run(fn ->
+      case Repo.get(SeasonSchema, id, log: false) do
+        nil -> {:error, :not_found}
+        season -> list_season_episodes(season, page)
+      end
+    end)
   end
 
   defp list_season_episodes(season, page) do
@@ -156,29 +154,28 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReader do
 
   @impl true
   def fetch_episode(id) do
-    row =
-      Repo.one(
-        from(episode in EpisodeSchema,
-          join: season in SeasonSchema,
-          on: season.id == episode.season_id,
-          join: series in SeriesSchema,
-          on: series.id == season.series_id,
-          where: episode.id == ^id,
-          select: {episode, season, series}
-        ),
-        log: false
-      )
+    Availability.run(fn ->
+      row =
+        Repo.one(
+          from(episode in EpisodeSchema,
+            join: season in SeasonSchema,
+            on: season.id == episode.season_id,
+            join: series in SeriesSchema,
+            on: series.id == season.series_id,
+            where: episode.id == ^id,
+            select: {episode, season, series}
+          ),
+          log: false
+        )
 
-    case row do
-      nil ->
-        {:error, :not_found}
+      case row do
+        nil ->
+          :not_found
 
-      {episode, season, series} ->
-        episode_detail(episode, season, series)
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+        {episode, season, series} ->
+          episode_detail(episode, season, series)
+      end
+    end)
   end
 
   defp episode_detail(episode, season, series) do

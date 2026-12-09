@@ -19,10 +19,11 @@ defmodule BolognesaWeb.LibraryNavigationTest do
 
     {:cont, socket} = LibraryNavigation.on_mount(:default, %{}, %{}, socket)
 
-    socket =
-      Component.assign(socket, :navigation_libraries, [
-        %{id: library.id, name: library.name, content_type: :movie}
-      ])
+    navigation = %LibraryNavigation{
+      libraries: [%{id: library.id, name: library.name, content_type: :movie}]
+    }
+
+    socket = Component.assign(socket, :navigation, navigation)
 
     socket = LibraryNavigation.refresh(socket)
 
@@ -33,9 +34,7 @@ defmodule BolognesaWeb.LibraryNavigationTest do
         socket
       )
 
-    assert socket.assigns.navigation_libraries == [
-             %{id: library.id, name: library.name, content_type: :movie}
-           ]
+    assert socket.assigns.navigation.libraries == navigation.libraries
 
     assert {:live, :redirect, %{to: "/"}} = socket.redirected
     assert Flash.get(socket.assigns.flash, :error) =~ "Libraries"

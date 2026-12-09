@@ -84,6 +84,9 @@ defmodule Bolognesa.Movies.CatalogQueriesTest do
     assert {:ok, %MovieDetail{movie: %Movie{} = catalog_movie, versions: versions}} =
              Movies.fetch_movie(actor, movie.id)
 
+    assert :not_found = Movies.fetch_movie(actor, 0)
+    assert :not_found = Movies.fetch_movie(actor, id + 1_000)
+
     assert catalog_movie.id == movie.id
     assert catalog_movie.title == "Mi pelicula"
     assert length(versions) == 2

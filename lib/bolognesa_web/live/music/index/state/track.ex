@@ -2,6 +2,7 @@ defmodule BolognesaWeb.Music.Index.State.Track do
   @moduledoc "Localized music list presentation."
   use Gettext, backend: BolognesaWeb.Gettext
   alias Bolognesa.Music.Domain.ReadModels.TrackRow
+  alias BolognesaWeb.DateFormat
 
   @type t :: %__MODULE__{
           id: pos_integer(),
@@ -59,7 +60,7 @@ defmodule BolognesaWeb.Music.Index.State.Track do
   defp last_played(nil, _count), do: gettext("Nunca reproducida")
 
   defp last_played(date, count) do
-    formatted = Calendar.strftime(date, "%d/%m/%Y")
+    formatted = DateFormat.date(date)
     text = gettext("Última reproducción: %{date}", date: formatted)
 
     if count > 0,

@@ -428,7 +428,7 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
       {:ok, view, _} = live(ctx.conn, ~p"/movies/#{ctx.movie.id}")
       render_async(view)
 
-      assert has_element?(view, "#movie-watched time[datetime='2026-01-02']", "02/01/2026")
+      assert has_element?(view, "#movie-watched time[datetime='2026-01-02']", "2 ene 2026")
     end
 
     test "skips unavailable versions when opening the movie", ctx do

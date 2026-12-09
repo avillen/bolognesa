@@ -17,4 +17,17 @@ defmodule Bolognesa.Infrastructure.Observability.Observation do
       duration_ms: Events.elapsed(started)
     })
   end
+
+  @doc "Emits like `emit/5`, with reason `:storage_unavailable` added to `additional`."
+  @spec emit_storage_unavailable(
+          t(),
+          Events.context(),
+          Events.resource(),
+          Events.outcome(),
+          map()
+        ) :: :ok
+  def emit_storage_unavailable(observation, context, resource, outcome, additional \\ %{}) do
+    additional = Map.put(additional, :reason, :storage_unavailable)
+    emit(observation, context, resource, outcome, additional)
+  end
 end

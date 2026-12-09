@@ -1,5 +1,6 @@
 defmodule BolognesaWeb.Series.Index.Reducer.RecentSeriesTest do
   use ExUnit.Case, async: true
+  alias BolognesaWeb.LibraryNavigation
   alias BolognesaWeb.Series.Index.Reducer.ApplyRecentSeries
   alias BolognesaWeb.Series.Index.Reducer.LoadRecentSeries
 
@@ -9,7 +10,7 @@ defmodule BolognesaWeb.Series.Index.Reducer.RecentSeriesTest do
       assigns: %{
         __changed__: %{},
         current_scope: %{actor: nil},
-        active_library_id: 7,
+        navigation: %LibraryNavigation{active_library_id: 7},
         recent_series: [%{id: 1}],
         recent_scope: {:library, 7}
       }

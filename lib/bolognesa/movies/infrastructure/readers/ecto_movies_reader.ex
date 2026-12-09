@@ -4,6 +4,7 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMoviesReader do
 
   import Ecto.Query
 
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.MovieSchema
   alias Bolognesa.Infrastructure.Persistence.MovieWatchedSchema
   alias Bolognesa.Movies.Domain.ReadModels.MovieVersion
@@ -16,43 +17,42 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMoviesReader do
 
   @impl true
   def list_movies(user_id, query, page, library_id) do
-    filtered =
-      from movie in MovieSchema,
-        where: fragment("strpos(lower(?), lower(?)) > 0", movie.title, ^query)
+    Availability.run(fn ->
+      filtered =
+        from movie in MovieSchema,
+          where: fragment("strpos(lower(?), lower(?)) > 0", movie.title, ^query)
 
-    filtered = restrict_library(filtered, library_id)
+      filtered = restrict_library(filtered, library_id)
 
-    total = Repo.aggregate(filtered, :count, :id, log: false)
+      total = Repo.aggregate(filtered, :count, :id, log: false)
 
-    rows =
-      Repo.all(
-        from(movie in MovieSchema,
-          join: paged in subquery(page_ids(filtered, page)),
-          on: paged.id == movie.id,
-          left_join: file in ^ConfirmedFiles.rows(),
-          as: :file,
-          on: file.movie_id == movie.id,
-          left_join: watched in MovieWatchedSchema,
-          on: watched.movie_id == movie.id and watched.user_id == ^user_id,
-          group_by: [movie.id, watched.last_watched_at],
-          order_by: [asc: movie.title, asc: movie.id],
-          select:
-            {movie, count(file.id), filter(count(file.id), file.availability == :available),
-             watched.last_watched_at}
+      rows =
+        Repo.all(
+          from(movie in MovieSchema,
+            join: paged in subquery(page_ids(filtered, page)),
+            on: paged.id == movie.id,
+            left_join: file in ^ConfirmedFiles.rows(),
+            as: :file,
+            on: file.movie_id == movie.id,
+            left_join: watched in MovieWatchedSchema,
+            on: watched.movie_id == movie.id and watched.user_id == ^user_id,
+            group_by: [movie.id, watched.last_watched_at],
+            order_by: [asc: movie.title, asc: movie.id],
+            select:
+              {movie, count(file.id), filter(count(file.id), file.availability == :available),
+               watched.last_watched_at}
+          )
+          |> restrict_files(library_id),
+          log: false
         )
-        |> restrict_files(library_id),
-        log: false
-      )
 
-    entries =
-      Enum.map(rows, fn {movie, version_count, available_count, last_watched_at} ->
-        {MovieMapper.to_movie(movie), version_count, available_count, last_watched_at}
-      end)
+      entries =
+        Enum.map(rows, fn {movie, version_count, available_count, last_watched_at} ->
+          {MovieMapper.to_movie(movie), version_count, available_count, last_watched_at}
+        end)
 
-    {:ok, {entries, total, @page_size}}
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+      {:ok, {entries, total, @page_size}}
+    end)
   end
 
   # Pages in title/id order before aggregating, so only this page's versions are counted.
@@ -77,22 +77,21 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMoviesReader do
 
   @impl true
   def fetch_movie(id) do
-    case Repo.one(
-           from(movie in MovieSchema,
-             where: movie.id == ^id,
-             select: movie
-           ),
-           log: false
-         ) do
-      nil ->
-        {:error, :not_found}
+    Availability.run(fn ->
+      case Repo.one(
+             from(movie in MovieSchema,
+               where: movie.id == ^id,
+               select: movie
+             ),
+             log: false
+           ) do
+        nil ->
+          :not_found
 
-      movie ->
-        movie_versions(movie)
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+        movie ->
+          movie_versions(movie)
+      end
+    end)
   end
 
   defp movie_versions(movie) do

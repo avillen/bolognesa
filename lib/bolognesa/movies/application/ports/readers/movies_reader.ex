@@ -27,5 +27,6 @@ defmodule Bolognesa.Movies.Application.Ports.Readers.MoviesReader do
   @doc "Returns at most 100 versions ordered by file ID; rejects larger collections without truncation."
   @callback fetch_movie(Movie.id()) ::
               {:ok, {Movie.t(), [MovieVersion.t()]}}
-              | {:error, :not_found | :unavailable | :too_many_versions}
+              | :not_found
+              | {:error, :unavailable | :too_many_versions}
 end

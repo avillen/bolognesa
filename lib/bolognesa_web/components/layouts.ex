@@ -5,6 +5,8 @@ defmodule BolognesaWeb.Layouts do
   """
   use BolognesaWeb, :html
 
+  alias BolognesaWeb.LibraryNavigation
+
   # Embed all files in layouts/* within this module.
   # The default root.html.heex file contains the HTML
   # skeleton of your application, namely HTML headers
@@ -33,9 +35,9 @@ defmodule BolognesaWeb.Layouts do
 
   attr :active_section, :atom, default: nil
 
-  attr :navigation_libraries, :list, default: []
-  attr :navigation_error, :string, default: nil
-  attr :active_library_id, :integer, default: nil
+  attr :navigation, LibraryNavigation,
+    default: %LibraryNavigation{},
+    doc: "the `:navigation` assign of authenticated screens"
 
   slot :inner_block, required: true
 
@@ -96,11 +98,11 @@ defmodule BolognesaWeb.Layouts do
                 <.icon name="hero-home" class="size-5" /> <span>{gettext("Inicio")}</span>
               </.link>
               <.link
-                :for={library <- @navigation_libraries}
+                :for={library <- @navigation.libraries}
                 id={"nav-library-#{library.id}"}
                 navigate={library_path(library)}
                 class={nav_link_class()}
-                aria-current={@active_library_id == library.id && "page"}
+                aria-current={@navigation.active_library_id == library.id && "page"}
               >
                 <.icon
                   name={library_icon(library.content_type)}
@@ -109,12 +111,12 @@ defmodule BolognesaWeb.Layouts do
                 <span class="min-w-0 break-words">{library.name}</span>
               </.link>
               <p
-                :if={@navigation_error}
+                :if={@navigation.error}
                 id="navigation-error"
                 role="alert"
                 class="px-3 text-sm text-muted"
               >
-                {@navigation_error}
+                {@navigation.error}
               </p>
             </div>
             <div class="app-nav-secondary">

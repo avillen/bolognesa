@@ -15,10 +15,11 @@ defmodule Bolognesa.Movies.Application.UseCases.FetchMovie do
           WatchedMoviesReader.adapter()
         ) ::
           {:ok, MovieDetail.t()}
-          | {:error, :forbidden | :not_found | :unavailable | :too_many_versions}
+          | :not_found
+          | {:error, :forbidden | :unavailable | :too_many_versions}
   def call(actor, id, reader, watched_reader) do
     with :ok <- Accounts.authorize(actor, :browse),
-         :ok <- ReadQuery.validate_id(id),
+         :ok <- ReadQuery.validate_lookup_id(id),
          {:ok, result} <- reader.fetch_movie(id),
          {:ok, watched} <- watched_reader.fetch_watched(actor.id, id) do
       {:ok, MovieDetail.from_domain(result, watched)}
