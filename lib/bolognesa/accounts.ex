@@ -4,7 +4,6 @@ defmodule Bolognesa.Accounts do
   alias Bolognesa.Accounts.Application.UseCases.CreateMember
   alias Bolognesa.Accounts.Application.UseCases.DeleteMember
   alias Bolognesa.Accounts.Application.UseCases.EndSession
-  alias Bolognesa.Accounts.Application.UseCases.FetchAuthenticatedAdmin
   alias Bolognesa.Accounts.Application.UseCases.InstallAdmin
   alias Bolognesa.Accounts.Application.UseCases.ResetMemberPassword
   alias Bolognesa.Accounts.Application.UseCases.ResolveSession
@@ -42,10 +41,6 @@ defmodule Bolognesa.Accounts do
 
   @spec authorize(AuthenticatedUser.t() | nil, :admin | :browse) :: :ok | {:error, :forbidden}
   def authorize(actor, permission), do: Authorization.authorize(actor, permission)
-
-  @spec fetch_authenticated_admin() ::
-          {:ok, AuthenticatedUser.t()} | :not_found | {:error, :unavailable}
-  def fetch_authenticated_admin, do: FetchAuthenticatedAdmin.call(EctoUserRepository)
 
   @spec start_session(User.email(), User.password()) ::
           {:ok, Session.token()} | {:error, :invalid_credentials | :unavailable}

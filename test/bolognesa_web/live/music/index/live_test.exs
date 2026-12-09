@@ -121,7 +121,7 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
 
     Repo.update!(Changeset.change(second.file, library_id: fixture.library.id))
     :ok = Music.refresh_track(second.file.id, 1)
-    {:ok, actor} = Accounts.fetch_authenticated_admin()
+    {:ok, actor} = Accounts.fetch_authenticated_user(token)
     :ok = Music.record_listening(actor, fixture.track.id, fixture.file.id)
 
     {:ok, view, _} =

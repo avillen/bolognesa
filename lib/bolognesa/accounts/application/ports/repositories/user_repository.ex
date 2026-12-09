@@ -20,7 +20,6 @@ defmodule Bolognesa.Accounts.Application.Ports.Repositories.UserRepository do
               {:ok, User.t()} | {:error, :setup_closed | :unavailable}
   @callback fetch_user_by_email(User.email()) ::
               {:ok, user_credentials()} | :not_found | {:error, :unavailable}
-  @callback fetch_admin() :: {:ok, User.t()} | :not_found | {:error, :unavailable}
   @doc "Returns `{:error, :not_found}` when the account no longer exists."
   @callback insert_session(Session.t()) ::
               :ok | {:error, :not_found | :unavailable}
