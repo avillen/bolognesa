@@ -29,21 +29,28 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegArgs do
       "-loglevel",
       "error",
       "-ss",
-      seek,
-      "-re",
-      "-readrate_initial_burst",
-      "12",
-      "-i",
-      input,
-      "-map",
-      "0:#{plan.video_index}"
+      seek
     ] ++
+      seek_args(plan.configuration.container) ++
+      [
+        "-re",
+        "-readrate_initial_burst",
+        "12",
+        "-i",
+        input,
+        "-map",
+        "0:#{plan.video_index}"
+      ] ++
       audio_map ++
       ["-sn", "-dn"] ++
       planned_video_args(plan, threads) ++
       planned_audio_args(plan.audio_action) ++
       output_args(plan.configuration.container, directory)
   end
+
+  # MSE and hls.js ignore fMP4 edit lists: start both tracks on the same keyframe, with no composition offset.
+  defp seek_args(:fmp4), do: ["-noaccurate_seek"]
+  defp seek_args(:mpegts), do: []
 
   defp planned_video_args(
          %DeliveryPlan{video_action: :copy, configuration: %{container: :fmp4}},
@@ -101,6 +108,8 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegArgs do
     do: [
       "-hls_segment_type",
       "fmp4",
+      "-hls_segment_options",
+      "movflags=+negative_cts_offsets",
       "-hls_fmp4_init_filename",
       "init.mp4",
       "-hls_segment_filename",

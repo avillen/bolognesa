@@ -101,9 +101,15 @@ defmodule Bolognesa.Playback.FfmpegArgsTest do
     assert ["-hls_segment_filename", "/tmp/session/seg-%06d.m4s"] in pairs
     assert ["-hls_flags", "delete_segments+temp_file"] in pairs
     assert ["-ss", "12.000"] in pairs
+    assert ["-hls_segment_options", "movflags=+negative_cts_offsets"] in pairs
+    seek_at = Enum.find_index(args, &(&1 == "-noaccurate_seek"))
+    assert seek_at && seek_at < Enum.find_index(args, &(&1 == "-i"))
     assert List.last(args) == "/tmp/session/index.m3u8"
 
-    pairs = Enum.chunk_every(FfmpegArgs.for(plan(:remux), "/m.mkv", "/tmp/s", 0), 2, 1, :discard)
+    args = FfmpegArgs.for(plan(:remux), "/m.mkv", "/tmp/s", 0)
+    refute "-noaccurate_seek" in args
+    refute "-hls_segment_options" in args
+    pairs = Enum.chunk_every(args, 2, 1, :discard)
     assert ["-hls_segment_type", "mpegts"] in pairs
     assert ["-hls_segment_filename", "/tmp/s/seg-%06d.ts"] in pairs
     assert ["-bsf:v", "h264_mp4toannexb"] in pairs
