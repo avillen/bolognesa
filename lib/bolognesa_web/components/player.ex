@@ -98,6 +98,9 @@ defmodule BolognesaWeb.Player do
           >
             {gettext("Preparando vídeo…")}
           </p>
+          <p :if={@attempt.refresh == :succeeded} role="status" id={"#{@prefix}-refresh-done"}>
+            {gettext("Análisis completado")}
+          </p>
         </div>
         <div :if={@playback_error} class="bolognesa-video-error">
           <p id={"#{@prefix}-playback-error"} role="alert" data-reason={@playback_error_reason}>
@@ -127,7 +130,10 @@ defmodule BolognesaWeb.Player do
               {gettext("Probar archivo original")}
             </Button.button>
             <Button.button
-              :if={@admin? && @attempt.file_id && !@attempt.refresh_used?}
+              :if={
+                @admin? && @attempt.file_id &&
+                  @attempt.refresh in [nil, {:rejected, :refresh_limited}]
+              }
               type="button"
               phx-click="playback_refresh"
               variant="outline"
@@ -135,8 +141,21 @@ defmodule BolognesaWeb.Player do
               {gettext("Actualizar análisis")}
             </Button.button>
           </div>
-          <p :if={@attempt.refresh_requested?} role="status" class="text-xs text-muted">
-            {gettext("Análisis solicitado. Reintenta cuando termine.")}
+          <p
+            :if={@attempt.refresh == :requested}
+            id={"#{@prefix}-refresh-status"}
+            role="status"
+            class="text-xs text-muted motion-safe:animate-pulse"
+          >
+            {gettext("Analizando…")}
+          </p>
+          <p
+            :if={refresh_message(@attempt.refresh)}
+            id={"#{@prefix}-refresh-status"}
+            role="status"
+            class="text-xs text-muted"
+          >
+            {refresh_message(@attempt.refresh)}
           </p>
         </div>
       </div>
@@ -188,6 +207,15 @@ defmodule BolognesaWeb.Player do
   # These failures are fixed by rescanning or reinspecting, which members cannot do.
   @admin_fixable [:metadata_required | @file_unavailable]
 
+  @unreadable [
+    :source_inaccessible,
+    :unsafe_entry,
+    :unreadable,
+    :source_changed,
+    :unsupported,
+    :invalid_output
+  ]
+
   defp error_message({:preparation, reason}, false) when reason in @admin_fixable,
     do: gettext("No se puede reproducir este archivo. Avisa al administrador.")
 
@@ -216,6 +244,32 @@ defmodule BolognesaWeb.Player do
 
   defp error_message(_error),
     do: gettext("No se pudo preparar esta versión. Vuelve a intentarlo.")
+
+  defp refresh_message({:rejected, :refresh_limited}),
+    do: gettext("Se analizó hace un momento. Espera unos segundos y vuelve a intentarlo.")
+
+  defp refresh_message({:rejected, reason}) when reason in [:missing, :source_changed],
+    do: error_message({:preparation, reason})
+
+  defp refresh_message({:rejected, _reason}),
+    do: gettext("No se pudo solicitar el análisis. Vuelve a intentarlo más tarde.")
+
+  defp refresh_message({:failed, reason}) when reason in @unreadable,
+    do: gettext("El análisis ha fallado: no se pudo acceder al archivo o leerlo.")
+
+  defp refresh_message({:failed, :timeout}),
+    do: gettext("El análisis ha fallado: se agotó el tiempo.")
+
+  defp refresh_message({:failed, :tool_unavailable}),
+    do: gettext("El análisis ha fallado: la herramienta de análisis no está disponible.")
+
+  defp refresh_message({:failed, _reason}),
+    do: gettext("El análisis ha fallado: error inesperado.")
+
+  defp refresh_message(:timed_out),
+    do: gettext("El análisis sigue en curso. Reintenta más tarde.")
+
+  defp refresh_message(_refresh), do: nil
 
   defp error_reason(nil), do: nil
 

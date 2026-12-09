@@ -31,6 +31,6 @@ A mobile-sized desktop viewport is not an iPhone test. Keep physical-device resu
 
 ## When playback stops before starting
 
-An inspection refresh helps when stored decoding facts are missing or stale. It cannot invent color declarations absent from the original file, and is unnecessary when a correction only changes capability handling. The technical-data warning can also appear after all eligible candidates fail browser negotiation; it is not proof that reanalysis will help.
+An inspection refresh helps when stored decoding facts are missing or stale. It cannot invent color declarations absent from the original file, and is unnecessary when a correction only changes capability handling. The technical-data warning can also appear after all eligible candidates fail browser negotiation; it is not proof that reanalysis will help. After the administrator requests a refresh, the player shows that it is analyzing, retries playback by itself when the analysis finishes, and reports a failed or refused request instead of the original error.
 
 Record the exact warning, device, OS/browser versions and whether playback ever started when reporting a failure. Share a selected episode/movie URL privately; do not publish media paths or library inventories. The explicit original action is an attempt without a compatibility guarantee.

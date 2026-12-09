@@ -2150,11 +2150,6 @@ msgstr ""
 msgid "Actualizar análisis"
 msgstr ""
 
-#: lib/bolognesa_web/components/player.ex:111
-#, elixir-autogen, elixir-format
-msgid "Análisis solicitado. Reintenta cuando termine."
-msgstr ""
-
 #: lib/bolognesa_web/components/player.ex:93
 #, elixir-autogen, elixir-format
 msgid "Comprobando compatibilidad del navegador…"
@@ -2456,4 +2451,49 @@ msgstr ""
 
 #, elixir-autogen, elixir-format
 msgid "El código ha caducado. Escanéalo de nuevo."
+msgstr ""
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "Analizando…"
+msgstr ""
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "Análisis completado"
+msgstr ""
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "Se analizó hace un momento. Espera unos segundos y vuelve a intentarlo."
+msgstr ""
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "No se pudo solicitar el análisis. Vuelve a intentarlo más tarde."
+msgstr ""
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "El análisis ha fallado: no se pudo acceder al archivo o leerlo."
+msgstr ""
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "El análisis ha fallado: se agotó el tiempo."
+msgstr ""
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "El análisis ha fallado: la herramienta de análisis no está disponible."
+msgstr ""
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "El análisis ha fallado: error inesperado."
+msgstr ""
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "El análisis sigue en curso. Reintenta más tarde."
 msgstr ""

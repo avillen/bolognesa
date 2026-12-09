@@ -22,10 +22,17 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
           Playback.negotiation_reason()
           | Playback.transcode_reason()
           | :source_changed
-          | :refresh_limited
           | :detection_unknown
   @typedoc "A visible failure: preparation was refused, or the conversion failed or was interrupted."
   @type error :: {:preparation, failure_reason()} | {:transcode, :preparation | :interrupted}
+  @typedoc "Where an inspection refresh stands: waiting, finished, failed, rejected or given up on."
+  @type refresh ::
+          nil
+          | :requested
+          | :succeeded
+          | {:failed, Bolognesa.Libraries.Domain.Entities.Inspection.reason()}
+          | :timed_out
+          | {:rejected, atom()}
   @typedoc "The capability probe sent to the browser for the issued candidates."
   @type probe :: %{generation: String.t(), candidates: [map()]}
   @typedoc "Untrusted capability report as the browser sent it."
@@ -47,6 +54,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
           | {:stop_session, String.t(), TranscodeSession.stop_reason()}
           | {:prepare_original, pos_integer()}
           | {:refresh_inspection, pos_integer()}
+          | {:schedule_refresh_timeout, pos_integer(), pos_integer()}
           | {:resume_session, String.t(), non_neg_integer() | nil}
   @typedoc "The result of performing an effect, as returned by the playback facade."
   @type result ::
@@ -78,8 +86,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
           stream_autoplay?: boolean(),
           deadline: integer() | nil,
           error: error() | nil,
-          refresh_used?: boolean(),
-          refresh_requested?: boolean()
+          refresh: refresh()
         }
 
   defstruct id: nil,
@@ -99,10 +106,10 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
             stream_autoplay?: false,
             deadline: nil,
             error: nil,
-            refresh_used?: false,
-            refresh_requested?: false
+            refresh: nil
 
   @capability_timeout_ms 5_000
+  @refresh_timeout_ms 120_000
   @preparation_ms 60_000
 
   @spec new() :: t()
@@ -178,12 +185,47 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
   def play_original(%{file_id: nil} = attempt), do: {attempt, []}
   def play_original(attempt), do: {attempt, [{:prepare_original, attempt.file_id}]}
 
-  @doc "Requests one technical inspection refresh for the selected file."
+  @doc """
+  Requests a technical inspection refresh for the selected file, once per action:
+  again only after the request was rejected for being too soon.
+  """
   @spec refresh(t()) :: {t(), [effect()]}
-  def refresh(%{file_id: file_id, refresh_used?: false} = attempt) when not is_nil(file_id),
-    do: {%{attempt | refresh_used?: true}, [{:refresh_inspection, file_id}]}
+  def refresh(%{file_id: file_id, refresh: refresh} = attempt)
+      when not is_nil(file_id) and refresh in [nil, {:rejected, :refresh_limited}],
+      do: {%{attempt | refresh: :requested}, [{:refresh_inspection, file_id}]}
 
   def refresh(attempt), do: {attempt, []}
+
+  @doc """
+  Handles the end of the awaited inspection. Success selects the file again, as
+  the retry button does, so its candidates load with the new facts.
+  """
+  @spec inspection_finished(t(), pos_integer(), :succeeded | {:failed, atom()}) ::
+          {t(), [effect()]}
+  def inspection_finished(
+        %{file_id: file_id, refresh: :requested} = attempt,
+        file_id,
+        :succeeded
+      ) do
+    {next, effects} = select(attempt, file_id)
+    {%{next | refresh: :succeeded}, effects}
+  end
+
+  def inspection_finished(
+        %{file_id: file_id, refresh: :requested} = attempt,
+        file_id,
+        {:failed, reason}
+      ),
+      do: {%{attempt | refresh: {:failed, reason}}, []}
+
+  def inspection_finished(attempt, _file_id, _outcome), do: {attempt, []}
+
+  @doc "Stops waiting for the inspection of the file, which is still running."
+  @spec refresh_timed_out(t(), pos_integer()) :: {t(), [effect()]}
+  def refresh_timed_out(%{file_id: file_id, refresh: :requested} = attempt, file_id),
+    do: {%{attempt | refresh: :timed_out}, []}
+
+  def refresh_timed_out(attempt, _file_id), do: {attempt, []}
 
   @spec pause(t(), String.t()) :: {t(), [effect()]}
   def pause(%{session: %{id: id}} = attempt, id), do: {%{attempt | stream_paused?: true}, []}
@@ -336,11 +378,11 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
   def resolve(attempt, {:prepare_original, _}, {:error, reason}, _now_ms),
     do: {preparation_failed(attempt, reason), []}
 
-  def resolve(attempt, {:refresh_inspection, _}, :ok, _now_ms),
-    do: {%{attempt | refresh_requested?: true}, []}
+  def resolve(attempt, {:refresh_inspection, file_id}, :ok, _now_ms),
+    do: {attempt, [{:schedule_refresh_timeout, file_id, @refresh_timeout_ms}]}
 
   def resolve(attempt, {:refresh_inspection, _}, {:error, reason}, _now_ms),
-    do: {preparation_failed(attempt, reason), []}
+    do: {%{attempt | refresh: {:rejected, reason}}, []}
 
   def resolve(attempt, {:resume_session, _, _}, :ok, _now_ms),
     do: {%{attempt | stream_paused?: false}, []}

@@ -48,6 +48,36 @@ defmodule BolognesaWeb.PlayerTest do
     assert render.(false) =~ ~s(phx-click="playback_original")
   end
 
+  test "the refresh feedback follows its state and the button returns only when it can" do
+    render = fn refresh ->
+      render_component(&BolognesaWebPlayer.player/1,
+        prefix: "movie",
+        kind: :movie,
+        entry_id: 1,
+        viewer_id: 1,
+        admin?: true,
+        attempt: %PlaybackAttempt{
+          file_id: 2,
+          phase: :error,
+          error: {:preparation, :metadata_required},
+          refresh: refresh
+        }
+      )
+    end
+
+    assert render.(:requested) =~ "Analizando…"
+    refute render.(:requested) =~ ~s(phx-click="playback_refresh")
+    assert render.({:rejected, :refresh_limited}) =~ "Se analizó hace un momento"
+    assert render.({:rejected, :refresh_limited}) =~ ~s(phx-click="playback_refresh")
+    assert render.({:rejected, :missing}) =~ "ya no está disponible"
+    assert render.({:rejected, :forbidden}) =~ "No se pudo solicitar el análisis"
+    assert render.({:failed, :unreadable}) =~ "no se pudo acceder al archivo o leerlo"
+    assert render.({:failed, :timeout}) =~ "se agotó el tiempo"
+    assert render.({:failed, :tool_unavailable}) =~ "herramienta de análisis"
+    assert render.({:failed, :attempts_exhausted}) =~ "error inesperado"
+    assert render.(:timed_out) =~ "sigue en curso"
+  end
+
   test "only the administrator is asked to rescan or reinspect after a failure" do
     Gettext.put_locale(BolognesaWeb.Gettext, "es")
 
