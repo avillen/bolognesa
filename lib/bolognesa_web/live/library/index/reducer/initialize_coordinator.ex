@@ -60,7 +60,7 @@ defmodule BolognesaWeb.Library.Index.Reducer.InitializeCoordinator do
         assign(
           socket,
           :scan_feedback,
-          gettext("No se pudieron cargar las bibliotecas. Recarga para reintentar.")
+          gettext("No se pueden recibir actualizaciones en vivo. Recarga para reintentar.")
         )
     end
   end

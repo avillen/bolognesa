@@ -634,6 +634,30 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
     assert socket.assigns.scan_request_id == retry_request
   end
 
+  test "a failed live subscription is reported as such and the libraries still load", %{
+    actor: actor
+  } do
+    socket =
+      %Phoenix.LiveView.Socket{
+        endpoint: BolognesaWeb.Endpoint,
+        transport_pid: self(),
+        private: %{live_temp: %{}, lifecycle: %Phoenix.LiveView.Lifecycle{}},
+        assigns: %{__changed__: %{}, flash: %{}}
+      }
+      |> Component.assign(:current_scope, %{actor: %{actor | role: :member}})
+      |> InitializeCoordinator.call()
+
+    load_error =
+      Gettext.gettext(
+        BolognesaWeb.Gettext,
+        "No se pudieron cargar las bibliotecas. Recarga para reintentar."
+      )
+
+    assert is_binary(socket.assigns.scan_feedback)
+    refute socket.assigns.scan_feedback == load_error
+    assert socket.assigns.load_error == nil
+  end
+
   test "invalid and missing library clicks produce feedback without a job", %{
     conn: conn,
     token: token
