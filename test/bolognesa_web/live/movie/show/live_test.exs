@@ -290,6 +290,7 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
     @tag :checking
     test "a finished analysis retries playback", ctx do
       request_refresh(ctx)
+      inspect!(ctx.first)
 
       send(ctx.view.pid, {:inspection_finished, ctx.first.id, :succeeded})
       refute has_element?(ctx.view, "#movie-playback-error")

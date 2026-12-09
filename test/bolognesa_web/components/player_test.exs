@@ -49,6 +49,8 @@ defmodule BolognesaWeb.PlayerTest do
   end
 
   test "the refresh feedback follows its state and the button returns only when it can" do
+    Gettext.put_locale(BolognesaWeb.Gettext, "es")
+
     render = fn refresh ->
       render_component(&BolognesaWebPlayer.player/1,
         prefix: "movie",

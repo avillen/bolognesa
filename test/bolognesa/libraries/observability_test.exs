@@ -25,6 +25,7 @@ defmodule Bolognesa.Libraries.ObservabilityTest do
 
   defmodule Notifications do
     def notify(_), do: :ok
+    def notify_inspection(_, _), do: :ok
   end
 
   setup do
