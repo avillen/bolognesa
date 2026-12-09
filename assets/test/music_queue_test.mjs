@@ -35,3 +35,14 @@ test("the queue revision changes only when the queue changes", () => {
   queue.select(5);
   assert.equal(queue.snapshot().revision, revision + 1);
 });
+
+test("only entries after the current one can be jumped to", () => {
+  const queue = createMusicQueue();
+  queue.replace([{ id: 1 }, { id: 2 }, { id: 3 }]);
+  queue.select(1);
+  const [first, second, third] = queue.snapshot().tracks.map((track) => track.entry_id);
+  assert.equal(queue.upcomingIndexOf(third), 2);
+  assert.equal(queue.upcomingIndexOf(second), -1);
+  assert.equal(queue.upcomingIndexOf(first), -1);
+  assert.equal(queue.upcomingIndexOf(999), -1);
+});

@@ -639,3 +639,23 @@ test("invalid selection input preserves asynchronous rejection at the public API
   }
   session.destroy()
 })
+
+test("jumping to an upcoming entry plays it and leaves the skipped ones behind", async () => {
+  const audio = new FakeAudio()
+  const session = createMusicSession({audio, transport: {
+    async selectTrack({trackId, fileId}) { return {track: {id: trackId, file_id: fileId, title: `Track ${trackId}`, state: "ready"}, src: `/music/tracks/${trackId}/media/${fileId}`} },
+  }})
+  await session.selectTrack({trackId: 1, fileId: 11})
+  await session.appendTrack({trackId: 2, fileId: 12})
+  await session.appendTrack({trackId: 3, fileId: 13})
+  const before = session.getSnapshot()
+  await session.jumpTo(before.queue[0].entry_id)
+  assert.equal(session.getSnapshot().queueIndex, 0)
+  await session.jumpTo(before.queue[2].entry_id)
+  const after = session.getSnapshot()
+  assert.equal(after.queueIndex, 2)
+  assert.equal(after.selected.id, 3)
+  assert.equal(audio.src, "/music/tracks/3/media/13")
+  await session.jumpTo(before.queue[1].entry_id)
+  assert.equal(session.getSnapshot().queueIndex, 2)
+})

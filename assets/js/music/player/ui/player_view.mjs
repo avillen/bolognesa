@@ -1,6 +1,6 @@
 import {connectPlayerDialog} from "./player_dialog.mjs"
 import {renderQueue} from "./queue_view.mjs"
-import {catalogHref, setCatalogLink} from "./catalog_href.mjs"
+import {catalogHref, setArtTone, setCatalogLink} from "./catalog_href.mjs"
 
 const timeLabel = seconds => {
   if (!Number.isFinite(seconds) || seconds < 0) return "--:--"
@@ -20,6 +20,7 @@ export function connectMusicPlayerView(host, session) {
   const next = host.querySelector('[data-player-action="next"]')
   const toggle = host.querySelector('[data-player-action="toggle"]')
   const queuePosition = host.querySelector("#queue-position")
+  const art = host.querySelector(".music-player-art")
   const time = host.querySelector("[data-player-time]")
   const finished = host.querySelector("#queue-finished")
   const queuePanel = host.querySelector("#music-up-next")
@@ -52,6 +53,10 @@ export function connectMusicPlayerView(host, session) {
     if (action === "queue") setQueueOpen(!queueOpen)
     if (action === "remove-upcoming") {
       session.removeUpcoming(Number(button.dataset.entryId))
+      queueButton?.focus()
+    }
+    if (action === "jump") {
+      session.jumpTo(Number(button.dataset.entryId))
       queueButton?.focus()
     }
     if (action === "clear-upcoming") session.clearUpcoming()
@@ -91,6 +96,7 @@ export function connectMusicPlayerView(host, session) {
   }
   const renderTrack = state => {
     title.textContent = state.selected?.title || ""
+    setArtTone(art, state.selected)
     for (const [link, kind] of [[artist, "artist"], [album, "album"]]) {
       if (!link) continue
       link.textContent = state.selected?.[kind] || ""

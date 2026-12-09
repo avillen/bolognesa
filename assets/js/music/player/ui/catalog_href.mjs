@@ -10,3 +10,12 @@ export function catalogHref(track, kind) {
 export function setCatalogLink(link, href) {
   for (const [name, value] of [["href", href], ["data-phx-link", "redirect"], ["data-phx-link-state", "push"]]) href ? link.setAttribute(name, value) : link.removeAttribute(name)
 }
+
+const TONES = 6 // Mirrors BolognesaWeb.Music.Index.Components.Artwork.
+
+/** Tints generated artwork like the album sleeve in the lists; without an album it keeps the default look. */
+export function setArtTone(element, track) {
+  if (!element) return
+  if (Number.isInteger(track?.album_id)) element.dataset.tone = String(track.album_id % TONES)
+  else delete element.dataset.tone
+}

@@ -48,12 +48,12 @@
 }
 .music-art::before { content: ""; position: absolute; inset: 0 auto 0 0; z-index: -1; width: 5%; background: linear-gradient(90deg, #0003, #0000); }
 .music-art::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 100% 0%, #ffffff1f, transparent 55%); }
-.music-art[data-tone="0"] { --art-bg: #c26e54; }
-.music-art[data-tone="1"] { --art-bg: var(--color-raised); --art-ink: var(--color-accent-soft); }
-.music-art[data-tone="2"] { --art-bg: var(--color-accent-soft); --art-ink: var(--color-canvas); }
-.music-art[data-tone="3"] { --art-bg: color-mix(in srgb, var(--color-accent) 22%, var(--color-canvas)); --art-ink: var(--color-accent-soft); }
-.music-art[data-tone="4"] { --art-bg: var(--color-ink); --art-ink: var(--color-canvas); }
-.music-art[data-tone="5"] { --art-bg: linear-gradient(160deg, var(--color-accent) 0%, color-mix(in srgb, var(--color-accent) 35%, var(--color-canvas)) 100%); }
+:is(.music-art, .music-player-art, .music-queue-art)[data-tone="0"] { --art-bg: #c26e54; }
+:is(.music-art, .music-player-art, .music-queue-art)[data-tone="1"] { --art-bg: var(--color-raised); --art-ink: var(--color-accent-soft); }
+:is(.music-art, .music-player-art, .music-queue-art)[data-tone="2"] { --art-bg: var(--color-accent-soft); --art-ink: var(--color-canvas); }
+:is(.music-art, .music-player-art, .music-queue-art)[data-tone="3"] { --art-bg: color-mix(in srgb, var(--color-accent) 22%, var(--color-canvas)); --art-ink: var(--color-accent-soft); }
+:is(.music-art, .music-player-art, .music-queue-art)[data-tone="4"] { --art-bg: var(--color-ink); --art-ink: var(--color-canvas); }
+:is(.music-art, .music-player-art, .music-queue-art)[data-tone="5"] { --art-bg: linear-gradient(160deg, var(--color-accent) 0%, color-mix(in srgb, var(--color-accent) 35%, var(--color-canvas)) 100%); }
 .music-art-mark { position: absolute; top: 9cqi; left: 9cqi; width: 15cqi; height: auto; border-radius: 3cqi; box-shadow: 0 0 0 1px #ffffff2e, 0 2px 6px #0003; }
 .music-art-title { position: absolute; inset: auto 9cqi 8cqi; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: max(10px, 11.5cqi); font-weight: 750; line-height: 1.02; letter-spacing: -.035em; overflow-wrap: anywhere; }
 .music-art-artist { border-radius: 50%; display: grid; place-items: center; }

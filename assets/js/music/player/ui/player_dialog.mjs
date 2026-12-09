@@ -55,13 +55,32 @@ export function connectPlayerDialog(host, {onCollapse = () => {}} = {}) {
     if (event.shiftKey && player.ownerDocument.activeElement === first) { event.preventDefault(); last.focus() }
     else if (!event.shiftKey && player.ownerDocument.activeElement === last) { event.preventDefault(); first.focus() }
   }
+  // A downward swipe folds the full player, unless it drags the seek bar, the open queue or scrolled content.
+  let swipe = null
+  const onTouchStart = event => {
+    const touch = event.touches?.[0]
+    const blocked = !expanded || event.touches.length !== 1 || player.dataset.queueOpen === "true" || player.scrollTop > 0 || event.target?.closest?.('input[type="range"]')
+    swipe = touch && !blocked ? {x: touch.clientX, y: touch.clientY} : null
+  }
+  const onTouchEnd = event => {
+    const touch = event.changedTouches?.[0]
+    const start = swipe
+    swipe = null
+    if (!start || !touch || !expanded) return
+    const dx = touch.clientX - start.x, dy = touch.clientY - start.y
+    if (dy > 80 && dy > Math.abs(dx)) collapse(true)
+  }
   const onPageLoading = () => collapse(false)
   player.ownerDocument.addEventListener("keydown", onKeydown)
+  player.addEventListener("touchstart", onTouchStart, {passive: true})
+  player.addEventListener("touchend", onTouchEnd, {passive: true})
   player.ownerDocument.defaultView?.addEventListener("phx:page-loading-start", onPageLoading)
   syncExpandedButtons()
   return {expand, collapse, destroy() {
     collapse(false)
     player.ownerDocument.removeEventListener("keydown", onKeydown)
+    player.removeEventListener("touchstart", onTouchStart)
+    player.removeEventListener("touchend", onTouchEnd)
     player.ownerDocument.defaultView?.removeEventListener("phx:page-loading-start", onPageLoading)
   }}
 }

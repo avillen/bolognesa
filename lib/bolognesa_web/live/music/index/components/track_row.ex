@@ -164,6 +164,16 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
           aria-label={gettext("Reproducir solo %{title}", title: @track.title)}
           title={gettext("Reproducir solo esta canción")}
         ><.icon name="hero-play-solid" class="size-5" />{gettext("Reproducir solo esta canción")}</Button.button>
+        <.link
+          :if={@track.artist_id}
+          patch={~p"/music?#{catalog_params(@track, :artist)}"}
+          class={[button_variant(%{variant: "ghost"}), "w-full justify-start"]}
+        ><.icon name="hero-user" class="size-5" />{gettext("Ir al artista")}</.link>
+        <.link
+          :if={@browse_kind != :album && @track.album_id}
+          patch={~p"/music?#{catalog_params(@track, :album)}"}
+          class={[button_variant(%{variant: "ghost"}), "w-full justify-start"]}
+        ><.icon name="hero-musical-note" class="size-5" />{gettext("Ir al álbum")}</.link>
       </div>
     </details>
     """

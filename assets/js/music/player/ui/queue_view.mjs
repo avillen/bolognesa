@@ -1,3 +1,5 @@
+import {catalogHref, setArtTone, setCatalogLink} from "./catalog_href.mjs"
+
 export function queueGroups({queue, queueIndex}) {
   const groups = []
   for (const track of queue.slice(Math.max(0, queueIndex + 1))) {
@@ -5,7 +7,7 @@ export function queueGroups({queue, queueIndex}) {
     const artist = track.artist || ""
     const last = groups[groups.length - 1]
     if (album && last && last.album === album && last.artist === artist) last.tracks.push(track)
-    else groups.push({album, artist, tracks: [track]})
+    else groups.push({album, artist, href: catalogHref(track, "album"), tracks: [track]})
   }
   return groups
 }
@@ -17,6 +19,7 @@ export function renderQueue(panel, state) {
   const list = panel.querySelector("[data-queue-list]")
   const empty = panel.querySelector("[data-queue-empty]")
   current.textContent = state.selected?.title || panel.dataset.noCurrent
+  setArtTone(panel.querySelector(".music-queue-art"), state.selected)
   const currentArtist = panel.querySelector("[data-queue-artist]")
   if (currentArtist) currentArtist.textContent = state.selected?.artist || ""
   const groups = queueGroups(state)
@@ -31,14 +34,25 @@ export function renderQueue(panel, state) {
     const section = document.createElement("li")
     if (group.album) {
       const heading = document.createElement("h4")
-      heading.textContent = group.artist ? `${group.album} · ${group.artist}` : group.album
+      const label = group.artist ? `${group.album} · ${group.artist}` : group.album
+      if (group.href) {
+        const link = document.createElement("a")
+        link.textContent = label
+        setCatalogLink(link, group.href)
+        heading.append(link)
+      } else heading.textContent = label
       section.append(heading)
     }
     const tracks = document.createElement("ol")
     for (const track of group.tracks) {
       const item = document.createElement("li")
-      const title = document.createElement("span")
+      const title = document.createElement("button")
+      title.type = "button"
+      title.className = "music-queue-jump"
+      title.dataset.playerAction = "jump"
+      title.dataset.entryId = String(track.entry_id)
       title.textContent = track.title || ""
+      title.setAttribute("aria-label", `${panel.dataset.jumpLabel}: ${track.title || ""}`)
       const actions = document.createElement("details")
       actions.className = "music-action-menu"
       const summary = document.createElement("summary")

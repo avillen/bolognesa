@@ -122,6 +122,7 @@ export function createMusicSession({audio, transport, clock = () => performance.
     removeUpcoming: navigation.removeUpcoming,
     clearUpcoming: navigation.clearUpcoming,
     moveUpcoming: navigation.moveUpcoming,
+    jumpTo: navigation.jumpTo,
     next: navigation.next,
     previous: navigation.previous,
     play, pause: source.pause, seek: source.seek, retry, clear,

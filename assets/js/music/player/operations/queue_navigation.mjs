@@ -29,6 +29,11 @@ export function createQueueNavigation({playback, queue, source, activity, comman
     const index = queue.nextIndex()
     if (index !== null) return moveTo(index)
   }
+  // Skipping ahead behaves like pressing "next" until the entry is current.
+  function jumpTo(entryId) {
+    const index = queue.upcomingIndexOf(entryId)
+    if (index >= 0) return moveTo(index)
+  }
   function previous() {
     if (playback.state.selected && source.snapshot().position > 3) {
       activity.select(playback.state.selected, playback.state.selected.duration_ms / 1000)
@@ -57,7 +62,7 @@ export function createQueueNavigation({playback, queue, source, activity, comman
     })
   }
   return {
-    moveTo, next, previous,
+    moveTo, next, previous, jumpTo,
     appendTrack({trackId, fileId}) {
       return appendRequest(transport.selectTrack({trackId, fileId}).then(({track, src}) => [{...track, src}]))
     },

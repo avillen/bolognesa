@@ -58,8 +58,8 @@ defmodule BolognesaWeb.MusicPlayer do
           variant="ghost"
           size="round"
           data-player-action="collapse"
-          aria-label={gettext("Cerrar")}
-          title={gettext("Cerrar")}
+          aria-label={gettext("Reducir")}
+          title={gettext("Reducir")}
           hidden
         ><.icon name="hero-chevron-down" class="size-5" /></Button.button>
         <Button.button
@@ -141,6 +141,7 @@ defmodule BolognesaWeb.MusicPlayer do
       data-no-current={gettext("Nada en reproducción")}
       data-options-label={gettext("Más opciones")}
       data-remove-label={gettext("Quitar de la cola")}
+      data-jump-label={gettext("Reproducir ahora")}
       data-up-label={gettext("Subir")}
       data-down-label={gettext("Bajar")}
       hidden

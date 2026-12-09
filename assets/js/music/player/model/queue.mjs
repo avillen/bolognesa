@@ -17,6 +17,10 @@ export function createMusicQueue() {
     current: () => copyTrack(tracks[index]),
     at: (position) => copyTrack(tracks[position]),
     indexOfEntry: (entryId) => tracks.findIndex((track) => track.entry_id === entryId),
+    upcomingIndexOf: (entryId) => {
+      const position = tracks.findIndex((track) => track.entry_id === entryId);
+      return position > index ? position : -1;
+    },
     nextIndex: () => (index < tracks.length - 1 ? index + 1 : null),
     select(position) {
       if (
