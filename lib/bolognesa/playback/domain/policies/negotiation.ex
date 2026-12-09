@@ -26,6 +26,8 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
   @copy_aac_profiles ["LC", "HE-AAC"]
   @mp3_codec_string "mp4a.40.34"
   @max_output_frame_rate 30
+  # general_level_idc is 30 x level: HEVC 4.1 covers 1080p up to ~68 fps.
+  @max_hevc_copy_level 123
   @hevc_formats [{"Main", "yuv420p", 8}, {"Main 10", "yuv420p10le", 10}]
 
   @spec candidates(Source.t()) ::
@@ -226,7 +228,7 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
       (video.codec in @legacy_sdr_codecs or (video.codec == "h264" and video.profile != nil))
   end
 
-  # HDR10 and HLG declare smpte2084/arib-std-b67, so untagged HEVC Main 10 is treated as SDR.
+  # HDR10 and HLG declare smpte2084/arib-std-b67 and are 10-bit, so untagged HEVC is treated as SDR.
   defp untagged_hevc?(video), do: video.codec == "hevc" and hevc_format?(video)
 
   # Copy preserves absent color declarations; only explicit unsupported values exclude it.
@@ -246,12 +248,11 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
   defp copy_video_format?(%TechnicalTrack{codec: "h264"} = video) do
     exact_codec?(video) and video.pixel_format == "yuv420p" and
       video.bit_depth == 8 and video.profile in ["Constrained Baseline", "Main", "High"] and
-      video.level in 1..41
+      video.level in 1..41 and frame_rate(video.frame_rate) <= @max_output_frame_rate
   end
 
   defp copy_video_format?(%TechnicalTrack{codec: "hevc"} = video) do
-    exact_codec?(video) and
-      hevc_format?(video)
+    exact_codec?(video) and hevc_format?(video) and video.level in 1..@max_hevc_copy_level
   end
 
   defp copy_video_format?(_video), do: false
@@ -261,7 +262,6 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
 
   defp copy_video_bounds?(video) do
     video.width <= 1920 and video.height <= 1080 and
-      frame_rate(video.frame_rate) <= @max_output_frame_rate and
       (is_nil(video.bit_rate) or video.bit_rate <= 8_000_000)
   end
 

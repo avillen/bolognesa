@@ -174,7 +174,6 @@ defmodule Bolognesa.Playback.NegotiationTest do
 
     for changed <- [
           %{untagged | pixel_format: "yuv420p10le", bit_depth: 10, profile: "High 10"},
-          %{untagged | codec: "hevc", codec_string: "hvc1.1.6.L120.90", profile: "Main"},
           %{untagged | codec: "vp9", codec_string: nil, profile: "Profile 0"},
           %{untagged | profile: nil}
         ] do
@@ -208,6 +207,79 @@ defmodule Bolognesa.Playback.NegotiationTest do
         ] do
       assert {:error, :metadata_required} =
                Negotiation.candidates(%{source | tracks: [changed, audio, subtitle]})
+    end
+  end
+
+  test "untagged 8-bit HEVC Main is encoded, but declared HDR facts are not" do
+    [video, audio, subtitle] = untagged_hevc_main10_source().tracks
+    main = %{video | profile: "Main", pixel_format: "yuv420p", bit_depth: 8}
+    tracks = fn video -> %Source{revision: 1, format: "mp4", tracks: [video, audio, subtitle]} end
+
+    assert {:ok, candidates} = Negotiation.candidates(tracks.(main))
+    assert :full_conversion in Enum.map(candidates, & &1.plan.mode)
+
+    for changed <- [%{main | color_transfer: "smpte2084"}, %{main | color_primaries: "bt2020"}] do
+      assert {:error, :metadata_required} = Negotiation.candidates(tracks.(changed))
+    end
+  end
+
+  test "HEVC 1080p50 level 4.1 is copied for the real episode, with a full-conversion fallback" do
+    source = %Source{
+      revision: 1,
+      format: "matroska,webm",
+      tracks: [
+        %TechnicalTrack{
+          kind: :video,
+          index: 0,
+          codec: "hevc",
+          codec_string: "hvc1.1.6.L123.B0",
+          profile: "Main",
+          level: 123,
+          width: 1920,
+          height: 1080,
+          frame_rate: "50/1",
+          pixel_format: "yuv420p",
+          bit_depth: 8,
+          attached_picture?: false,
+          default?: true
+        },
+        %TechnicalTrack{
+          kind: :audio,
+          index: 1,
+          codec: "aac",
+          codec_string: "mp4a.40.2",
+          profile: "LC",
+          channels: 2,
+          sample_rate: 44_100,
+          default?: true
+        }
+      ]
+    }
+
+    assert {:ok, [remux | _] = issued} = Negotiation.candidates(source)
+    full = List.last(issued)
+
+    assert Enum.map(issued, & &1.plan.mode) ==
+             [:remux, :audio_conversion, :video_conversion, :full_conversion]
+
+    assert {remux.plan.mode, remux.plan.audio_action} == {:remux, :copy}
+    assert remux.plan.configuration.container == :fmp4
+    assert remux.plan.configuration.video.frame_rate == 50.0
+    assert full.plan.mode == :full_conversion
+    assert full.plan.configuration.video.frame_rate == 25.0
+
+    {:ok, positive} = CapabilityReport.new(report(issued, :all), issued, "generation")
+    assert {:ok, %{mode: :remux}} = Negotiation.select(source, issued, positive)
+
+    {:ok, negative} = CapabilityReport.new(report(issued, full.id), issued, "generation")
+
+    assert {:ok, %{mode: :full_conversion}} = Negotiation.select(source, issued, negative)
+
+    [video | rest] = source.tracks
+
+    for changed <- [%{video | level: 150}, %{video | width: 2560, height: 1440}] do
+      {:ok, candidates} = Negotiation.candidates(%{source | tracks: [changed | rest]})
+      refute Enum.any?(candidates, &(&1.plan.video_action == :copy))
     end
   end
 
