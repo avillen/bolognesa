@@ -5,6 +5,8 @@ defmodule BolognesaWeb.Movie.Review.Reducer.Search do
   alias BolognesaWeb.LiveSupport.AsyncRequest
 
   @spec call(Phoenix.LiveView.Socket.t(), String.t()) :: Phoenix.LiveView.Socket.t()
+  def call(%{assigns: %{saving?: true}} = socket, _query), do: socket
+
   def call(socket, query) do
     actor = socket.assigns.current_scope.actor
 

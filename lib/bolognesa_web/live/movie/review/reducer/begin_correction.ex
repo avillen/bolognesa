@@ -6,6 +6,8 @@ defmodule BolognesaWeb.Movie.Review.Reducer.BeginCorrection do
 
   @spec call(Phoenix.LiveView.Socket.t(), pos_integer(), {:tmdb, pos_integer()} | :unidentified) ::
           Phoenix.LiveView.Socket.t()
+  def call(%{assigns: %{saving?: true}} = socket, _file_id, _choice), do: socket
+
   def call(socket, file_id, choice) do
     actor = socket.assigns.current_scope.actor
 

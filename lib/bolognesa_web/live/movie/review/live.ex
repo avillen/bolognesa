@@ -37,6 +37,10 @@ defmodule BolognesaWeb.Movie.Review.Live do
   end
 
   @impl true
+  def handle_event(event, _params, %{assigns: %{saving?: true}} = socket)
+      when event in ["select", "retry"],
+      do: {:noreply, socket}
+
   def handle_event("select", %{"file_id" => id}, socket) do
     case Params.positive_integer(id) do
       nil -> {:noreply, assign(socket, :feedback, gettext("Archivo inválido."))}

@@ -3,7 +3,9 @@ defmodule BolognesaWeb.Movie.Review.ReducersTest do
 
   alias BolognesaWeb.Movie.Review.Reducer.ApplyCandidatesResult
   alias BolognesaWeb.Movie.Review.Reducer.ApplyCorrectionResultCoordinator
+  alias BolognesaWeb.Movie.Review.Reducer.BeginCorrection
   alias BolognesaWeb.Movie.Review.Reducer.Initialize
+  alias BolognesaWeb.Movie.Review.Reducer.Search
   alias BolognesaWeb.Movie.Review.Reducer.SelectFile
   alias Phoenix.Component
 
@@ -27,6 +29,13 @@ defmodule BolognesaWeb.Movie.Review.ReducersTest do
     assert applied.assigns.candidates == [:current]
     assert applied.assigns.searching? == false
     assert applied.assigns.requests == %{}
+  end
+
+  test "a second submit and a new search are ignored while saving", %{socket: socket} do
+    socket = Component.assign(socket, saving?: true, selected_file_id: 7)
+
+    assert BeginCorrection.call(socket, 7, :unidentified) == socket
+    assert Search.call(socket, "Another") == socket
   end
 
   test "selecting another file discards pending results", %{socket: socket} do
