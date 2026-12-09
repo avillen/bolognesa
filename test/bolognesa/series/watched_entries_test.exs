@@ -16,7 +16,9 @@ defmodule Bolognesa.Series.WatchedEntriesTest do
   defmodule FailingRepository do
     @behaviour Bolognesa.Series.Application.Ports.Repositories.WatchedEntriesRepository
     @impl true
-    def upsert(_, _, _), do: {:error, :unavailable}
+    def mark(_, _, _), do: {:error, :unavailable}
+    @impl true
+    def record(_, _, _), do: {:error, :unavailable}
     @impl true
     def delete(_, _), do: {:error, :unavailable}
   end
@@ -109,6 +111,38 @@ defmodule Bolognesa.Series.WatchedEntriesTest do
     assert {:ok, []} = Series.list_watched_entries(ctx.actor, {:series, ctx.series_id})
   end
 
+  test "counts observed playbacks only and resets when unmarked", ctx do
+    play_count = fn ->
+      {:ok, [status]} = Series.list_watched_entries(ctx.actor, {:episode, ctx.episode_id})
+      status.play_count
+    end
+
+    assert :ok = Series.mark_entries_watched(ctx.actor, {:entry, ctx.entry})
+    assert play_count.() == 0
+
+    assert :ok = Series.record_watched_entries(ctx.actor, ctx.episode_id, ctx.media_file.id)
+    assert :ok = Series.record_watched_entries(ctx.actor, ctx.episode_id, ctx.media_file.id)
+    assert play_count.() == 2
+
+    assert :ok = Series.mark_entries_watched(ctx.actor, {:season, ctx.season_id})
+    assert play_count.() == 2
+
+    assert :ok = Series.unmark_entry_watched(ctx.actor, ctx.entry)
+    assert :ok = Series.record_watched_entries(ctx.actor, ctx.episode_id, ctx.media_file.id)
+    assert play_count.() == 1
+  end
+
+  test "recording several entries at once counts every one", ctx do
+    parts = for part <- [1, 2], do: %{ctx.entry | part_number: part}
+    now = DateTime.utc_now()
+
+    assert :ok = Repository.record(ctx.actor.id, parts, now)
+    assert :ok = Repository.record(ctx.actor.id, parts, now)
+    assert :ok = Repository.mark(ctx.actor.id, parts, now)
+
+    assert [2, 2] = SeriesWatchedEntrySchema |> Repo.all() |> Enum.map(& &1.play_count)
+  end
+
   test "latest timestamp wins for numbered parts, with account-scoped reads", ctx do
     earlier = ~U[2026-01-01 00:00:00.000000Z]
     later = ~U[2026-02-01 00:00:00.000000Z]
@@ -119,9 +153,9 @@ defmodule Bolognesa.Series.WatchedEntriesTest do
     end
 
     [part1, _part2] = parts = for part <- [1, 2], do: %{ctx.entry | part_number: part}
-    assert :ok = Repository.upsert(ctx.actor.id, parts, later)
-    assert :ok = Repository.upsert(ctx.actor.id, parts, earlier)
-    assert :ok = Repository.upsert(ctx.other.id, [part1], earlier)
+    assert :ok = Repository.mark(ctx.actor.id, parts, later)
+    assert :ok = Repository.mark(ctx.actor.id, parts, earlier)
+    assert :ok = Repository.mark(ctx.other.id, [part1], earlier)
 
     for scope <- [
           {:episode, ctx.episode_id},
@@ -143,7 +177,7 @@ defmodule Bolognesa.Series.WatchedEntriesTest do
     second = SeriesFixtures.file(ctx.library.id, "Example S01E02.mp4")
     SeriesFixtures.identify(second, 1, [2])
     watched_at = ~U[2026-02-01 00:00:00.000000Z]
-    assert :ok = Repository.upsert(ctx.actor.id, [ctx.entry], watched_at)
+    assert :ok = Repository.mark(ctx.actor.id, [ctx.entry], watched_at)
 
     assert {:ok, page} = Series.list_episodes(ctx.actor, ctx.season_id, 1)
     assert Enum.map(page.items, &{&1.number, &1.watched_at}) == [{1, watched_at}, {2, nil}]
@@ -152,9 +186,9 @@ defmodule Bolognesa.Series.WatchedEntriesTest do
   test "upsert uses the NULLS NOT DISTINCT index for an unsplit entry", ctx do
     earlier = ~U[2026-01-01 00:00:00.000000Z]
     later = ~U[2026-02-01 00:00:00.000000Z]
-    assert :ok = Repository.upsert(ctx.actor.id, [ctx.entry], earlier)
-    assert :ok = Repository.upsert(ctx.actor.id, [ctx.entry], later)
-    assert :ok = Repository.upsert(ctx.actor.id, [ctx.entry], earlier)
+    assert :ok = Repository.mark(ctx.actor.id, [ctx.entry], earlier)
+    assert :ok = Repository.mark(ctx.actor.id, [ctx.entry], later)
+    assert :ok = Repository.mark(ctx.actor.id, [ctx.entry], earlier)
 
     assert Repo.all(
              from row in SeriesWatchedEntrySchema,
@@ -189,7 +223,7 @@ defmodule Bolognesa.Series.WatchedEntriesTest do
 
   test "watched state survives inventory revision, missing files, rename, replacement and correction",
        ctx do
-    assert :ok = Repository.upsert(ctx.actor.id, [ctx.entry], DateTime.utc_now())
+    assert :ok = Repository.mark(ctx.actor.id, [ctx.entry], DateTime.utc_now())
     ctx.media_file |> Changeset.change(revision: 2, availability: :missing) |> Repo.update!()
     renamed = SeriesFixtures.file(ctx.library.id, "Renamed S01E01.mp4")
     SeriesFixtures.identify(renamed, 1, [1])
@@ -204,7 +238,7 @@ defmodule Bolognesa.Series.WatchedEntriesTest do
 
   test "completed rescans preserve watched state when inventory disappears, returns or is replaced",
        ctx do
-    assert :ok = Repository.upsert(ctx.actor.id, [ctx.entry], DateTime.utc_now())
+    assert :ok = Repository.mark(ctx.actor.id, [ctx.entry], DateTime.utc_now())
 
     original = %NewMediaFile{
       relative_path: ctx.media_file.relative_path,
@@ -226,7 +260,7 @@ defmodule Bolognesa.Series.WatchedEntriesTest do
   end
 
   test "empty writes are no-ops", ctx do
-    assert :ok = Repository.upsert(ctx.actor.id, [], DateTime.utc_now())
+    assert :ok = Repository.mark(ctx.actor.id, [], DateTime.utc_now())
     assert {:ok, []} = watched(ctx.actor.id, {:series, ctx.series_id})
   end
 
@@ -234,10 +268,10 @@ defmodule Bolognesa.Series.WatchedEntriesTest do
     invalid = %Entry{episode_id: 999_999_999, part_number: nil}
 
     assert {:error, :unavailable} =
-             Repository.upsert(ctx.actor.id, [ctx.entry, invalid], DateTime.utc_now())
+             Repository.mark(ctx.actor.id, [ctx.entry, invalid], DateTime.utc_now())
 
     assert {:ok, []} = watched(ctx.actor.id, {:episode, ctx.episode_id})
-    assert :ok = Repository.upsert(ctx.actor.id, [ctx.entry, ctx.entry], DateTime.utc_now())
+    assert :ok = Repository.mark(ctx.actor.id, [ctx.entry, ctx.entry], DateTime.utc_now())
     assert {:ok, [_]} = watched(ctx.actor.id, {:episode, ctx.episode_id})
   end
 
@@ -252,7 +286,7 @@ defmodule Bolognesa.Series.WatchedEntriesTest do
     assert %Entry{episode_id: id, part_number: part} == ctx.entry
     assert DateTime.compare(at, before) != :lt
 
-    assert :ok = Repository.upsert(ctx.other.id, [ctx.entry], at)
+    assert :ok = Repository.mark(ctx.other.id, [ctx.entry], at)
     assert :ok = Series.unmark_entry_watched(ctx.actor, ctx.entry)
     assert :ok = Series.unmark_entry_watched(ctx.actor, ctx.entry)
     assert {:ok, []} = Series.list_watched_entries(ctx.actor, {:episode, ctx.episode_id})

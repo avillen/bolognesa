@@ -10,12 +10,26 @@ defmodule BolognesaWeb.LiveSupport.WatchedRecording do
   @type recorder ::
           (AuthenticatedUser.t(), pos_integer(), pos_integer() -> :ok | {:error, atom()})
 
-  @doc "Records through `recorder` with the content id and file; replies whether this attempt is saved."
-  @spec handle_event(map(), Phoenix.LiveView.Socket.t(), recorder()) ::
-          {:reply, %{ok: boolean()}, Phoenix.LiveView.Socket.t()}
-  def handle_event(params, socket, recorder) do
-    socket = record(socket, params, recorder)
-    {:reply, %{ok: socket.assigns.watched_attempt_id == params["attempt_id"]}, socket}
+  @doc """
+  Records through `recorder` with the content id and file; replies whether this attempt is saved.
+
+  `on_saved` runs only when this event saves a new attempt, to refresh what the page shows.
+  """
+  @spec handle_event(
+          map(),
+          Phoenix.LiveView.Socket.t(),
+          recorder(),
+          (Phoenix.LiveView.Socket.t() -> Phoenix.LiveView.Socket.t())
+        ) :: {:reply, %{ok: boolean()}, Phoenix.LiveView.Socket.t()}
+  def handle_event(params, socket, recorder, on_saved \\ & &1) do
+    recorded = record(socket, params, recorder)
+
+    updated =
+      if recorded.assigns.watched_attempt_id != socket.assigns.watched_attempt_id,
+        do: on_saved.(recorded),
+        else: recorded
+
+    {:reply, %{ok: recorded.assigns.watched_attempt_id == params["attempt_id"]}, updated}
   end
 
   defp record(socket, %{"attempt_id" => id, "file_id" => text}, recorder) when is_binary(id) do

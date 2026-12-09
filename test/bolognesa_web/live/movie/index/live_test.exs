@@ -208,7 +208,7 @@ defmodule BolognesaWeb.Movie.Index.LiveTest do
           )
 
         :ok =
-          WatchedRepository.upsert(
+          WatchedRepository.mark(
             user.id,
             movie.id,
             DateTime.add(DateTime.utc_now(), -days_ago, :day)
@@ -256,7 +256,7 @@ defmodule BolognesaWeb.Movie.Index.LiveTest do
     other = SeriesFixtures.library(:movie)
     movie = library_movie(library, 400)
     user = Repo.get_by!(UserSchema, email: "movies@example.com")
-    :ok = WatchedRepository.upsert(user.id, movie.id, DateTime.utc_now())
+    :ok = WatchedRepository.mark(user.id, movie.id, DateTime.utc_now())
     watch_reads(&recent_read?/2, &(other.id in &1))
 
     {:ok, view, _} =

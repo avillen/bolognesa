@@ -340,7 +340,7 @@ defmodule BolognesaWeb.Series.Episode.LiveTest do
     entry = %Entry{episode_id: ctx.episode_id, part_number: 2}
 
     :ok =
-      EctoWatchedEntriesRepository.upsert(ctx.actor.id, [entry], ~U[2026-11-19 10:00:00.000000Z])
+      EctoWatchedEntriesRepository.mark(ctx.actor.id, [entry], ~U[2026-11-19 10:00:00.000000Z])
 
     {:ok, view, _} = live(ctx.conn, "/episodes/#{ctx.episode_id}?part=2")
     render_async(view)
@@ -349,6 +349,23 @@ defmodule BolognesaWeb.Series.Episode.LiveTest do
 
     render_patch(view, "/episodes/#{ctx.episode_id}?part=1")
     refute has_element?(view, "#episode-watched")
+  end
+
+  test "the play count follows recorded playbacks and unmarking", ctx do
+    {:ok, view, _} = live(ctx.conn, "/episodes/#{ctx.episode_id}")
+    render_async(view)
+    if has_element?(view, "[data-playback-probe]"), do: negotiate(view)
+    report = %{file_id: to_string(ctx.media_file.id), attempt_id: playback_attempt(view)}
+
+    render_hook(view, "record_watched_entries", report)
+    assert has_element?(view, "#episode-watched-play-count", "1 reproducción")
+
+    view |> element("#episode-watched-action") |> render_click()
+    refute has_element?(view, "#episode-watched")
+
+    view |> element("#episode-watched-action") |> render_click()
+    assert has_element?(view, "#episode-watched", "Visto")
+    refute has_element?(view, "#episode-watched-play-count")
   end
 
   test "an unwatched episode shows no watched state", ctx do

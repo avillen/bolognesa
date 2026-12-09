@@ -118,9 +118,9 @@ defmodule BolognesaWeb.MusicPlaybackControllerTest do
       assert response.status == 200
     end
 
-    assert %{rows: [[played_at]]} =
+    assert %{rows: [[played_at, 2]]} =
              Repo.query!(
-               "SELECT last_played_at FROM music_listening_activity WHERE track_id = $1",
+               "SELECT last_played_at, play_count FROM music_listening_activity WHERE track_id = $1",
                [fixture.track.id]
              )
 

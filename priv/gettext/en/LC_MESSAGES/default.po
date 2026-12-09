@@ -23,6 +23,14 @@ msgid_plural "%{count} disponibles"
 msgstr[0] "%{count} available"
 msgstr[1] "%{count} available"
 
+#: lib/bolognesa_web/components/media_components.ex:42
+#: lib/bolognesa_web/live/music/index/state/track.ex:57
+#, elixir-autogen, elixir-format
+msgid "%{count} reproducción"
+msgid_plural "%{count} reproducciones"
+msgstr[0] "%{count} play"
+msgstr[1] "%{count} plays"
+
 #: lib/bolognesa_web/live/series/show/live.html.heex:108
 #, elixir-autogen, elixir-format
 msgid "%{count} episodio identificado"

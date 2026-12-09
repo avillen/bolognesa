@@ -1,5 +1,5 @@
 defmodule Bolognesa.Movies.Application.UseCases.GetMovie do
-  @moduledoc "Authorize a movie detail read with the account's watched date."
+  @moduledoc "Authorize a movie detail read with the account's watched date and play count."
   alias Bolognesa.Accounts
   alias Bolognesa.Accounts.Domain.Entities.AuthenticatedUser
   alias Bolognesa.Movies.Application.Ports.Readers.MoviesReader
@@ -20,8 +20,8 @@ defmodule Bolognesa.Movies.Application.UseCases.GetMovie do
     with :ok <- Accounts.authorize(actor, :browse),
          :ok <- ReadQuery.validate_id(id),
          {:ok, result} <- reader.get_movie(id),
-         {:ok, last_watched_at} <- watched_reader.fetch_last_watched_at(actor.id, id) do
-      {:ok, MovieDetail.from_domain(result, last_watched_at)}
+         {:ok, watched} <- watched_reader.fetch_watched(actor.id, id) do
+      {:ok, MovieDetail.from_domain(result, watched)}
     end
   end
 end

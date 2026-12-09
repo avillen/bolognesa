@@ -56,6 +56,7 @@ defmodule BolognesaWeb.Series.Season.Components.EpisodeCard do
           <MediaComponents.watched_state
             id={"episode-watched-#{@episode.key}"}
             watched_at={@episode.watched_at}
+            play_count={@episode.play_count}
             class="mt-2"
           />
           <p

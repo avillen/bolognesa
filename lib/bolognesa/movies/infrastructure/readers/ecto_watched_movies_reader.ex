@@ -10,15 +10,15 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoWatchedMoviesReader do
   alias Bolognesa.Repo
 
   @impl true
-  def fetch_last_watched_at(user_id, movie_id) do
+  def fetch_watched(user_id, movie_id) do
     {:ok,
      Repo.one(
        from(watched in MovieWatchedSchema,
          where: watched.user_id == ^user_id and watched.movie_id == ^movie_id,
-         select: watched.last_watched_at
+         select: {watched.last_watched_at, watched.play_count}
        ),
        log: false
-     )}
+     ) || {nil, 0}}
   rescue
     DBConnection.ConnectionError -> {:error, :unavailable}
     Postgrex.Error -> {:error, :unavailable}

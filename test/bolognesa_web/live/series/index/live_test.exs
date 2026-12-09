@@ -93,7 +93,7 @@ defmodule BolognesaWeb.Series.Index.LiveTest do
     refute has_element?(view, "#series-continue-shelf")
 
     :ok =
-      Repository.upsert(
+      Repository.mark(
         ctx.actor.id,
         [%Entry{episode_id: first, part_number: nil}],
         DateTime.utc_now()
@@ -158,7 +158,7 @@ defmodule BolognesaWeb.Series.Index.LiveTest do
     [first, second] = Bolognesa.SeriesFixtures.identify(file, 1, [1, 2]).episode_ids
 
     :ok =
-      Repository.upsert(
+      Repository.mark(
         ctx.actor.id,
         [%Entry{episode_id: first, part_number: nil}],
         DateTime.utc_now()

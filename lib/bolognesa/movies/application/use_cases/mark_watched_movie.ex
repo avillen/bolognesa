@@ -16,7 +16,7 @@ defmodule Bolognesa.Movies.Application.UseCases.MarkWatchedMovie do
   def call(actor, movie_id, reader, repository) do
     with :ok <- Accounts.authorize(actor, :browse),
          :ok <- reader.fetch_movie(movie_id) do
-      repository.upsert(actor.id, movie_id, DateTime.utc_now())
+      repository.mark(actor.id, movie_id, DateTime.utc_now())
     end
   end
 end

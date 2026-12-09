@@ -4,9 +4,9 @@ defmodule Bolognesa.Movies.Application.Ports.Readers.WatchedMoviesReader do
 
   @type adapter :: module()
 
-  @doc "The account's latest watched date for the movie, or nil when unwatched."
-  @callback fetch_last_watched_at(user_id :: pos_integer(), Movie.id()) ::
-              {:ok, DateTime.t() | nil} | {:error, :unavailable}
+  @doc "The account's latest watched date and play count for the movie; `{nil, 0}` when unwatched."
+  @callback fetch_watched(user_id :: pos_integer(), Movie.id()) ::
+              {:ok, {DateTime.t() | nil, non_neg_integer()}} | {:error, :unavailable}
 
   @doc "Confirm that the catalog movie exists."
   @callback fetch_movie(Movie.id()) :: :ok | {:error, :not_found | :unavailable}

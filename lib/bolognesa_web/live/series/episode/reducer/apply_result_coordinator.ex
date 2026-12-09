@@ -3,6 +3,7 @@ defmodule BolognesaWeb.Series.Episode.Reducer.ApplyResultCoordinator do
   use Gettext, backend: BolognesaWeb.Gettext
   import Phoenix.Component, only: [assign: 3]
   alias BolognesaWeb.LiveSupport.PlaybackEvents
+  alias BolognesaWeb.Series.Episode.Reducer.AssignWatched
   alias BolognesaWeb.Series.Episode.Reducer.SelectPart
 
   @spec call(Phoenix.LiveView.Socket.t(), reference(), term()) :: Phoenix.LiveView.Socket.t()
@@ -13,14 +14,11 @@ defmodule BolognesaWeb.Series.Episode.Reducer.ApplyResultCoordinator do
   end
 
   defp apply_result(socket, {:ok, {:ok, detail}}) do
-    watched_at =
-      for entry <- detail.entries,
-          entry.episode_id == detail.episode.id and entry.last_watched_at,
-          into: %{},
-          do: {entry.part_number, entry.last_watched_at}
+    watched =
+      Enum.filter(detail.entries, &(&1.episode_id == detail.episode.id and &1.last_watched_at))
 
     socket
-    |> assign(:watched_at, watched_at)
+    |> AssignWatched.call(watched)
     |> assign(:loading?, false)
     |> assign(:content_ref, {:episode, detail.episode.id})
     |> assign(:detail, detail)

@@ -23,7 +23,12 @@
           {@detail.movie.title}
         </h1>
         <p class="mt-1 text-xs text-muted">{@detail.movie.year || gettext("Año desconocido")}</p>
-        <MediaComponents.watched_state id="movie-watched" watched_at={@watched_at} class="mt-1" />
+        <MediaComponents.watched_state
+          id="movie-watched"
+          watched_at={@watched_at}
+          play_count={@play_count}
+          class="mt-1"
+        />
       </header>
       <Player.player
         prefix="movie"

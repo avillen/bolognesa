@@ -19,7 +19,7 @@ defmodule Bolognesa.Series.Application.UseCases.MarkWatchedEntries do
   def call(actor, scope, reader, repository) do
     with :ok <- Accounts.authorize(actor, :browse),
          {:ok, entries} <- resolve(scope, actor.id, reader) do
-      repository.upsert(actor.id, entries, DateTime.utc_now())
+      repository.mark(actor.id, entries, DateTime.utc_now())
     end
   end
 

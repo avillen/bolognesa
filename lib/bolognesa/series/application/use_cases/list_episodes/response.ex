@@ -26,7 +26,7 @@ defmodule Bolognesa.Series.Application.UseCases.ListEpisodes.Response do
           [EntryStatus.t()]
         ) :: t()
   def from_domain({season, series, rows, total, page_size}, watched) do
-    watched_at = Map.new(watched, &{EntryStatus.entry(&1), &1.last_watched_at})
+    watched = Map.new(watched, &{EntryStatus.entry(&1), {&1.last_watched_at, &1.play_count}})
 
     %__MODULE__{
       season: season,
@@ -34,7 +34,8 @@ defmodule Bolognesa.Series.Application.UseCases.ListEpisodes.Response do
       items:
         Enum.map(rows, fn {episode, part, _, _} = row ->
           entry = %Entry{episode_id: episode.id, part_number: part}
-          EpisodeListItem.from_domain(row, watched_at[entry])
+          {at, count} = Map.get(watched, entry, {nil, 0})
+          EpisodeListItem.from_domain(row, at, count)
         end),
       total: total,
       page_size: page_size

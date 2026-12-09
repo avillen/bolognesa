@@ -50,7 +50,7 @@ defmodule Bolognesa.Series.ContinueTargetTest do
   defp watch(user, episode_id, part \\ nil, at \\ DateTime.utc_now()),
     do:
       :ok =
-        Repository.upsert(user.id, [%Entry{episode_id: episode_id, part_number: part}], at)
+        Repository.mark(user.id, [%Entry{episode_id: episode_id, part_number: part}], at)
 
   defp target(ctx) do
     {:ok, %{action: action, entry: entry}} =

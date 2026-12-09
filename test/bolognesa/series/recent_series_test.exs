@@ -35,7 +35,7 @@ defmodule Bolognesa.Series.RecentSeriesTest do
   defp watch(user_id, episode_id, days_ago),
     do:
       :ok =
-        Repository.upsert(
+        Repository.mark(
           user_id,
           [%Entry{episode_id: episode_id, part_number: nil}],
           DateTime.add(DateTime.utc_now(), -days_ago * 86_400)

@@ -1,5 +1,5 @@
 defmodule Bolognesa.Series.Domain.ReadModels.EntryStatus do
-  @moduledoc "A known entry in series order, with availability and the account's latest watched date, if any."
+  @moduledoc "A known entry in series order, with availability, the account's latest watched date, if any, and its play count."
   alias Bolognesa.Series.Domain.ReadModels.Episode
   alias Bolognesa.Series.Domain.ReadModels.Series
   alias Bolognesa.Series.Domain.ValueObjects.Entry
@@ -12,7 +12,8 @@ defmodule Bolognesa.Series.Domain.ReadModels.EntryStatus do
           episode_id: Episode.id(),
           part_number: Entry.part_number(),
           available?: boolean(),
-          last_watched_at: DateTime.t() | nil
+          last_watched_at: DateTime.t() | nil,
+          play_count: non_neg_integer()
         }
   @enforce_keys [:season_id, :season_number, :number, :episode_id, :part_number, :available?]
   defstruct [
@@ -23,7 +24,8 @@ defmodule Bolognesa.Series.Domain.ReadModels.EntryStatus do
     :episode_id,
     :part_number,
     :available?,
-    :last_watched_at
+    :last_watched_at,
+    play_count: 0
   ]
 
   @spec entry(t()) :: Entry.t()

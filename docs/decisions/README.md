@@ -39,3 +39,4 @@
 | [0033](0033-member-accounts.md) | Implemented locally | Administrator-created member accounts with a generated initial password handed over in person |
 | [0034](0034-qr-code-device-pairing.md) | Implemented locally | QR code sign-in confirmed from a signed-in device, without server-side pairing state |
 | [0035](0035-tv-remote-navigation.md) | Implemented locally | Arrow-key navigation by zones, a Back key that closes before going back, and a `tv` layout variant |
+| [0036](0036-per-account-play-counts.md) | Implemented locally | One play count per account and song, series entry or movie; only observed playbacks count, manual marks do not |
