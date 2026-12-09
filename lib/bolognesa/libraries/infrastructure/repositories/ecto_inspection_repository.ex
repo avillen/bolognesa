@@ -15,6 +15,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionRepository.ObanJobRecovery
   alias Bolognesa.Libraries.Infrastructure.Repositories.LibraryMapper
   alias Bolognesa.Libraries.Infrastructure.Repositories.MediaFileMapper
+  alias Bolognesa.Libraries.Infrastructure.Repositories.Transaction
   alias Bolognesa.Repo
 
   @spec enqueue_in_transaction!(MediaFileSchema.t(), InspectionSchema.t() | nil) ::
@@ -208,21 +209,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
     end)
   end
 
-  @doc false
-  @spec transaction((-> result)) :: result | {:error, :unavailable} when result: term()
-  def transaction(operation) do
-    case Repo.transaction(operation) do
-      {:ok, result} ->
-        result
-
-      {:error, _reason} ->
-        {:error, :unavailable}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
-    Ecto.ConstraintError -> {:error, :unavailable}
-  end
+  defp transaction(operation), do: Transaction.run(operation, :unavailable)
 
   defp start_running(inspection, file, job_id) do
     library = Repo.get!(LibrarySchema, file.library_id)
