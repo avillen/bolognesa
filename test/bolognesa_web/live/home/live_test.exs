@@ -94,6 +94,10 @@ defmodule BolognesaWeb.Home.LiveTest do
              "#home-shelf-#{music.id}-all[href='/music?library_id=#{music.id}']"
            )
 
+    assert has_element?(view, "#home-shelf-#{movies.id}-subtitle", "Vistas recientemente")
+    assert has_element?(view, "#home-shelf-#{series.id}-subtitle", "Seguir viendo")
+    assert has_element?(view, "#home-shelf-#{music.id}-subtitle", "Últimos discos escuchados")
+
     assert has_element?(view, "#home-shelf-#{movies.id}-empty")
     assert has_element?(view, "#home-shelf-#{series.id}-empty")
     assert has_element?(view, "#home-shelf-#{music.id}-empty")

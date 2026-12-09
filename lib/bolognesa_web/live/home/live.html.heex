@@ -6,7 +6,7 @@
   current_scope={@current_scope}
   active_section={:home}
 >
-  <section id="home-screen" class="mx-auto max-w-5xl space-y-10">
+  <section id="home-screen" class="media-catalog mx-auto max-w-6xl space-y-8">
     <div :if={@navigation_libraries == []} class="welcome-panel p-7 sm:p-12">
       <p class="text-xs font-semibold uppercase tracking-[0.25em] text-accent-soft">
         {gettext("Inicio")}
@@ -51,10 +51,12 @@
         }
       >{gettext("Ver series")}</.link>
     </div>
-    <div :if={@navigation_libraries != []} class="space-y-10">
-      <h1 id="home-welcome" class="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-        {gettext("Hola, %{name}", name: @admin_name)}
-      </h1>
+    <div :if={@navigation_libraries != []} class="space-y-8">
+      <header class="media-index-heading">
+        <h1 id="home-welcome" class="media-index-title">
+          {gettext("Hola, %{name}", name: @admin_name)}
+        </h1>
+      </header>
       <Shelf.shelf
         :for={library <- @navigation_libraries}
         library={library}
