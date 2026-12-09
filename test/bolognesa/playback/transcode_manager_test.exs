@@ -362,7 +362,7 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
     :ok = stop_supervised(TranscodeManager)
 
     refute File.exists?(session.directory)
-    assert eventually(fn -> not os_process_alive?(os_pid) end)
+    refute os_process_alive?(os_pid)
   end
 
   # The application's manager uses the configured limit; tests run their own tree instead.
@@ -460,12 +460,13 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
   test "an FFmpeg that ignores termination is killed and its directory removed", %{
     source: source
   } do
+    attach_lifecycle()
     stubborn = Path.join(source.path, "stubborn-ffmpeg")
-    ready = stubborn <> ".ready"
 
+    # The progress line shows the process is running with TERM already ignored.
     File.write!(
       stubborn,
-      "#!/bin/sh\ntrap '' TERM\n: > \"$0.ready\"\nwhile :; do sleep 1; done\n"
+      "#!/bin/sh\ntrap '' TERM\nprintf 'frame=1\\nprogress=continue\\n'\nwhile :; do sleep 1; done\n"
     )
 
     File.chmod!(stubborn, 0o700)
@@ -475,30 +476,18 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
       TranscodeManager.start(1, {:movie, 2}, 3, source, plan(source, :full_conversion), 0)
 
     {:os_pid, os_pid} = Port.info(:sys.get_state(server(session)).port, :os_pid)
-    assert eventually(fn -> File.exists?(ready) end)
+
+    preparation = [:bolognesa, :playback, :session, :preparation]
+    assert_receive {^preparation, _, %{stage: :first_progress}}, 5_000
 
     assert :ok = TranscodeManager.stop(session.id)
     refute File.exists?(session.directory)
-    assert eventually(fn -> not os_process_alive?(os_pid) end)
+    refute os_process_alive?(os_pid)
   end
 
   defp os_process_alive?(os_pid) do
     {_, status} = System.cmd("kill", ["-0", Integer.to_string(os_pid)], stderr_to_stdout: true)
     status == 0
-  end
-
-  defp eventually(check, attempts \\ 50) do
-    cond do
-      check.() ->
-        true
-
-      attempts == 0 ->
-        false
-
-      true ->
-        Process.sleep(20)
-        eventually(check, attempts - 1)
-    end
   end
 
   test "the periodic check closes a session over the temporary-storage limit", %{source: source} do
