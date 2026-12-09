@@ -1,4 +1,5 @@
 defmodule BolognesaWeb.LiveSupport.PlaybackDiagnostics do
+  alias Bolognesa.Infrastructure.Observability.PlaybackEvents
   alias BolognesaWeb.LiveSupport.PlaybackAttempt
   alias Ecto.UUID
   @moduledoc "Validate bounded, untrusted browser observations without affecting playback."
@@ -30,7 +31,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackDiagnostics do
   def record(socket, params) do
     with {:ok, metadata} <- validate(socket, params),
          {:ok, next} <- admit(socket, metadata) do
-      :telemetry.execute([:bolognesa, :playback, :browser, :diagnostic], %{count: 1}, metadata)
+      PlaybackEvents.emit([:bolognesa, :playback, :browser, :diagnostic], %{count: 1}, metadata)
       next
     else
       _ -> socket

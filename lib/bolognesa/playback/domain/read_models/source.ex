@@ -1,5 +1,7 @@
 defmodule Bolognesa.Playback.Domain.ReadModels.Source do
-  @moduledoc "A physical source authorized for direct playback."
+  @moduledoc "A physical source authorized for direct or converted playback."
+
+  alias Bolognesa.Playback.Domain.ReadModels.TechnicalTrack
 
   @type t :: %__MODULE__{
           path: String.t(),
@@ -9,7 +11,7 @@ defmodule Bolognesa.Playback.Domain.ReadModels.Source do
           revision: pos_integer() | nil,
           format: String.t() | nil,
           duration_ms: non_neg_integer() | nil,
-          tracks: [Bolognesa.Playback.Domain.ReadModels.TechnicalTrack.t()]
+          tracks: [TechnicalTrack.t()]
         }
 
   defstruct [

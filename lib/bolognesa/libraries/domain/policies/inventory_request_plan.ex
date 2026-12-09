@@ -1,6 +1,5 @@
-defmodule Bolognesa.Libraries.Application.InventoryRequestPlan do
+defmodule Bolognesa.Libraries.Domain.Policies.InventoryRequestPlan do
   @moduledoc "Plans inventory revision and downstream requests for one observed file."
-  alias Bolognesa.Libraries.Domain.Entities.Inspection
   alias Bolognesa.Libraries.Domain.Entities.MediaFile
   alias Bolognesa.Libraries.Domain.Entities.Scan
   alias Bolognesa.Libraries.Domain.ValueObjects.Files.NewMediaFile
@@ -26,8 +25,9 @@ defmodule Bolognesa.Libraries.Application.InventoryRequestPlan do
     changed? = previous != nil and revision != previous.revision
     new_discovery? = previous == nil or previous.last_seen_generation != generation
 
+    # A forced scan re-inspects a file once per scan, not once per repeated observation.
     inspect? =
-      Inspection.request?(previous, has_inspection?, changed?, force_inspection?) and
+      requested?(previous, has_inspection?, changed?, force_inspection?) and
         (not force_inspection? or new_discovery? or changed?)
 
     identify? =
@@ -40,4 +40,12 @@ defmodule Bolognesa.Libraries.Application.InventoryRequestPlan do
       identify?: identify?
     }
   end
+
+  defp requested?(nil, _has_inspection?, _changed?, _force?), do: true
+
+  defp requested?(%MediaFile{availability: :missing}, _has_inspection?, _changed?, _force?),
+    do: true
+
+  defp requested?(_file, has_inspection?, changed?, force?),
+    do: not has_inspection? or force? or changed?
 end

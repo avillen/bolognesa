@@ -68,6 +68,7 @@ export function createSelectionOperations({playback, queue, source, activity, co
       await play(command)
     } catch (error) {
       if (ignoreFailure(error, command)) return
+      // Checked before the queue cleanup below, which a cleared session must not run.
       if (error?.code === "unauthenticated") { clear(); return }
       if (queueIndex !== undefined && !replacementQueue) {
         playback.state.selected = null
@@ -108,6 +109,14 @@ export function createSelectionOperations({playback, queue, source, activity, co
       notify()
     }
   }
+  // Plays the selected track again from its start, as a fresh listening.
+  function restartCurrent() {
+    const selected = playback.state.selected
+    source.restart()
+    activity.select(selected, selected.duration_ms / 1000)
+    playback.state.finished = false
+    playback.endedGeneration = -1
+  }
   function currentTrackOperation() {
     const index = queue.index
     const track = index >= 0 ? queue.current() : playback.state.selected
@@ -132,5 +141,5 @@ export function createSelectionOperations({playback, queue, source, activity, co
       })
     })
   }
-  return {selectTrack, playAlbum, authorizeTrack, play, currentTrackOperation}
+  return {selectTrack, playAlbum, authorizeTrack, play, restartCurrent, currentTrackOperation}
 }

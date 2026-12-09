@@ -4,6 +4,12 @@ defmodule Bolognesa.Music.Infrastructure.Readers.QueryFilters do
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Repo
 
+  @page_size 50
+
+  @doc "Items per page of a paginated music read."
+  @spec page_size() :: pos_integer()
+  def page_size, do: @page_size
+
   @doc "Accepts no library or an existing music library."
   @spec library_scope(pos_integer() | nil) :: :ok | {:error, :not_found}
   def library_scope(nil), do: :ok

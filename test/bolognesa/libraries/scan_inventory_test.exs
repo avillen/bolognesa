@@ -11,12 +11,13 @@ defmodule Bolognesa.Libraries.ScanInventoryTest do
   alias Bolognesa.Libraries.Domain.ValueObjects.Inspection.TechnicalMedia
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionRepository
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository
+  alias Bolognesa.Libraries.Infrastructure.Repositories.MediaFileMapper
   alias Bolognesa.Libraries.Infrastructure.Services.LibraryStatusNotifications
   alias Bolognesa.Libraries.Support.ControlledFileDiscovery
+  alias Bolognesa.Libraries.Support.ScanStatuses
   alias Ecto.Adapters.SQL
   alias Ecto.Changeset
   alias Ecto.UUID
-  alias EctoScanRepository.MediaFileMapper
   alias EctoScanRepository.ScanMapper
   alias SQL.Sandbox
   alias Task.Supervisor, as: TaskSupervisor
@@ -62,7 +63,7 @@ defmodule Bolognesa.Libraries.ScanInventoryTest do
 
             receive do
               {:library_status_changed, ^library_id} ->
-                EctoScanRepository.fetch_status(library_id)
+                ScanStatuses.fetch(library_id)
             end
           end)
         end)
@@ -85,7 +86,7 @@ defmodule Bolognesa.Libraries.ScanInventoryTest do
     refute_receive {:library_status_changed, _}
 
     assert {:ok, %{latest_scan: %{state: :completed, files_discovered: 1}}} =
-             EctoScanRepository.fetch_status(scan.library_id)
+             ScanStatuses.fetch(scan.library_id)
   end
 
   @tag committed: true

@@ -3,6 +3,7 @@ defmodule BolognesaWeb.Music.Index.Components.BrowseControls do
   use BolognesaWeb, :html
 
   alias BolognesaWeb.MediaComponents
+  alias BolognesaWeb.Music.Index.Paths
 
   attr :browse_kind, :atom, required: true
   attr :library_params, :map, required: true
@@ -25,25 +26,25 @@ defmodule BolognesaWeb.Music.Index.Components.BrowseControls do
     >
       <.link
         id="music-home-link"
-        patch={~p"/music?#{@library_params}"}
+        patch={Paths.index(@library_params)}
         aria-current={@browse_kind == :home && "page"}
         class={@link_class}
       >{gettext("Inicio")}</.link>
       <.link
         id="music-artists-link"
-        patch={~p"/music?#{Map.put(@library_params, :view, :artists)}"}
+        patch={Paths.view(@library_params, :artists)}
         aria-current={@browse_kind == :artists && "page"}
         class={@link_class}
       >{gettext("Artistas")}</.link>
       <.link
         id="music-albums-link"
-        patch={~p"/music?#{Map.put(@library_params, :view, :albums)}"}
+        patch={Paths.view(@library_params, :albums)}
         aria-current={@browse_kind == :albums && !@artist_id && "page"}
         class={@link_class}
       >{gettext("Álbumes")}</.link>
       <.link
         id="music-songs-link"
-        patch={~p"/music?#{Map.put(@library_params, :view, :tracks)}"}
+        patch={Paths.view(@library_params, :tracks)}
         aria-current={@browse_kind == :tracks && "page"}
         class={@link_class}
       >{gettext("Canciones")}</.link>

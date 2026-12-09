@@ -4,14 +4,13 @@ defmodule BolognesaWeb.Library.Index.Reducer.SaveCoordinator do
   import Phoenix.Component, only: [assign: 3, to_form: 1]
 
   alias Bolognesa.Libraries
-  alias Bolognesa.Libraries.Domain.ReadModels.Scans.ScanStatus
 
   alias BolognesaWeb.Library.Index.Forms.Library
   alias BolognesaWeb.Library.Index.LibraryRows
   alias BolognesaWeb.Library.Index.Reducer.FetchScanStatuses
   alias BolognesaWeb.Library.Index.ScanStatuses
   alias BolognesaWeb.Library.Index.State.Library, as: LibraryState
-  alias BolognesaWeb.LibraryNavigation, as: BolognesaWebLibraryNavigation
+  alias BolognesaWeb.LibraryNavigation
   alias Ecto.Changeset
 
   @spec call(Phoenix.LiveView.Socket.t(), map()) :: Phoenix.LiveView.Socket.t()
@@ -26,7 +25,7 @@ defmodule BolognesaWeb.Library.Index.Reducer.SaveCoordinator do
     case Libraries.create_library(socket.assigns.current_scope.actor, attrs) do
       {:ok, library} ->
         socket
-        |> BolognesaWebLibraryNavigation.refresh()
+        |> LibraryNavigation.refresh()
         |> ScanStatuses.cancel()
         |> assign(:form, to_form(Library.changeset()))
         |> assign(:show_library_form?, false)
@@ -48,7 +47,7 @@ defmodule BolognesaWeb.Library.Index.Reducer.SaveCoordinator do
 
   defp insert_library(socket, library) do
     index = Enum.find_index(socket.assigns.navigation_libraries, &(&1.id == library.id))
-    row = LibraryState.from_domain(library, %ScanStatus{library_id: library.id})
+    row = LibraryState.unscanned(library)
     LibraryRows.insert(socket, row, index || -1)
   end
 

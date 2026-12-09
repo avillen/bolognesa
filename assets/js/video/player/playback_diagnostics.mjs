@@ -1,3 +1,5 @@
+import {browserStorage, clampMs, storedLifetimeMs} from "./checkpoint_storage.mjs"
+
 let tabId
 let pageId
 let pageSequence = 0
@@ -24,8 +26,6 @@ function currentTabId() {
   return tabId
 }
 
-function browserStorage() { try { return sessionStorage } catch { return null } }
-
 function readHistory(storage, scope, fileId) {
   try {
     const saved = JSON.parse(storage?.getItem("bolognesa.playback.diagnostics") || "null")
@@ -33,7 +33,7 @@ function readHistory(storage, scope, fileId) {
     // History belongs to one viewer/content/file, just like the recovery checkpoint.
     if (saved.scope !== scope || saved.fileId !== fileId) return []
     const age = Date.now() - saved.savedAt
-    if (!Number.isFinite(age) || age < 0 || age >= 12 * 60 * 60 * 1000) return []
+    if (!Number.isFinite(age) || age < 0 || age >= storedLifetimeMs) return []
     if (!Array.isArray(saved.events)) return []
     return saved.events.slice(-8).filter(event => uuidPattern.test(event?.page_id || "") && Number.isInteger(event.sequence))
   } catch { return [] }
@@ -69,7 +69,7 @@ export function createPlaybackDiagnostics(hook, doc = document, win = globalThis
     const {video} = hook
     for (let i = 0; i < (video.buffered?.length || 0); i++) {
       if (video.buffered.start(i) <= video.currentTime && video.currentTime <= video.buffered.end(i)) {
-        return Math.max(0, Math.min(2147483647, Math.floor((video.buffered.end(i) - video.currentTime) * 1000)))
+        return clampMs((video.buffered.end(i) - video.currentTime) * 1000)
       }
     }
     return 0
@@ -82,7 +82,7 @@ export function createPlaybackDiagnostics(hook, doc = document, win = globalThis
       diagnostic, tab_id: currentTabId(), session_id: el.dataset.sessionId || null,
       page_id: pageId, replayed: false,
       file_id: el.dataset.fileId, sequence: ++pageSequence, client_time_ms: Date.now(),
-      position_ms: Number.isFinite(position) ? Math.max(0, Math.min(2147483647, Math.floor(position * 1000))) : 0,
+      position_ms: Number.isFinite(position) ? clampMs(position * 1000) : 0,
       buffered_ms: bufferedMs(), stall_duration_ms: stallDurationMs,
       paused: video.paused, visibility: doc.visibilityState === "hidden" ? "hidden" : "visible",
       media_error: [1, 2, 3, 4].includes(video.error?.code) ? video.error.code : 0,
@@ -111,7 +111,7 @@ export function createPlaybackDiagnostics(hook, doc = document, win = globalThis
   }
   const playing = () => {
     if (stall?.key === sourceKey()) {
-      report("recovered", Math.max(0, Math.min(2147483647, Math.floor(performance.now() - stall.started))))
+      report("recovered", clampMs(performance.now() - stall.started))
     }
     stall = null
   }

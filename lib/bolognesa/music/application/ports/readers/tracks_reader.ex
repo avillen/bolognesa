@@ -26,7 +26,7 @@ defmodule Bolognesa.Music.Application.Ports.Readers.TracksReader do
               String.t(),
               pos_integer(),
               library_id :: pos_integer() | nil,
-              limit :: :page | 501,
+              limit :: :page | pos_integer(),
               user_id :: pos_integer()
             ) :: {:ok, TrackPage.t()} | {:error, :not_found | :unavailable}
 end

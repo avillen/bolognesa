@@ -1,5 +1,7 @@
 import {connectPlayerDialog} from "./player_dialog.mjs"
 import {renderQueue} from "./queue_view.mjs"
+import {closeMenusOutside} from "./menus.mjs"
+import {isPositiveId} from "../model/ids.mjs"
 import {catalogHref, setArtTone, setCatalogLink} from "./catalog.mjs"
 
 const timeLabel = seconds => {
@@ -62,16 +64,14 @@ export function connectMusicPlayerView(host, session) {
     if (action === "clear-upcoming") session.clearUpcoming()
     if (action === "move-up" || action === "move-down") {
       const entryId = Number(button.dataset.entryId)
-      if (!Number.isSafeInteger(entryId)) return
+      if (!isPositiveId(entryId)) return
       session.moveUpcoming(entryId, action === "move-up" ? -1 : 1)
       const moved = queuePanel?.querySelector(`[data-entry-id="${entryId}"]`)
       ;(moved?.closest("details")?.querySelector("summary") || queueButton)?.focus()
     }
   }
   const onInput = event => { if (event.target === seek) session.seek(Number(seek.value)) }
-  const onOutsideClick = event => {
-    for (const menu of player.querySelectorAll("details[open]")) if (!menu.contains(event.target)) menu.open = false
-  }
+  const onOutsideClick = event => closeMenusOutside(player, event.target)
   player.addEventListener("click", onClick)
   player.addEventListener("input", onInput)
   player.ownerDocument.addEventListener("click", onOutsideClick)

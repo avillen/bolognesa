@@ -3,6 +3,7 @@ defmodule BolognesaWeb.Library.Index.State.Library do
   use Gettext, backend: BolognesaWeb.Gettext
   alias Bolognesa.Libraries.Domain.Entities.Library
   alias Bolognesa.Libraries.Domain.Entities.Scan
+  alias Bolognesa.Libraries.Domain.ReadModels.Scans.InspectionCounts
   alias Bolognesa.Libraries.Domain.ReadModels.Scans.ScanStatus
 
   @type t :: %__MODULE__{
@@ -11,12 +12,14 @@ defmodule BolognesaWeb.Library.Index.State.Library do
           path: String.t(),
           content_type: Library.content_type(),
           content_type_label: String.t(),
+          icon: String.t(),
           state: atom(),
           state_label: String.t(),
           error: String.t() | nil,
           last_completed_at: String.t() | nil,
           inspection_summary: String.t(),
-          inspection_counts: map(),
+          inspection_counts: InspectionCounts.t(),
+          in_progress_count: non_neg_integer(),
           inspection_failure_reasons: list(map()),
           files_discovered: non_neg_integer(),
           attempt: non_neg_integer(),
@@ -31,31 +34,34 @@ defmodule BolognesaWeb.Library.Index.State.Library do
     :path,
     :content_type,
     :content_type_label,
+    :icon,
     :state,
     :state_label,
     :error,
     :last_completed_at,
     :inspection_summary,
     :inspection_counts,
+    :in_progress_count,
     :inspection_failure_reasons,
     files_discovered: 0,
     attempt: 0,
     active?: false,
     inspection_active?: false,
-    button_label: "Escanear"
+    button_label: ""
   ]
 
-  @empty_counts %{
-    uninspected: 0,
-    pending: 0,
-    running: 0,
-    succeeded: 0,
-    failed: 0,
-    failure_reasons: %{}
-  }
+  @doc "A library that has not reported a scan or inspection yet."
+  @spec unscanned(Library.t()) :: t()
+  def unscanned(library), do: from_domain(library, %ScanStatus{library_id: library.id})
 
-  @spec from_domain(Library.t(), ScanStatus.t(), map()) :: t()
-  def from_domain(library, status, counts \\ @empty_counts) do
+  @doc "Label and value of every content type a library can have, for a select."
+  @spec content_type_options() :: [{String.t(), Library.content_type()}]
+  def content_type_options do
+    for type <- [:movie, :series, :music], do: {content_type_label(type), type}
+  end
+
+  @spec from_domain(Library.t(), ScanStatus.t(), InspectionCounts.t()) :: t()
+  def from_domain(library, status, counts \\ %InspectionCounts{}) do
     scan = status.latest_scan
 
     %__MODULE__{
@@ -64,6 +70,7 @@ defmodule BolognesaWeb.Library.Index.State.Library do
       path: library.path,
       content_type: library.content_type,
       content_type_label: content_type_label(library.content_type),
+      icon: icon(library.content_type),
       state: state(scan),
       state_label: label(state(scan)),
       active?: scan != nil and Scan.active?(scan),
@@ -72,6 +79,7 @@ defmodule BolognesaWeb.Library.Index.State.Library do
       error: failure(scan),
       last_completed_at: format_date(status.last_completed_at),
       inspection_counts: counts,
+      in_progress_count: counts.pending + counts.running,
       inspection_summary: summary(counts),
       inspection_failure_reasons: failure_reasons(counts),
       inspection_active?: counts.pending + counts.running > 0,
@@ -79,6 +87,10 @@ defmodule BolognesaWeb.Library.Index.State.Library do
         if(state(scan) == :failed, do: gettext("Reintentar"), else: gettext("Escanear"))
     }
   end
+
+  defp icon(:movie), do: "hero-film"
+  defp icon(:series), do: "hero-tv"
+  defp icon(:music), do: "hero-musical-note"
 
   defp content_type_label(:movie), do: gettext("Películas")
   defp content_type_label(:series), do: gettext("Series")
@@ -106,8 +118,7 @@ defmodule BolognesaWeb.Library.Index.State.Library do
     do: ngettext(", %{count} sin analizar", ", %{count} sin analizar", count)
 
   defp failure_reasons(counts) do
-    counts
-    |> Map.get(:failure_reasons, %{})
+    counts.failure_reasons
     |> Enum.sort_by(fn {reason, _count} -> to_string(reason) end)
     |> Enum.map(fn {reason, count} ->
       %{reason: reason, count: count, label: inspection_message(reason)}

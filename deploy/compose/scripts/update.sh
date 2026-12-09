@@ -3,7 +3,7 @@ set -eu
 . "$(dirname -- "$0")/common.sh"
 . "$script_dir/backup-lock.sh"
 require_runtime
-sh "$script_dir/prune-backups.sh" --check
+require_backup_keep
 operation=${DEPLOY_OPERATION:-update}
 image_ref=${1:-}
 test -n "${DEPLOY_HEALTH_URL:-}" || { echo 'Set DEPLOY_HEALTH_URL' >&2; exit 2; }
@@ -66,6 +66,7 @@ fi
 app_stopped=1
 compose stop app
 backup=$(DEPLOY_BACKUP_PRUNE=no "$script_dir/backup.sh" "${DEPLOY_BACKUP_DIR:-$DEPLOY_DIR/backups}")
+# backup.sh runs as a child process, so its umask does not reach this shell.
 umask 077
 printf '%s\n' "$old_image" > "$backup.image-ref"
 migration_started=1

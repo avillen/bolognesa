@@ -32,26 +32,37 @@ defmodule Bolognesa.Libraries.Infrastructure.Jobs.Workers.InspectionWorker do
   def perform(job, repository, probe, notifications \\ LibraryStatusNotifications)
 
   def perform(
-        %Oban.Job{args: %{"media_file_id" => id, "token" => token}, attempt: attempt} = job,
+        %Oban.Job{args: %{"media_file_id" => id, "token" => token}} = job,
         repository,
         probe,
         notifications
       )
       when is_integer(id) and id > 0 and is_binary(token) do
-    InspectMediaFile.call(id, token, attempt, repository, probe, notifications, job.id)
-  catch
-    _kind, _value -> unexpected_failure(id, job.id, attempt)
+    execute(job, repository, probe, notifications, Events.started_at())
   end
 
   def perform(_job, _repository, _probe, _notifications), do: {:cancel, :unexpected_failure}
 
-  defp unexpected_failure(id, job_id, attempt) do
-    Events.emit(:libraries, :inspection, :failed, %{
-      file_id: id,
-      job_id: job_id,
-      attempt: attempt,
-      reason: :unexpected_failure
-    })
+  defp execute(job, repository, probe, notifications, started) do
+    %Oban.Job{args: %{"media_file_id" => id, "token" => token}, attempt: attempt} = job
+    InspectMediaFile.call(id, token, attempt, repository, probe, notifications, job.id)
+  catch
+    _kind, _value -> unexpected_failure(job, started)
+  end
+
+  defp unexpected_failure(job, started) do
+    Events.emit(
+      :libraries,
+      :inspection,
+      :failed,
+      %{
+        file_id: job.args["media_file_id"],
+        job_id: job.id,
+        attempt: job.attempt,
+        reason: :unexpected_failure
+      },
+      %{duration_ms: Events.elapsed(started)}
+    )
 
     {:error, :unexpected_failure}
   end

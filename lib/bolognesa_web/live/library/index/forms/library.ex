@@ -18,8 +18,8 @@ defmodule BolognesaWeb.Library.Index.Forms.Library do
     %__MODULE__{}
     |> cast(params, [:name, :path, :content_type])
     |> validate_required([:name, :path, :content_type])
-    |> validate_length(:name, max: 120)
-    |> validate_length(:path, max: 4096)
+    |> validate_length(:name, max: 120, count: :bytes)
+    |> validate_length(:path, max: 4096, count: :bytes)
     |> validate_change(:path, fn :path, path ->
       if Path.type(path) == :absolute,
         do: [],

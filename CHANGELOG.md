@@ -18,10 +18,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Going back from a movie page returns to the same search and page of the catalog, as series pages already did.
 - When correcting a movie file, the panel shows the file name and the movie it is identified with instead of its number, also for files opened from a movie page.
 - Each version on an episode page is shown as a card, like movie versions, and its correction link looks like a button.
+- The libraries screen reads every library's scan and analysis status in a fixed number of database queries, so it stays light while a large library is being analyzed.
 - Browsers that play HEVC now get HEVC videos without video conversion: only the audio is converted when needed, so they play smoothly on a low-power server. Re-inspect Matroska HEVC files to use it.
+- Deployment preflight checks the music library path (`MUSIC_PATH`) and rejects a `POSTGRES_PASSWORD` containing characters that the database URL cannot carry unencoded (`@ : / ? # [ ] %`, spaces or control characters).
 
 ### Fixed
 
+- Going back to the music home from an album or artist page no longer keeps that page's title, artist and year in the background.
+- The libraries screen no longer fails to load when a scan has lost its background job.
+- When live updates are unavailable, the libraries screen now says so instead of saying the libraries failed to load.
+- A library name or folder with accented characters is now checked against the same length limit the server applies, so the form flags it before you save.
 - Setting up the first administrator now shows a translated message when an email address is rejected, instead of the word "invalid".
 - A device pairing link with a malformed code now returns to the home page.
 - Audio no longer runs ahead of the video when you resume or skip in a HEVC movie that is copied without video conversion; playback now starts at the keyframe before the chosen position.
@@ -29,6 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - "Refresh analysis" on a video that fails to play now shows that it is analyzing, says why if it is refused or fails, and retries playback by itself when the analysis finishes.
 - 10-bit HEVC movies without color labels now play: they are treated as SDR and converted to 8-bit H.264 instead of asking for technical data that never appears.
 - The arrow keys and TV remote move predictably: Up and Down stay in the sidebar or the page, Left returns to the current section, and Right returns to where you were.
+- `restore` refuses to start while a backup, update or cleanup is running, so it never overlaps one.
 
 ## [0.5.0] - 2026-12-09
 

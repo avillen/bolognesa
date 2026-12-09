@@ -2,9 +2,8 @@
 set -eu
 
 cd "$(dirname "$0")/../.."
-worktree=$(git rev-parse --show-toplevel)
-checksum=$(printf '%s' "$worktree" | cksum | awk '{print $1}')
-PORT=$((20000 + checksum % 30000))
+. scripts/dev/worktree.sh
+PORT=$dev_port
 BOLOGNESA_DB_NAME="bolognesa_dev_$checksum"
 BOLOGNESA_TEST_DB_NAME="bolognesa_test_$checksum"
 BOLOGNESA_TRANSCODE_ROOT=${BOLOGNESA_TRANSCODE_ROOT:-${TMPDIR:-/tmp}/bolognesa-transcode-$checksum}

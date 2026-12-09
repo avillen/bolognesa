@@ -1,4 +1,4 @@
-import {isEditable} from "../../../../shared/remote_navigation.mjs"
+import {isEditable} from "../../../../shared/dom.mjs"
 import {moveFocus} from "../../../../shared/spatial_navigation.mjs"
 
 // The skin's own hotkeys only listen while the player has focus; these also work from the rest of the page.

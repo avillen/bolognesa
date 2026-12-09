@@ -2,6 +2,8 @@ defmodule BolognesaWeb.Library.Index.Components.LibraryForm do
   @moduledoc false
   use BolognesaWeb, :html
 
+  alias BolognesaWeb.Library.Index.State.Library, as: State
+
   attr :form, Phoenix.HTML.Form, required: true
   attr :error, :string, default: nil
 
@@ -62,11 +64,7 @@ defmodule BolognesaWeb.Library.Index.Components.LibraryForm do
             id="library-content-type"
             type="select"
             label={gettext("Contenido")}
-            options={[
-              {gettext("Películas"), :movie},
-              {gettext("Series"), :series},
-              {gettext("Música"), :music}
-            ]}
+            options={State.content_type_options()}
             required
             class="library-form-control library-form-select"
             error_class="library-form-control-error"

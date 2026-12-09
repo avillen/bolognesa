@@ -1,6 +1,5 @@
 defmodule Bolognesa.Libraries.Domain.Entities.Inspection do
   @moduledoc "Rules for requesting and recording technical media inspection."
-  alias Bolognesa.Libraries.Domain.Entities.MediaFile
 
   @type reason ::
           :source_changed
@@ -17,20 +16,15 @@ defmodule Bolognesa.Libraries.Domain.Entities.Inspection do
 
   @type state :: :pending | :running | :succeeded | :failed
 
+  @refresh_interval_ms 30_000
+
   @spec max_attempts() :: pos_integer()
   def max_attempts, do: 3
 
-  @spec request?(
-          MediaFile.t() | nil,
-          has_inspection? :: boolean(),
-          changed? :: boolean(),
-          force? :: boolean()
-        ) :: boolean()
-  def request?(nil, _has_inspection?, _changed?, _force?), do: true
+  @doc "A finished inspection cannot be refreshed again until a short interval has passed."
+  @spec refresh_limited?(state(), updated_at :: DateTime.t(), now :: DateTime.t()) :: boolean()
+  def refresh_limited?(state, updated_at, now) when state in [:succeeded, :failed],
+    do: DateTime.diff(now, updated_at, :millisecond) < @refresh_interval_ms
 
-  def request?(%MediaFile{availability: :missing}, _has_inspection?, _changed?, _force?),
-    do: true
-
-  def request?(_file, has_inspection?, changed?, force?),
-    do: not has_inspection? or force? or changed?
+  def refresh_limited?(_state, _updated_at, _now), do: false
 end

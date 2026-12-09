@@ -768,6 +768,11 @@ msgstr "No se ha podido guardar el idioma. Vuelve a intentarlo."
 msgid "No se pudieron cargar las bibliotecas. Recarga para reintentar."
 msgstr "No se pudieron cargar las bibliotecas. Recarga para reintentar."
 
+#: lib/bolognesa_web/live/library/index/reducer/initialize_coordinator.ex:64
+#, elixir-autogen, elixir-format
+msgid "No se pueden recibir actualizaciones en vivo. Recarga para reintentar."
+msgstr "No se pueden recibir actualizaciones en vivo. Recarga para reintentar."
+
 #: lib/bolognesa_web/live/library/index/state/library.ex:129
 #, elixir-autogen, elixir-format
 msgid "No se pudieron interpretar los datos técnicos"

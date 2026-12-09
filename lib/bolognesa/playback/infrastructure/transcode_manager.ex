@@ -17,6 +17,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
   @admission __MODULE__.Admission
   # Matches the session's shutdown: FFmpeg's grace period, the kill and the directory removal.
   @stop_timeout 10_000
+  @stop_reasons TranscodeSession.stop_reasons()
   @admit_timeout 15_000
 
   @type stop_reason :: TranscodeSession.stop_reason()
@@ -44,7 +45,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
           Source.t(),
           DeliveryPlan.t(),
           integer(),
-          stop_reason() | :session_replaced
+          TranscodeSession.replace_reason()
         ) :: {:ok, TranscodeSession.t()} | {:error, failure()}
   # The caller (LocalDeliveryExecutor) passes a plan already validated against the source.
   def start(
@@ -52,7 +53,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
         content_ref,
         file_id,
         source,
-        %DeliveryPlan{} = strategy,
+        %DeliveryPlan{} = plan,
         offset_ms,
         replace_reason \\ :session_replaced
       ) do
@@ -61,7 +62,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
       content_ref: content_ref,
       file_id: file_id,
       source: source,
-      strategy: strategy,
+      plan: plan,
       offset_ms: offset_ms
     }
 
@@ -94,16 +95,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
 
   @spec stop(String.t(), stop_reason()) :: :ok
   def stop(id, reason \\ :operator_stop)
-      when reason in [
-             :operator_stop,
-             :version_selected,
-             :seek,
-             :ended,
-             :client_error,
-             :preparation_timeout,
-             :source_invalidated,
-             :liveview_terminated
-           ],
+      when reason in @stop_reasons,
       do: stop_registered({:id, id}, reason)
 
   @spec stop_all() :: :ok
@@ -123,7 +115,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
     # Each session is one FFmpeg producer; suspended sessions still hold a slot.
     max_sessions =
       Keyword.get_lazy(opts, :max_sessions, fn ->
-        Application.get_env(:bolognesa, :transcode_max_sessions, 1)
+        Application.fetch_env!(:bolognesa, :transcode_max_sessions)
       end)
 
     children = [
@@ -196,7 +188,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
         offset_ms: request.offset_ms,
         duration_ms: source.duration_ms,
         directory: directory,
-        plan: request.strategy
+        plan: request.plan
       }
 
       args =
@@ -204,8 +196,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
           session.plan,
           Path.join(source.path, source.relative_path),
           directory,
-          session.offset_ms,
-          threads: Application.get_env(:bolognesa, :transcode_threads, 2)
+          session.offset_ms
         )
 
       {:ok, session, executable, args}

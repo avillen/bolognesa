@@ -2,20 +2,16 @@ defmodule Bolognesa.Libraries.InspectionDomainTest do
   use ExUnit.Case, async: true
 
   alias Bolognesa.Libraries.Domain.Entities.Inspection
-  alias Bolognesa.Libraries.Domain.Entities.MediaFile
   alias Bolognesa.Libraries.Domain.ValueObjects.Inspection.TechnicalMedia
 
-  @modified ~U[2026-10-05 00:00:00Z]
+  test "limits refreshing a finished inspection to once every thirty seconds" do
+    now = ~U[2026-10-05 00:01:00Z]
 
-  test "requests analysis for new, uninspected, changed, restored and forced files" do
-    file = file()
-
-    assert Inspection.request?(nil, false, false, false)
-    assert Inspection.request?(file, false, false, false)
-    assert Inspection.request?(file, true, true, false)
-    assert Inspection.request?(%{file | availability: :missing}, true, false, false)
-    assert Inspection.request?(file, true, false, true)
-    refute Inspection.request?(file, true, false, false)
+    assert Inspection.refresh_limited?(:succeeded, DateTime.add(now, -29, :second), now)
+    assert Inspection.refresh_limited?(:failed, now, now)
+    refute Inspection.refresh_limited?(:succeeded, DateTime.add(now, -30, :second), now)
+    refute Inspection.refresh_limited?(:pending, now, now)
+    refute Inspection.refresh_limited?(:running, now, now)
   end
 
   test "normalizes bounded technical data and rejects invalid values" do
@@ -38,18 +34,5 @@ defmodule Bolognesa.Libraries.InspectionDomainTest do
 
     assert {:error, :invalid_data} =
              TechnicalMedia.new(%{attrs | tracks: List.duplicate(hd(attrs.tracks), 129)})
-  end
-
-  defp file do
-    %MediaFile{
-      id: 1,
-      library_id: 1,
-      relative_path: "a.mp4",
-      size_bytes: 5,
-      modified_at: @modified,
-      availability: :available,
-      revision: 1,
-      last_seen_generation: "e2a29409-26f6-4601-937f-b48f176db803"
-    }
   end
 end

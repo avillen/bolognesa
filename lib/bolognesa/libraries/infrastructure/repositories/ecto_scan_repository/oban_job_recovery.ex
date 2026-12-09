@@ -6,8 +6,9 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.Oba
   alias Bolognesa.Libraries.Domain.Entities.Scan
   alias Bolognesa.Libraries.Domain.ReadModels.ReconciliationResult
   alias Bolognesa.Libraries.Infrastructure.Jobs.Policies.ScanPolicy
-  alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.ScanMapper
+  alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.ScanStore
+  alias Bolognesa.Libraries.Infrastructure.Repositories.Transaction
   alias Bolognesa.Repo
 
   @spec reconcile(DateTime.t()) :: ReconciliationResult.t()
@@ -34,9 +35,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.Oba
 
     Enum.reduce_while(candidates, %ReconciliationResult{}, fn id, result ->
       reconcile_result(
-        EctoScanRepository.transaction(fn ->
-          reconcile_locked(EctoScanRepository.locked_scan(id, :not_found), now)
-        end),
+        Transaction.run(fn -> reconcile_locked(ScanStore.locked(id, :not_found), now) end),
         result
       )
     end)
@@ -87,7 +86,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.Oba
 
     case Scan.transition(ScanMapper.to_scan(scan), state, reason, now) do
       {:ok, transitioned} ->
-        _stored = EctoScanRepository.save_scan(scan, transitioned)
+        _stored = ScanStore.save(scan, transitioned)
         {:ok, [scan.library_id]}
 
       _ ->
@@ -96,7 +95,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.Oba
   end
 
   defp reconcile_result({:ok, library_ids}, result),
-    do: {:cont, %{result | changed_library_ids: library_ids ++ result.changed_library_ids}}
+    do: {:cont, ReconciliationResult.add_changes(result, library_ids)}
 
   defp reconcile_result({:error, :not_found}, result), do: {:cont, result}
   defp reconcile_result({:error, _reason}, result), do: {:halt, %{result | error: :unavailable}}

@@ -1,4 +1,6 @@
 import {getBrowserRuntime} from "../../browser_runtime.mjs"
+import {isPositiveId} from "../player/model/ids.mjs"
+import {closeMenus, closeMenusOutside} from "../player/ui/menus.mjs"
 import {connectTrackRows} from "./audio_player/track_list.mjs"
 
 import {connectMusicActions} from "./audio_player/action_listener.mjs"
@@ -20,15 +22,13 @@ export default {
     this.trackRows = connectTrackRows(this.el.querySelector("#music-tracks"), this.session)
     let revision
     this.stopActivityUpdates = this.session.subscribe(snapshot => {
-      if (revision !== undefined && snapshot.activityRevision !== revision && Number.isSafeInteger(snapshot.activityTrackId) && snapshot.activityTrackId > 0) this.pushEvent("listening-activity", {track_id: snapshot.activityTrackId})
+      if (revision !== undefined && snapshot.activityRevision !== revision && isPositiveId(snapshot.activityTrackId)) this.pushEvent("listening-activity", {track_id: snapshot.activityTrackId})
       revision = snapshot.activityRevision
     })
     this.stopMusicActions = connectMusicActions(this.el, this.session, {
       onAction: button => {
         const menu = button.closest?.("details")
-        for (const openMenu of this.el.querySelectorAll?.("details[open]") || []) {
-          if (openMenu !== menu) openMenu.open = false
-        }
+        closeMenus(this.el, {keep: menu})
         if (menu) { menu.open = false; menu.querySelector("summary")?.focus() }
       },
       onQueueResult: operation => {
@@ -42,10 +42,10 @@ export default {
     })
 
     this.onMenuDismiss = event => {
-      const open = this.el.querySelectorAll("details[open]")
-      for (const menu of open) {
-        if (event.type === "keydown" && event.key === "Escape") { menu.open = false; menu.querySelector("summary")?.focus(); event.stopPropagation(); event.preventDefault() }
-        else if (event.type === "click" && !menu.contains(event.target)) menu.open = false
+      if (event.type === "click") closeMenusOutside(this.el, event.target)
+      else if (event.key === "Escape" && closeMenus(this.el, {restoreFocus: true})) {
+        event.stopPropagation()
+        event.preventDefault()
       }
     }
     this.el.ownerDocument?.addEventListener("click", this.onMenuDismiss)

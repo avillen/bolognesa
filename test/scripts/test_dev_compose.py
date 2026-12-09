@@ -5,6 +5,8 @@ import subprocess
 import tempfile
 import unittest
 
+from fake_commands import write_executable
+
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -16,14 +18,14 @@ class ComposeWorktreeTest(unittest.TestCase):
         self.base = Path(self.temp.name)
         self.bin = self.base / "bin"
         self.bin.mkdir()
-        self.write_executable(
-            "git",
+        write_executable(
+            self.bin, "git",
             '#!/bin/sh\ncase "$*" in *--show-toplevel*) printf "%s\\n" "$FAKE_ROOT";; '
             '*--git-common-dir*) printf "%s\\n" "$FAKE_COMMON";; '
             '*--git-path*) printf "%s\\n" "$FAKE_OWNER_FILE";; esac\n',
         )
-        self.write_executable(
-            "docker",
+        write_executable(
+            self.bin, "docker",
             '#!/bin/sh\ncase "$1" in ps) [ "${FAKE_COLLISION:-}" = 1 ] && echo container; exit 0;; '
             'inspect) echo /different/checkout; exit 0;; '
             'volume) [ -n "${FAKE_VOLUME:-}" ] || exit 1; '
@@ -33,16 +35,12 @@ class ComposeWorktreeTest(unittest.TestCase):
             'compose) printf "%s %s\\n" "$*" "$BOLOGNESA_DEV_PORT";; esac\n',
         )
 
-    def write_executable(self, name, contents):
-        path = self.bin / name
-        path.write_text(contents)
-        path.chmod(0o755)
-
     def run_compose(self, name, collision=False):
         root = self.base / name
         target = root / "scripts/dev"
         target.mkdir(parents=True, exist_ok=True)
-        shutil.copy(ROOT / "scripts/dev/compose.sh", target / "compose.sh")
+        for script in ("compose.sh", "worktree.sh"):
+            shutil.copy(ROOT / "scripts/dev" / script, target / script)
         env = dict(os.environ, PATH=f'{self.bin}:{os.environ["PATH"]}',
                    FAKE_ROOT=str(root), FAKE_COMMON=str(self.base / "common"))
         if collision:
@@ -68,7 +66,7 @@ class ComposeWorktreeTest(unittest.TestCase):
         root = self.base / "checkout"
         target = root / "scripts/dev"
         target.mkdir(parents=True, exist_ok=True)
-        for script in ("compose.sh", "docker-teardown.sh"):
+        for script in ("compose.sh", "docker-teardown.sh", "worktree.sh"):
             shutil.copy(ROOT / "scripts/dev" / script, target / script)
         main = root if primary else self.base / "primary"
         main.mkdir(exist_ok=True)

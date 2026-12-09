@@ -2,24 +2,17 @@
 // Run through run-readme-screenshots.sh --verify-fullscreen for isolated demo data.
 import assert from "node:assert/strict"
 import {readFile} from "node:fs/promises"
-import {chromium} from "playwright"
+import {openBrowser, postLogin} from "../lib/browser.mjs"
 
 const baseUrl = process.env.BOLOGNESA_URL ?? "http://127.0.0.1:4001"
 const ids = JSON.parse(await readFile(process.env.BOLOGNESA_SCREENSHOT_IDS, "utf8"))
 assert.ok(ids.next_episode, "Seed the fullscreen continuation fixture")
-const browser = process.env.BOLOGNESA_SCREENSHOT_BROWSER_WS
-  ? await chromium.connect(process.env.BOLOGNESA_SCREENSHOT_BROWSER_WS, {exposeNetwork: "<loopback>"})
-  : await chromium.launch({headless: true, channel: process.env.BOLOGNESA_TEST_BROWSER_CHANNEL})
+const browser = await openBrowser()
 try {
   const page = await browser.newPage()
   page.setDefaultTimeout(15000)
   await page.goto(`${baseUrl}/login`)
-  const csrf = await page.locator('input[name="_csrf_token"]').inputValue()
-  const login = await page.request.post(`${baseUrl}/login`, {form: {
-    _csrf_token: csrf,
-    "login[email]": "demo@example.test",
-    "login[password]": "demo-password-only-for-screenshots",
-  }})
+  const login = await postLogin(page, baseUrl)
   assert.ok(login.ok(), "Synthetic account login succeeds")
 
   for (const navigation of ["automatic", "next link", "terminal media error"]) {

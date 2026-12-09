@@ -9,10 +9,8 @@ alias Bolognesa.Infrastructure.Persistence.{
 alias Bolognesa.Libraries.Domain.ValueObjects.Inspection.MusicTags
 alias Bolognesa.{Music, Repo}
 
-unless Mix.env() == :dev and
-         String.starts_with?(System.fetch_env!("BOLOGNESA_DB_NAME"), "bolognesa_demo_") do
-  raise "Demo music requires a dedicated development demo database"
-end
+Code.require_file("demo_support.exs", __DIR__)
+DemoSupport.require_demo_database!()
 
 root = System.fetch_env!("BOLOGNESA_LIBRARY_ROOTS")
 ids = root |> Path.join("sample-ids.json") |> File.read!() |> Jason.decode!()
@@ -38,24 +36,7 @@ for {{artist, album, titles, heard_track}, album_index} <- Enum.with_index(album
       if File.exists?(path),
         do: raise("Demo music path already exists; leaving it unchanged: #{path}")
 
-      sample_rate = 16_000
-
-      pcm =
-        for frame <- 0..(sample_rate * 10 - 1), into: <<>> do
-          sample =
-            round(
-              :math.sin(2 * :math.pi() * (220 + album_index * 40) * frame / sample_rate) * 1600
-            )
-
-          <<sample::little-signed-16>>
-        end
-
-      File.write!(
-        path,
-        <<"RIFF", 36 + byte_size(pcm)::little-32, "WAVEfmt ", 16::little-32, 1::little-16,
-          1::little-16, sample_rate::little-32, sample_rate * 2::little-32, 2::little-16,
-          16::little-16, "data", byte_size(pcm)::little-32, pcm::binary>>
-      )
+      DemoSupport.write_sine_wav!(path, 220 + album_index * 40)
 
       mtime = ~U[2025-01-15 12:00:00.000000Z]
       File.touch!(path, DateTime.to_unix(mtime))

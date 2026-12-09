@@ -18,6 +18,7 @@ defmodule Bolognesa.Libraries.ScanRecoveryTest do
   alias Bolognesa.Libraries.Support.BlockingScanWorker
   alias Bolognesa.Libraries.Support.ControlledFileDiscovery
   alias Bolognesa.Libraries.Support.ControlledScanRepository
+  alias Bolognesa.Libraries.Support.ScanStatuses
   alias Config.Reader, as: ConfigReader
 
   alias Ecto.Changeset
@@ -98,7 +99,7 @@ defmodule Bolognesa.Libraries.ScanRecoveryTest do
                  LibraryStatusNotifications
                )
 
-      assert {:ok, %{latest_scan: ^current}} = EctoScanRepository.fetch_status(scan.library_id)
+      assert {:ok, %{latest_scan: ^current}} = ScanStatuses.fetch(scan.library_id)
     end
   end
 
@@ -150,14 +151,14 @@ defmodule Bolognesa.Libraries.ScanRecoveryTest do
     assert :ok =
              ReconcileLibraryJobs.call(:scan, now, EctoScanRepository, LibraryStatusNotifications)
 
-    assert {:ok, %{latest_scan: ^current}} = EctoScanRepository.fetch_status(scan.library_id)
+    assert {:ok, %{latest_scan: ^current}} = ScanStatuses.fetch(scan.library_id)
     {:ok, completed} = EctoScanRepository.complete(scan.id, current.generation)
     job_state(scan, "discarded")
 
     assert :ok =
              ReconcileLibraryJobs.call(:scan, now, EctoScanRepository, LibraryStatusNotifications)
 
-    assert {:ok, %{latest_scan: ^completed}} = EctoScanRepository.fetch_status(scan.library_id)
+    assert {:ok, %{latest_scan: ^completed}} = ScanStatuses.fetch(scan.library_id)
   end
 
   test "orphan running scan waits for budget then fails and queued orphan fails immediately", %{
@@ -197,6 +198,19 @@ defmodule Bolognesa.Libraries.ScanRecoveryTest do
              )
 
     assert Repo.get!(ScanSchema, queued.id).state == :failed
+  end
+
+  test "a scan without a linked job is failed by recovery and can still be read", %{scan: scan} do
+    Repo.update_all(Query.from(s in ScanSchema, where: s.id == ^scan.id), set: [job_id: nil])
+
+    assert %{error: nil, changed_library_ids: [library_id]} =
+             EctoScanRepository.reconcile_jobs(DateTime.utc_now())
+
+    assert library_id == scan.library_id
+    assert %{state: :failed, failure_reason: :unexpected_failure} = Repo.get!(ScanSchema, scan.id)
+
+    assert {:ok, %{latest_scan: %{state: :failed, job_id: nil}}} =
+             ScanStatuses.fetch(scan.library_id)
   end
 
   test "queued and retrying states reconcile terminal outcomes without a deadline", %{scan: scan} do

@@ -7,22 +7,14 @@ import json
 import subprocess
 from pathlib import Path
 
+from dashboard_tree import replace_string
+
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "grafana" / "dashboards"
 PROM_EX_MODULE = "Bolognesa.Infrastructure.Observability.PromEx"
 DASHBOARDS = ("application", "beam", "phoenix", "ecto", "oban")
 DATASOURCE = "DS_PROMETHEUS"
-
-
-def replace_datasource(value: object) -> object:
-    if isinstance(value, dict):
-        return {key: replace_datasource(item) for key, item in value.items()}
-    if isinstance(value, list):
-        return [replace_datasource(item) for item in value]
-    if value == DATASOURCE:
-        return "${DS_PROMETHEUS}"
-    return value
 
 
 def export_dashboard(name: str) -> dict[str, object]:
@@ -44,7 +36,7 @@ def export_dashboard(name: str) -> dict[str, object]:
         text=True,
     )
     dashboard = json.loads(result.stdout)
-    dashboard = replace_datasource(dashboard)
+    dashboard = replace_string(dashboard, DATASOURCE, "${DS_PROMETHEUS}")
     dashboard["__inputs"] = [
         {
             "name": DATASOURCE,

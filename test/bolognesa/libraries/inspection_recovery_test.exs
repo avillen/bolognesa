@@ -253,9 +253,15 @@ defmodule Bolognesa.Libraries.InspectionRecoveryTest do
   test "the real queue runs one inspection at a time", %{inspection: inspection} do
     parent = self()
     Process.register(parent, :inspection_probe_owner)
-    previous = Application.get_env(:bolognesa, :media_probe_adapter)
+    previous = Application.fetch_env(:bolognesa, :media_probe_adapter)
     Application.put_env(:bolognesa, :media_probe_adapter, BlockingMediaProbe)
-    on_exit(fn -> Application.put_env(:bolognesa, :media_probe_adapter, previous) end)
+
+    on_exit(fn ->
+      case previous do
+        {:ok, adapter} -> Application.put_env(:bolognesa, :media_probe_adapter, adapter)
+        :error -> Application.delete_env(:bolognesa, :media_probe_adapter)
+      end
+    end)
 
     file =
       Repo.get!(Bolognesa.Infrastructure.Persistence.MediaFileSchema, inspection.media_file_id)

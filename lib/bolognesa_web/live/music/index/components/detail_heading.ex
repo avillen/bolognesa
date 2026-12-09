@@ -3,6 +3,7 @@ defmodule BolognesaWeb.Music.Index.Components.DetailHeading do
   use BolognesaWeb, :html
 
   alias BolognesaWeb.Music.Index.Components.Artwork
+  alias BolognesaWeb.Music.Index.Paths
 
   attr :browse_kind, :atom, required: true
   attr :library_params, :map, required: true
@@ -22,14 +23,12 @@ defmodule BolognesaWeb.Music.Index.Components.DetailHeading do
     <div class={["music-album-heading", @browse_kind == :albums && "music-artist-heading"]}>
       <.link
         :if={@browse_kind == :albums}
-        patch={~p"/music?#{Map.put(@library_params, :view, :artists)}"}
+        patch={Paths.view(@library_params, :artists)}
         class="music-back"
       ><.icon name="hero-chevron-left" class="size-4" />{gettext("Volver a artistas")}</.link>
       <.link
         :if={@browse_kind == :album}
-        patch={
-          ~p"/music?#{Map.merge(@library_params, %{view: :albums}) |> then(fn params -> if @artist_id, do: Map.put(params, :artist_id, @artist_id), else: params end)}"
-        }
+        patch={Paths.albums(@library_params, @artist_id)}
         class="music-back"
       ><.icon name="hero-chevron-left" class="size-4" />{gettext("Volver a álbumes")}</.link>
       <Artwork.artwork

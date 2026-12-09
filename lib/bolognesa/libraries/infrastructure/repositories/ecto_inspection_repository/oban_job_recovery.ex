@@ -6,7 +6,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
   alias Bolognesa.Libraries.Domain.ReadModels.ReconciliationResult
   alias Bolognesa.Libraries.Infrastructure.Jobs.Policies.InspectionPolicy
-  alias Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionRepository
+  alias Bolognesa.Libraries.Infrastructure.Repositories.Transaction
   alias Bolognesa.Repo
 
   @spec reconcile(DateTime.t()) :: ReconciliationResult.t()
@@ -24,9 +24,9 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
   end
 
   defp reconcile_id(id, cutoff, result) do
-    case EctoInspectionRepository.transaction(fn -> reconcile_one(id, cutoff) end) do
+    case Transaction.run(fn -> reconcile_one(id, cutoff) end, :unavailable) do
       {:ok, library_ids} ->
-        {:cont, %{result | changed_library_ids: library_ids ++ result.changed_library_ids}}
+        {:cont, ReconciliationResult.add_changes(result, library_ids)}
 
       {:error, :unavailable} ->
         {:halt, %{result | error: :unavailable}}

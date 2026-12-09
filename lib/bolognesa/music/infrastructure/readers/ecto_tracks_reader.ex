@@ -20,8 +20,6 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoTracksReader do
   alias Bolognesa.Music.Infrastructure.Readers.QueryFilters
   alias Bolognesa.Repo
 
-  @page_size 50
-
   # Only the columns row/1 and state/4 read; inspection JSON payloads stay unloaded.
   @file_fields [:id, :library_id, :relative_path, :revision]
   @inspection_fields [:id, :token, :observed_revision, :state, :failure_reason, :duration_ms]
@@ -58,7 +56,7 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoTracksReader do
   def list_tracks(query, page, library_id, user_id) do
     with :ok <- QueryFilters.library_scope(library_id) do
       base = base_query(library_id, user_id) |> search(query)
-      {:ok, read_page(base, page, @page_size, :title)}
+      {:ok, read_page(base, page, QueryFilters.page_size(), :title)}
     end
   rescue
     DBConnection.ConnectionError -> {:error, :unavailable}
@@ -109,7 +107,7 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoTracksReader do
     end
   end
 
-  defp size(:page), do: @page_size
+  defp size(:page), do: QueryFilters.page_size()
   defp size(limit), do: limit
 
   defp read_page(base, page, size, order) do

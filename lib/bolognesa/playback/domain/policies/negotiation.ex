@@ -1,11 +1,14 @@
 defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
   @moduledoc "Choose the least expensive positively tested, source-safe delivery."
+  alias Bolognesa.Playback.Domain.Policies.CopyPolicy
+  alias Bolognesa.Playback.Domain.Policies.SdrPolicy
   alias Bolognesa.Playback.Domain.ReadModels.Source
   alias Bolognesa.Playback.Domain.ReadModels.TechnicalTrack
 
   alias Bolognesa.Playback.Domain.ValueObjects.CapabilityReport
   alias Bolognesa.Playback.Domain.ValueObjects.DeliveryPlan
   alias Bolognesa.Playback.Domain.ValueObjects.MediaConfiguration
+  alias Bolognesa.Playback.Domain.ValueObjects.OutputProfile
   alias Bolognesa.Playback.Domain.ValueObjects.PlaybackCandidate
 
   @type error ::
@@ -16,44 +19,25 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
           | :detection_unknown
           | :source_changed
 
-  # HDR needs at least 10-bit samples, so 8-bit 4:2:0 video in these codecs is SDR by
-  # construction even when it declares no color facts.
-  @legacy_sdr_codecs ~w(mpeg4 msmpeg4v1 msmpeg4v2 msmpeg4v3 mpeg1video mpeg2video h263 flv1 wmv1 wmv2 wmv3 vc1)
-  @sdr_transfers [nil, "bt709", "smpte170m", "bt470m", "bt470bg", "iec61966-2-1"]
-  @sdr_primaries [nil, "bt709", "smpte170m", "bt470bg", "bt470m"]
-  @sdr_matrices [nil, "bt709", "smpte170m", "bt470bg", "fcc"]
-  @copy_sample_rates [32_000, 44_100, 48_000]
-  @copy_aac_profiles ["LC", "HE-AAC"]
   @mp3_codec_string "mp4a.40.34"
-  @max_output_frame_rate 30
-  # general_level_idc is 30 x level: HEVC 4.1 covers 1080p up to ~68 fps.
-  @max_hevc_copy_level 123
-  @hevc_formats [{"Main", "yuv420p", 8}, {"Main 10", "yuv420p10le", 10}]
+  @max_output_frame_rate OutputProfile.max_frame_rate()
 
   @spec candidates(Source.t()) ::
           {:ok, [PlaybackCandidate.t()]} | {:error, :metadata_required | :no_video}
-  def candidates(%Source{revision: revision} = source)
-      when is_integer(revision) and revision > 0 do
-    with {:ok, video, audio} <- selected_tracks(source.tracks) do
-      direct = direct_candidate(source, video, audio)
-      transformed = transformed_candidates(source, video, audio)
-      candidates = Enum.reject([direct | transformed], &is_nil/1)
-      if candidates == [], do: {:error, :metadata_required}, else: {:ok, candidates}
-    end
+  def candidates(source) do
+    with {:ok, _video, candidates} <- build(source), do: {:ok, candidates}
   end
-
-  def candidates(_), do: {:error, :metadata_required}
 
   @spec select(Source.t(), [PlaybackCandidate.t()], CapabilityReport.t()) ::
           {:ok, DeliveryPlan.t()} | {:error, error()}
   def select(source, issued, %CapabilityReport{} = report) do
-    with {:ok, current} <- candidates(source),
+    with {:ok, video, current} <- build(source),
          true <- current == issued do
       supported = Enum.filter(issued, &supported?(&1, report))
 
       case preferred(supported, report) do
         nil ->
-          rejection(source, report)
+          rejection(video, report)
 
         candidate ->
           {:ok, %{candidate.plan | transport: Map.fetch!(report.results, candidate.id).transport}}
@@ -82,6 +66,17 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
     end
   end
 
+  defp build(%Source{revision: revision} = source) when is_integer(revision) and revision > 0 do
+    with {:ok, video, audio} <- selected_tracks(source.tracks) do
+      direct = direct_candidate(source, video, audio)
+      transformed = transformed_candidates(source, video, audio)
+      candidates = Enum.reject([direct | transformed], &is_nil/1)
+      if candidates == [], do: {:error, :metadata_required}, else: {:ok, video, candidates}
+    end
+  end
+
+  defp build(_), do: {:error, :metadata_required}
+
   defp selected_tracks(tracks) do
     media_tracks = Enum.filter(tracks, &(&1.kind in [:video, :audio]))
 
@@ -107,7 +102,8 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
   defp direct_candidate(source, video, audio) do
     with true <- unambiguous_defaults?(source.tracks, video, audio),
          {:ok, container, mime} <- original_container(source.format),
-         true <- exact_codec?(video) and (is_nil(audio) or exact_codec?(audio)) do
+         true <-
+           CopyPolicy.exact_codec?(video) and (is_nil(audio) or CopyPolicy.exact_codec?(audio)) do
       candidate(source, video, audio, %{
         id: "c0",
         mode: :direct,
@@ -131,10 +127,10 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
   end
 
   defp build_transformed_candidates(source, video, audio) do
-    copy_video = copy_video?(video)
-    encode_video = safe_sdr?(video)
+    copy_video = CopyPolicy.video?(video)
+    encode_video = SdrPolicy.safe?(video)
     has_audio = not is_nil(audio)
-    copy_audio = not has_audio or copy_audio?(audio)
+    copy_audio = not has_audio or CopyPolicy.audio?(audio)
     fmp4 = hevc_copy?(copy_video, video)
     remux_audio = copy_audio and fmp4_audio?(fmp4, audio)
     copied = %{video: copied_video(video), audio: audio_config(audio)}
@@ -197,90 +193,17 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
   defp original_container("matroska,webm"), do: {:ok, :matroska, "video/x-matroska"}
   defp original_container(_), do: :error
 
-  defp exact_codec?(%TechnicalTrack{codec: "h264", codec_string: value}) when is_binary(value),
-    do: Regex.match?(~r/^avc1\.[0-9A-F]{6}$/, value)
-
-  defp exact_codec?(%TechnicalTrack{codec: "hevc", codec_string: value}) when is_binary(value),
-    do:
-      Regex.match?(
-        ~r/^(hvc1|hev1)\.[ABC]?[0-9]{1,2}\.[0-9A-F]{1,8}\.[LH][0-9]{1,3}(\.[0-9A-F]{2}){0,6}$/,
-        value
-      )
-
-  defp exact_codec?(%TechnicalTrack{codec: "aac", codec_string: "mp4a.40.2"}), do: true
-  defp exact_codec?(_), do: false
-
-  defp safe_sdr?(video), do: known_color_facts?(video) or implied_sdr?(video)
-
-  defp known_color_facts?(video) do
-    video.profile != nil and video.pixel_format != nil and video.bit_depth in 8..16 and
-      video.color_transfer != nil and video.color_primaries != nil and video.color_space != nil and
-      sdr_color_facts?(video)
-  end
-
-  # Present declarations must still be SDR-safe; absent ones are SDR by construction here.
-  defp implied_sdr?(video) do
-    sdr_color_facts?(video) and (implied_sdr_8bit?(video) or untagged_hevc?(video))
-  end
-
-  defp implied_sdr_8bit?(video) do
-    video.pixel_format == "yuv420p" and video.bit_depth == 8 and
-      (video.codec in @legacy_sdr_codecs or (video.codec == "h264" and video.profile != nil))
-  end
-
-  # HDR10 and HLG declare smpte2084/arib-std-b67 and are 10-bit, so untagged HEVC is treated as SDR.
-  defp untagged_hevc?(video), do: video.codec == "hevc" and hevc_format?(video)
-
-  # Copy preserves absent color declarations; only explicit unsupported values exclude it.
-  defp sdr_color_facts?(video) do
-    video.color_transfer in @sdr_transfers and video.color_primaries in @sdr_primaries and
-      video.color_space in @sdr_matrices
-  end
-
   defp complete_video?(video),
     do:
       is_integer(video.width) and video.width > 0 and is_integer(video.height) and
-        video.height > 0 and is_number(frame_rate(video.frame_rate))
-
-  defp copy_video?(video),
-    do: sdr_color_facts?(video) and copy_video_format?(video) and copy_video_bounds?(video)
-
-  defp copy_video_format?(%TechnicalTrack{codec: "h264"} = video) do
-    exact_codec?(video) and video.pixel_format == "yuv420p" and
-      video.bit_depth == 8 and video.profile in ["Constrained Baseline", "Main", "High"] and
-      video.level in 1..41 and frame_rate(video.frame_rate) <= @max_output_frame_rate
-  end
-
-  defp copy_video_format?(%TechnicalTrack{codec: "hevc"} = video) do
-    exact_codec?(video) and hevc_format?(video) and video.level in 1..@max_hevc_copy_level
-  end
-
-  defp copy_video_format?(_video), do: false
-
-  defp hevc_format?(video),
-    do: {video.profile, video.pixel_format, video.bit_depth} in @hevc_formats
-
-  defp copy_video_bounds?(video) do
-    video.width <= 1920 and video.height <= 1080 and
-      (is_nil(video.bit_rate) or video.bit_rate <= 8_000_000)
-  end
-
-  # The browser still has to confirm each copied configuration; anything else becomes AAC-LC.
-  defp copy_audio?(%TechnicalTrack{codec: "aac"} = audio),
-    do: exact_codec?(audio) and audio.profile in @copy_aac_profiles and copy_audio_layout?(audio)
-
-  defp copy_audio?(%TechnicalTrack{codec: "mp3"} = audio), do: copy_audio_layout?(audio)
-  defp copy_audio?(_), do: false
-
-  defp copy_audio_layout?(audio),
-    do: audio.channels in [1, 2] and audio.sample_rate in @copy_sample_rates
+        video.height > 0 and is_number(TechnicalTrack.frame_rate(video))
 
   defp video_config(video),
     do: %{
       codec_string: video.codec_string,
       width: video.width,
       height: video.height,
-      frame_rate: frame_rate(video.frame_rate),
+      frame_rate: TechnicalTrack.frame_rate(video),
       bit_rate: video.bit_rate
     }
 
@@ -305,18 +228,21 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
 
   defp encoded_audio(nil), do: nil
 
-  defp encoded_audio(_),
-    do: %{codec_string: "mp4a.40.2", sample_rate: 48_000, channels: 2, bit_rate: 128_000}
+  defp encoded_audio(_), do: OutputProfile.audio()
 
   defp encoded_video(video) do
-    scale = min(1.0, min(1920 / video.width, 1080 / video.height))
+    scale =
+      min(
+        1.0,
+        min(OutputProfile.max_width() / video.width, OutputProfile.max_height() / video.height)
+      )
 
     %{
-      codec_string: "avc1.42C029",
+      codec_string: OutputProfile.video_codec_string(),
       width: max(2, trunc(video.width * scale / 2) * 2),
       height: max(2, trunc(video.height * scale / 2) * 2),
-      frame_rate: output_frame_rate(frame_rate(video.frame_rate)),
-      bit_rate: 8_000_000
+      frame_rate: output_frame_rate(TechnicalTrack.frame_rate(video)),
+      bit_rate: OutputProfile.video_bit_rate()
     }
   end
 
@@ -325,17 +251,6 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
 
   defp output_frame_rate(rate),
     do: rate / Float.ceil(rate / @max_output_frame_rate)
-
-  defp frame_rate(rate) when is_binary(rate) do
-    with [n, d] <- String.split(rate, "/"),
-         {n, ""} <- Integer.parse(n),
-         {d, ""} <- Integer.parse(d),
-         true <- n > 0 and d > 0,
-         do: n / d,
-         else: (_ -> nil)
-  end
-
-  defp frame_rate(_), do: nil
 
   defp supported?(candidate, report),
     do: match?(%{support: :supported}, Map.get(report.results, candidate.id))
@@ -355,18 +270,16 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
   defp stutters?(candidate, report),
     do: match?(%{smooth: :no}, Map.get(report.results, candidate.id))
 
-  defp rejection(source, report) do
-    {:ok, video, _audio} = selected_tracks(source.tracks)
-
+  defp rejection(video, report) do
     cond do
       # Declared HDR, BT.2020 or RGB facts are known; they are unsupported, not missing.
-      not sdr_color_facts?(video) ->
+      not SdrPolicy.sdr_facts?(video) ->
         {:error, :unsupported_conversion}
 
       Enum.all?(report.results, fn {_id, result} -> result.support == :unknown end) ->
         {:error, :detection_unknown}
 
-      not safe_sdr?(video) or not complete_video?(video) ->
+      not SdrPolicy.safe?(video) or not complete_video?(video) ->
         {:error, :metadata_required}
 
       true ->
