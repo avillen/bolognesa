@@ -6,6 +6,7 @@ defmodule Bolognesa.Music.Infrastructure.Repositories.ImportLock do
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
   alias Bolognesa.Infrastructure.Persistence.MusicImportSchema
+  alias Bolognesa.Music.Infrastructure.ImportEligibility
   alias Bolognesa.Repo
 
   @type result ::
@@ -41,6 +42,6 @@ defmodule Bolognesa.Music.Infrastructure.Repositories.ImportLock do
     file.availability == :available &&
       repo.get!(LibrarySchema, file.library_id, log: false).content_type == :music &&
       inspection.state == :succeeded && inspection.observed_revision == file.revision &&
-      Enum.any?(inspection.tracks["items"] || [], &(&1["kind"] == "audio"))
+      ImportEligibility.audio?(inspection)
   end
 end

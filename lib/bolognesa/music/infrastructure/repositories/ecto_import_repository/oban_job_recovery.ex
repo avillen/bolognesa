@@ -1,6 +1,7 @@
 defmodule Bolognesa.Music.Infrastructure.Repositories.EctoImportRepository.ObanJobRecovery do
   @moduledoc "Finds interrupted music imports and interprets their job state."
   import Ecto.Query
+  import Bolognesa.Music.Infrastructure.ImportEligibility, only: [eligible: 3]
 
   alias Bolognesa.Infrastructure.Persistence.InspectionSchema
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
@@ -19,13 +20,9 @@ defmodule Bolognesa.Music.Infrastructure.Repositories.EctoImportRepository.ObanJ
         on: library.id == file.library_id,
         join: inspection in InspectionSchema,
         on: inspection.media_file_id == file.id,
-        where: file.availability == :available,
-        where: library.content_type == :music,
-        where: inspection.state == :succeeded,
-        where: inspection.observed_revision == file.revision,
+        where: eligible(file, library, inspection),
         where: row.observed_revision == file.revision,
         where: row.inspection_token == inspection.token,
-        where: fragment(~s|? @> '{"items":[{"kind":"audio"}]}'::jsonb|, inspection.tracks),
         left_join: job in Oban.Job,
         on: job.id == row.job_id,
         where: row.state in [:pending, :running],
