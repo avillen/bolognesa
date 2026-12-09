@@ -2,15 +2,13 @@ defmodule BolognesaWeb.Series.Review.Reducer.ResetSelection do
   @moduledoc false
   import Phoenix.Component, only: [assign: 2, to_form: 2]
   import Phoenix.LiveView, only: [stream: 4]
-  alias BolognesaWeb.Series.Review.AsyncRequest
+  alias BolognesaWeb.LiveSupport.AsyncRequest
   @spec call(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
   def call(socket) do
-    socket = socket |> AsyncRequest.cancel(:season) |> AsyncRequest.cancel(:candidates)
-    requests = socket.assigns.requests |> Map.delete(:season) |> Map.delete(:candidates)
-
     socket
+    |> AsyncRequest.cancel(:season)
+    |> AsyncRequest.cancel(:candidates)
     |> assign(
-      requests: requests,
       series_id: nil,
       series_title: nil,
       season_number: nil,

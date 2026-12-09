@@ -8,7 +8,8 @@
 >
   <section id="movie-detail" class="movie-screen mx-auto max-w-5xl">
     <.link
-      navigate={~p"/movies?#{@library_params}"}
+      id="movie-back"
+      navigate={~p"/movies?#{@catalog_params}"}
       class="media-back-link mb-3"
     >{gettext("← Todas las películas")}</.link>
     <p :if={@loading?} id="movie-loading" role="status" class="text-muted">

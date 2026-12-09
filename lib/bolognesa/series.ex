@@ -16,14 +16,14 @@ defmodule Bolognesa.Series do
   alias Bolognesa.Series.Application.UseCases.ListEpisodes
   alias Bolognesa.Series.Application.UseCases.ListEpisodes.Response, as: EpisodePage
   alias Bolognesa.Series.Application.UseCases.ListRecentSeries
+  alias Bolognesa.Series.Application.UseCases.ListSeries
+  alias Bolognesa.Series.Application.UseCases.ListSeries.Response, as: SeriesPage
   alias Bolognesa.Series.Application.UseCases.ListSeriesReviewItems
   alias Bolognesa.Series.Application.UseCases.ListSeriesReviewItems.Response, as: SeriesReviewPage
   alias Bolognesa.Series.Application.UseCases.ListWatchedEntries
   alias Bolognesa.Series.Application.UseCases.MarkWatchedEntries
   alias Bolognesa.Series.Application.UseCases.RecordWatchedEntries
   alias Bolognesa.Series.Application.UseCases.RetryIdentification
-  alias Bolognesa.Series.Application.UseCases.SearchSeries
-  alias Bolognesa.Series.Application.UseCases.SearchSeries.Response, as: SeriesPage
   alias Bolognesa.Series.Application.UseCases.SearchSeriesCandidates
   alias Bolognesa.Series.Application.UseCases.UnmarkWatchedEntry
   alias Bolognesa.Series.Domain.Entities.Identification
@@ -63,10 +63,10 @@ defmodule Bolognesa.Series do
           required(:requested?) => boolean()
         }
 
-  @spec search_series(AuthenticatedUser.t(), String.t(), pos_integer(), pos_integer() | nil) ::
+  @spec list_series(AuthenticatedUser.t(), String.t(), pos_integer(), pos_integer() | nil) ::
           {:ok, SeriesPage.t()} | {:error, reason()}
-  def search_series(actor, query, page, library_id \\ nil),
-    do: SearchSeries.call(actor, query, page, EctoSeriesReader, library_id)
+  def list_series(actor, query, page, library_id \\ nil),
+    do: ListSeries.call(actor, query, page, EctoSeriesReader, library_id)
 
   @spec fetch_series(AuthenticatedUser.t(), pos_integer()) ::
           {:ok, SeriesDetail.t()} | :not_found | {:error, reason()}

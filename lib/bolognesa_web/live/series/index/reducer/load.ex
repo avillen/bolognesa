@@ -10,7 +10,7 @@ defmodule BolognesaWeb.Series.Index.Reducer.Load do
     library_id = socket.assigns.active_library_id
 
     Catalog.load(socket, :series, query, page, fn ->
-      Series.search_series(actor, query, page, library_id)
+      Series.list_series(actor, query, page, library_id)
     end)
   end
 end

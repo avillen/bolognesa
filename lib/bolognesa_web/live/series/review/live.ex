@@ -24,8 +24,8 @@ defmodule BolognesaWeb.Series.Review.Live do
   def handle_params(_, _, %{assigns: %{saving?: true}} = socket), do: {:noreply, socket}
 
   def handle_params(params, _, socket) do
-    page = min(integer(params["page"], 1, 1), Params.max_page())
-    file_id = integer(params["file_id"], 1, nil)
+    page = Params.page(params["page"])
+    file_id = Params.positive_integer(params["file_id"])
 
     socket =
       if file_id != socket.assigns.selected_file_id,
@@ -43,10 +43,10 @@ defmodule BolognesaWeb.Series.Review.Live do
     do: {:noreply, socket |> ResetSelection.call() |> Search.call(query)}
 
   def handle_event("choose", %{"id" => id}, socket),
-    do: {:noreply, ChooseSeriesCoordinator.call(socket, integer(id, 1, nil))}
+    do: {:noreply, ChooseSeriesCoordinator.call(socket, Params.positive_integer(id))}
 
   def handle_event("season", %{"season" => %{"number" => number}}, socket) do
-    case integer(number, 0, nil) do
+    case Params.integer(number, 0..100_000_000) do
       nil -> {:noreply, assign(socket, :feedback, gettext("Temporada inválida."))}
       value -> {:noreply, LoadSeason.call(socket, value)}
     end
@@ -62,7 +62,7 @@ defmodule BolognesaWeb.Series.Review.Live do
 
   def handle_event("retry", %{"file_id" => id}, socket) do
     result =
-      case integer(id, 1, nil) do
+      case Params.positive_integer(id) do
         nil -> {:error, :invalid_choice}
         file_id -> Series.retry(socket.assigns.current_scope.actor, file_id)
       end
@@ -93,6 +93,4 @@ defmodule BolognesaWeb.Series.Review.Live do
 
   def handle_async({:correction, ref}, result, socket),
     do: {:noreply, ApplyCorrectionResultCoordinator.call(socket, ref, result)}
-
-  defp integer(value, min, default), do: Params.integer(value, min..100_000_000) || default
 end

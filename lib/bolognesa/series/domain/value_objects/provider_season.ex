@@ -6,8 +6,8 @@ defmodule Bolognesa.Series.Domain.ValueObjects.ProviderSeason do
           provider_id: pos_integer(),
           series_provider_id: pos_integer(),
           number: non_neg_integer(),
-          title: binary() | nil,
-          poster_path: binary() | nil,
+          title: String.t() | nil,
+          poster_path: String.t() | nil,
           episodes: [Bolognesa.Series.Domain.ValueObjects.ProviderEpisode.t()]
         }
 

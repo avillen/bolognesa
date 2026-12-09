@@ -65,6 +65,7 @@ defmodule BolognesaWeb.Series.Episode.LiveTest do
     render_async(view)
     assert has_element?(view, correction)
     assert has_element?(view, version, "· Revisar")
+    assert has_element?(view, "article#{version}.rounded-xl")
 
     {:ok, member_view, _} =
       live(log_in_member(ctx.conn, ctx.token), "/episodes/#{ctx.episode_id}")

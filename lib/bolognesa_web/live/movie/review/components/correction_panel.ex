@@ -4,6 +4,7 @@ defmodule BolognesaWeb.Movie.Review.Components.CorrectionPanel do
 
   attr :form, :any, required: true
   attr :selected_file_id, :any, required: true
+  attr :selected_item, :any, required: true, doc: "the selected file's review item, once read"
   attr :searching?, :boolean, required: true
   attr :saving?, :boolean, required: true
   attr :candidates, :list, required: true
@@ -12,11 +13,23 @@ defmodule BolognesaWeb.Movie.Review.Components.CorrectionPanel do
     ~H"""
     <Card.card class="p-5 sm:p-7">
       <h2 class="text-xl font-semibold text-ink">{gettext("Corrección manual")}</h2>
-      <p class="mt-2 text-sm text-muted">
-        {if @selected_file_id,
-          do: gettext("Archivo seleccionado: %{value0}", value0: @selected_file_id),
-          else: gettext("Selecciona un archivo de la lista.")}
+      <p :if={is_nil(@selected_file_id)} class="mt-2 text-sm text-muted">
+        {gettext("Selecciona un archivo de la lista.")}
       </p>
+      <p
+        :if={@selected_file_id && is_nil(@selected_item)}
+        id="correction-file-loading"
+        role="status"
+        class="mt-2 text-sm text-muted"
+      >
+        {gettext("Cargando ficha…")}
+      </p>
+      <div :if={@selected_item} id="correction-file" class="mt-2 space-y-1 text-sm text-muted">
+        <p>{gettext("Archivo seleccionado: %{value0}", value0: @selected_item.filename)}</p>
+        <p :if={@selected_item.movie_title} id="correction-current-movie">
+          {gettext("Actual:")} {@selected_item.movie_title}
+        </p>
+      </div>
       <.form
         for={@form}
         id="correction-form"

@@ -1,6 +1,6 @@
 # 0032. Account-owned watched movies in Movies
 
-Status: Implemented locally.
+Status: Implemented locally. Amended by [0036](0036-per-account-play-counts.md), which adds a play count per account and movie.
 
 ## Context
 

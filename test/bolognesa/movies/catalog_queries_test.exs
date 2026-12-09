@@ -10,8 +10,8 @@ defmodule Bolognesa.Movies.CatalogQueriesTest do
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
   alias Bolognesa.Infrastructure.Persistence.MovieSchema
   alias Bolognesa.Movies
-  alias Bolognesa.Movies.Application.UseCases.GetMovie.Response, as: MovieDetail
-  alias Bolognesa.Movies.Application.UseCases.GetMovie.Version, as: MovieVersion
+  alias Bolognesa.Movies.Application.UseCases.FetchMovie.Response, as: MovieDetail
+  alias Bolognesa.Movies.Application.UseCases.FetchMovie.Version, as: MovieVersion
   alias Bolognesa.Movies.Application.UseCases.ListMovies.Item, as: MovieListItem
   alias Bolognesa.Movies.Application.UseCases.ListMovies.Response, as: MoviePage
   alias Bolognesa.Movies.Domain.ReadModels.Movie
@@ -76,13 +76,16 @@ defmodule Bolognesa.Movies.CatalogQueriesTest do
              EctoMoviesReader.list_movies(actor.id, "Mi", 1, nil)
 
     assert {:ok, {%Movie{id: ^id}, [version | _]}} =
-             EctoMoviesReader.get_movie(id)
+             EctoMoviesReader.fetch_movie(id)
 
     assert version.__struct__ == DomainMovieVersion
     assert version.availability == :available
 
     assert {:ok, %MovieDetail{movie: %Movie{} = catalog_movie, versions: versions}} =
-             Movies.get_movie(actor, movie.id)
+             Movies.fetch_movie(actor, movie.id)
+
+    assert :not_found = Movies.fetch_movie(actor, 0)
+    assert :not_found = Movies.fetch_movie(actor, id + 1_000)
 
     assert catalog_movie.id == movie.id
     assert catalog_movie.title == "Mi pelicula"
@@ -176,12 +179,12 @@ defmodule Bolognesa.Movies.CatalogQueriesTest do
       insert_version(library.id, movie.id, index)
     end
 
-    assert {:ok, %{versions: versions}} = Movies.get_movie(actor, movie.id)
+    assert {:ok, %{versions: versions}} = Movies.fetch_movie(actor, movie.id)
     assert length(versions) == 100
     assert Enum.map(versions, & &1.id) == Enum.sort(Enum.map(versions, & &1.id))
 
     insert_version(library.id, movie.id, 101)
-    assert {:error, :too_many_versions} = Movies.get_movie(actor, movie.id)
+    assert {:error, :too_many_versions} = Movies.fetch_movie(actor, movie.id)
   end
 
   defp insert_version(library_id, movie_id, index) do

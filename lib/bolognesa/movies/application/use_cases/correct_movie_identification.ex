@@ -26,10 +26,13 @@ defmodule Bolognesa.Movies.Application.UseCases.CorrectMovieIdentification do
 
     result =
       with :ok <- Accounts.authorize(actor, :admin),
-           {:ok, file} <- repository.find_file(file_id),
+           {:ok, file} <- repository.fetch_file(file_id),
            :ok <- movie_file(file),
            {:ok, details} <- details(choice, provider) do
         repository.correct(file_id, file.revision, details)
+      else
+        :not_found -> {:error, :not_found}
+        error -> error
       end
 
     observe(result, actor, file_id, started)

@@ -5,19 +5,17 @@ defmodule Bolognesa.Series.Application.Dto.SeriesReviewItem do
   alias Bolognesa.Series.Domain.ReadModels.ReviewSeriesFile
 
   @type t :: %__MODULE__{
-          id: pos_integer(),
           file_id: pos_integer(),
           filename: binary(),
           availability: ReviewSeriesFile.availability(),
           state: Identification.state(),
-          failure_reason: binary() | nil,
-          series_title: binary() | nil,
+          failure_reason: String.t() | nil,
+          series_title: String.t() | nil,
           season_number: non_neg_integer() | nil,
           episode_numbers: [pos_integer()]
         }
 
   defstruct [
-    :id,
     :file_id,
     :filename,
     :availability,
@@ -33,7 +31,6 @@ defmodule Bolognesa.Series.Application.Dto.SeriesReviewItem do
     reference = List.first(episodes)
 
     %__MODULE__{
-      id: file.id,
       file_id: file.id,
       filename: Path.basename(file.relative_path),
       availability: file.availability,

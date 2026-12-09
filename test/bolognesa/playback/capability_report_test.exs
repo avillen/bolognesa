@@ -69,12 +69,8 @@ defmodule Bolognesa.Playback.CapabilityReportTest do
     end
   end
 
-  test "the retired power efficiency field is still accepted when valid but not kept" do
+  test "the retired power efficiency field is rejected even when its value is valid" do
     raw = report(%{"results" => [observation(%{"power_efficient" => "yes"})]})
-    assert {:ok, %CapabilityReport{results: %{"c0" => observation}}} = parse(raw)
-    refute Map.has_key?(observation, :power_efficient)
-
-    raw = report(%{"results" => [observation(%{"power_efficient" => "efficient"})]})
     assert {:error, :invalid_report} = parse(raw)
   end
 

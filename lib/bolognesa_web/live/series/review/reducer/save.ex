@@ -3,7 +3,7 @@ defmodule BolognesaWeb.Series.Review.Reducer.Save do
   use Gettext, backend: BolognesaWeb.Gettext
   import Phoenix.Component, only: [assign: 2]
   alias Bolognesa.Series
-  alias BolognesaWeb.Series.Review.AsyncRequest
+  alias BolognesaWeb.LiveSupport.AsyncRequest
 
   @spec call(
           Phoenix.LiveView.Socket.t(),

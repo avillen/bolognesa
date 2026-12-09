@@ -111,11 +111,20 @@ defmodule BolognesaWeb.Series.Episode.Live do
   end
 
   defp air_date(date) do
-    months =
-      case Gettext.get_locale(BolognesaWeb.Gettext) do
-        "en" -> ~w(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec)
-        _ -> ~w(ene feb mar abr may jun jul ago sep oct nov dic)
-      end
+    months = [
+      pgettext("month", "ene"),
+      pgettext("month", "feb"),
+      pgettext("month", "mar"),
+      pgettext("month", "abr"),
+      pgettext("month", "may"),
+      pgettext("month", "jun"),
+      pgettext("month", "jul"),
+      pgettext("month", "ago"),
+      pgettext("month", "sep"),
+      pgettext("month", "oct"),
+      pgettext("month", "nov"),
+      pgettext("month", "dic")
+    ]
 
     "#{date.day} #{Enum.at(months, date.month - 1)} #{date.year}"
   end

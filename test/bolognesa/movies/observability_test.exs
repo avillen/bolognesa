@@ -10,7 +10,7 @@ defmodule Bolognesa.Movies.ObservabilityTest do
   alias Bolognesa.Movies.Infrastructure.Jobs.Workers.IdentificationWorker, as: Worker
 
   defmodule Repository do
-    def find_file(_), do: {:ok, %{content_type: :movie, revision: 3}}
+    def fetch_file(_), do: {:ok, %{content_type: :movie, revision: 3}}
     def correct(_, _, _), do: Process.get(:correction_result, {:ok, %{observed_revision: 3}})
 
     def correct_series(_, _, _),

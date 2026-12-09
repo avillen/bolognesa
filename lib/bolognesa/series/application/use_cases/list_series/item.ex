@@ -1,4 +1,4 @@
-defmodule Bolognesa.Series.Application.UseCases.SearchSeries.Item do
+defmodule Bolognesa.Series.Application.UseCases.ListSeries.Item do
   @moduledoc "Public series list item projection."
   alias Bolognesa.Series.Domain.ReadModels.Episode
   alias Bolognesa.Series.Domain.ReadModels.Series

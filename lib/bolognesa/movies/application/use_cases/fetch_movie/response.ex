@@ -1,7 +1,7 @@
-defmodule Bolognesa.Movies.Application.UseCases.GetMovie.Response do
+defmodule Bolognesa.Movies.Application.UseCases.FetchMovie.Response do
   @moduledoc "Movie detail returned by the catalog read use case, with the account's latest watched date, if any, and play count."
 
-  alias Bolognesa.Movies.Application.UseCases.GetMovie.Version, as: MovieVersionDto
+  alias Bolognesa.Movies.Application.UseCases.FetchMovie.Version, as: MovieVersionDto
   alias Bolognesa.Movies.Domain.ReadModels.Movie
   alias Bolognesa.Movies.Domain.ReadModels.MovieVersion
 

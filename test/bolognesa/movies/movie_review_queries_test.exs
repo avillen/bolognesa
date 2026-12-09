@@ -9,7 +9,7 @@ defmodule Bolognesa.Movies.MovieReviewQueriesTest do
   alias Bolognesa.Infrastructure.Persistence.MovieIdentificationSchema
   alias Bolognesa.Infrastructure.Persistence.MovieSchema
   alias Bolognesa.Movies
-  alias Bolognesa.Movies.Application.UseCases.ListMovieReviewItems.Item, as: MovieReviewItem
+  alias Bolognesa.Movies.Application.Dto.MovieReviewItem
   alias Bolognesa.Movies.Application.UseCases.ListMovieReviewItems.Response, as: MovieReviewPage
   alias Bolognesa.Movies.Domain.Entities.Identification, as: IdentificationDecision
   alias Bolognesa.Movies.Domain.ReadModels.ReviewMovie
@@ -102,6 +102,62 @@ defmodule Bolognesa.Movies.MovieReviewQueriesTest do
              List.last(entries)
 
     assert movie_id == movie.id
+  end
+
+  test "fetches a confirmed movie file outside the review queue for correction" do
+    admin = %AuthenticatedUser{id: 1, role: :admin}
+    library = Repo.insert!(%LibrarySchema{name: "Movies", path: "/fetch-movies"})
+    movie = Repo.insert!(movie_changeset(%{provider_id: 43, title: "Película confirmada"}))
+    file = insert_file!(library.id, "carpeta/Confirmada.mkv")
+
+    MovieIdentificationFixtures.insert_decision!(
+      %{
+        media_file_id: file.id,
+        observed_revision: 1,
+        token: UUID.generate(),
+        state: :automatic,
+        origin: :automatic
+      },
+      movie.id
+    )
+
+    assert {:ok, %MovieReviewItem{} = item} = Movies.fetch_review_item(admin, file.id)
+    assert {item.filename, item.movie_title} == {"Confirmada.mkv", "Película confirmada"}
+
+    assert {:error, :forbidden} =
+             Movies.fetch_review_item(%AuthenticatedUser{id: 2, role: :member}, file.id)
+
+    assert Movies.fetch_review_item(admin, 0) == :not_found
+    assert Movies.fetch_review_item(admin, file.id + 1_000) == :not_found
+    assert EctoMovieReviewReader.fetch_review_item(file.id + 1_000) == :not_found
+
+    series =
+      Repo.insert!(%LibrarySchema{name: "Series", path: "/fetch-series", content_type: :series})
+
+    series_file = insert_file!(series.id, "Serie S01E01.mkv")
+
+    Repo.insert!(
+      MovieIdentificationSchema.changeset(%MovieIdentificationSchema{}, %{
+        media_file_id: series_file.id,
+        observed_revision: 1,
+        token: UUID.generate(),
+        state: :pending
+      })
+    )
+
+    assert Movies.fetch_review_item(admin, series_file.id) == :not_found
+  end
+
+  defp insert_file!(library_id, path) do
+    Repo.insert!(
+      MediaFileSchema.changeset(%MediaFileSchema{}, %{
+        library_id: library_id,
+        relative_path: path,
+        size_bytes: 1,
+        modified_at: DateTime.utc_now(),
+        last_seen_generation: UUID.generate()
+      })
+    )
   end
 
   defp movie_changeset(attrs),

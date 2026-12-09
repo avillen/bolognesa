@@ -2,7 +2,7 @@ defmodule BolognesaWeb.Series.Review.Reducer.ApplyCorrectionResultCoordinator do
   @moduledoc "Applies a correction result and, once saved, reloads the review list."
   use Gettext, backend: BolognesaWeb.Gettext
   import Phoenix.Component, only: [assign: 2]
-  alias BolognesaWeb.Series.Review.AsyncRequest
+  alias BolognesaWeb.LiveSupport.AsyncRequest
   alias BolognesaWeb.Series.Review.Reducer.Load
 
   @spec call(Phoenix.LiveView.Socket.t(), reference(), {:ok, term()} | {:exit, term()}) ::

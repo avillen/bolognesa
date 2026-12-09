@@ -28,7 +28,7 @@ defmodule Bolognesa.Series.SeriesQueriesTest do
              [{1, 1, 1}, {1, 2, 2}, {2, nil, 1}]
 
     assert Enum.uniq_by(page.items, & &1.key) == page.items
-    assert {:ok, catalog} = Series.search_series(@actor, "", 1)
+    assert {:ok, catalog} = Series.list_series(@actor, "", 1)
     assert catalog.page_size == 40
     assert hd(catalog.items).episode_count == 2
   end
@@ -182,7 +182,7 @@ defmodule Bolognesa.Series.SeriesQueriesTest do
     decision = SeriesFixtures.identify(double, 0, [1, 2])
     single = SeriesFixtures.file(library.id, "Serie S00E01.mp4")
     SeriesFixtures.identify(single, 0, [1])
-    assert {:ok, page} = Series.search_series(@actor, "Serie", 1)
+    assert {:ok, page} = Series.list_series(@actor, "Serie", 1)
     assert page.total == 1
     assert [item] = page.items
     assert item.episode_count == 2
@@ -207,16 +207,16 @@ defmodule Bolognesa.Series.SeriesQueriesTest do
     SeriesFixtures.identify(SeriesFixtures.file(first.id, "S01E01E02.mkv"), 1, [1, 2])
     SeriesFixtures.identify(SeriesFixtures.file(first.id, "S01E01.mp4"), 1, [1])
     SeriesFixtures.identify(SeriesFixtures.file(second.id, "S00E01.mkv"), 0, [1])
-    assert {:ok, %{total: 1, items: [item]}} = Series.search_series(@actor, "", 1, first.id)
+    assert {:ok, %{total: 1, items: [item]}} = Series.list_series(@actor, "", 1, first.id)
     assert item.episode_count == 2
     assert item.available_episode_count == 2
-    assert {:ok, %{items: [other]}} = Series.search_series(@actor, "", 1, second.id)
+    assert {:ok, %{items: [other]}} = Series.list_series(@actor, "", 1, second.id)
     assert other.episode_count == 1
     empty = SeriesFixtures.library()
-    assert {:ok, %{total: 0, items: []}} = Series.search_series(@actor, "", 1, empty.id)
-    assert {:ok, %{total: 1, items: []}} = Series.search_series(@actor, "", 2, first.id)
-    assert {:error, :forbidden} = Series.search_series(nil, "", 1, first.id)
-    assert {:error, :invalid_query} = Series.search_series(@actor, "", 1, "bad")
+    assert {:ok, %{total: 0, items: []}} = Series.list_series(@actor, "", 1, empty.id)
+    assert {:ok, %{total: 1, items: []}} = Series.list_series(@actor, "", 2, first.id)
+    assert {:error, :forbidden} = Series.list_series(nil, "", 1, first.id)
+    assert {:error, :invalid_query} = Series.list_series(@actor, "", 1, "bad")
   end
 
   test "pagination selects title/id members before counting their scoped episodes" do
@@ -238,7 +238,7 @@ defmodule Bolognesa.Series.SeriesQueriesTest do
     SeriesFixtures.identify(SeriesFixtures.file(first.id, "last S01E01.mp4"), 1, [1], 1041)
     SeriesFixtures.identify(SeriesFixtures.file(second.id, "last S01E02.mkv"), 1, [2], 1041)
 
-    assert {:ok, %{total: 41, items: items}} = Series.search_series(@actor, "Serie", 1)
+    assert {:ok, %{total: 41, items: items}} = Series.list_series(@actor, "Serie", 1)
     ids = Enum.map(items, & &1.id)
     assert ids == Enum.sort(ids) and length(ids) == 40
     assert Enum.all?(items, &(&1.episode_count == 1 and &1.available_episode_count == 1))
@@ -248,13 +248,13 @@ defmodule Bolognesa.Series.SeriesQueriesTest do
           {first.id, 41, 2, 1}
         ] do
       assert {:ok, %{total: ^total, items: [item]}} =
-               Series.search_series(@actor, "Serie", 2, library_id)
+               Series.list_series(@actor, "Serie", 2, library_id)
 
       assert item.id > List.last(ids)
       assert {item.episode_count, item.available_episode_count} == {episodes, available}
     end
 
-    assert {:ok, %{total: 1, items: [item]}} = Series.search_series(@actor, "", 1, second.id)
+    assert {:ok, %{total: 1, items: [item]}} = Series.list_series(@actor, "", 1, second.id)
     assert {item.episode_count, item.available_episode_count} == {1, 1}
   end
 
@@ -264,15 +264,15 @@ defmodule Bolognesa.Series.SeriesQueriesTest do
     SeriesFixtures.identify(file, 1, [1])
 
     Repo.insert!(%MovieSchema{provider: :tmdb, provider_id: 201, title: "Movie"})
-    assert {:ok, %{total: 1}} = Series.search_series(@actor, "", 1)
+    assert {:ok, %{total: 1}} = Series.list_series(@actor, "", 1)
     assert {:ok, %{total: 1}} = Movies.list_movies(@actor, "", 1)
   end
 
   test "queries authorize validate and distinguish empty pages from missing parents" do
-    assert {:error, :forbidden} = Series.search_series(nil, "", 1)
-    assert {:error, :invalid_query} = Series.search_series(@actor, String.duplicate("x", 257), 1)
-    assert {:error, :invalid_page} = Series.search_series(@actor, "", 0)
-    assert {:ok, %{items: [], total: 0}} = Series.search_series(@actor, "", 1)
+    assert {:error, :forbidden} = Series.list_series(nil, "", 1)
+    assert {:error, :invalid_query} = Series.list_series(@actor, String.duplicate("x", 257), 1)
+    assert {:error, :invalid_page} = Series.list_series(@actor, "", 0)
+    assert {:ok, %{items: [], total: 0}} = Series.list_series(@actor, "", 1)
     assert {:error, :forbidden} = Series.fetch_series(nil, 1)
     assert {:error, :forbidden} = Series.fetch_episode(nil, 1)
     assert :not_found = Series.fetch_series(@actor, 0)

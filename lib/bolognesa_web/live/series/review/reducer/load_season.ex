@@ -4,7 +4,7 @@ defmodule BolognesaWeb.Series.Review.Reducer.LoadSeason do
   import Phoenix.Component, only: [assign: 2, to_form: 2]
   import Phoenix.LiveView, only: [stream: 4]
   alias Bolognesa.Series
-  alias BolognesaWeb.Series.Review.AsyncRequest
+  alias BolognesaWeb.LiveSupport.AsyncRequest
   @spec call(Phoenix.LiveView.Socket.t(), non_neg_integer()) :: Phoenix.LiveView.Socket.t()
   def call(%{assigns: %{saving?: true}} = socket, _), do: socket
 

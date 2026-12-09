@@ -51,6 +51,9 @@ defmodule Bolognesa.Series.CorrectSeriesIdentificationTest do
     assert {:error, :wrong_content_type} = correct(@actor, movie_file.id, choice)
 
     assert {:error, :wrong_content_type} =
+             Repository.correct_series(movie_file.id, movie_file.revision + 1, :unidentified)
+
+    assert {:error, :wrong_content_type} =
              CorrectMovieIdentification.call(
                @actor,
                file.id,
