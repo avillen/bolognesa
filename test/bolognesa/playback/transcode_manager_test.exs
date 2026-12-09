@@ -1,4 +1,5 @@
 defmodule Bolognesa.Playback.TranscodeManagerTest do
+  alias Bolognesa.Accounts.Domain.Entities.AuthenticatedUser
   alias Bolognesa.Playback, as: PlaybackContext
   use ExUnit.Case, async: false
   import Bolognesa.TranscodeFixtures
@@ -532,6 +533,18 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
     publish(session, 0..8)
     assert :ok = TranscodeManager.touch(session.id, 0)
     refute suspended?(session)
+  end
+
+  test "only the owning actor can resume a session", %{source: source} do
+    assert {:ok, session} =
+             TranscodeManager.start(1, {:movie, 2}, 3, source, plan(source, :full_conversion), 0)
+
+    owner = %AuthenticatedUser{id: 1, role: :admin}
+    other = %AuthenticatedUser{id: 2, role: :admin}
+
+    assert :ok = PlaybackContext.resume_video_transcode(owner, session.id)
+    assert {:error, :not_found} = PlaybackContext.resume_video_transcode(other, session.id)
+    assert {:error, :not_found} = PlaybackContext.resume_video_transcode(owner, "unknown")
   end
 
   test "logout cleanup only stops the matching actor", %{source: source} do
