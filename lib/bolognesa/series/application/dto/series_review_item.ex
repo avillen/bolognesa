@@ -5,7 +5,6 @@ defmodule Bolognesa.Series.Application.Dto.SeriesReviewItem do
   alias Bolognesa.Series.Domain.ReadModels.ReviewSeriesFile
 
   @type t :: %__MODULE__{
-          id: pos_integer(),
           file_id: pos_integer(),
           filename: binary(),
           availability: ReviewSeriesFile.availability(),
@@ -17,7 +16,6 @@ defmodule Bolognesa.Series.Application.Dto.SeriesReviewItem do
         }
 
   defstruct [
-    :id,
     :file_id,
     :filename,
     :availability,
@@ -33,7 +31,6 @@ defmodule Bolognesa.Series.Application.Dto.SeriesReviewItem do
     reference = List.first(episodes)
 
     %__MODULE__{
-      id: file.id,
       file_id: file.id,
       filename: Path.basename(file.relative_path),
       availability: file.availability,
