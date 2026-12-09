@@ -25,9 +25,15 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
       </div>
       <div class="music-track-copy">
         <h2 class="font-semibold break-words">{@track.title}</h2><p class="text-sm break-words">
-          {@track.artist}
+          <.catalog_link
+            id={@track.artist_id}
+            params={%{library_id: @track.library_id, view: :albums, artist_id: @track.artist_id}}
+          >{@track.artist}</.catalog_link>
           <%= if @browse_kind != :album do %>
-            · {@track.album}
+            · <.catalog_link
+              id={@track.album_id}
+              params={%{library_id: @track.library_id, view: :album, album_id: @track.album_id}}
+            >{@track.album}</.catalog_link>
           <% end %>
         </p><p class="music-track-meta">
           <span class="music-track-mobile-duration">{@track.duration}</span>
@@ -101,6 +107,18 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
       navigate={~p"/libraries"}
       class={button_variant(%{variant: "outline"})}
     >{gettext("Reanalizar en bibliotecas")}</.link>
+    """
+  end
+
+  attr :id, :integer, default: nil
+  attr :params, :map, required: true
+  slot :inner_block, required: true
+
+  defp catalog_link(%{id: nil} = assigns), do: ~H"{render_slot(@inner_block)}"
+
+  defp catalog_link(assigns) do
+    ~H"""
+    <.link patch={~p"/music?#{@params}"} class="music-catalog-link">{render_slot(@inner_block)}</.link>
     """
   end
 

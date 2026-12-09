@@ -260,3 +260,9 @@
   .music-player:not([data-expanded="true"]) #music-player-seek::-moz-range-progress { height: 3px; border-radius: 0; }
   .music-player:not([data-expanded="true"]) #music-player-seek::-webkit-slider-thumb { margin-top: -3.5px; width: 10px; height: 10px; }
 }
+.music-player:not([data-expanded="true"]) { cursor: pointer; }
+.music-player-track a { color: inherit; }
+.music-player-track a[href]:hover { text-decoration: underline; }
+@media (max-width: 959px) {
+ .music-player:not([data-expanded="true"]) .music-player-track a { pointer-events: none; }
+}

@@ -272,6 +272,15 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     assert has_element?(view, "#music-tracks", "Sample Song")
     assert has_element?(view, "#music-tracks", "Sample Artist")
 
+    view
+    |> element("#tracks-#{fixture.file.id} a.music-catalog-link", "Sample Artist")
+    |> render_click()
+
+    assert_patch(
+      view,
+      "/music?artist_id=#{fixture.track.artist_id}&library_id=#{fixture.library.id}&view=albums"
+    )
+
     assert has_element?(
              view,
              "#play-track-#{fixture.track.id}[data-music-action=track][data-track-id='#{fixture.track.id}'][data-file-id='#{fixture.file.id}']"

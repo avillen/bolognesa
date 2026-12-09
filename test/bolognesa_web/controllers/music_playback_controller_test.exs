@@ -44,6 +44,11 @@ defmodule BolognesaWeb.MusicPlaybackControllerTest do
     assert track_id == fixture.track.id
     assert file_id == fixture.file.id
     assert source == "/music/tracks/#{fixture.track.id}/media/#{fixture.file.id}"
+
+    assert %{"library_id" => library_id, "artist_id" => artist_id} =
+             Jason.decode!(response.resp_body)["track"]
+
+    assert {library_id, artist_id} == {fixture.library.id, fixture.track.artist_id}
     refute response.resp_body =~ fixture.file.relative_path
     refute response.resp_body =~ fixture.library.path
   end

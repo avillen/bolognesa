@@ -39,6 +39,8 @@ export function connectMusicPlayerView(host, session) {
     const button = event.target.closest?.("[data-player-action]")
     const action = button?.dataset.playerAction
     if (action) { const menu = button.closest?.("details"); if (menu) menu.open = false }
+    // The compact bar expands from any tap outside its controls, not only from the artwork.
+    if (!action && player.dataset.expanded !== "true" && !event.target.closest?.("a[href], button, input, summary")) dialog.expand()
     if (action === "previous") session.previous()
     if (action === "next") session.next()
     if (action === "toggle") session.getSnapshot().paused ? session.play() : session.pause()
@@ -88,8 +90,15 @@ export function connectMusicPlayerView(host, session) {
   }
   const renderTrack = state => {
     title.textContent = state.selected?.title || ""
-    artist.textContent = state.selected?.artist || ""
-    if (album) album.textContent = state.selected?.album || ""
+    renderCatalogLink(artist, state.selected?.artist, state.selected?.artist_id && {view: "albums", artist_id: state.selected.artist_id}, state.selected)
+    renderCatalogLink(album, state.selected?.album, state.selected?.album_id && {view: "album", album_id: state.selected.album_id}, state.selected)
+  }
+  // The links live in the root layout, outside any LiveView: data-phx-link lets LiveView navigate without a reload that would stop the audio.
+  const renderCatalogLink = (link, text, params, track) => {
+    if (!link) return
+    link.textContent = text || ""
+    const href = params && track.library_id ? `/music?${new URLSearchParams({library_id: track.library_id, ...params})}` : null
+    for (const [name, value] of [["href", href], ["data-phx-link", "redirect"], ["data-phx-link-state", "push"]]) href ? link.setAttribute(name, value) : link.removeAttribute(name)
   }
   const renderControls = state => {
     const canPrevious = Boolean(state.selected) || state.queueIndex > 0

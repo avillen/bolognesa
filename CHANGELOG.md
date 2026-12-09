@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The home page now shows one shelf per library with what you played recently, laid out like the library sections, so you can pick up where you left off. A series goes straight to its next episode.
 - Songs, series episodes and movies now show how many times you have played each one. Only playback you watch or listen to counts; marking as watched by hand does not, and marking as unwatched resets the count.
+- In the music player and song lists, the artist and album names now open their page. On a narrow screen, tapping anywhere on the mini player opens the full player, not only the artwork.
 
 ### Changed
 

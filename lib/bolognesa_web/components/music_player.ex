@@ -28,8 +28,12 @@ defmodule BolognesaWeb.MusicPlayer do
         </button>
         <div class="music-player-track">
           <p id="now-playing" class="music-player-title">{gettext("Nada en reproducción")}</p>
-          <p data-player-artist class="music-player-artist"></p>
-          <p data-player-album class="music-player-album"></p>
+          <p class="music-player-artist">
+            <a data-player-artist></a>
+          </p>
+          <p class="music-player-album">
+            <a data-player-album></a>
+          </p>
         </div>
         <.transport_controls />
         <Button.button

@@ -203,3 +203,4 @@
   .music-group-card:hover .music-art { transform: none; }
   [data-playback="playing"] .music-equalizer i { animation: none; transform: none; }
 }
+.music-catalog-link:hover { color: var(--color-foreground); text-decoration: underline; }
