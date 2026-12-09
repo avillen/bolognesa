@@ -57,9 +57,11 @@ Original media remains read-only. Inventory identity follows library and relativ
 
 ### Series watched entries
 
-Series owns one latest watched timestamp per account, catalog episode, and optional
-numbered part. See [decision 0029](../decisions/0029-series-watched-entries.md) for
-file-independent identity and qualifying playback observation.
+Series owns one latest watched timestamp and play count per account, catalog episode, and
+optional numbered part. See [decision 0029](../decisions/0029-series-watched-entries.md) for
+file-independent identity and qualifying playback observation, and
+[decision 0036](../decisions/0036-per-account-play-counts.md) for counting only observed
+playbacks.
 Keep these durable dates separate from Playback's temporary same-tab position recovery.
 
 ### Music listening contracts

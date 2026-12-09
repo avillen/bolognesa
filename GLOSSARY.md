@@ -14,7 +14,7 @@ Domain terms with a precise meaning in Bolognesa. Use them as defined in code, i
 
 ## Movies
 
-**Watched movie**: an account's recorded latest watched date for one catalog movie, whichever version was played. It records neither a viewing history nor a watch count, and does not prove that every moment was played. _Avoid_: watched version, watched file.
+**Watched movie**: an account's recorded latest watched date and play count for one catalog movie, whichever version was played. The count includes only observed playbacks, not manual marks. It records no viewing history and does not prove that every moment was played. _Avoid_: watched version, watched file.
 
 ## Series
 
@@ -26,7 +26,7 @@ Domain terms with a precise meaning in Bolognesa. Use them as defined in code, i
 
 **Version**: a file that plays an entry. A whole-episode file of a split episode is a version, not an extra entry. _Avoid_: copy, file (when you mean its role in the catalog).
 
-**Watched entry**: an account's recorded latest watched date for one entry, identified by catalog episode and optional part number. It records neither a viewing history nor a watch count, and does not prove that every moment was played.
+**Watched entry**: an account's recorded latest watched date and play count for one entry, identified by catalog episode and optional part number. The count includes only observed playbacks, not manual marks. It records no viewing history and does not prove that every moment was played.
 
 **Adjacent entry**: the entry just before or after another in the same season, whether or not it is available. _Avoid_: episode target, neighbor episode.
 
