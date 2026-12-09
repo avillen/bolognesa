@@ -1,6 +1,6 @@
 import {connectPlayerDialog} from "./player_dialog.mjs"
 import {renderQueue} from "./queue_view.mjs"
-import {catalogHref, setArtTone, setCatalogLink} from "./catalog_href.mjs"
+import {catalogHref, setArtTone, setCatalogLink} from "./catalog.mjs"
 
 const timeLabel = seconds => {
   if (!Number.isFinite(seconds) || seconds < 0) return "--:--"

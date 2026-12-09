@@ -1,4 +1,4 @@
-import {catalogHref, setArtTone, setCatalogLink} from "./catalog_href.mjs"
+import {catalogHref, setArtTone, setCatalogLink} from "./catalog.mjs"
 
 export function queueGroups({queue, queueIndex}) {
   const groups = []

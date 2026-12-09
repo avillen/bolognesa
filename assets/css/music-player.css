@@ -275,3 +275,5 @@
 .music-up-next li li .music-queue-jump { flex: 1; }
 .music-queue-jump:hover { text-decoration: underline; }
 .music-up-next h4 a:hover { color: var(--color-foreground); text-decoration: underline; }
+/* A downward swipe at the top must not chain to the document, where pull-to-refresh would reload the page and cut the audio. */
+.music-player[data-expanded="true"], .music-queue-scroll { overscroll-behavior: contain; }
