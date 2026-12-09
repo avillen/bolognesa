@@ -4,11 +4,10 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMoviesReader do
 
   import Ecto.Query
 
-  alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
-  alias Bolognesa.Infrastructure.Persistence.MovieIdentificationSchema
   alias Bolognesa.Infrastructure.Persistence.MovieSchema
   alias Bolognesa.Infrastructure.Persistence.MovieWatchedSchema
   alias Bolognesa.Movies.Domain.ReadModels.MovieVersion
+  alias Bolognesa.Movies.Infrastructure.Readers.ConfirmedFiles
   alias Bolognesa.Movies.Infrastructure.Readers.EctoMoviesReader.MovieMapper
   alias Bolognesa.Repo
 
@@ -30,13 +29,9 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMoviesReader do
         from(movie in MovieSchema,
           join: paged in subquery(page_ids(filtered, page)),
           on: paged.id == movie.id,
-          left_join: identification in MovieIdentificationSchema,
-          on:
-            identification.movie_id == movie.id and
-              identification.state in [:automatic, :manual],
-          left_join: file in MediaFileSchema,
+          left_join: file in ^ConfirmedFiles.rows(),
           as: :file,
-          on: file.id == identification.media_file_id,
+          on: file.movie_id == movie.id,
           left_join: watched in MovieWatchedSchema,
           on: watched.movie_id == movie.id and watched.user_id == ^user_id,
           group_by: [movie.id, watched.last_watched_at],
@@ -72,16 +67,8 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMoviesReader do
 
   defp restrict_library(query, nil), do: query
 
-  defp restrict_library(query, library_id) do
-    ids =
-      from decision in MovieIdentificationSchema,
-        join: file in MediaFileSchema,
-        on: file.id == decision.media_file_id,
-        where: file.library_id == ^library_id and decision.state in [:automatic, :manual],
-        select: decision.movie_id
-
-    from entry in query, where: entry.id in subquery(ids)
-  end
+  defp restrict_library(query, library_id),
+    do: from(entry in query, where: entry.id in subquery(ConfirmedFiles.movie_ids(library_id)))
 
   defp restrict_files(query, nil), do: query
 
@@ -111,11 +98,8 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMoviesReader do
   defp movie_versions(movie) do
     versions =
       Repo.all(
-        from(file in MediaFileSchema,
-          join: identification in MovieIdentificationSchema,
-          on: identification.media_file_id == file.id,
-          where:
-            identification.movie_id == ^movie.id and identification.state in [:automatic, :manual],
+        from([identification, file] in ConfirmedFiles.query(),
+          where: identification.movie_id == ^movie.id,
           order_by: file.id,
           limit: ^(@max_versions + 1),
           select: %MovieVersion{
