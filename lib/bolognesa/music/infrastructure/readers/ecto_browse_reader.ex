@@ -3,6 +3,7 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoBrowseReader do
   @behaviour Bolognesa.Music.Application.Ports.Readers.BrowseReader
   import Ecto.Query
 
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
   alias Bolognesa.Infrastructure.Persistence.MusicAlbumSchema
   alias Bolognesa.Infrastructure.Persistence.MusicArtistSchema
@@ -17,34 +18,33 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoBrowseReader do
 
   @impl true
   def list_recent_albums(library_id, user_id) do
-    with :ok <- QueryFilters.library_scope(library_id) do
-      recent = recent_albums(library_id, latest_activity(library_id, user_id))
+    Availability.run(fn ->
+      with :ok <- QueryFilters.library_scope(library_id) do
+        recent = recent_albums(library_id, latest_activity(library_id, user_id))
 
-      # The final track is looked up only for the three selected albums.
-      query =
-        from(recent in subquery(recent),
-          as: :recent,
-          inner_lateral_join: final in subquery(final_track()),
-          on: true,
-          order_by: [desc: recent.last_played_at, asc: recent.id],
-          select: %{
-            id: recent.id,
-            title: recent.title,
-            artist: recent.artist,
-            last_played_at: recent.last_played_at,
-            track_id: recent.track_id,
-            file_id: recent.file_id,
-            track_title: recent.track_title,
-            track_available?: recent.track_available?,
-            final_track_id: final.id
-          }
-        )
+        # The final track is looked up only for the three selected albums.
+        query =
+          from(recent in subquery(recent),
+            as: :recent,
+            inner_lateral_join: final in subquery(final_track()),
+            on: true,
+            order_by: [desc: recent.last_played_at, asc: recent.id],
+            select: %{
+              id: recent.id,
+              title: recent.title,
+              artist: recent.artist,
+              last_played_at: recent.last_played_at,
+              track_id: recent.track_id,
+              file_id: recent.file_id,
+              track_title: recent.track_title,
+              track_available?: recent.track_available?,
+              final_track_id: final.id
+            }
+          )
 
-      {:ok, query |> Repo.all(log: false) |> Enum.map(&struct!(RecentAlbum, &1))}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+        {:ok, query |> Repo.all(log: false) |> Enum.map(&struct!(RecentAlbum, &1))}
+      end
+    end)
   end
 
   # Candidates come from the account's activity (unique user_id/track_id index), scoped
@@ -111,30 +111,29 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoBrowseReader do
 
   @impl true
   def browse(kind, artist_id, text, page, library_id, user_id) do
-    with :ok <- QueryFilters.library_scope(library_id),
-         {:ok, heading} <- artist_heading(artist_id, library_id) do
-      {rows, has_next?} =
-        collection(kind, artist_id)
-        |> scope(library_id)
-        |> search(text, kind)
-        |> order_by([row], asc: row.id)
-        |> with_activity(kind, user_id)
-        |> QueryFilters.lookahead_page(page, QueryFilters.page_size())
+    Availability.run(fn ->
+      with :ok <- QueryFilters.library_scope(library_id),
+           {:ok, heading} <- artist_heading(artist_id, library_id) do
+        {rows, has_next?} =
+          collection(kind, artist_id)
+          |> scope(library_id)
+          |> search(text, kind)
+          |> order_by([row], asc: row.id)
+          |> with_activity(kind, user_id)
+          |> QueryFilters.lookahead_page(page, QueryFilters.page_size())
 
-      items = Enum.map(rows, &struct!(BrowseItem, &1))
+        items = Enum.map(rows, &struct!(BrowseItem, &1))
 
-      {:ok,
-       %BrowsePage{
-         items: items,
-         has_next?: has_next?,
-         page: page,
-         page_size: QueryFilters.page_size(),
-         heading: heading
-       }}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+        {:ok,
+         %BrowsePage{
+           items: items,
+           has_next?: has_next?,
+           page: page,
+           page_size: QueryFilters.page_size(),
+           heading: heading
+         }}
+      end
+    end)
   end
 
   defp with_activity(query, :artists, _user_id), do: query

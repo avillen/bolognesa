@@ -2,6 +2,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.Oba
   @moduledoc "Reconciles scan state against its linked jobs."
   import Ecto.Query
 
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.ScanSchema
   alias Bolognesa.Libraries.Domain.Entities.Scan
   alias Bolognesa.Libraries.Domain.ReadModels.ReconciliationResult
@@ -13,35 +14,38 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.Oba
 
   @spec reconcile(DateTime.t()) :: ReconciliationResult.t()
   def reconcile(now) do
-    cutoff = DateTime.add(now, -ScanPolicy.timeout_ms(), :millisecond)
+    Availability.run(
+      fn ->
+        cutoff = DateTime.add(now, -ScanPolicy.timeout_ms(), :millisecond)
 
-    candidates =
-      Repo.all(
-        from scan in ScanSchema,
-          left_join: job in Oban.Job,
-          on: job.id == scan.job_id,
-          where: scan.state in [:queued, :running, :retrying],
-          where:
-            is_nil(job.id) or job.state in ["retryable", "discarded", "cancelled", "completed"],
-          where:
-            scan.state != :running or is_nil(scan.attempt_started_at) or
-              scan.attempt_started_at <= ^cutoff,
-          where:
-            not (scan.state == :retrying and not is_nil(job.id) and job.state == "retryable"),
-          order_by: scan.id,
-          limit: 100,
-          select: scan.id
-      )
+        candidates =
+          Repo.all(
+            from scan in ScanSchema,
+              left_join: job in Oban.Job,
+              on: job.id == scan.job_id,
+              where: scan.state in [:queued, :running, :retrying],
+              where:
+                is_nil(job.id) or
+                  job.state in ["retryable", "discarded", "cancelled", "completed"],
+              where:
+                scan.state != :running or is_nil(scan.attempt_started_at) or
+                  scan.attempt_started_at <= ^cutoff,
+              where:
+                not (scan.state == :retrying and not is_nil(job.id) and job.state == "retryable"),
+              order_by: scan.id,
+              limit: 100,
+              select: scan.id
+          )
 
-    Enum.reduce_while(candidates, %ReconciliationResult{}, fn id, result ->
-      reconcile_result(
-        Transaction.run(fn -> reconcile_locked(ScanStore.locked(id, :not_found), now) end),
-        result
-      )
-    end)
-  rescue
-    DBConnection.ConnectionError -> %ReconciliationResult{error: :unavailable}
-    Postgrex.Error -> %ReconciliationResult{error: :unavailable}
+        Enum.reduce_while(candidates, %ReconciliationResult{}, fn id, result ->
+          reconcile_result(
+            Transaction.run(fn -> reconcile_locked(ScanStore.locked(id, :not_found), now) end),
+            result
+          )
+        end)
+      end,
+      unavailable: %ReconciliationResult{error: :unavailable}
+    )
   end
 
   defp reconcile_locked(%ScanSchema{state: state}, _now) when state in [:completed, :failed],

@@ -4,35 +4,34 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoLibraryRepository 
 
   import Ecto.Query
 
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Libraries.Infrastructure.Repositories.LibraryMapper
   alias Bolognesa.Repo
 
   @impl true
   def insert(details) do
-    %LibrarySchema{}
-    |> LibrarySchema.changeset(%{
-      name: details.name,
-      path: details.path,
-      content_type: details.content_type
-    })
-    |> Repo.insert(log: false)
-    |> case do
-      {:ok, stored} -> {:ok, LibraryMapper.to_library(stored)}
-      {:error, changeset} -> {:error, map_error(changeset)}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+    Availability.run(fn ->
+      %LibrarySchema{}
+      |> LibrarySchema.changeset(%{
+        name: details.name,
+        path: details.path,
+        content_type: details.content_type
+      })
+      |> Repo.insert(log: false)
+      |> case do
+        {:ok, stored} -> {:ok, LibraryMapper.to_library(stored)}
+        {:error, changeset} -> {:error, map_error(changeset)}
+      end
+    end)
   end
 
   @impl true
   def list_libraries do
-    libraries = Repo.all(from_library_query())
-    {:ok, Enum.map(libraries, &LibraryMapper.to_library/1)}
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+    Availability.run(fn ->
+      libraries = Repo.all(from_library_query())
+      {:ok, Enum.map(libraries, &LibraryMapper.to_library/1)}
+    end)
   end
 
   defp from_library_query do

@@ -2,6 +2,7 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.EctoWatchedMoviesReposito
   @moduledoc false
   @behaviour Bolognesa.Movies.Application.Ports.Repositories.WatchedMoviesRepository
   import Ecto.Query
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.MovieWatchedSchema
   alias Bolognesa.Repo
 
@@ -13,25 +14,24 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.EctoWatchedMoviesReposito
 
   # `mark` inserts with 0 and `record` with 1; a conflict adds the inserted count to the stored one.
   defp upsert(user_id, movie_id, watched_at, initial_count) do
-    Repo.insert_all(
-      MovieWatchedSchema,
-      [
-        %{
-          user_id: user_id,
-          movie_id: movie_id,
-          last_watched_at: watched_at,
-          play_count: initial_count
-        }
-      ],
-      on_conflict: on_conflict(),
-      conflict_target: [:user_id, :movie_id],
-      log: false
-    )
+    Availability.run(fn ->
+      Repo.insert_all(
+        MovieWatchedSchema,
+        [
+          %{
+            user_id: user_id,
+            movie_id: movie_id,
+            last_watched_at: watched_at,
+            play_count: initial_count
+          }
+        ],
+        on_conflict: on_conflict(),
+        conflict_target: [:user_id, :movie_id],
+        log: false
+      )
 
-    :ok
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+      :ok
+    end)
   end
 
   defp on_conflict do
@@ -47,14 +47,13 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.EctoWatchedMoviesReposito
 
   @impl true
   def delete(user_id, movie_id) do
-    from(watched in MovieWatchedSchema,
-      where: watched.user_id == ^user_id and watched.movie_id == ^movie_id
-    )
-    |> Repo.delete_all(log: false)
+    Availability.run(fn ->
+      from(watched in MovieWatchedSchema,
+        where: watched.user_id == ^user_id and watched.movie_id == ^movie_id
+      )
+      |> Repo.delete_all(log: false)
 
-    :ok
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+      :ok
+    end)
   end
 end

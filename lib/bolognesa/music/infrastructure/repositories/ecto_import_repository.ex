@@ -2,6 +2,7 @@ defmodule Bolognesa.Music.Infrastructure.Repositories.EctoImportRepository do
   @moduledoc false
   @behaviour Bolognesa.Music.Application.Ports.Repositories.ImportRepository
 
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.MusicImportSchema
 
   alias Bolognesa.Music.Domain.Entities.ImportState
@@ -152,26 +153,29 @@ defmodule Bolognesa.Music.Infrastructure.Repositories.EctoImportRepository do
       )
 
   defp transaction(operation) do
-    case Repo.transaction(operation) do
-      {:ok, result} -> result
-      {:error, _reason} -> {:error, :unavailable}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
-    Ecto.ConstraintError -> {:error, :unavailable}
+    Availability.run(
+      fn ->
+        case Repo.transaction(operation) do
+          {:ok, result} -> result
+          {:error, _reason} -> {:error, :unavailable}
+        end
+      end,
+      failures: [:connection, :query, :constraint]
+    )
   end
 
   @impl true
   def reconcile_jobs(now) do
-    cutoff = DateTime.add(now, -60, :second)
+    Availability.run(
+      fn ->
+        cutoff = DateTime.add(now, -60, :second)
 
-    ids = ObanJobRecovery.list_interrupted(cutoff)
+        ids = ObanJobRecovery.list_interrupted(cutoff)
 
-    Enum.reduce_while(ids, {:ok, empty_summary()}, &reconcile_id(&1, cutoff, &2))
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable, empty_summary()}
-    Postgrex.Error -> {:error, :unavailable, empty_summary()}
+        Enum.reduce_while(ids, {:ok, empty_summary()}, &reconcile_id(&1, cutoff, &2))
+      end,
+      unavailable: {:error, :unavailable, empty_summary()}
+    )
   end
 
   defp empty_summary, do: %{recovered_count: 0, library_ids: []}

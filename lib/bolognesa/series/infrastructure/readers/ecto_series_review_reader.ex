@@ -2,6 +2,7 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReviewReader do
   @moduledoc false
   @behaviour Bolognesa.Series.Application.Ports.Readers.SeriesReviewReader
   import Ecto.Query
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.EpisodeSchema
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
@@ -19,68 +20,66 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReviewReader do
 
   @impl true
   def list_series_review_items(page) do
-    base =
-      from decision in SeriesIdentificationSchema,
-        join: file in MediaFileSchema,
-        on: file.id == decision.media_file_id,
-        join: library in LibrarySchema,
-        on: library.id == file.library_id,
-        where: library.content_type == :series,
-        where:
-          decision.state in [:pending, :unmatched, :failed, :manual_unidentified] or
-            decision.needs_review
-
-    total = Repo.aggregate(base, :count, :id)
-
-    rows =
-      Repo.all(
-        from([decision, file] in base,
-          order_by: file.id,
-          limit: @page_size,
-          offset: ^((page - 1) * @page_size),
-          select: {decision, file}
-        ),
-        log: false
-      )
-
-    episodes = episodes_by_decision(Enum.map(rows, fn {decision, _file} -> decision.id end))
-
-    values =
-      Enum.map(rows, fn {decision, _file} = row ->
-        review_row(row, Map.get(episodes, decision.id, []))
-      end)
-
-    {:ok, {values, total, @page_size}}
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
-  end
-
-  @impl true
-  def fetch_series_review_item(id) do
-    row =
-      Repo.one(
+    Availability.run(fn ->
+      base =
         from decision in SeriesIdentificationSchema,
           join: file in MediaFileSchema,
           on: file.id == decision.media_file_id,
           join: library in LibrarySchema,
           on: library.id == file.library_id,
-          where: file.id == ^id and library.content_type == :series,
-          select: {decision, file},
-          limit: 1
-      )
+          where: library.content_type == :series,
+          where:
+            decision.state in [:pending, :unmatched, :failed, :manual_unidentified] or
+              decision.needs_review
 
-    case row do
-      nil ->
-        {:error, :not_found}
+      total = Repo.aggregate(base, :count, :id)
 
-      {decision, _file} = value ->
-        episodes = episodes_by_decision([decision.id])
-        {:ok, review_row(value, Map.get(episodes, decision.id, []))}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+      rows =
+        Repo.all(
+          from([decision, file] in base,
+            order_by: file.id,
+            limit: @page_size,
+            offset: ^((page - 1) * @page_size),
+            select: {decision, file}
+          ),
+          log: false
+        )
+
+      episodes = episodes_by_decision(Enum.map(rows, fn {decision, _file} -> decision.id end))
+
+      values =
+        Enum.map(rows, fn {decision, _file} = row ->
+          review_row(row, Map.get(episodes, decision.id, []))
+        end)
+
+      {:ok, {values, total, @page_size}}
+    end)
+  end
+
+  @impl true
+  def fetch_series_review_item(id) do
+    Availability.run(fn ->
+      row =
+        Repo.one(
+          from decision in SeriesIdentificationSchema,
+            join: file in MediaFileSchema,
+            on: file.id == decision.media_file_id,
+            join: library in LibrarySchema,
+            on: library.id == file.library_id,
+            where: file.id == ^id and library.content_type == :series,
+            select: {decision, file},
+            limit: 1
+        )
+
+      case row do
+        nil ->
+          {:error, :not_found}
+
+        {decision, _file} = value ->
+          episodes = episodes_by_decision([decision.id])
+          {:ok, review_row(value, Map.get(episodes, decision.id, []))}
+      end
+    end)
   end
 
   defp episodes_by_decision([]), do: %{}

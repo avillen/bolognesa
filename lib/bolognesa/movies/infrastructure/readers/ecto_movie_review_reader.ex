@@ -4,6 +4,7 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMovieReviewReader do
 
   import Ecto.Query
 
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
   alias Bolognesa.Infrastructure.Persistence.MovieIdentificationSchema
@@ -17,49 +18,48 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMovieReviewReader do
 
   @impl true
   def list_review_items(page) do
-    base =
-      from identification in MovieIdentificationSchema,
-        join: file in MediaFileSchema,
-        on: file.id == identification.media_file_id,
-        join: library in LibrarySchema,
-        on: library.id == file.library_id,
-        where: library.content_type == :movie,
-        where:
-          identification.state in [:pending, :failed, :unmatched, :manual_unidentified] or
-            identification.needs_review == true
+    Availability.run(fn ->
+      base =
+        from identification in MovieIdentificationSchema,
+          join: file in MediaFileSchema,
+          on: file.id == identification.media_file_id,
+          join: library in LibrarySchema,
+          on: library.id == file.library_id,
+          where: library.content_type == :movie,
+          where:
+            identification.state in [:pending, :failed, :unmatched, :manual_unidentified] or
+              identification.needs_review == true
 
-    total = Repo.aggregate(base, :count, :id)
+      total = Repo.aggregate(base, :count, :id)
 
-    rows =
-      Repo.all(
-        from([identification, file] in base,
-          left_join: movie in MovieSchema,
-          on: movie.id == identification.movie_id,
-          order_by: identification.media_file_id,
-          limit: @page_size,
-          offset: ^((page - 1) * @page_size),
-          select: {identification, file, movie}
-        ),
-        log: false
-      )
+      rows =
+        Repo.all(
+          from([identification, file] in base,
+            left_join: movie in MovieSchema,
+            on: movie.id == identification.movie_id,
+            order_by: identification.media_file_id,
+            limit: @page_size,
+            offset: ^((page - 1) * @page_size),
+            select: {identification, file, movie}
+          ),
+          log: false
+        )
 
-    entries =
-      Enum.map(rows, fn {identification, file, movie} ->
-        {
-          IdentificationMapper.to_domain(identification),
-          %ReviewMovieFile{
-            id: file.id,
-            relative_path: file.relative_path,
-            availability: file.availability
-          },
-          to_movie(movie)
-        }
-      end)
+      entries =
+        Enum.map(rows, fn {identification, file, movie} ->
+          {
+            IdentificationMapper.to_domain(identification),
+            %ReviewMovieFile{
+              id: file.id,
+              relative_path: file.relative_path,
+              availability: file.availability
+            },
+            to_movie(movie)
+          }
+        end)
 
-    {:ok, {entries, total, @page_size}}
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+      {:ok, {entries, total, @page_size}}
+    end)
   end
 
   defp to_movie(nil), do: nil

@@ -8,28 +8,35 @@ defmodule Bolognesa.Accounts.Infrastructure.Repositories.EctoUserRepository do
 
   alias Bolognesa.Accounts.Infrastructure.Repositories.EctoUserRepository.UserMapper
 
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.SessionSchema
   alias Bolognesa.Infrastructure.Persistence.UserSchema
 
   @impl true
   def update_locale(user_id, locale) do
-    query = from u in UserSchema, where: u.id == ^user_id, select: u
+    Availability.run(
+      fn ->
+        query = from u in UserSchema, where: u.id == ^user_id, select: u
 
-    case Repo.update_all(query, [set: [locale: locale, updated_at: DateTime.utc_now()]],
-           log: false
-         ) do
-      {1, [stored]} -> {:ok, UserMapper.to_user(stored)}
-      {0, _} -> {:error, :not_found}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
+        case Repo.update_all(query, [set: [locale: locale, updated_at: DateTime.utc_now()]],
+               log: false
+             ) do
+          {1, [stored]} -> {:ok, UserMapper.to_user(stored)}
+          {0, _} -> {:error, :not_found}
+        end
+      end,
+      failures: [:connection]
+    )
   end
 
   @impl true
   def admin_exists? do
-    {:ok, Repo.exists?(from u in UserSchema, where: u.role == "admin")}
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
+    Availability.run(
+      fn ->
+        {:ok, Repo.exists?(from u in UserSchema, where: u.role == "admin")}
+      end,
+      failures: [:connection]
+    )
   end
 
   @impl true
@@ -42,13 +49,16 @@ defmodule Bolognesa.Accounts.Infrastructure.Repositories.EctoUserRepository do
 
   @impl true
   def list_users do
-    query =
-      from u in UserSchema,
-        order_by: [asc: u.role, asc: u.name, asc: u.id]
+    Availability.run(
+      fn ->
+        query =
+          from u in UserSchema,
+            order_by: [asc: u.role, asc: u.name, asc: u.id]
 
-    {:ok, query |> Repo.all(log: false) |> Enum.map(&UserMapper.to_user/1)}
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
+        {:ok, query |> Repo.all(log: false) |> Enum.map(&UserMapper.to_user/1)}
+      end,
+      failures: [:connection]
+    )
   end
 
   @impl true
@@ -73,116 +83,142 @@ defmodule Bolognesa.Accounts.Infrastructure.Repositories.EctoUserRepository do
 
   @impl true
   def delete_member(user_id) do
-    query = from u in UserSchema, where: u.id == ^user_id and u.role == "member", select: u
+    Availability.run(
+      fn ->
+        query = from u in UserSchema, where: u.id == ^user_id and u.role == "member", select: u
 
-    case Repo.delete_all(query, log: false) do
-      {1, [stored]} -> {:ok, UserMapper.to_user(stored)}
-      {0, _} -> {:error, :not_found}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
+        case Repo.delete_all(query, log: false) do
+          {1, [stored]} -> {:ok, UserMapper.to_user(stored)}
+          {0, _} -> {:error, :not_found}
+        end
+      end,
+      failures: [:connection]
+    )
   end
 
   @impl true
   def fetch_user_by_email(email) do
-    case Repo.get_by(UserSchema, [email: email], log: false) do
-      nil -> :not_found
-      stored -> {:ok, {UserMapper.to_user(stored), stored.hashed_password}}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
+    Availability.run(
+      fn ->
+        case Repo.get_by(UserSchema, [email: email], log: false) do
+          nil -> :not_found
+          stored -> {:ok, {UserMapper.to_user(stored), stored.hashed_password}}
+        end
+      end,
+      failures: [:connection]
+    )
   end
 
   @impl true
   def fetch_admin do
-    case Repo.one(from u in UserSchema, where: u.role == "admin") do
-      nil -> :not_found
-      stored -> {:ok, UserMapper.to_user(stored)}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
+    Availability.run(
+      fn ->
+        case Repo.one(from u in UserSchema, where: u.role == "admin") do
+          nil -> :not_found
+          stored -> {:ok, UserMapper.to_user(stored)}
+        end
+      end,
+      failures: [:connection]
+    )
   end
 
   @impl true
   def insert_session(session) do
-    Repo.delete_all(from(s in SessionSchema, where: s.expires_at <= ^session.issued_at),
-      log: false
-    )
+    Availability.run(
+      fn ->
+        Repo.delete_all(from(s in SessionSchema, where: s.expires_at <= ^session.issued_at),
+          log: false
+        )
 
-    %SessionSchema{
-      user_id: session.user_id,
-      token_hash: session.token_hash,
-      expires_at: session.expires_at,
-      inserted_at: session.issued_at
-    }
-    |> Changeset.change()
-    |> Changeset.foreign_key_constraint(:user_id)
-    |> Repo.insert(log: false)
-    |> case do
-      {:ok, _} -> :ok
-      {:error, %Changeset{errors: [user_id: _]}} -> {:error, :not_found}
-      {:error, _} -> {:error, :unavailable}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
+        %SessionSchema{
+          user_id: session.user_id,
+          token_hash: session.token_hash,
+          expires_at: session.expires_at,
+          inserted_at: session.issued_at
+        }
+        |> Changeset.change()
+        |> Changeset.foreign_key_constraint(:user_id)
+        |> Repo.insert(log: false)
+        |> case do
+          {:ok, _} -> :ok
+          {:error, %Changeset{errors: [user_id: _]}} -> {:error, :not_found}
+          {:error, _} -> {:error, :unavailable}
+        end
+      end,
+      failures: [:connection]
+    )
   end
 
   @impl true
   def fetch_active_session(token_hash, now) do
-    query =
-      from s in SessionSchema,
-        join: u in assoc(s, :user),
-        where: s.token_hash == ^token_hash and s.expires_at > ^now,
-        select: u
+    Availability.run(
+      fn ->
+        query =
+          from s in SessionSchema,
+            join: u in assoc(s, :user),
+            where: s.token_hash == ^token_hash and s.expires_at > ^now,
+            select: u
 
-    case Repo.one(query, log: false) do
-      nil -> :not_found
-      stored -> {:ok, UserMapper.to_user(stored)}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
+        case Repo.one(query, log: false) do
+          nil -> :not_found
+          stored -> {:ok, UserMapper.to_user(stored)}
+        end
+      end,
+      failures: [:connection]
+    )
   end
 
   @impl true
   def delete_session(token_hash) do
-    case Repo.delete_all(from(s in SessionSchema, where: s.token_hash == ^token_hash), log: false) do
-      {0, _} -> {:ok, :not_found}
-      {_count, _} -> {:ok, :deleted}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
+    Availability.run(
+      fn ->
+        query = from s in SessionSchema, where: s.token_hash == ^token_hash
+
+        case Repo.delete_all(query, log: false) do
+          {0, _} -> {:ok, :not_found}
+          {_count, _} -> {:ok, :deleted}
+        end
+      end,
+      failures: [:connection]
+    )
   end
 
   defp insert_user(role, user, hashed_password, map_error) do
-    attrs = %{name: user.name, email: user.email}
-    record = %UserSchema{role: role, hashed_password: hashed_password}
+    Availability.run(
+      fn ->
+        attrs = %{name: user.name, email: user.email}
+        record = %UserSchema{role: role, hashed_password: hashed_password}
 
-    case record |> UserSchema.changeset(attrs) |> Repo.insert(log: false) do
-      {:ok, stored} -> {:ok, UserMapper.to_user(stored)}
-      {:error, changeset} -> {:error, map_error.(changeset)}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
+        case record |> UserSchema.changeset(attrs) |> Repo.insert(log: false) do
+          {:ok, stored} -> {:ok, UserMapper.to_user(stored)}
+          {:error, changeset} -> {:error, map_error.(changeset)}
+        end
+      end,
+      failures: [:connection]
+    )
   end
 
   defp replace_password(user_query, hashed_password, revoked_sessions) do
-    Repo.transact(
+    Availability.run(
       fn ->
-        changes = [hashed_password: hashed_password, updated_at: DateTime.utc_now()]
+        Repo.transact(
+          fn ->
+            changes = [hashed_password: hashed_password, updated_at: DateTime.utc_now()]
 
-        case Repo.update_all(user_query, [set: changes], log: false) do
-          {1, [stored]} ->
-            Repo.delete_all(revoked_sessions, log: false)
-            {:ok, UserMapper.to_user(stored)}
+            case Repo.update_all(user_query, [set: changes], log: false) do
+              {1, [stored]} ->
+                Repo.delete_all(revoked_sessions, log: false)
+                {:ok, UserMapper.to_user(stored)}
 
-          {0, _} ->
-            {:error, :not_found}
-        end
+              {0, _} ->
+                {:error, :not_found}
+            end
+          end,
+          log: false
+        )
       end,
-      log: false
+      failures: [:connection]
     )
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
   end
 
   defp member_insert_error(changeset),

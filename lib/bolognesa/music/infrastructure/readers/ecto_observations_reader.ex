@@ -3,6 +3,7 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoObservationsReader do
   @behaviour Bolognesa.Music.Application.Ports.Readers.ObservationsReader
   import Ecto.Query
   import Bolognesa.Music.Infrastructure.ImportEligibility, only: [eligible: 3]
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.InspectionSchema
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
@@ -11,25 +12,24 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoObservationsReader do
   alias Bolognesa.Repo
   @impl true
   def current(file_id, revision) do
-    row =
-      Repo.one(
-        from(file in MediaFileSchema,
-          join: library in LibrarySchema,
-          on: library.id == file.library_id,
-          join: inspection in InspectionSchema,
-          on: inspection.media_file_id == file.id,
-          where:
-            file.id == ^file_id and file.revision == ^revision and
-              eligible(file, library, inspection),
-          select: {file, inspection}
-        ),
-        log: false
-      )
+    Availability.run(fn ->
+      row =
+        Repo.one(
+          from(file in MediaFileSchema,
+            join: library in LibrarySchema,
+            on: library.id == file.library_id,
+            join: inspection in InspectionSchema,
+            on: inspection.media_file_id == file.id,
+            where:
+              file.id == ^file_id and file.revision == ^revision and
+                eligible(file, library, inspection),
+            select: {file, inspection}
+          ),
+          log: false
+        )
 
-    observation(row)
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+      observation(row)
+    end)
   end
 
   defp observation(nil), do: {:ok, :stale}

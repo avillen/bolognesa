@@ -6,6 +6,7 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.EctoIdentificationReposit
   @behaviour Bolognesa.Movies.Application.Ports.Repositories.IdentificationRepository
 
   alias Bolognesa.Infrastructure.Jobs.IdentificationRecovery
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
   alias Bolognesa.Infrastructure.Persistence.MovieIdentificationSchema
@@ -25,13 +26,12 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.EctoIdentificationReposit
 
   @impl true
   def find_file(id) do
-    case Repo.get(MediaFileSchema, id, log: false) do
-      %{availability: :available} = file -> {:ok, file_projection(file)}
-      _ -> {:error, :not_found}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+    Availability.run(fn ->
+      case Repo.get(MediaFileSchema, id, log: false) do
+        %{availability: :available} = file -> {:ok, file_projection(file)}
+        _ -> {:error, :not_found}
+      end
+    end)
   end
 
   defp file_projection(file) do
@@ -47,13 +47,12 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.EctoIdentificationReposit
   @spec get(pos_integer()) ::
           {:ok, Identification.t()} | {:error, :not_found | :unavailable}
   def get(file_id) do
-    case DecisionStore.get(Repo, file_id) do
-      nil -> {:error, :not_found}
-      row -> {:ok, IdentificationMapper.to_domain(row)}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+    Availability.run(fn ->
+      case DecisionStore.get(Repo, file_id) do
+        nil -> {:error, :not_found}
+        row -> {:ok, IdentificationMapper.to_domain(row)}
+      end
+    end)
   end
 
   @impl true
@@ -147,14 +146,16 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.EctoIdentificationReposit
 
   @impl true
   def reconcile_jobs_result(now) do
-    IdentificationRecovery.interrupted(Repo, now, MovieIdentificationSchema, :movie)
-    |> Enum.reduce({:ok, 0}, fn {file_id, token, state}, result ->
-      reason = if state == "discarded", do: :attempts_exhausted, else: :unexpected_failure
-      recovery_result(fail(file_id, token, reason), result)
-    end)
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable, 0}
-    Postgrex.Error -> {:error, :unavailable, 0}
+    Availability.run(
+      fn ->
+        IdentificationRecovery.interrupted(Repo, now, MovieIdentificationSchema, :movie)
+        |> Enum.reduce({:ok, 0}, fn {file_id, token, state}, result ->
+          reason = if state == "discarded", do: :attempts_exhausted, else: :unexpected_failure
+          recovery_result(fail(file_id, token, reason), result)
+        end)
+      end,
+      unavailable: {:error, :unavailable, 0}
+    )
   end
 
   defp recovery_result(:ok, {:ok, count}), do: {:ok, count + 1}
@@ -264,14 +265,14 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.EctoIdentificationReposit
   defp correction_base(existing, _file, _token), do: IdentificationMapper.to_domain(existing)
 
   defp transaction(fun) do
-    case Repo.transaction(fun) do
-      {:ok, value} -> value
-      {:error, _} -> {:error, :unavailable}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
-    Ecto.ConstraintError -> {:error, :unavailable}
-    Ecto.InvalidChangesetError -> {:error, :unavailable}
+    Availability.run(
+      fn ->
+        case Repo.transaction(fun) do
+          {:ok, value} -> value
+          {:error, _} -> {:error, :unavailable}
+        end
+      end,
+      failures: [:connection, :query, :constraint, :invalid_changeset]
+    )
   end
 end

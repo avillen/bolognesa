@@ -1,6 +1,7 @@
 defmodule Bolognesa.Music.Infrastructure.Repositories.EctoMusicRepository do
   @moduledoc false
   @behaviour Bolognesa.Music.Application.Ports.Repositories.MusicRepository
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.MusicAlbumSchema
   alias Bolognesa.Infrastructure.Persistence.MusicArtistSchema
   alias Bolognesa.Infrastructure.Persistence.MusicImportSchema
@@ -13,14 +14,15 @@ defmodule Bolognesa.Music.Infrastructure.Repositories.EctoMusicRepository do
 
   @impl true
   def apply_observation(observation, metadata) do
-    case Repo.transaction(fn -> apply_locked(observation, metadata) end) do
-      {:ok, result} -> result
-      {:error, _reason} -> {:error, :unavailable}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
-    Ecto.ConstraintError -> {:error, :unavailable}
+    Availability.run(
+      fn ->
+        case Repo.transaction(fn -> apply_locked(observation, metadata) end) do
+          {:ok, result} -> result
+          {:error, _reason} -> {:error, :unavailable}
+        end
+      end,
+      failures: [:connection, :query, :constraint]
+    )
   end
 
   defp apply_locked(observation, metadata) do

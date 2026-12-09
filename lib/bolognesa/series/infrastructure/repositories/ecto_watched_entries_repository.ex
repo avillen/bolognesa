@@ -2,6 +2,7 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoWatchedEntriesReposit
   @moduledoc false
   @behaviour Bolognesa.Series.Application.Ports.Repositories.WatchedEntriesRepository
   import Ecto.Query
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.SeriesWatchedEntrySchema
   alias Bolognesa.Repo
 
@@ -13,29 +14,28 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoWatchedEntriesReposit
 
   # `mark` inserts with 0 and `record` with 1; a conflict adds the inserted count to the stored one.
   defp upsert(user_id, entries, watched_at, initial_count) do
-    rows =
-      entries
-      |> Enum.uniq()
-      |> Enum.map(fn entry ->
-        %{
-          user_id: user_id,
-          episode_id: entry.episode_id,
-          part_number: entry.part_number,
-          last_watched_at: watched_at,
-          play_count: initial_count
-        }
-      end)
+    Availability.run(fn ->
+      rows =
+        entries
+        |> Enum.uniq()
+        |> Enum.map(fn entry ->
+          %{
+            user_id: user_id,
+            episode_id: entry.episode_id,
+            part_number: entry.part_number,
+            last_watched_at: watched_at,
+            play_count: initial_count
+          }
+        end)
 
-    Repo.insert_all(SeriesWatchedEntrySchema, rows,
-      on_conflict: on_conflict(),
-      conflict_target: [:user_id, :episode_id, :part_number],
-      log: false
-    )
+      Repo.insert_all(SeriesWatchedEntrySchema, rows,
+        on_conflict: on_conflict(),
+        conflict_target: [:user_id, :episode_id, :part_number],
+        log: false
+      )
 
-    :ok
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+      :ok
+    end)
   end
 
   defp on_conflict do
@@ -51,16 +51,15 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoWatchedEntriesReposit
 
   @impl true
   def delete(user_id, entry) do
-    from(watched in SeriesWatchedEntrySchema,
-      where: watched.user_id == ^user_id and watched.episode_id == ^entry.episode_id
-    )
-    |> with_part(entry.part_number)
-    |> Repo.delete_all(log: false)
+    Availability.run(fn ->
+      from(watched in SeriesWatchedEntrySchema,
+        where: watched.user_id == ^user_id and watched.episode_id == ^entry.episode_id
+      )
+      |> with_part(entry.part_number)
+      |> Repo.delete_all(log: false)
 
-    :ok
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+      :ok
+    end)
   end
 
   defp with_part(query, nil), do: where(query, [watched], is_nil(watched.part_number))

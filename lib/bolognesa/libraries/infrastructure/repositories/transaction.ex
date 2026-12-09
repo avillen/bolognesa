@@ -5,19 +5,21 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.Transaction do
   With `:propagate` (the default) a rollback reason is returned as `{:error, reason}`; with
   `:unavailable` every rollback is reported as `{:error, :unavailable}`.
   """
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Repo
 
   @spec run((-> result), :propagate | :unavailable) :: result | {:error, term()}
         when result: term()
   def run(operation, rollback \\ :propagate) do
-    case Repo.transaction(operation) do
-      {:ok, result} -> result
-      {:error, reason} -> {:error, rollback_reason(rollback, reason)}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
-    Ecto.ConstraintError -> {:error, :unavailable}
+    Availability.run(
+      fn ->
+        case Repo.transaction(operation) do
+          {:ok, result} -> result
+          {:error, reason} -> {:error, rollback_reason(rollback, reason)}
+        end
+      end,
+      failures: [:connection, :query, :constraint]
+    )
   end
 
   defp rollback_reason(:propagate, reason), do: reason

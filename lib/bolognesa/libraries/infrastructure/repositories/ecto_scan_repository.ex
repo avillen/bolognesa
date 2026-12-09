@@ -6,6 +6,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository do
 
   import Ecto.Query
 
+  alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.InspectionSchema
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
@@ -29,61 +30,61 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository do
 
   @impl true
   def request(library_id, force_inspection? \\ false) when is_boolean(force_inspection?) do
-    Multi.new()
-    |> Multi.run(:library, fn repo, _changes -> find_library(repo, library_id) end)
-    |> Multi.insert(
-      :scan,
-      ScanSchema.changeset(%ScanSchema{}, %{
-        library_id: library_id,
-        force_inspection: force_inspection?,
-        requested_at: DateTime.utc_now()
-      })
+    Availability.run(
+      fn ->
+        Multi.new()
+        |> Multi.run(:library, fn repo, _changes -> find_library(repo, library_id) end)
+        |> Multi.insert(
+          :scan,
+          ScanSchema.changeset(%ScanSchema{}, %{
+            library_id: library_id,
+            force_inspection: force_inspection?,
+            requested_at: DateTime.utc_now()
+          })
+        )
+        |> ObanScanJob.insert()
+        |> Multi.update(:referenced_scan, fn %{scan: scan, job: job} ->
+          ScanSchema.changeset(scan, %{job_id: job.id})
+        end)
+        |> Repo.transaction()
+        |> request_result()
+      end,
+      failures: [:connection, :query, :constraint]
     )
-    |> ObanScanJob.insert()
-    |> Multi.update(:referenced_scan, fn %{scan: scan, job: job} ->
-      ScanSchema.changeset(scan, %{job_id: job.id})
-    end)
-    |> Repo.transaction()
-    |> request_result()
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
-    Ecto.ConstraintError -> {:error, :unavailable}
   end
 
   @impl true
   def fetch_statuses(library_ids) do
-    latest =
-      Repo.all(
-        from scan in ScanSchema,
-          where: scan.library_id in ^library_ids,
-          distinct: [asc: scan.library_id],
-          order_by: [desc: scan.requested_at, desc: scan.id]
-      )
-      |> Map.new(&{&1.library_id, ScanMapper.to_scan(&1)})
-
-    completed =
-      Map.new(
+    Availability.run(fn ->
+      latest =
         Repo.all(
           from scan in ScanSchema,
-            where: scan.library_id in ^library_ids and scan.state == :completed,
-            group_by: scan.library_id,
-            select: {scan.library_id, max(scan.finished_at)}
+            where: scan.library_id in ^library_ids,
+            distinct: [asc: scan.library_id],
+            order_by: [desc: scan.requested_at, desc: scan.id]
         )
-      )
+        |> Map.new(&{&1.library_id, ScanMapper.to_scan(&1)})
 
-    {:ok,
-     Map.new(library_ids, fn id ->
-       {id,
-        %ScanStatus{
-          library_id: id,
-          latest_scan: Map.get(latest, id),
-          last_completed_at: Map.get(completed, id)
-        }}
-     end)}
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
+      completed =
+        Map.new(
+          Repo.all(
+            from scan in ScanSchema,
+              where: scan.library_id in ^library_ids and scan.state == :completed,
+              group_by: scan.library_id,
+              select: {scan.library_id, max(scan.finished_at)}
+          )
+        )
+
+      {:ok,
+       Map.new(library_ids, fn id ->
+         {id,
+          %ScanStatus{
+            library_id: id,
+            latest_scan: Map.get(latest, id),
+            last_completed_at: Map.get(completed, id)
+          }}
+       end)}
+    end)
   end
 
   @impl true
