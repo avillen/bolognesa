@@ -57,6 +57,7 @@ if MUSIC_PATH="$test_dir/missing-music" sh "$repo_dir/deploy/compose/scripts/ope
   echo 'Preflight accepted a missing music library' >&2; exit 1
 fi
 # Restore waits for an active backup, update or cleanup instead of stopping the app under it.
+export CASE=present
 mkdir -p "$test_dir/installation/backups/.bolognesa-backup.lock"
 printf 'synthetic dump\n' > "$test_dir/restore.dump"
 : > "$TRACE"
