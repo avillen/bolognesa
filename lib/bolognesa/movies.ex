@@ -96,7 +96,7 @@ defmodule Bolognesa.Movies do
 
   @doc "Read one movie file for correction, whether or not it is in the review queue."
   @spec fetch_review_item(AuthenticatedUser.t(), pos_integer()) ::
-          {:ok, MovieReviewItem.t()} | {:error, reason()}
+          {:ok, MovieReviewItem.t()} | :not_found | {:error, :forbidden | :unavailable}
   def fetch_review_item(actor, file_id),
     do: FetchMovieReviewItem.call(actor, file_id, EctoMovieReviewReader)
 

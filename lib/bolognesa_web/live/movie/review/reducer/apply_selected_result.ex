@@ -14,8 +14,8 @@ defmodule BolognesaWeb.Movie.Review.Reducer.ApplySelectedResult do
 
   defp apply_result(socket, {:ok, {:ok, item}}), do: assign(socket, :selected_item, item)
 
-  # A file that cannot be read is not offered for correction.
-  defp apply_result(socket, _) do
+  # An absent (`:not_found`), forbidden or unreadable file is not offered for correction.
+  defp apply_result(socket, _result) do
     socket
     |> assign(:selected_file_id, nil)
     |> assign(:selected_item, nil)

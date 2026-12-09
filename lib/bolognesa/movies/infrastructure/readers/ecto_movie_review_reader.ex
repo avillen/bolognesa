@@ -57,7 +57,7 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMovieReviewReader do
         log: false
       )
 
-    if row, do: {:ok, entry(row)}, else: {:error, :not_found}
+    if row, do: {:ok, entry(row)}, else: :not_found
   rescue
     DBConnection.ConnectionError -> {:error, :unavailable}
     Postgrex.Error -> {:error, :unavailable}

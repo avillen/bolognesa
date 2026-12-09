@@ -127,8 +127,9 @@ defmodule Bolognesa.Movies.MovieReviewQueriesTest do
     assert {:error, :forbidden} =
              Movies.fetch_review_item(%AuthenticatedUser{id: 2, role: :member}, file.id)
 
-    assert {:error, :not_found} = Movies.fetch_review_item(admin, 0)
-    assert {:error, :not_found} = Movies.fetch_review_item(admin, file.id + 1_000)
+    assert Movies.fetch_review_item(admin, 0) == :not_found
+    assert Movies.fetch_review_item(admin, file.id + 1_000) == :not_found
+    assert EctoMovieReviewReader.fetch_review_item(file.id + 1_000) == :not_found
 
     series =
       Repo.insert!(%LibrarySchema{name: "Series", path: "/fetch-series", content_type: :series})
@@ -144,7 +145,7 @@ defmodule Bolognesa.Movies.MovieReviewQueriesTest do
       })
     )
 
-    assert {:error, :not_found} = Movies.fetch_review_item(admin, series_file.id)
+    assert Movies.fetch_review_item(admin, series_file.id) == :not_found
   end
 
   defp insert_file!(library_id, path) do

@@ -7,12 +7,15 @@ defmodule Bolognesa.Movies.Application.UseCases.FetchMovieReviewItem do
   alias Bolognesa.ReadQuery
 
   @spec call(AuthenticatedUser.t(), pos_integer(), MovieReviewReader.adapter()) ::
-          {:ok, MovieReviewItem.t()} | {:error, :forbidden | :not_found | :unavailable}
+          {:ok, MovieReviewItem.t()} | :not_found | {:error, :forbidden | :unavailable}
   def call(actor, file_id, reader) do
-    with :ok <- Accounts.authorize(actor, :admin),
-         :ok <- ReadQuery.validate_id(file_id),
-         {:ok, entry} <- reader.fetch_review_item(file_id) do
-      {:ok, MovieReviewItem.from_domain(entry)}
+    with :ok <- Accounts.authorize(actor, :admin) do
+      if ReadQuery.validate_id(file_id) == :ok, do: fetch(file_id, reader), else: :not_found
     end
+  end
+
+  defp fetch(file_id, reader) do
+    with {:ok, entry} <- reader.fetch_review_item(file_id),
+         do: {:ok, MovieReviewItem.from_domain(entry)}
   end
 end

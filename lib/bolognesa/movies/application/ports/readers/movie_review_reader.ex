@@ -13,5 +13,5 @@ defmodule Bolognesa.Movies.Application.Ports.Readers.MovieReviewReader do
 
   @doc "Reads one movie file for correction, whether or not it is in the review queue."
   @callback fetch_review_item(file_id :: pos_integer()) ::
-              {:ok, entry()} | {:error, :not_found | :unavailable}
+              {:ok, entry()} | :not_found | {:error, :unavailable}
 end
