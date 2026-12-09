@@ -132,6 +132,7 @@ defmodule Bolognesa.Movies.MovieReviewQueriesTest do
 
     series =
       Repo.insert!(%LibrarySchema{name: "Series", path: "/fetch-series", content_type: :series})
+
     series_file = insert_file!(series.id, "Serie S01E01.mkv")
 
     Repo.insert!(
