@@ -37,8 +37,7 @@ defmodule Bolognesa.Series.Application.UseCases.IdentifySeriesFile do
         {:error, :wrong_content_type}
 
       {:error, reason} ->
-        observe(observation, :retryable, %{
-          reason: :storage_unavailable,
+        Observation.emit_storage_unavailable(observation, :series, :identification, :retryable, %{
           failure_stage: :admission
         })
 
@@ -143,7 +142,9 @@ defmodule Bolognesa.Series.Application.UseCases.IdentifySeriesFile do
   end
 
   defp normalize({:error, _reason} = result, observation, _outcome, _metadata) do
-    observe(observation, :retryable, %{reason: :storage_unavailable, failure_stage: :persistence})
+    Observation.emit_storage_unavailable(observation, :series, :identification, :retryable, %{
+      failure_stage: :persistence
+    })
     result
   end
 

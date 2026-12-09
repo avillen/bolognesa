@@ -24,9 +24,8 @@ defmodule Bolognesa.Accounts.Application.UseCases.ResolveSession do
         {:error, :unauthenticated}
 
       {:error, :unavailable} = error ->
-        Events.emit(:accounts, :session, :failed, %{
+        Events.emit_storage_unavailable(:accounts, :session, :failed, %{
           operation: :resolve,
-          reason: :storage_unavailable,
           failure_stage: :session_lookup
         })
 

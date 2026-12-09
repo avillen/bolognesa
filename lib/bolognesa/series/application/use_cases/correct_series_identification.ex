@@ -82,16 +82,11 @@ defmodule Bolognesa.Series.Application.UseCases.CorrectSeriesIdentification do
   end
 
   defp observe({:error, :unavailable}, actor, file_id, started) do
-    Events.emit(
+    Events.emit_storage_unavailable(
       :series,
       :correction,
       :failed,
-      %{
-        user_id: actor.id,
-        file_id: file_id,
-        reason: :storage_unavailable,
-        failure_stage: :persistence
-      },
+      %{user_id: actor.id, file_id: file_id, failure_stage: :persistence},
       %{duration_ms: Events.elapsed(started)}
     )
   end

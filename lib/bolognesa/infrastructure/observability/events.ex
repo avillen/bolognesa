@@ -249,6 +249,13 @@ defmodule Bolognesa.Infrastructure.Observability.Events do
     :ok
   end
 
+  @doc "Emits an event whose reason is `:storage_unavailable`, added to `metadata`."
+  @spec emit_storage_unavailable(context(), resource(), outcome(), map(), map()) :: :ok
+  def emit_storage_unavailable(context, resource, outcome, metadata \\ %{}, measured \\ %{}) do
+    metadata = Map.put(metadata, :reason, :storage_unavailable)
+    emit(context, resource, outcome, metadata, measured)
+  end
+
   @doc "Defensive validation also used when an emitter bypasses the supported API."
   @spec sanitize([atom()], map(), map()) :: {map(), map()}
   def sanitize([:bolognesa, _context, resource, _outcome], measurements, metadata) do

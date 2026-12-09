@@ -17,11 +17,11 @@ defmodule Bolognesa.Music.Application.UseCases.ReconcileImports do
   defp observe({:error, :unavailable, summary}, started) do
     recovered(summary, started)
 
-    Events.emit(
+    Events.emit_storage_unavailable(
       :music,
       :reconciliation,
       :retryable,
-      %{reason: :storage_unavailable, failure_stage: :recovery},
+      %{failure_stage: :recovery},
       measurements(summary, started)
     )
 

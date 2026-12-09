@@ -30,9 +30,8 @@ defmodule Bolognesa.Libraries.Application.UseCases.StartScan do
       {:ok, scan}
     else
       {:error, :unavailable} = error ->
-        Events.emit(:libraries, :scan, :retryable, %{
+        Events.emit_storage_unavailable(:libraries, :scan, :retryable, %{
           library_id: library_id,
-          reason: :storage_unavailable,
           operation: :request
         })
 

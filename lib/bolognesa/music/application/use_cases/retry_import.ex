@@ -31,10 +31,9 @@ defmodule Bolognesa.Music.Application.UseCases.RetryImport do
   defp observe({:ok, :unchanged}, _user_id, _file_id), do: :ok
 
   defp observe({:error, :unavailable} = error, user_id, file_id) do
-    Events.emit(:music, :import, :retryable, %{
+    Events.emit_storage_unavailable(:music, :import, :retryable, %{
       user_id: user_id,
       file_id: file_id,
-      reason: :storage_unavailable,
       failure_stage: :retry
     })
 

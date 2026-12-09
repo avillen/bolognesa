@@ -42,12 +42,7 @@ defmodule Bolognesa.Libraries.Application.UseCases.DiscoverFiles do
         {:cancel, :unexpected_failure}
 
       {:error, :unavailable} ->
-        Events.emit(
-          :libraries,
-          :scan,
-          :retryable,
-          Map.put(metadata, :reason, :storage_unavailable)
-        )
+        Events.emit_storage_unavailable(:libraries, :scan, :retryable, metadata)
 
         {:error, :storage_unavailable}
     end

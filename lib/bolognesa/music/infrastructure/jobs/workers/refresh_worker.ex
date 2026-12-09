@@ -45,11 +45,11 @@ defmodule Bolognesa.Music.Infrastructure.Jobs.Workers.RefreshWorker do
         refresh(job, attempt, repository, reader, music_repository)
 
       {:error, :unavailable} ->
-        Events.emit(
+        Events.emit_storage_unavailable(
           :music,
           :import,
           :retryable,
-          Map.merge(metadata(job), %{reason: :storage_unavailable, failure_stage: :admission})
+          Map.put(metadata(job), :failure_stage, :admission)
         )
 
         {:error, :storage_unavailable}
