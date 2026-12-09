@@ -54,6 +54,25 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
     refute has_element?(view, "#movie-playback-error")
   end
 
+  test "contextual return preserves catalog search and page", %{conn: conn} do
+    {:ok, _} =
+      Accounts.install_admin(%{
+        name: "Ada",
+        email: "return@example.com",
+        password: "correct horse battery staple"
+      })
+
+    {:ok, token} = Accounts.start_session("return@example.com", "correct horse battery staple")
+    conn = init_test_session(conn, user_token: token)
+    movie = Repo.insert!(movie_changeset(%{provider: :tmdb, provider_id: 998, title: "Vuelta"}))
+
+    {:ok, view, _} = live(conn, "/movies/#{movie.id}?catalog_query=Vue&catalog_page=2")
+    assert has_element?(view, "#movie-back[href='/movies?page=2&query=Vue']")
+
+    {:ok, view, _} = live(conn, "/movies/#{movie.id}?catalog_query[]=bad&catalog_page=invalid")
+    assert has_element?(view, "#movie-back[href='/movies']")
+  end
+
   test "each confirmed version can open manual correction", %{conn: conn} do
     {:ok, _} =
       Accounts.install_admin(%{

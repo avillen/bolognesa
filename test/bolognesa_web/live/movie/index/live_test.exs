@@ -123,7 +123,8 @@ defmodule BolognesaWeb.Movie.Index.LiveTest do
 
     view |> form("#movie-search-form", search: %{query: "L"}) |> render_change()
     render_async(view)
-    assert has_element?(view, "#movie-link-#{movie.id}")
+    link = "#movie-link-#{movie.id}[href='/movies/#{movie.id}?catalog_query=L']"
+    assert has_element?(view, link)
     assert has_element?(view, "#movies-count", "1 película")
 
     view |> form("#movie-search-form", search: %{query: ""}) |> render_change()
