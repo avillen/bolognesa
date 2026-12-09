@@ -1096,15 +1096,6 @@ msgstr "Serie seleccionada:"
 msgid "Series"
 msgstr "Series"
 
-#: lib/bolognesa_web/controllers/session_controller.ex:22
-#: lib/bolognesa_web/controllers/session_controller.ex:46
-#: lib/bolognesa_web/live/login/reducers/initialize.ex:24
-#: lib/bolognesa_web/user_auth.ex:27
-#: lib/bolognesa_web/user_auth.ex:91
-#, elixir-autogen, elixir-format
-msgid "Servicio temporalmente no disponible"
-msgstr "Servicio temporalmente no disponible"
-
 #: lib/bolognesa_web/live/setup/reducers/initialize.ex:24
 #: lib/bolognesa_web/live/setup/reducers/save.ex:23
 #: lib/bolognesa_web/live/setup/reducers/save.ex:60

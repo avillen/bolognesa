@@ -4,6 +4,8 @@ defmodule BolognesaWeb.Series.Navigation do
 
   alias BolognesaWeb.Params
 
+  @max_page Params.max_page()
+
   @spec assign_context(Phoenix.LiveView.Socket.t(), map()) :: Phoenix.LiveView.Socket.t()
   def assign_context(socket, params) do
     series_params =
@@ -43,7 +45,7 @@ defmodule BolognesaWeb.Series.Navigation do
 
   defp put_query(params, _), do: params
 
-  defp put_page(params, key, page) when is_integer(page) and page > 1 and page <= 100_000,
+  defp put_page(params, key, page) when is_integer(page) and page > 1 and page <= @max_page,
     do: Map.put(params, key, page)
 
   defp put_page(params, key, text) when is_binary(text),

@@ -29,7 +29,16 @@ defmodule BolognesaWeb.TranscodeControllerTest do
 
     {:ok, token} = Accounts.start_session("hls@example.com", "correct horse battery staple")
 
-    for name <- ["secret.txt", "init.mp4.bak", "seg-1.m4s", "seg-000000.mp4", "Init.mp4"] do
+    for name <- [
+          "secret.txt",
+          "init.mp4.bak",
+          "seg-1.m4s",
+          "seg-000000.mp4",
+          "Init.mp4",
+          "seg-00000a.ts",
+          "seg-" <> String.duplicate("9", 13) <> ".ts",
+          "seg--00001.ts"
+        ] do
       conn =
         get(
           init_test_session(conn, user_token: token),

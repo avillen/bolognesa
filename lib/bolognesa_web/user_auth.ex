@@ -28,11 +28,17 @@ defmodule BolognesaWeb.UserAuth do
   def assign_scope_result(conn, {:ok, actor}), do: assign(conn, :current_scope, %{actor: actor})
   def assign_scope_result(conn, {:error, :unauthenticated}), do: assign(conn, :current_scope, nil)
 
-  def assign_scope_result(conn, {:error, :unavailable}) do
-    conn
-    |> send_resp(503, gettext("Servicio temporalmente no disponible"))
-    |> halt()
-  end
+  def assign_scope_result(conn, {:error, :unavailable}), do: service_unavailable(conn)
+
+  @doc "Ends the request with a 503 when the account store cannot be reached."
+  @spec service_unavailable(PlugConn.t()) :: PlugConn.t()
+  def service_unavailable(conn),
+    do: conn |> send_resp(503, service_unavailable_message()) |> halt()
+
+  @doc "Text shown when the account store cannot be reached."
+  @spec service_unavailable_message() :: String.t()
+  def service_unavailable_message,
+    do: gettext("Servicio temporalmente no disponible. Inténtalo de nuevo.")
 
   @spec require_authenticated_user(PlugConn.t(), keyword()) :: PlugConn.t()
   def require_authenticated_user(conn, _opts) do
@@ -110,12 +116,7 @@ defmodule BolognesaWeb.UserAuth do
         {:halt, LiveView.redirect(socket, to: unauthenticated_path())}
 
       {:error, :unavailable} ->
-        socket =
-          LiveView.put_flash(
-            socket,
-            :error,
-            gettext("Servicio temporalmente no disponible")
-          )
+        socket = LiveView.put_flash(socket, :error, service_unavailable_message())
 
         {:halt, LiveView.redirect(socket, to: "/login")}
     end

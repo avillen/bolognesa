@@ -1,4 +1,5 @@
 defmodule BolognesaWeb.Users.Forms.Member do
+  alias BolognesaWeb.AccountFields
   alias Ecto.Changeset
 
   @moduledoc "Web input for a new member account."
@@ -18,6 +19,6 @@ defmodule BolognesaWeb.Users.Forms.Member do
     |> validate_required([:name, :email])
     |> validate_length(:name, max: 120)
     |> update_change(:email, &String.trim/1)
-    |> validate_format(:email, ~r/\A[^\s@]+@[^\s@]+\.[^\s@]+\z/)
+    |> AccountFields.validate_email()
   end
 end
