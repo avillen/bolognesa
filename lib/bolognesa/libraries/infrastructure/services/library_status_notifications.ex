@@ -25,8 +25,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.LibraryStatusNotifications
 
   @spec notify(Library.id(), options()) :: :ok
   def notify(library_id, opts),
-    do:
-      deliver(@topic, {:library_status_changed, library_id}, %{library_id: library_id}, opts)
+    do: deliver(@topic, {:library_status_changed, library_id}, %{library_id: library_id}, opts)
 
   @impl true
   def notify_inspection(file_id, outcome), do: notify_inspection(file_id, outcome, [])
