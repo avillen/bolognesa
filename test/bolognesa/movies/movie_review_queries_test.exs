@@ -9,7 +9,7 @@ defmodule Bolognesa.Movies.MovieReviewQueriesTest do
   alias Bolognesa.Infrastructure.Persistence.MovieIdentificationSchema
   alias Bolognesa.Infrastructure.Persistence.MovieSchema
   alias Bolognesa.Movies
-  alias Bolognesa.Movies.Application.UseCases.ListMovieReviewItems.Item, as: MovieReviewItem
+  alias Bolognesa.Movies.Application.Dto.MovieReviewItem
   alias Bolognesa.Movies.Application.UseCases.ListMovieReviewItems.Response, as: MovieReviewPage
   alias Bolognesa.Movies.Domain.Entities.Identification, as: IdentificationDecision
   alias Bolognesa.Movies.Domain.ReadModels.ReviewMovie

@@ -1,4 +1,4 @@
-defmodule Bolognesa.Movies.Application.UseCases.ListMovieReviewItems.Item do
+defmodule Bolognesa.Movies.Application.Dto.MovieReviewItem do
   @moduledoc "Identification and file details shown in the review list."
 
   alias Bolognesa.Movies.Domain.Entities.Identification
