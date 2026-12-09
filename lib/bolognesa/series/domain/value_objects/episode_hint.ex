@@ -9,7 +9,7 @@ defmodule Bolognesa.Series.Domain.ValueObjects.EpisodeHint do
   @folder ~r/\A(?:season[ ._-]*|temporada[ ._-]*|s)(\d+)\z/iu
 
   @type t :: %__MODULE__{
-          title: binary(),
+          title: String.t(),
           year: integer() | nil,
           season_number: non_neg_integer(),
           episode_numbers: [pos_integer()],

@@ -5,10 +5,10 @@ defmodule Bolognesa.Series.Domain.ValueObjects.ProviderEpisode do
           provider_id: pos_integer(),
           season_number: non_neg_integer(),
           number: pos_integer(),
-          title: binary(),
-          overview: binary() | nil,
+          title: String.t(),
+          overview: String.t() | nil,
           air_date: Date.t() | nil,
-          still_path: binary() | nil
+          still_path: String.t() | nil
         }
 
   defstruct [:provider_id, :season_number, :number, :title, :overview, :air_date, :still_path]

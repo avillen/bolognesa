@@ -12,7 +12,7 @@ defmodule Bolognesa.Series.Application.Ports.Providers.SeriesProvider do
           | :unauthorized
           | :invalid_response
           | :not_found
-  @callback search(query :: binary(), first_year :: integer() | nil) ::
+  @callback search(query :: String.t(), first_year :: integer() | nil) ::
               {:ok, [SeriesCandidate.t()]} | {:error, reason()}
   @callback details(series_provider_id :: pos_integer()) ::
               {:ok, ProviderSeries.t()} | {:error, reason()}

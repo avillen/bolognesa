@@ -4,7 +4,7 @@ defmodule Bolognesa.Series.Domain.ValueObjects.TitleHint do
   @release_words ~w(1080p 2160p 720p 480p bluray brrip webrip web-dl dvdrip hdrip h264 h265 x264 x265 hevc ac3 dts remux)
 
   @spec from_path(binary()) ::
-          {:ok, %{title: binary(), year: integer() | nil}} | {:error, :unusable_name}
+          {:ok, %{title: String.t(), year: integer() | nil}} | {:error, :unusable_name}
   def from_path(path) when is_binary(path) do
     if String.valid?(path) do
       path

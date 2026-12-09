@@ -9,8 +9,8 @@ defmodule Bolognesa.Series.Application.Dto.SeriesReviewItem do
           filename: binary(),
           availability: ReviewSeriesFile.availability(),
           state: Identification.state(),
-          failure_reason: binary() | nil,
-          series_title: binary() | nil,
+          failure_reason: String.t() | nil,
+          series_title: String.t() | nil,
           season_number: non_neg_integer() | nil,
           episode_numbers: [pos_integer()]
         }
