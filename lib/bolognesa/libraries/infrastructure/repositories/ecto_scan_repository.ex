@@ -10,17 +10,19 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository do
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
   alias Bolognesa.Infrastructure.Persistence.ScanSchema
-  alias Bolognesa.Libraries.Application.InventoryRequestPlan
   alias Bolognesa.Libraries.Domain.Entities.Scan
+  alias Bolognesa.Libraries.Domain.Policies.InventoryRequestPlan
   alias Bolognesa.Libraries.Domain.ReadModels.Scans.ScanStatus
   alias Bolognesa.Libraries.Infrastructure.Jobs.Oban.ObanScanJob
 
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionRepository
 
-  alias Bolognesa.Libraries.Infrastructure.Repositories.EctoLibraryRepository.LibraryMapper
-  alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.MediaFileMapper
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.ObanJobRecovery
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.ScanMapper
+  alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.ScanStore
+  alias Bolognesa.Libraries.Infrastructure.Repositories.LibraryMapper
+  alias Bolognesa.Libraries.Infrastructure.Repositories.MediaFileMapper
+  alias Bolognesa.Libraries.Infrastructure.Repositories.Transaction
   alias Bolognesa.Movies
   alias Bolognesa.Repo
   alias Bolognesa.Series
@@ -50,30 +52,35 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository do
   end
 
   @impl true
-  def fetch_status(library_id) do
-    with {:ok, _library} <- find_library(Repo, library_id) do
-      latest =
-        Repo.one(
-          from scan in ScanSchema,
-            where: scan.library_id == ^library_id,
-            order_by: [desc: scan.requested_at, desc: scan.id],
-            limit: 1
-        )
+  def fetch_statuses(library_ids) do
+    latest =
+      Repo.all(
+        from scan in ScanSchema,
+          where: scan.library_id in ^library_ids,
+          distinct: [asc: scan.library_id],
+          order_by: [desc: scan.requested_at, desc: scan.id]
+      )
+      |> Map.new(&{&1.library_id, ScanMapper.to_scan(&1)})
 
-      last_completed_at =
-        Repo.one(
+    completed =
+      Map.new(
+        Repo.all(
           from scan in ScanSchema,
-            where: scan.library_id == ^library_id and scan.state == :completed,
-            select: max(scan.finished_at)
+            where: scan.library_id in ^library_ids and scan.state == :completed,
+            group_by: scan.library_id,
+            select: {scan.library_id, max(scan.finished_at)}
         )
+      )
 
-      {:ok,
-       %ScanStatus{
-         library_id: library_id,
-         latest_scan: latest && ScanMapper.to_scan(latest),
-         last_completed_at: last_completed_at
-       }}
-    end
+    {:ok,
+     Map.new(library_ids, fn id ->
+       {id,
+        %ScanStatus{
+          library_id: id,
+          latest_scan: Map.get(latest, id),
+          last_completed_at: Map.get(completed, id)
+        }}
+     end)}
   rescue
     DBConnection.ConnectionError -> {:error, :unavailable}
     Postgrex.Error -> {:error, :unavailable}
@@ -81,16 +88,16 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository do
 
   @impl true
   def begin_attempt(scan_id, attempt) do
-    transaction(fn ->
+    Transaction.run(fn ->
       scan_id
-      |> locked_scan(:not_found)
+      |> ScanStore.locked(:not_found)
       |> begin_locked_attempt(attempt)
     end)
   end
 
   @impl true
   def save_batch(scan_id, generation, entries) do
-    transaction(fn ->
+    Transaction.run(fn ->
       scan = current_attempt!(scan_id, generation)
       entries = Enum.uniq_by(entries, & &1.relative_path)
       existing = load_batch_files(scan.library_id, entries)
@@ -115,13 +122,13 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository do
       added = Enum.count(plans, fn {_path, plan} -> plan.new_discovery? end)
 
       updated = %{ScanMapper.to_scan(scan) | files_discovered: scan.files_discovered + added}
-      {:ok, save_scan(scan, updated)}
+      {:ok, ScanStore.save(scan, updated)}
     end)
   end
 
   @impl true
   def complete(scan_id, generation) do
-    transaction(fn ->
+    Transaction.run(fn ->
       scan = current_attempt!(scan_id, generation)
       completed = transition!(scan, :completed, nil)
 
@@ -134,47 +141,22 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository do
         set: [availability: :missing]
       )
 
-      {:ok, save_scan(scan, completed)}
+      {:ok, ScanStore.save(scan, completed)}
     end)
   end
 
   @impl true
   def fail(scan_id, generation, reason, state) do
-    transaction(fn ->
+    Transaction.run(fn ->
       scan = current_attempt!(scan_id, generation)
       failed = transition!(scan, state, reason)
-      _scan = save_scan(scan, failed)
+      _scan = ScanStore.save(scan, failed)
       :ok
     end)
   end
 
   @impl true
   def reconcile_jobs(now), do: ObanJobRecovery.reconcile(now)
-
-  @doc false
-  @spec transaction((-> result)) :: result | {:error, term()} when result: term()
-  def transaction(operation) do
-    case Repo.transaction(operation) do
-      {:ok, result} ->
-        result
-
-      {:error, reason} ->
-        {:error, reason}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
-    Ecto.ConstraintError -> {:error, :unavailable}
-  end
-
-  @doc false
-  @spec locked_scan(Scan.id(), atom()) :: ScanSchema.t()
-  def locked_scan(scan_id, missing_reason) do
-    case Repo.one(from scan in ScanSchema, where: scan.id == ^scan_id, lock: "FOR UPDATE") do
-      nil -> Repo.rollback(missing_reason)
-      scan -> scan
-    end
-  end
 
   defp begin_locked_attempt(%ScanSchema{state: state}, _attempt)
        when state in [:completed, :failed],
@@ -184,7 +166,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository do
     library = attempt_library!(scan.library_id)
     running = transition!(scan, :running, nil)
     running = %{running | generation: UUID.generate(), attempt: attempt, files_discovered: 0}
-    {:ok, save_scan(scan, running), LibraryMapper.to_library(library)}
+    {:ok, ScanStore.save(scan, running), LibraryMapper.to_library(library)}
   end
 
   defp attempt_library!(library_id) do
@@ -196,7 +178,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository do
 
   defp current_attempt!(scan_id, generation) do
     scan_id
-    |> locked_scan(:stale_attempt)
+    |> ScanStore.locked(:stale_attempt)
     |> check_generation!(generation)
   end
 
@@ -210,28 +192,6 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository do
     case Scan.transition(ScanMapper.to_scan(scan), state, reason, DateTime.utc_now()) do
       {:ok, transitioned} -> transitioned
       {:error, :invalid_transition} -> Repo.rollback(:unavailable)
-    end
-  end
-
-  @doc false
-  @spec save_scan(ScanSchema.t(), Scan.t()) :: Scan.t()
-  def save_scan(schema, scan) do
-    attrs =
-      Map.take(scan, [
-        :state,
-        :generation,
-        :attempt,
-        :files_discovered,
-        :failure_reason,
-        :started_at,
-        :attempt_started_at,
-        :finished_at,
-        :updated_at
-      ])
-
-    case Repo.update(ScanSchema.changeset(schema, attrs)) do
-      {:ok, stored} -> ScanMapper.to_scan(stored)
-      {:error, _changeset} -> Repo.rollback(:unavailable)
     end
   end
 

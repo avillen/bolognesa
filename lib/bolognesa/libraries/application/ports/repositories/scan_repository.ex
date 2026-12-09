@@ -10,8 +10,8 @@ defmodule Bolognesa.Libraries.Application.Ports.Repositories.ScanRepository do
 
   @callback request(Library.id(), force_inspection? :: boolean()) ::
               {:ok, Scan.t()} | {:error, :not_found | :scan_in_progress | :unavailable}
-  @callback fetch_status(Library.id()) ::
-              {:ok, ScanStatus.t()} | {:error, :not_found | :unavailable}
+  @callback fetch_statuses([Library.id()]) ::
+              {:ok, %{Library.id() => ScanStatus.t()}} | {:error, :unavailable}
   @callback begin_attempt(Scan.id(), pos_integer()) ::
               {:ok, Scan.t(), Library.t()}
               | {:ok, :terminal}

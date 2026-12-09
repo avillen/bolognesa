@@ -1,4 +1,4 @@
-defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoLibraryRepository.LibraryMapper do
+defmodule Bolognesa.Libraries.Infrastructure.Repositories.LibraryMapper do
   @moduledoc false
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Libraries.Domain.Entities.Library

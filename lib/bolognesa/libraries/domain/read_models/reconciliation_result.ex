@@ -9,4 +9,8 @@ defmodule Bolognesa.Libraries.Domain.ReadModels.ReconciliationResult do
         }
 
   defstruct changed_library_ids: [], error: nil
+
+  @spec add_changes(t(), [Library.id()]) :: t()
+  def add_changes(%__MODULE__{} = result, library_ids),
+    do: %{result | changed_library_ids: library_ids ++ result.changed_library_ids}
 end

@@ -5,7 +5,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoLibraryRepository 
   import Ecto.Query
 
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
-  alias Bolognesa.Libraries.Infrastructure.Repositories.EctoLibraryRepository.LibraryMapper
+  alias Bolognesa.Libraries.Infrastructure.Repositories.LibraryMapper
   alias Bolognesa.Repo
 
   @impl true

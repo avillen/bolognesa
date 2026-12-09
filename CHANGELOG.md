@@ -15,11 +15,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The libraries screen reads every library's scan and analysis status in a fixed number of database queries, so it stays light while a large library is being analyzed.
 - Browsers that play HEVC now get HEVC videos without video conversion: only the audio is converted when needed, so they play smoothly on a low-power server. Re-inspect Matroska HEVC files to use it.
 - Deployment preflight checks the music library path (`MUSIC_PATH`) and rejects a `POSTGRES_PASSWORD` containing characters that the database URL cannot carry unencoded (`@ : / ? # [ ] %`, spaces or control characters).
 
 ### Fixed
 
+- The libraries screen no longer fails to load when a scan has lost its background job.
+- When live updates are unavailable, the libraries screen now says so instead of saying the libraries failed to load.
+- A library name or folder with accented characters is now checked against the same length limit the server applies, so the form flags it before you save.
 - Setting up the first administrator now shows a translated message when an email address is rejected, instead of the word "invalid".
 - A device pairing link with a malformed code now returns to the home page.
 - Audio no longer runs ahead of the video when you resume or skip in a HEVC movie that is copied without video conversion; playback now starts at the keyframe before the chosen position.
