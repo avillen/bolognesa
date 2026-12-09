@@ -5,10 +5,10 @@ defmodule BolognesaWeb.Movie.Review.LiveTest do
   import Phoenix.LiveViewTest
 
   alias Bolognesa.Accounts
-  alias Bolognesa.Infrastructure.Persistence.MovieSchema
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
   alias Bolognesa.Infrastructure.Persistence.MovieIdentificationSchema
+  alias Bolognesa.Infrastructure.Persistence.MovieSchema
   alias Bolognesa.MovieIdentificationFixtures
   alias Bolognesa.Repo
 
