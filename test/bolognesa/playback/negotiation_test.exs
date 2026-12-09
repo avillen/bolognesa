@@ -848,8 +848,7 @@ defmodule Bolognesa.Playback.NegotiationTest do
                 supported == :all or supported == candidate.id -> "supported"
                 true -> "unsupported"
               end,
-            "smooth" => "unknown",
-            "power_efficient" => "unknown"
+            "smooth" => "unknown"
           }
         end)
     }

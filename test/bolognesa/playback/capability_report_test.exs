@@ -35,15 +35,14 @@ defmodule Bolognesa.Playback.CapabilityReportTest do
       report(%{
         "preference" => "compatible",
         "results" => [
-          observation(%{"smooth" => "no", "power_efficient" => "yes"}),
+          observation(%{"smooth" => "no"}),
           observation(%{"candidate_id" => "c1", "transport" => "hls_js", "support" => "unknown"})
         ]
       })
 
     assert {:ok, %CapabilityReport{preference: :compatible, results: results}} = parse(raw)
 
-    assert %{transport: :file, support: :supported, smooth: :no, power_efficient: :yes} =
-             results["c0"]
+    assert results["c0"] == %{transport: :file, support: :supported, smooth: :no}
 
     assert %{transport: :hls_js, support: :unknown, smooth: :unknown} = results["c1"]
   end
@@ -68,6 +67,15 @@ defmodule Bolognesa.Playback.CapabilityReportTest do
     for raw <- invalid do
       assert {:error, :invalid_report} = parse(raw), "expected #{inspect(raw)} to be invalid"
     end
+  end
+
+  test "the retired power efficiency field is still accepted when valid but not kept" do
+    raw = report(%{"results" => [observation(%{"power_efficient" => "yes"})]})
+    assert {:ok, %CapabilityReport{results: %{"c0" => observation}}} = parse(raw)
+    refute Map.has_key?(observation, :power_efficient)
+
+    raw = report(%{"results" => [observation(%{"power_efficient" => "efficient"})]})
+    assert {:error, :invalid_report} = parse(raw)
   end
 
   test "an observation must name an issued candidate with one of its transports" do

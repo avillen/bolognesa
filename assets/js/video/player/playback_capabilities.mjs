@@ -3,7 +3,7 @@ export async function probePlaybackCapabilities({generation, candidates, prefere
   video, mediaCapabilities = globalThis.navigator?.mediaCapabilities,
   MediaSource = globalThis.MediaSource, Hls, deadlineMs = 3000,
 }) {
-  const unknown = candidate => ({candidate_id: candidate.id, transport: candidate.transports[0], support: "unknown", smooth: "unknown", power_efficient: "unknown"})
+  const unknown = candidate => ({candidate_id: candidate.id, transport: candidate.transports[0], support: "unknown", smooth: "unknown"})
   const results = candidates.slice(0, 6).map(unknown)
   let finished = false, timer
   const probes = candidates.slice(0, 6).map(async (candidate, index) => {
@@ -54,14 +54,13 @@ async function probeCandidate(candidate, {video, mediaCapabilities, MediaSource,
         native === "supported" && streams === "supported" ? "supported" : "unknown"
     } else if (mse === false) supported = "unsupported"
   }
-  const observation = {candidate_id: candidate.id, transport, support: supported, smooth: "unknown", power_efficient: "unknown"}
+  const observation = {candidate_id: candidate.id, transport, support: supported, smooth: "unknown"}
   const decoding = decodingConfiguration(config, transport, MediaSource)
   if (!decoding || !mediaCapabilities?.decodingInfo) return observation
   try {
     const result = await mediaCapabilities.decodingInfo(decoding)
     if (result.supported === false) observation.support = "unsupported"
     observation.smooth = performance(result.smooth)
-    observation.power_efficient = performance(result.powerEfficient)
   } catch { /* An absent or rejecting API adds no evidence. */ }
   return observation
 }
