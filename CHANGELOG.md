@@ -15,10 +15,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The libraries screen reads every library's scan and analysis status in a fixed number of database queries, so it stays light while a large library is being analyzed.
 - Browsers that play HEVC now get HEVC videos without video conversion: only the audio is converted when needed, so they play smoothly on a low-power server. Re-inspect Matroska HEVC files to use it.
 
 ### Fixed
 
+- The libraries screen no longer fails to load when a scan has lost its background job, and it tells you when live updates are unavailable instead of saying the libraries failed to load. A library name or folder with accented characters is now checked against the same length limit the server applies.
 - Audio no longer runs ahead of the video when you resume or skip in a HEVC movie that is copied without video conversion; playback now starts at the keyframe before the chosen position.
 - 1080p50 HEVC episodes and untagged 8-bit HEVC now play: HEVC up to level 4.1 is no longer limited to 30 fps, and 8-bit HEVC without color labels is treated as SDR. Re-inspect Matroska HEVC files to use it.
 - "Refresh analysis" on a video that fails to play now shows that it is analyzing, says why if it is refused or fails, and retries playback by itself when the analysis finishes.
