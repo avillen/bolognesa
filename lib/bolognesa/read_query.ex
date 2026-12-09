@@ -5,20 +5,10 @@ defmodule Bolognesa.ReadQuery do
 
   @max_text_bytes 256
   @max_page 100_000
-  # Largest integer a browser represents exactly; ids from JSON or events stay below it.
-  @max_safe_integer 9_007_199_254_740_991
-
-  @doc "Longest search text, in bytes."
-  @spec max_text_bytes() :: pos_integer()
-  def max_text_bytes, do: @max_text_bytes
 
   @doc "Highest page number a read accepts."
   @spec max_page() :: pos_integer()
   def max_page, do: @max_page
-
-  @doc "Largest identifier a browser can send without losing precision."
-  @spec max_safe_integer() :: pos_integer()
-  def max_safe_integer, do: @max_safe_integer
 
   @spec validate(term(), term(), term()) :: :ok | error()
   def validate(text, page, library_id) do

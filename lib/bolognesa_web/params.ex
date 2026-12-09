@@ -8,7 +8,8 @@ defmodule BolognesaWeb.Params do
 
   alias Bolognesa.ReadQuery
 
-  @max_safe_integer ReadQuery.max_safe_integer()
+  # Largest integer a browser represents exactly; ids from JSON or events stay below it.
+  @max_safe_integer 9_007_199_254_740_991
 
   @doc "Parses a positive integer such as an ID."
   @spec positive_integer(term()) :: pos_integer() | nil
