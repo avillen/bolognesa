@@ -29,7 +29,7 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReviewReader do
           decision.state in [:pending, :unmatched, :failed, :manual_unidentified] or
             decision.needs_review
 
-    total = Repo.aggregate(base, :count, :id)
+    total = Repo.aggregate(base, :count, :id, log: false)
 
     rows =
       Repo.all(
@@ -59,7 +59,7 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReviewReader do
   def fetch_series_review_item(id) do
     row =
       Repo.one(
-        from decision in SeriesIdentificationSchema,
+        from(decision in SeriesIdentificationSchema,
           join: file in MediaFileSchema,
           on: file.id == decision.media_file_id,
           join: library in LibrarySchema,
@@ -67,6 +67,8 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReviewReader do
           where: file.id == ^id and library.content_type == :series,
           select: {decision, file},
           limit: 1
+        ),
+        log: false
       )
 
     case row do

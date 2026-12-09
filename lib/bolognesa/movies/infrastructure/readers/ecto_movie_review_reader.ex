@@ -28,7 +28,7 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMovieReviewReader do
           identification.state in [:pending, :failed, :unmatched, :manual_unidentified] or
             identification.needs_review == true
 
-    total = Repo.aggregate(base, :count, :id)
+    total = Repo.aggregate(base, :count, :id, log: false)
 
     rows =
       Repo.all(
