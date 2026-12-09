@@ -6,14 +6,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-09
+
+Share Bolognesa with your household, and watch it from the TV.
+
 ### Added
 
+- The administrator can create member accounts, reset their passwords and remove them. Members browse and play; only the administrator manages libraries and settings.
+- Sign in on another device, such as a TV, by scanning a QR code from a phone that is already signed in.
+- Change your own password from Settings. Passwords need at least 8 characters.
 - Use Bolognesa from a smart TV with only the remote: the arrows move between posters and buttons, OK opens or plays, Back closes menus and, on TV screens, goes back, and TV screens get larger text and rows of posters.
 - Several people can convert video at the same time when `TRANSCODE_MAX_SESSIONS` is raised (default 1). Each conversion uses one FFmpeg process and up to 512 MiB of temporary storage.
+- Operators can add optional Transmission, Lidarr and slskd services, and schedule a nightly update to the latest verified `main` image.
 
 ### Fixed
 
+- An album keeps playing from one track to the next in an iPhone home-screen app with the screen locked.
+- Dragging the video timeline restarts conversion only once you let go.
+- Video controls stay visible before playback starts, and errors in fullscreen appear above the controls.
 - Stopping a conversion kills FFmpeg if it has not exited within five seconds.
+
+### Limitations
+
+TV remote navigation has been tested only in desktop browsers with simulated remote keys, not on physical TVs. Video compatibility remains experimental.
+
+### Upgrading
+
+Includes a database migration. Before updating, keep a validated database backup and its matching application image; an older image does not undo migrations. Raising `TRANSCODE_MAX_SESSIONS` also needs `TRANSCODE_TMPFS_SIZE` raised to 512 MiB per conversion.
 
 ## [0.4.0] - 2026-11-29
 
@@ -119,7 +138,8 @@ Playback depends on the browser, container, codecs, and hardware. Video recovery
 
 Database compatibility is not guaranteed during 0.x development. Before updating, keep a validated backup and its matching application image. Follow the [backup and recovery guide](deploy/compose/README.md#backup-update-and-recovery).
 
-[Unreleased]: https://github.com/avillen/bolognesa/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/avillen/bolognesa/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/avillen/bolognesa/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/avillen/bolognesa/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/avillen/bolognesa/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/avillen/bolognesa/compare/v0.1.0...v0.2.0
