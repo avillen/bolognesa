@@ -37,14 +37,16 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.Oba
               select: scan.id
           )
 
-        Enum.reduce_while(candidates, %ReconciliationResult{}, fn id, result ->
-          reconcile_result(
-            Transaction.run(fn -> reconcile_locked(ScanStore.locked(id, :not_found), now) end),
-            result
-          )
-        end)
+        Enum.reduce_while(candidates, %ReconciliationResult{}, &reconcile_id(&1, &2, now))
       end,
       unavailable: %ReconciliationResult{error: :unavailable}
+    )
+  end
+
+  defp reconcile_id(id, result, now) do
+    reconcile_result(
+      Transaction.run(fn -> reconcile_locked(ScanStore.locked(id, :not_found), now) end),
+      result
     )
   end
 

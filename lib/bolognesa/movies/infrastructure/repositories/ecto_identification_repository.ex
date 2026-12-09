@@ -149,13 +149,15 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.EctoIdentificationReposit
     Availability.run(
       fn ->
         IdentificationRecovery.interrupted(Repo, now, MovieIdentificationSchema, :movie)
-        |> Enum.reduce({:ok, 0}, fn {file_id, token, state}, result ->
-          reason = if state == "discarded", do: :attempts_exhausted, else: :unexpected_failure
-          recovery_result(fail(file_id, token, reason), result)
-        end)
+        |> Enum.reduce({:ok, 0}, &recover_interrupted/2)
       end,
       unavailable: {:error, :unavailable, 0}
     )
+  end
+
+  defp recover_interrupted({file_id, token, state}, result) do
+    reason = if state == "discarded", do: :attempts_exhausted, else: :unexpected_failure
+    recovery_result(fail(file_id, token, reason), result)
   end
 
   defp recovery_result(:ok, {:ok, count}), do: {:ok, count + 1}

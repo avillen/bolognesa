@@ -202,23 +202,25 @@ defmodule Bolognesa.Accounts.Infrastructure.Repositories.EctoUserRepository do
     Availability.run(
       fn ->
         Repo.transact(
-          fn ->
-            changes = [hashed_password: hashed_password, updated_at: DateTime.utc_now()]
-
-            case Repo.update_all(user_query, [set: changes], log: false) do
-              {1, [stored]} ->
-                Repo.delete_all(revoked_sessions, log: false)
-                {:ok, UserMapper.to_user(stored)}
-
-              {0, _} ->
-                {:error, :not_found}
-            end
-          end,
+          fn -> update_password(user_query, hashed_password, revoked_sessions) end,
           log: false
         )
       end,
       failures: [:connection]
     )
+  end
+
+  defp update_password(user_query, hashed_password, revoked_sessions) do
+    changes = [hashed_password: hashed_password, updated_at: DateTime.utc_now()]
+
+    case Repo.update_all(user_query, [set: changes], log: false) do
+      {1, [stored]} ->
+        Repo.delete_all(revoked_sessions, log: false)
+        {:ok, UserMapper.to_user(stored)}
+
+      {0, _} ->
+        {:error, :not_found}
+    end
   end
 
   defp member_insert_error(changeset),
