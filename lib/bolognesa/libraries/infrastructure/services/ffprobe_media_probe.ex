@@ -3,6 +3,9 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
   @behaviour Bolognesa.Libraries.Application.Ports.Services.MediaProbe
 
   alias Bolognesa.Infrastructure.LocalSourcePath
+  alias Bolognesa.Libraries.Application.Ports.Services.MediaProbe
+  alias Bolognesa.Libraries.Domain.Entities.Library
+  alias Bolognesa.Libraries.Domain.Entities.MediaFile
   alias Bolognesa.Libraries.Infrastructure.Services.BoundedCommand
   alias Bolognesa.Libraries.Infrastructure.Services.FfprobeJson
 
@@ -25,10 +28,10 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
 
   @doc "Diagnostic result retaining a bounded failure stage without logging."
   @spec inspect(
-          Bolognesa.Libraries.Domain.Entities.Library.t(),
-          Bolognesa.Libraries.Domain.Entities.MediaFile.t(),
+          Library.t(),
+          MediaFile.t(),
           keyword()
-        ) :: Bolognesa.Libraries.Application.Ports.Services.MediaProbe.result()
+        ) :: MediaProbe.result()
   def inspect(library, file, opts) do
     with {:ok, root, source_identity} <- source(library.path),
          {:ok, path, before_identity} <- physical_file(root, file),

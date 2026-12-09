@@ -1,6 +1,7 @@
 defmodule Bolognesa.Libraries do
   @moduledoc "Configure and read media libraries."
-  alias Bolognesa.Accounts, as: BolognesaAccounts
+  alias Bolognesa.Accounts
+  alias Bolognesa.Libraries.Application.Ports.Repositories.InspectionRepository
   alias Bolognesa.Libraries.Application.UseCases.CreateLibrary
   alias Bolognesa.Libraries.Application.UseCases.FetchInspectionCounts
   alias Bolognesa.Libraries.Application.UseCases.FetchScanStatus
@@ -25,7 +26,7 @@ defmodule Bolognesa.Libraries do
   alias Bolognesa.Libraries.Infrastructure.Services.LibraryStatusNotifications
 
   @spec request_inspection_refresh(AuthenticatedUser.t() | nil, MediaFile.id(), pos_integer()) ::
-          Bolognesa.Libraries.Application.Ports.Repositories.InspectionRepository.refresh_result()
+          InspectionRepository.refresh_result()
           | {:error, :forbidden}
   def request_inspection_refresh(actor, file_id, expected_revision),
     do: RequestInspectionRefresh.call(actor, file_id, expected_revision, EctoInspectionRepository)
@@ -33,7 +34,7 @@ defmodule Bolognesa.Libraries do
   @spec subscribe_status_updates(AuthenticatedUser.t() | nil) ::
           :ok | {:error, :forbidden | :unavailable}
   def subscribe_status_updates(actor) do
-    with :ok <- BolognesaAccounts.authorize(actor, :admin) do
+    with :ok <- Accounts.authorize(actor, :admin) do
       LibraryStatusNotifications.subscribe()
     end
   end
@@ -42,7 +43,7 @@ defmodule Bolognesa.Libraries do
   @spec subscribe_inspection(AuthenticatedUser.t() | nil, MediaFile.id()) ::
           :ok | {:error, :forbidden | :unavailable}
   def subscribe_inspection(actor, file_id) do
-    with :ok <- BolognesaAccounts.authorize(actor, :admin) do
+    with :ok <- Accounts.authorize(actor, :admin) do
       LibraryStatusNotifications.subscribe_inspection(file_id)
     end
   end

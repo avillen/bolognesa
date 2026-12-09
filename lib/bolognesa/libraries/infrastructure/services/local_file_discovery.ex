@@ -13,8 +13,9 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.LocalFileDiscovery do
   alias Bolognesa.Libraries.Domain.Policies.MediaExtensions
   alias Bolognesa.Libraries.Domain.ValueObjects.Files.DiscoveryRequest
   alias Bolognesa.Libraries.Domain.ValueObjects.Files.NewMediaFile
+  alias Bolognesa.Libraries.Infrastructure.Jobs.Policies.ScanPolicy
 
-  @batch_size Bolognesa.Libraries.Infrastructure.Jobs.Policies.ScanPolicy.batch_size()
+  @batch_size ScanPolicy.batch_size()
 
   @impl true
   def walk(%DiscoveryRequest{path: path, content_type: type}, sink) do

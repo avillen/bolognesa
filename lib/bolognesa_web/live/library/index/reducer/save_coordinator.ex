@@ -11,7 +11,7 @@ defmodule BolognesaWeb.Library.Index.Reducer.SaveCoordinator do
   alias BolognesaWeb.Library.Index.Reducer.FetchScanStatuses
   alias BolognesaWeb.Library.Index.ScanStatuses
   alias BolognesaWeb.Library.Index.State.Library, as: LibraryState
-  alias BolognesaWeb.LibraryNavigation, as: BolognesaWebLibraryNavigation
+  alias BolognesaWeb.LibraryNavigation
   alias Ecto.Changeset
 
   @spec call(Phoenix.LiveView.Socket.t(), map()) :: Phoenix.LiveView.Socket.t()
@@ -26,7 +26,7 @@ defmodule BolognesaWeb.Library.Index.Reducer.SaveCoordinator do
     case Libraries.create_library(socket.assigns.current_scope.actor, attrs) do
       {:ok, library} ->
         socket
-        |> BolognesaWebLibraryNavigation.refresh()
+        |> LibraryNavigation.refresh()
         |> ScanStatuses.cancel()
         |> assign(:form, to_form(Library.changeset()))
         |> assign(:show_library_form?, false)
