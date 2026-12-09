@@ -44,17 +44,14 @@ defmodule Bolognesa.Playback.Domain.ValueObjects.CapabilityReport do
   end
 
   defp observation(raw, candidates) when is_map(raw) do
-    with true <- keys?(raw, ~w(candidate_id transport support), ~w(smooth power_efficient)),
+    with true <- keys?(raw, ~w(candidate_id transport support), ~w(smooth)),
          id = raw["candidate_id"],
          true <- token?(id),
          %PlaybackCandidate{} = candidate <- Enum.find(candidates, &(&1.id == id)),
          {:ok, transport} <- transport(raw["transport"]),
          true <- transport in candidate.transports,
          {:ok, support} <- support(raw["support"]),
-         {:ok, smooth} <- performance(Map.get(raw, "smooth", "unknown")),
-         # Pages loaded before the browser stopped sending this field still do; no policy
-         # reads it, so it is validated and not kept.
-         {:ok, _power_efficient} <- performance(Map.get(raw, "power_efficient", "unknown")) do
+         {:ok, smooth} <- performance(Map.get(raw, "smooth", "unknown")) do
       {:ok, id, %{transport: transport, support: support, smooth: smooth}}
     else
       _ -> :error
