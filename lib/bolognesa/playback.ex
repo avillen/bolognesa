@@ -48,7 +48,7 @@ defmodule Bolognesa.Playback do
           pos_integer(),
           DeliveryPlan.t(),
           non_neg_integer(),
-          TranscodeSession.stop_reason() | :session_replaced
+          TranscodeSession.replace_reason()
         ) ::
           {:ok, :direct} | {:ok, :transcode, TranscodeSession.t()} | {:error, transcode_reason()}
   def prepare_video(

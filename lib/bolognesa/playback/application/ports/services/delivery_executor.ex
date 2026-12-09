@@ -25,6 +25,6 @@ defmodule Bolognesa.Playback.Application.Ports.Services.DeliveryExecutor do
               Source.t(),
               DeliveryPlan.t(),
               non_neg_integer(),
-              TranscodeSession.stop_reason() | :session_replaced
+              TranscodeSession.replace_reason()
             ) :: result()
 end
