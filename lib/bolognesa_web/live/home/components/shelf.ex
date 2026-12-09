@@ -59,6 +59,7 @@ defmodule BolognesaWeb.Home.Components.Shelf do
     <MovieShelf.recent_shelf
       id={"home-shelf-#{@library.id}-movies"}
       movies={@items}
+      heading="h3"
       library_params={@params}
     />
     """
@@ -69,6 +70,7 @@ defmodule BolognesaWeb.Home.Components.Shelf do
     <SeriesShelf.recent_shelf
       id={"home-shelf-#{@library.id}-series"}
       recent={@items}
+      heading="h3"
       series_params={@params}
     />
     """
@@ -76,7 +78,7 @@ defmodule BolognesaWeb.Home.Components.Shelf do
 
   defp items(%{library: %{content_type: :music}} = assigns) do
     ~H"""
-    <div class="music-recent-grid">
+    <div id={"home-shelf-#{@library.id}-music"} phx-hook="MusicActions" class="music-recent-grid">
       <MusicHome.recent_album_card
         :for={album <- @items}
         album={album}

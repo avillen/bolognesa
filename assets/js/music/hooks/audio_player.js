@@ -1,7 +1,7 @@
 import {getBrowserRuntime} from "../../browser_runtime.mjs"
 import {connectTrackRows} from "./audio_player/track_list.mjs"
 
-import {parseMusicAction, executeMusicAction, isQueueAction} from "./audio_player/actions.mjs"
+import {connectMusicActions} from "./audio_player/action_listener.mjs"
 
 export default {
   mounted() {
@@ -23,27 +23,23 @@ export default {
       if (revision !== undefined && snapshot.activityRevision !== revision && Number.isSafeInteger(snapshot.activityTrackId) && snapshot.activityTrackId > 0) this.pushEvent("listening-activity", {track_id: snapshot.activityTrackId})
       revision = snapshot.activityRevision
     })
-    this.onMusicAction = event => {
-      const button = event.target.closest?.('[data-music-action]')
-      if (!button || !this.el.contains(button)) return
-      const command = parseMusicAction(button)
-      if (!command) return
-      const menu = button.closest?.("details")
-      for (const openMenu of this.el.querySelectorAll?.("details[open]") || []) {
-        if (openMenu !== menu) openMenu.open = false
-      }
-      if (menu) { menu.open = false; menu.querySelector("summary")?.focus() }
-      event.preventDefault()
-      event.stopImmediatePropagation()
-      const feedback = this.el.querySelector("#music-queue-feedback")
-      const operation = executeMusicAction(this.session, command)
-      if (!isQueueAction(command)) return
-      operation.then(added => {
-        if (added && feedback) this.showQueueFeedback(feedback, feedback.dataset.added)
-      }).catch(() => {
-        if (feedback) this.showQueueFeedback(feedback, feedback.dataset.failed)
-      })
-    }
+    this.stopMusicActions = connectMusicActions(this.el, this.session, {
+      onAction: button => {
+        const menu = button.closest?.("details")
+        for (const openMenu of this.el.querySelectorAll?.("details[open]") || []) {
+          if (openMenu !== menu) openMenu.open = false
+        }
+        if (menu) { menu.open = false; menu.querySelector("summary")?.focus() }
+      },
+      onQueueResult: operation => {
+        const feedback = this.el.querySelector("#music-queue-feedback")
+        operation.then(added => {
+          if (added && feedback) this.showQueueFeedback(feedback, feedback.dataset.added)
+        }).catch(() => {
+          if (feedback) this.showQueueFeedback(feedback, feedback.dataset.failed)
+        })
+      },
+    })
 
     this.onMenuDismiss = event => {
       const open = this.el.querySelectorAll("details[open]")
@@ -54,7 +50,6 @@ export default {
     }
     this.el.ownerDocument?.addEventListener("click", this.onMenuDismiss)
     this.el.ownerDocument?.addEventListener("keydown", this.onMenuDismiss)
-    this.el.addEventListener("click", this.onMusicAction, true)
   },
   updated() {
     this.trackRows?.sync()
@@ -63,7 +58,7 @@ export default {
     clearTimeout(this.feedbackTimer)
     this.el.ownerDocument?.removeEventListener("click", this.onMenuDismiss)
     this.el.ownerDocument?.removeEventListener("keydown", this.onMenuDismiss)
-    this.el.removeEventListener("click", this.onMusicAction, true)
+    this.stopMusicActions?.()
     this.trackRows?.destroy()
     this.stopActivityUpdates?.()
     this.session = null
