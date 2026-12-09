@@ -12,8 +12,8 @@ defmodule Bolognesa.Libraries.Application.Ports.Repositories.InspectionRepositor
   @type refresh_error :: :not_found | :missing | :source_changed | :refresh_limited | :unavailable
   @type refresh_result :: {:ok, :enqueued | :already_pending} | {:error, refresh_error()}
   @callback request_refresh(MediaFile.id(), pos_integer(), DateTime.t()) :: refresh_result()
-  @callback counts(Library.id()) ::
-              {:ok, InspectionCounts.t()} | {:error, :not_found | :unavailable}
+  @callback counts_by_library([Library.id()]) ::
+              {:ok, %{Library.id() => InspectionCounts.t()}} | {:error, :unavailable}
   @callback begin_inspection(MediaFile.id(), String.t(), integer() | nil) ::
               {:ok, MediaFile.t(), Library.t()} | {:ok, :stale} | {:error, :unavailable}
   @callback complete_inspection(MediaFile.id(), String.t(), TechnicalMedia.t()) ::

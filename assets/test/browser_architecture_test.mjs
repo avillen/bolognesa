@@ -4,11 +4,11 @@ import {readdir} from "node:fs/promises"
 import {join} from "node:path"
 import {build} from "esbuild"
 
-async function modules(directory) {
+async function modules(directory, extension = /\.mjs$/) {
   const entries = await readdir(directory, {withFileTypes: true})
   const nested = await Promise.all(entries.map(entry => entry.isDirectory()
-    ? modules(join(directory, entry.name))
-    : entry.name.endsWith(".mjs") ? [join(directory, entry.name)] : []))
+    ? modules(join(directory, entry.name), extension)
+    : extension.test(entry.name) ? [join(directory, entry.name)] : []))
   return nested.flat()
 }
 
@@ -38,4 +38,15 @@ test("shared playback observation has no module dependencies", async () => {
   const result = await build({entryPoints: [entry], bundle: true, write: false, metafile: true,
     platform: "neutral", logLevel: "silent"})
   assert.deepEqual(Object.keys(result.metafile.inputs), [entry])
+})
+
+test("shared modules never import music or video code", async () => {
+  const entryPoints = await modules("assets/js/shared", /\.m?js$/)
+  assert.ok(entryPoints.length > 0)
+  const result = await build({entryPoints, bundle: true, write: false, metafile: true,
+    outdir: "tmp/architecture-check", platform: "neutral", logLevel: "silent"})
+  for (const dependency of Object.keys(result.metafile.inputs)) {
+    assert.ok(dependency.startsWith("assets/js/shared/"),
+      `shared code imports ${dependency}; inject the dependency from the context instead`)
+  }
 })

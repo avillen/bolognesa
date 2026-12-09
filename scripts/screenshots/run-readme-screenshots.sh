@@ -7,10 +7,25 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 
 mode="${1:-generate}"
-if [[ "$mode" != "generate" && "$mode" != "--check" && "$mode" != "--verify-fullscreen" && "$mode" != "--verify-music-host" && "$mode" != "--verify-persistent-music" ]]; then
-  echo "Usage: $0 [--check|--verify-fullscreen|--verify-music-host|--verify-persistent-music]" >&2
-  exit 2
-fi
+case "$mode" in
+  generate|--check|--verify-fullscreen|--verify-music-host|--verify-persistent-music) ;;
+  *)
+    echo "Usage: $0 [--check|--verify-fullscreen|--verify-music-host|--verify-persistent-music]" >&2
+    exit 2
+    ;;
+esac
+
+# Polls a readiness probe once per second; the caller still asserts the final state.
+wait_until() {
+  local attempts=$1
+  shift
+  for _ in $(seq 1 "$attempts"); do
+    if "$@" >/dev/null 2>&1; then
+      return 0
+    fi
+    sleep 1
+  done
+}
 
 temporary_root="${TMPDIR:-/tmp}"
 temporary_root="${temporary_root%/}"
@@ -60,12 +75,7 @@ browser_port="$(docker port "$browser_container" 3000/tcp | awk -F: '{print $NF}
 # macOS hosts antialias differently. Every client inherits these launch options.
 launch_options='%7B%22args%22%3A%5B%22--disable-skia-runtime-opts%22%2C%22--force-color-profile%3Dsrgb%22%2C%22--disable-lcd-text%22%5D%7D'
 export BOLOGNESA_SCREENSHOT_BROWSER_WS="ws://127.0.0.1:$browser_port/?launch-options=$launch_options"
-for _ in $(seq 1 40); do
-  if curl --silent --fail "http://127.0.0.1:$browser_port/" >/dev/null; then
-    break
-  fi
-  sleep 1
-done
+wait_until 40 curl --silent --fail "http://127.0.0.1:$browser_port/"
 curl --silent --fail "http://127.0.0.1:$browser_port/" >/dev/null
 
 output_dir="$repo_root/docs/screenshots"
@@ -91,12 +101,7 @@ container_started="true"
 db_port="$(docker port "$container_name" 5432/tcp | awk -F: '{print $NF}')"
 
 # The initialization server accepts only Unix sockets; wait for the final TCP listener.
-for _ in $(seq 1 40); do
-  if docker exec "$container_name" pg_isready -h 127.0.0.1 -U postgres -d bolognesa_screenshots >/dev/null 2>&1; then
-    break
-  fi
-  sleep 1
-done
+wait_until 40 docker exec "$container_name" pg_isready -h 127.0.0.1 -U postgres -d bolognesa_screenshots
 docker exec "$container_name" pg_isready -h 127.0.0.1 -U postgres -d bolognesa_screenshots >/dev/null
 
 export MIX_ENV=screenshots
@@ -159,9 +164,9 @@ start_server
 if [[ "$mode" == "--verify-fullscreen" ]]; then
   node scripts/playback/verify-episode-fullscreen.mjs
 elif [[ "$mode" == "--verify-music-host" ]]; then
-  node scripts/playback/verify-music-host.mjs
+  node scripts/music/verify-music-host.mjs
 elif [[ "$mode" == "--verify-persistent-music" ]]; then
-  node scripts/playback/verify-persistent-music.mjs
+  node scripts/music/verify-persistent-music.mjs
 else
   run_capture app
 fi

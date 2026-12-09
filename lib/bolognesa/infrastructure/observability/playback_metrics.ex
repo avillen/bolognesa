@@ -3,6 +3,8 @@ defmodule Bolognesa.Infrastructure.Observability.PlaybackMetrics do
 
   use PromEx.Plugin
 
+  alias Bolognesa.Playback.Domain.ReadModels.TranscodeSession
+
   @diagnostics [
     :mounted,
     :disconnected,
@@ -24,24 +26,7 @@ defmodule Bolognesa.Infrastructure.Observability.PlaybackMetrics do
     :restore_failed,
     :autoplay_blocked
   ]
-  @close_reasons [
-    :version_selected,
-    :seek,
-    :ended,
-    :client_error,
-    :preparation_timeout,
-    :source_invalidated,
-    :liveview_terminated,
-    :owner_terminated,
-    :session_replaced,
-    :logout,
-    :idle_timeout,
-    :storage_limit,
-    :ffmpeg_failed,
-    :process_missing,
-    :shutdown,
-    :operator_stop
-  ]
+  @close_reasons TranscodeSession.close_reasons()
 
   @preparation_stages [:first_progress, :first_segment, :ready, :timeout]
   @duration_buckets [1, 5, 10, 25, 50, 100, 250, 500, 1_000, 5_000, 15_000, 30_000, 60_000]

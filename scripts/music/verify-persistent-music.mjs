@@ -1,12 +1,12 @@
 import assert from "node:assert/strict"
 import {readFile} from "node:fs/promises"
 import {join} from "node:path"
-import {chromium} from "playwright"
+import {openBrowser, postLogin} from "../lib/browser.mjs"
 
 const screenshotDir = process.env.BOLOGNESA_MUSIC_SCREENSHOTS
 const base = process.env.BOLOGNESA_URL
 const ids = JSON.parse(await readFile(process.env.BOLOGNESA_SCREENSHOT_IDS, "utf8"))
-const browser = await chromium.connect(process.env.BOLOGNESA_SCREENSHOT_BROWSER_WS, {exposeNetwork: "<loopback>"})
+const browser = await openBrowser()
 
 async function waitConnected(page) {
   await page.waitForFunction(() => document.querySelector("[data-phx-main]")?.classList.contains("phx-connected"))
@@ -27,12 +27,7 @@ try {
   const page = await browser.newPage({viewport: {width: 1440, height: 900}})
   await page.goto(`${base}/login`)
   assert.equal(await page.locator("#music-player-host").count(), 0)
-  const csrf = await page.locator('input[name="_csrf_token"]').inputValue()
-  const login = await page.request.post(`${base}/login`, {form: {
-    _csrf_token: csrf,
-    "login[email]": "demo@example.test",
-    "login[password]": "demo-password-only-for-screenshots",
-  }})
+  const login = await postLogin(page, base)
   assert.ok(login.ok())
   await page.goto(`${base}/music?library_id=${ids.music_library}`)
   await waitConnected(page)

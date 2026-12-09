@@ -345,7 +345,7 @@ defmodule Bolognesa.Libraries.LocalFileDiscoveryTest do
     extensions = ~w(mp3 m4a aac flac ogg opus wav)
     for ext <- extensions, do: File.write!(Path.join(path, "song.#{String.upcase(ext)}"), "audio")
     File.write!(Path.join(path, "film.mp4"), "video")
-    {:ok, request} = DiscoveryRequest.new(%Library{path: path, content_type: :music})
+    request = DiscoveryRequest.from_library(%Library{path: path, content_type: :music})
     assert :ok = LocalFileDiscovery.walk(request, capture_sink())
     assert_receive {:entries, entries}
     assert length(entries) == 7
@@ -354,7 +354,7 @@ defmodule Bolognesa.Libraries.LocalFileDiscoveryTest do
   end
 
   defp request(path) do
-    {:ok, request} = DiscoveryRequest.new(%Library{path: path, content_type: :movie})
+    request = DiscoveryRequest.from_library(%Library{path: path, content_type: :movie})
     request
   end
 

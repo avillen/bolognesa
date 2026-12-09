@@ -17,16 +17,7 @@ defmodule BolognesaWeb.Library.Index.Components.LibraryRow do
     >
       <div class="library-identity">
         <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent-soft">
-          <.icon
-            name={
-              case @library.content_type do
-                :movie -> "hero-film"
-                :series -> "hero-tv"
-                :music -> "hero-musical-note"
-              end
-            }
-            class="size-5"
-          />
+          <.icon name={@library.icon} class="size-5" />
         </span>
         <div class="min-w-0">
           <h3
@@ -65,11 +56,7 @@ defmodule BolognesaWeb.Library.Index.Components.LibraryRow do
           :if={@library.inspection_active? || @library.inspection_counts.failed > 0}
           class="mt-1 text-xs text-muted"
         >
-          {ngettext(
-            "%{count} en curso",
-            "%{count} en curso",
-            @library.inspection_counts.pending + @library.inspection_counts.running
-          )} · {ngettext(
+          {ngettext("%{count} en curso", "%{count} en curso", @library.in_progress_count)} · {ngettext(
             "%{count} con error",
             "%{count} con error",
             @library.inspection_counts.failed

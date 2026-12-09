@@ -2,6 +2,7 @@ defmodule BolognesaWeb.TranscodeController do
   alias Ecto.UUID
   use BolognesaWeb, :controller
 
+  alias Bolognesa.Infrastructure.Observability.PlaybackEvents
   alias Bolognesa.Playback
   alias BolognesaWeb.Params
 
@@ -60,7 +61,7 @@ defmodule BolognesaWeb.TranscodeController do
   defp resource_type(_name), do: :segment
 
   defp reject_with_event(conn, resource_type, stage, reason, status) do
-    :telemetry.execute([:bolognesa, :playback, :hls, :failed], %{count: 1}, %{
+    PlaybackEvents.emit([:bolognesa, :playback, :hls, :failed], %{count: 1}, %{
       session_id: safe_session_id(conn.path_params["session_id"]),
       resource_type: resource_type,
       failure_stage: stage,

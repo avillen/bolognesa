@@ -2,20 +2,8 @@
 set -eu
 
 cd "$(dirname "$0")/../.."
-worktree=$(git rev-parse --show-toplevel)
-checksum=$(printf '%s' "$worktree" | cksum | awk '{print $1}')
-lock="${TMPDIR:-/tmp}/bolognesa-dev-$checksum.lock"
-i=0
-until mkdir "$lock" 2>/dev/null; do
-  i=$((i + 1))
-  if [ "$i" -ge 300 ]; then
-    echo "Timed out waiting for development startup: $lock" >&2
-    exit 1
-  fi
-  sleep 2
-done
-trap 'rmdir "$lock"' EXIT
-trap 'exit 1' HUP INT TERM
+. scripts/dev/worktree.sh
+acquire_dev_lock
 
 [ -n "${MEDIA_PATH:-}" ] || mkdir -p media
 sh scripts/dev/compose.sh up -d

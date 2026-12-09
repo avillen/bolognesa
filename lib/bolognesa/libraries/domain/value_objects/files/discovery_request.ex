@@ -9,9 +9,7 @@ defmodule Bolognesa.Libraries.Domain.ValueObjects.Files.DiscoveryRequest do
 
   defstruct [:path, :content_type]
 
-  # Persisted libraries are validated on creation; an error here would have no Scan reason.
-  @spec new(Library.t()) :: {:ok, t()}
-  def new(%Library{path: path, content_type: type}) do
-    {:ok, %__MODULE__{path: path, content_type: type}}
-  end
+  @spec from_library(Library.t()) :: t()
+  def from_library(%Library{path: path, content_type: type}),
+    do: %__MODULE__{path: path, content_type: type}
 end

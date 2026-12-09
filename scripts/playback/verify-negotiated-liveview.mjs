@@ -3,23 +3,20 @@
 // Credentials stay local; reports contain only synthetic fixture names and browser facts.
 import assert from "node:assert/strict"
 import {readFile} from "node:fs/promises"
-import {chromium} from "playwright"
+import {openBrowser, postLogin} from "../lib/browser.mjs"
 
 const [baseUrl, idsPath, credentialsPath] = process.argv.slice(2)
 assert.ok(baseUrl && idsPath && credentialsPath, "Pass URL, synthetic IDs and credentials JSON")
 const ids = JSON.parse(await readFile(idsPath, "utf8"))
 const credentials = JSON.parse(await readFile(credentialsPath, "utf8"))
-const browser = await chromium.launch({headless: true, channel: process.env.BOLOGNESA_TEST_BROWSER_CHANNEL})
+const browser = await openBrowser()
 let page
 try {
   console.log(JSON.stringify({browser: browser.version(), device: "desktop", nativeHls: "not verified"}))
   page = await browser.newPage()
   page.setDefaultTimeout(20000)
   await page.goto(`${baseUrl}/login`)
-  const csrf = await page.locator('input[name="_csrf_token"]').inputValue()
-  const login = await page.request.post(`${baseUrl}/login`, {form: {
-    _csrf_token: csrf, "login[email]": credentials.email, "login[password]": credentials.password,
-  }})
+  const login = await postLogin(page, baseUrl, credentials)
   assert.ok(login.ok() && !new URL(login.url()).pathname.includes("login"), "Synthetic account login succeeds")
   console.log("Authenticated synthetic demo account.")
 

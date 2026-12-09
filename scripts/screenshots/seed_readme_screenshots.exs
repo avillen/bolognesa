@@ -1,3 +1,5 @@
+Code.require_file("../dev/demo_support.exs", __DIR__)
+
 alias Bolognesa.Accounts
 alias Bolognesa.Infrastructure.LocalSourcePath
 
@@ -50,23 +52,7 @@ defmodule ReadmeScreenshotSeed do
   end
 
   @spec write_sample_audio!(String.t()) :: :ok
-  def write_sample_audio!(path) do
-    File.mkdir_p!(Path.dirname(path))
-    sample_rate = 16_000
-
-    pcm =
-      for frame <- 0..(sample_rate * 10 - 1), into: <<>> do
-        sample = round(:math.sin(2 * :math.pi() * 220 * frame / sample_rate) * 1600)
-        <<sample::little-signed-16>>
-      end
-
-    File.write!(
-      path,
-      <<"RIFF", 36 + byte_size(pcm)::little-32, "WAVEfmt ", 16::little-32, 1::little-16,
-        1::little-16, sample_rate::little-32, sample_rate * 2::little-32, 2::little-16,
-        16::little-16, "data", byte_size(pcm)::little-32, pcm::binary>>
-    )
-  end
+  def write_sample_audio!(path), do: DemoSupport.write_sine_wav!(path, 220)
 
   def insert_identification!(media_file_id, state, content_id \\ nil) do
     file = Repo.get!(MediaFileSchema, media_file_id)

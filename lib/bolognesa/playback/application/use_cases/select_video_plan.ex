@@ -2,6 +2,7 @@ defmodule Bolognesa.Playback.Application.UseCases.SelectVideoPlan do
   @moduledoc "Reauthorize a current source before interpreting its issued capability observations."
   alias Bolognesa.Accounts.Domain.Entities.AuthenticatedUser
   alias Bolognesa.Playback.Application.Ports.Repositories.PlaybackRepository
+  alias Bolognesa.Playback.Application.UseCases.AuthorizeSource
   alias Bolognesa.Playback.Application.UseCases.StartVideoPlayback
   alias Bolognesa.Playback.Domain.Policies.Negotiation
 
@@ -10,13 +11,8 @@ defmodule Bolognesa.Playback.Application.UseCases.SelectVideoPlan do
   alias Bolognesa.Playback.Domain.ValueObjects.DeliveryPlan
   alias Bolognesa.Playback.Domain.ValueObjects.PlaybackCandidate
 
-  @type error ::
-          :forbidden
-          | :not_found
-          | :missing
-          | :unavailable
-          | :invalid_report
-          | Negotiation.error()
+  @type error :: AuthorizeSource.error() | :invalid_report | Negotiation.error()
+
   @spec call(
           AuthenticatedUser.t() | nil,
           ContentRef.t(),

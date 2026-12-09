@@ -6,7 +6,7 @@ import {mkdtemp, readFile, rm} from "node:fs/promises"
 import {tmpdir} from "node:os"
 import {join, resolve} from "node:path"
 import {build} from "esbuild"
-import {chromium} from "playwright"
+import {openBrowser} from "../lib/browser.mjs"
 
 const mediaDirectory = process.argv[2]
 if (!mediaDirectory) throw new Error("Pass a directory with synthetic sample.mp4 and HLS index.m3u8 fixtures.")
@@ -85,9 +85,7 @@ const server = createServer(async (request, response) => {
   } catch { response.writeHead(404).end() }
 })
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve))
-const browser = process.env.BOLOGNESA_SCREENSHOT_BROWSER_WS
-  ? await chromium.connect(process.env.BOLOGNESA_SCREENSHOT_BROWSER_WS, {exposeNetwork: "<loopback>"})
-  : await chromium.launch({headless: true, channel: process.env.BOLOGNESA_TEST_BROWSER_CHANNEL})
+const browser = await openBrowser()
 try {
   if (fixtureProbe) {
     const fixture = await browser.newPage()

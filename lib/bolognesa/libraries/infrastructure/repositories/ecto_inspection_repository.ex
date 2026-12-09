@@ -8,13 +8,15 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
   alias Bolognesa.Infrastructure.Persistence.InspectionSchema
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
+  alias Bolognesa.Libraries.Domain.Entities.Inspection
   alias Bolognesa.Libraries.Domain.ReadModels.Scans.InspectionCounts
 
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionRepository.InspectionRequestWriter
 
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionRepository.ObanJobRecovery
-  alias Bolognesa.Libraries.Infrastructure.Repositories.EctoLibraryRepository.LibraryMapper
-  alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.MediaFileMapper
+  alias Bolognesa.Libraries.Infrastructure.Repositories.LibraryMapper
+  alias Bolognesa.Libraries.Infrastructure.Repositories.MediaFileMapper
+  alias Bolognesa.Libraries.Infrastructure.Repositories.Transaction
   alias Bolognesa.Repo
 
   @spec enqueue_in_transaction!(MediaFileSchema.t(), InspectionSchema.t() | nil) ::
@@ -71,33 +73,29 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
     end
   end
 
-  defp refresh_limited?(%{state: state, updated_at: updated_at}, now)
-       when state in [:succeeded, :failed],
-       do: DateTime.diff(now, updated_at, :millisecond) < 30_000
+  defp refresh_limited?(nil, _now), do: false
 
-  defp refresh_limited?(_, _), do: false
+  defp refresh_limited?(%{state: state, updated_at: updated_at}, now),
+    do: Inspection.refresh_limited?(state, updated_at, now)
 
   @impl true
-  def counts(library_id) do
-    case Repo.get(LibrarySchema, library_id) do
-      nil ->
-        {:error, :not_found}
+  def counts_by_library(library_ids) do
+    rows =
+      Repo.all(
+        from file in MediaFileSchema,
+          left_join: inspection in InspectionSchema,
+          on: inspection.media_file_id == file.id,
+          where: file.library_id in ^library_ids and file.availability == :available,
+          group_by: [file.library_id, inspection.state, inspection.failure_reason],
+          select: {file.library_id, inspection.state, inspection.failure_reason, count(file.id)}
+      )
 
-      _library ->
-        rows =
-          Repo.all(
-            from file in MediaFileSchema,
-              left_join: inspection in InspectionSchema,
-              on: inspection.media_file_id == file.id,
-              where: file.library_id == ^library_id and file.availability == :available,
-              group_by: [inspection.state, inspection.failure_reason],
-              select: {inspection.state, inspection.failure_reason, count(file.id)}
-          )
+    empty = Map.new(library_ids, &{&1, %InspectionCounts{}})
 
-        counts = %InspectionCounts{}
-
-        {:ok, Enum.reduce(rows, counts, &add_inspection_count/2)}
-    end
+    {:ok,
+     Enum.reduce(rows, empty, fn {library_id, state, reason, count}, counts ->
+       Map.update!(counts, library_id, &add_inspection_count({state, reason, count}, &1))
+     end)}
   rescue
     DBConnection.ConnectionError -> {:error, :unavailable}
     Postgrex.Error -> {:error, :unavailable}
@@ -208,21 +206,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
     end)
   end
 
-  @doc false
-  @spec transaction((-> result)) :: result | {:error, :unavailable} when result: term()
-  def transaction(operation) do
-    case Repo.transaction(operation) do
-      {:ok, result} ->
-        result
-
-      {:error, _reason} ->
-        {:error, :unavailable}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
-    Ecto.ConstraintError -> {:error, :unavailable}
-  end
+  defp transaction(operation), do: Transaction.run(operation, :unavailable)
 
   defp start_running(inspection, file, job_id) do
     library = Repo.get!(LibrarySchema, file.library_id)

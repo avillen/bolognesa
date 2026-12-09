@@ -8,15 +8,16 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.Telemetry do
   @spec emit(event(), TranscodeSession.t(), map(), map()) :: :ok
   def emit(event, session, measurements, metadata) do
     fields =
-      %{
-        session_id: session.id,
-        file_id: session.file_id,
-        strategy: session.plan.mode,
-        transport: session.plan.transport
-      }
-      |> Map.merge(metadata)
-      |> PlaybackEvents.sanitize_delivery_metadata()
+      Map.merge(
+        %{
+          session_id: session.id,
+          file_id: session.file_id,
+          strategy: session.plan.mode,
+          transport: session.plan.transport
+        },
+        metadata
+      )
 
-    :telemetry.execute([:bolognesa, :playback, :session, event], measurements, fields)
+    PlaybackEvents.emit([:bolognesa, :playback, :session, event], measurements, fields)
   end
 end

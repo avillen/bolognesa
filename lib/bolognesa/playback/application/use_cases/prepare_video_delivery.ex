@@ -16,7 +16,7 @@ defmodule Bolognesa.Playback.Application.UseCases.PrepareVideoDelivery do
           pos_integer(),
           DeliveryPlan.t(),
           non_neg_integer(),
-          TranscodeSession.stop_reason() | :session_replaced,
+          TranscodeSession.replace_reason(),
           PlaybackRepository.adapter(),
           DeliveryExecutor.adapter()
         ) ::

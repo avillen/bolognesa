@@ -3,6 +3,9 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
   @behaviour Bolognesa.Libraries.Application.Ports.Services.MediaProbe
 
   alias Bolognesa.Infrastructure.LocalSourcePath
+  alias Bolognesa.Libraries.Application.Ports.Services.MediaProbe
+  alias Bolognesa.Libraries.Domain.Entities.Library
+  alias Bolognesa.Libraries.Domain.Entities.MediaFile
   alias Bolognesa.Libraries.Infrastructure.Services.BoundedCommand
   alias Bolognesa.Libraries.Infrastructure.Services.FfprobeJson
 
@@ -25,10 +28,10 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
 
   @doc "Diagnostic result retaining a bounded failure stage without logging."
   @spec inspect(
-          Bolognesa.Libraries.Domain.Entities.Library.t(),
-          Bolognesa.Libraries.Domain.Entities.MediaFile.t(),
+          Library.t(),
+          MediaFile.t(),
           keyword()
-        ) :: Bolognesa.Libraries.Application.Ports.Services.MediaProbe.result()
+        ) :: MediaProbe.result()
   def inspect(library, file, opts) do
     with {:ok, root, source_identity} <- source(library.path),
          {:ok, path, before_identity} <- physical_file(root, file),
@@ -128,7 +131,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
          :ok <- same?(root, path),
          :ok <- source_ancestors(root),
          {:ok, stat} <- File.stat(root, time: :posix) do
-      {:ok, root, identity(stat)}
+      {:ok, root, LocalSourcePath.identity(stat)}
     else
       {:error, :source_changed} = error -> error
       _ -> {:error, :source_inaccessible}
@@ -160,7 +163,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
          {:ok, modified_at} <- DateTime.from_unix(stat.mtime),
          :ok <- same?(file.size_bytes, stat.size),
          :ok <- same?(file.modified_at, modified_at) do
-      {:ok, path, identity(stat)}
+      {:ok, path, LocalSourcePath.identity(stat)}
     else
       {:ok, _} -> {:error, :unsafe_entry}
       false -> {:error, :unreadable}
@@ -171,24 +174,16 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
   end
 
   defp physical_ancestors(root, parts) do
-    Enum.reduce_while(parts, {:ok, root}, fn part, {:ok, parent} ->
-      path = parent <> "/" <> part
-
-      case File.lstat(path, time: :posix) do
-        {:ok, %{type: :directory, access: access}} when access in [:read, :read_write] ->
-          {:cont, {:ok, path}}
-
-        {:ok, _} ->
-          {:halt, {:error, :unsafe_entry}}
-
-        {:error, _} ->
-          {:halt, {:error, :unreadable}}
+    parts
+    |> Enum.scan(root, &(&2 <> "/" <> &1))
+    |> Enum.reduce_while(:ok, fn path, :ok ->
+      case LocalSourcePath.directory_status(path) do
+        :readable -> {:cont, :ok}
+        # A directory without read permission has always been reported as unsafe here.
+        status when status in [:unreadable, :not_directory] -> {:halt, {:error, :unsafe_entry}}
+        :inaccessible -> {:halt, {:error, :unreadable}}
       end
     end)
-    |> case do
-      {:ok, _} -> :ok
-      error -> error
-    end
   end
 
   defp same?(%DateTime{} = stored, %DateTime{} = observed) do
@@ -199,6 +194,4 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
 
   defp same?(value, value), do: :ok
   defp same?(_, _), do: {:error, :source_changed}
-
-  defp identity(stat), do: {stat.inode, stat.major_device, stat.minor_device}
 end

@@ -72,6 +72,12 @@ jobs:
 
       - run: mix test
 
+      - name: Verify development, screenshot and Grafana tooling
+        run: |
+          python3 -B -m unittest discover -s test/scripts -p 'test_*.py'
+          python3 -B test/grafana/overview-test.py
+          python3 -B test/grafana/publish-test.py
+
       - name: Restore Dialyzer PLTs
         id: plt-cache
         uses: actions/cache/restore@v6

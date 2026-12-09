@@ -1,10 +1,4 @@
-/** Source-not-supported (4) also occurs for failed downloads; only decode (3) is conclusive. */
-export function mediaErrorKind(error) {
-  if (error?.code === 3) return "media"
-  if (error?.code === 2) return "network"
-  if (error?.code === 1) return "aborted"
-  return "unknown"
-}
+import {mediaErrorKind} from "./error_kind.mjs"
 
 /** Direct-file source lifecycle; emits the existing LiveView media contract. */
 export function createDirectController({video, config, pushEvent, onReady}) {

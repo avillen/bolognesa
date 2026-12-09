@@ -31,7 +31,7 @@ defmodule Bolognesa.Libraries.Domain.Entities.Scan do
   @type t :: %__MODULE__{
           id: id(),
           library_id: Library.id(),
-          job_id: pos_integer(),
+          job_id: pos_integer() | nil,
           state: state(),
           force_inspection?: boolean(),
           generation: generation() | nil,

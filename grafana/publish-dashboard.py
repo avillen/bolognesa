@@ -10,6 +10,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from dashboard_tree import replace_string
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_FILE = ROOT / 'grafana/dashboards/overview.json'
 ENV_FILE = ROOT / '.env.grafana'
@@ -34,11 +36,7 @@ def load_env(path=ENV_FILE, environ=None):
 
 
 def resolve(value, datasource_uid):
-    if isinstance(value, dict):
-        return {key: resolve(item, datasource_uid) for key, item in value.items()}
-    if isinstance(value, list):
-        return [resolve(item, datasource_uid) for item in value]
-    return datasource_uid if value == PLACEHOLDER else value
+    return replace_string(value, PLACEHOLDER, datasource_uid)
 
 
 def payload(document, datasource_uid, message, folder_uid=None):

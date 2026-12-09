@@ -48,7 +48,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
           | {:schedule_capability_timeout, String.t(), pos_integer()}
           | {:select_plan, plan_purpose(), pos_integer(), [PlaybackCandidate.t()], raw_report()}
           | {:deliver, pos_integer(), DeliveryPlan.t() | nil, non_neg_integer(),
-             TranscodeSession.stop_reason() | :session_replaced, autoplay()}
+             TranscodeSession.replace_reason(), autoplay()}
           | {:schedule_poll, String.t(), pos_integer()}
           | {:fetch_status, String.t()}
           | {:stop_session, String.t(), TranscodeSession.stop_reason()}

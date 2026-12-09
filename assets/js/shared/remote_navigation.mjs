@@ -1,3 +1,5 @@
+import {isEditable, isModal} from "./dom.mjs"
+
 // TV remotes send Backspace, Escape or BrowserBack; webOS uses key code 461 and Tizen 10009.
 const backKeys = new Set(["Backspace", "Escape", "BrowserBack", "GoBack"])
 const backKeyCodes = new Set([461, 10009])
@@ -19,10 +21,6 @@ export function isBackKey({key, keyCode}) {
   return backKeys.has(key) || backKeyCodes.has(keyCode)
 }
 
-export function isEditable(element) {
-  return Boolean(element?.closest?.("input, textarea, select, [contenteditable]"))
-}
-
 /**
  * What a Back press does once no Escape handler took it, innermost first: close what is open,
  * release the element that captures the arrows (the video player), or on TV screens go back
@@ -35,17 +33,6 @@ export function backAction({escape, modalDialog, ariaModal, menu, captured, tv})
   if (captured) return "release"
   // Desktop and mobile keep today's Escape and Backspace; only TV screens go back a page.
   return tv ? "history" : "native"
-}
-
-/** The page scroll that stands in for a focus move when Up or Down has nothing left to focus. */
-export function scrollPage(window, dir) {
-  if (dir !== "up" && dir !== "down") return
-  const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
-  window.scrollBy({top: (dir === "up" ? -0.8 : 0.8) * window.innerHeight, behavior})
-}
-
-export function isModal(dialog) {
-  try { return dialog.matches(":modal") } catch { return false }
 }
 
 /** Makes the remote's Back key close the open dialog or menu first, then go back a page on TV screens. */

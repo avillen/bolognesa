@@ -46,4 +46,17 @@ defmodule Bolognesa.Playback.Domain.ReadModels.TechnicalTrack do
     :color_primaries,
     :color_space
   ]
+
+  @doc "The frame rate in frames per second, or `nil` when the stored `n/d` text is absent or invalid."
+  @spec frame_rate(t()) :: float() | nil
+  def frame_rate(%__MODULE__{frame_rate: rate}) when is_binary(rate) do
+    with [n, d] <- String.split(rate, "/"),
+         {n, ""} <- Integer.parse(n),
+         {d, ""} <- Integer.parse(d),
+         true <- n > 0 and d > 0,
+         do: n / d,
+         else: (_ -> nil)
+  end
+
+  def frame_rate(_track), do: nil
 end

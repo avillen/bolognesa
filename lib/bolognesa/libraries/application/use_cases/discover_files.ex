@@ -57,19 +57,9 @@ defmodule Bolognesa.Libraries.Application.UseCases.DiscoverFiles do
     notifications.notify(scan.library_id)
     started = Events.started_at()
     Events.emit(:libraries, :scan, :started, metadata(scan))
-    discover(scan, DiscoveryRequest.new(library), repository, discovery, notifications, started)
-  end
+    request = DiscoveryRequest.from_library(library)
 
-  defp discover(
-         scan,
-         request_result,
-         repository,
-         discovery,
-         notifications,
-         started
-       ) do
-    with {:ok, request} <- request_result,
-         :ok <- discovery.walk(request, &save_batch(scan, &1, repository, notifications)),
+    with :ok <- discovery.walk(request, &save_batch(scan, &1, repository, notifications)),
          {:ok, completed} <- repository.complete(scan.id, scan.generation) do
       notifications.notify(completed.library_id)
       observe(:completed, completed, started)

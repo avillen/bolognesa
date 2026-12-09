@@ -1,6 +1,8 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import {backAction, isBackKey, isEditable, keepsNativeArrow, scrollPage} from "../js/shared/remote_navigation.mjs"
+import {isEditable, scrollPage} from "../js/shared/dom.mjs"
+import {backAction, isBackKey, keepsNativeArrow, tvQuery} from "../js/shared/remote_navigation.mjs"
+import {readFile} from "node:fs/promises"
 
 test("remote Back keys are recognized across TV platforms", () => {
   for (const key of ["Backspace", "Escape", "BrowserBack", "GoBack"]) assert.ok(isBackKey({key}))
@@ -56,4 +58,11 @@ test("Up and Down scroll most of a screen; Left and Right never scroll", () => {
   scrollPage(window, "up")
   scrollPage(window, "left")
   assert.deepEqual(scrolls, [{top: 800, behavior: "auto"}, {top: -800, behavior: "auto"}])
+})
+
+test("the TV media query matches the tv custom variant in the stylesheet", async () => {
+  const css = await readFile(new URL("../css/app.css", import.meta.url), "utf8")
+  const variant = css.match(/@custom-variant tv \((@media .*)\);/)
+  assert.ok(variant, "app.css defines the tv custom variant")
+  assert.equal(variant[1], `@media ${tvQuery}`)
 })

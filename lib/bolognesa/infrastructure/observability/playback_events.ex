@@ -1,5 +1,5 @@
 defmodule Bolognesa.Infrastructure.Observability.PlaybackEvents do
-  @moduledoc "Fixed Playback event names shared by diagnostic logging and metrics."
+  @moduledoc "Fixed Playback event names and their validated emitter."
 
   @events [
     [:bolognesa, :playback, :session, :started],
@@ -31,6 +31,19 @@ defmodule Bolognesa.Infrastructure.Observability.PlaybackEvents do
       if Map.get(acc, key) in allowed, do: acc, else: Map.delete(acc, key)
     end)
   end
+
+  @doc """
+  Emit a fixed Playback event. Names outside the allowlist are dropped, only numeric
+  measurements are kept and delivery metadata is limited to known values, so no emitter
+  can put untrusted or unbounded values into the shared subscriber and metrics.
+  """
+  @spec emit([atom()], map(), map()) :: :ok
+  def emit(event, measurements, metadata) when event in @events do
+    numeric = Map.filter(measurements, fn {_name, value} -> is_number(value) end)
+    :telemetry.execute(event, numeric, sanitize_delivery_metadata(metadata))
+  end
+
+  def emit(_event, _measurements, _metadata), do: :ok
 
   @spec events() :: [[atom()]]
   def events, do: @events

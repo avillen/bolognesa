@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Opt-in real Docker smoke test, using only a uniquely named synthetic project."""
+"""Opt-in real Docker smoke test, using only a uniquely named synthetic project.
+
+Not run in CI. Needs Docker; run it by hand with DEPLOY_TEST_IMAGE set to a built image:
+    DEPLOY_TEST_IMAGE=bolognesa-app:latest python3 test/deploy/compose-integration-test.py
+"""
 import json
 import os
 from pathlib import Path

@@ -1,12 +1,10 @@
 import { writeFile } from "node:fs/promises";
-import { chromium } from "playwright";
+import { openBrowser } from "../lib/browser.mjs";
 
 const outputPath = process.argv[2];
 if (!outputPath) throw new Error("Pass the output path for the synthetic video.");
 
-const browser = process.env.BOLOGNESA_SCREENSHOT_BROWSER_WS
-  ? await chromium.connect(process.env.BOLOGNESA_SCREENSHOT_BROWSER_WS, { exposeNetwork: "<loopback>" })
-  : await chromium.launch({ headless: true });
+const browser = await openBrowser();
 try {
   const page = await browser.newPage();
   const video = await page.evaluate(async () => {
