@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import {backAction, connectRemoteNavigation, isBackKey, isEditable, keepsNativeArrow, notargetScroll} from "../js/shared/remote_navigation.mjs"
+import {backAction, isBackKey, isEditable, keepsNativeArrow, scrollPage} from "../js/shared/remote_navigation.mjs"
 
 test("remote Back keys are recognized across TV platforms", () => {
   for (const key of ["Backspace", "Escape", "BrowserBack", "GoBack"]) assert.ok(isBackKey({key}))
@@ -31,13 +31,13 @@ test("with nothing open, only TV screens go back a page", () => {
   assert.equal(backAction({escape: false, captured: {}, tv: false}), "release")
 })
 
-test("sliders keep Left/Right and selects keep Up/Down; the other axis still navigates", () => {
+test("sliders keep Left/Right and Up/Down still navigate; selects navigate on every axis", () => {
   const range = {matches: selector => selector === 'input[type="range"]'}
   assert.ok(keepsNativeArrow(range, "ArrowLeft"))
   assert.ok(keepsNativeArrow(range, "ArrowRight"))
   assert.ok(!keepsNativeArrow(range, "ArrowDown"))
   const select = {tagName: "SELECT", matches: () => false}
-  assert.ok(keepsNativeArrow(select, "ArrowUp"))
+  assert.ok(!keepsNativeArrow(select, "ArrowDown"))
   assert.ok(!keepsNativeArrow(select, "ArrowRight"))
   assert.ok(!keepsNativeArrow({tagName: "A", matches: () => false}, "ArrowLeft"))
 })
@@ -49,17 +49,11 @@ test("a real Escape is left to native dialogs and to overlays with their own Esc
   assert.equal(backAction({escape: true, tv: true}), "history")
 })
 
-test("the page scrolls only when the document has nothing further up or down", () => {
-  assert.equal(notargetScroll({atDocument: true, dir: "down", height: 1000}), 800)
-  assert.equal(notargetScroll({atDocument: true, dir: "up", height: 1000}), -800)
-  assert.equal(notargetScroll({atDocument: true, dir: "left", height: 1000}), 0)
-  assert.equal(notargetScroll({atDocument: false, dir: "down", height: 1000}), 0)
-})
-
-test("a search from a scrolled-away focus starts at the focused element", () => {
-  const focused = {getSpatialNavigationContainer: () => "container", spatialNavigationSearch: dir => `target ${dir}`}
-  const window = {document: {activeElement: focused, addEventListener() {}}, addEventListener() {}}
-  connectRemoteNavigation(window)
-  assert.equal(window.getSpatialNavigationContainer(), "container")
-  assert.equal(window.spatialNavigationSearch("up"), "target up")
+test("Up and Down scroll most of a screen; Left and Right never scroll", () => {
+  const scrolls = []
+  const window = {innerHeight: 1000, matchMedia: () => ({matches: true}), scrollBy: options => scrolls.push(options)}
+  scrollPage(window, "down")
+  scrollPage(window, "up")
+  scrollPage(window, "left")
+  assert.deepEqual(scrolls, [{top: 800, behavior: "auto"}, {top: -800, behavior: "auto"}])
 })

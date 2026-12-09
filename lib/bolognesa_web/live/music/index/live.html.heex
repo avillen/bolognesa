@@ -61,7 +61,6 @@
       phx-update="stream"
       hidden={@browse_kind not in [:artists, :albums] || @loading? || @error != nil}
       class="music-browse-grid"
-      style="--spatial-navigation-action: focus"
     >
       <BrowseCard.browse_card
         :for={{dom_id, item} <- @streams.groups}

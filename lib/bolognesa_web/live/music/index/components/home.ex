@@ -33,11 +33,7 @@ defmodule BolognesaWeb.Music.Index.Components.Home do
       >
         <p>{gettext("No se pudieron cargar las últimas escuchas.")}</p>
       </MediaComponents.retry_alert>
-      <div
-        :if={@status == :ready}
-        class="music-recent-grid"
-        style="--spatial-navigation-action: focus"
-      >
+      <div :if={@status == :ready} class="music-recent-grid">
         <.recent_album_card
           :for={album <- @albums}
           album={album}

@@ -38,4 +38,4 @@
 | [0032](0032-movies-watched-state.md) | Implemented locally | Account-owned watched movies, file-independent and recorded with the shared 0029 threshold |
 | [0033](0033-member-accounts.md) | Implemented locally | Administrator-created member accounts with a generated initial password handed over in person |
 | [0034](0034-qr-code-device-pairing.md) | Implemented locally | QR code sign-in confirmed from a signed-in device, without server-side pairing state |
-| [0035](0035-tv-remote-navigation.md) | Implemented locally | Arrow-key spatial navigation, a Back key that closes before going back, and a `tv` layout variant |
+| [0035](0035-tv-remote-navigation.md) | Implemented locally | Arrow-key navigation by zones, a Back key that closes before going back, and a `tv` layout variant |

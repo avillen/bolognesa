@@ -82,7 +82,11 @@ defmodule BolognesaWeb.Layouts do
               <.icon name="hero-x-mark" class="size-5" />
             </Button.button>
           </div>
-          <nav aria-label={gettext("Navegación principal")} class="app-navigation">
+          <nav
+            aria-label={gettext("Navegación principal")}
+            class="app-navigation"
+            data-nav-zone="sidebar"
+          >
             <div class="app-nav-primary">
               <.link
                 navigate={~p"/"}
@@ -153,11 +157,7 @@ defmodule BolognesaWeb.Layouts do
         </dialog>
         <p class="app-sidebar-note">{gettext("Tu cine, en casa.")}</p>
       </header>
-      <main
-        id="app-content"
-        class="app-content"
-        style="--spatial-navigation-contain: contain; --spatial-navigation-action: focus"
-      >
+      <main id="app-content" class="app-content" data-nav-zone="content">
         {render_slot(@inner_block)}
       </main>
     </div>

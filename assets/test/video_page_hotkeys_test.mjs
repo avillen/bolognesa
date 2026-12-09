@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import {entryLinkId, frameExit, restartThreshold, remoteKey} from "../js/video/player/ui/player_frame/page_hotkeys.mjs"
+import {entryLinkId, restartThreshold, remoteKey} from "../js/video/player/ui/player_frame/page_hotkeys.mjs"
 
 test("n always opens the next entry", () => {
   assert.equal(entryLinkId("n", 0), "episode-next")
@@ -40,19 +40,4 @@ test("elsewhere the arrows move focus spatially", () => {
   assert.equal(remoteKey("ArrowLeft", {focus: "page", fullscreen: false}), "left")
   assert.equal(remoteKey("ArrowDown", {focus: "page", fullscreen: false}), "down")
   assert.equal(remoteKey("k", {focus: "page", fullscreen: false}), null)
-})
-
-test("leaving the frame picks the nearest element outside it, never one inside", () => {
-  const box = (left, top, width = 100, height = 40) => ({getBoundingClientRect: () => ({left, top, width, height, bottom: top + height})})
-  const video = box(0, 100, 900, 500)
-  const frame = {...box(0, 100, 900, 500), contains: element => element === video}
-  const back = box(0, 20)
-  const near = box(400, 620)
-  const aside = box(0, 620)
-  const far = box(400, 800)
-  const hidden = box(0, 0, 0, 0)
-  const candidates = [video, back, far, aside, near, hidden]
-  assert.equal(frameExit(frame, candidates, "down"), near)
-  assert.equal(frameExit(frame, candidates, "up"), back)
-  assert.equal(frameExit(frame, [video, hidden], "down"), undefined)
 })
