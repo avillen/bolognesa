@@ -35,3 +35,15 @@ Domain terms with a precise meaning in Bolognesa. Use them as defined in code, i
 **Continue target**: the entry a series page offers to open for an account. Start at the first regular entry when nothing is watched; otherwise the entry after the most recently watched one (ties go to the furthest in season and part order), even if it is unavailable. Specials (season 0) are not part of the order. _Avoid_: resume position, next episode.
 
 **Replay**: the Continue target when no available entry follows the most recently watched one: it restarts at the first regular entry.
+
+## Music
+
+**Track**: one audio file of a music library with a stable local identity. It keeps that identity when its tags are refreshed; a copy or a rename at another path is a different track. See [decision 0018](docs/decisions/0018-local-music-catalog.md). _Avoid_: song (in code and contracts), file (when you mean its role in the catalog).
+
+**Listening activity**: an account's latest listening date and play count for one track. The browser reports it after 30 seconds of observed playback, or half of a shorter track; pauses and seeks do not count. It survives refreshes and replacements at the same path, and it neither records a listening history nor proves that a track or album was finished.
+
+**Recent album**: one of the up to three distinct available albums an account heard most recently in the selected library, with the track it should continue from. Albums without an available file are never recent.
+
+**Continue**: the Recent album action that resumes at the latest heard track within the album's queue. When that track is the album's last available one, Continue gives way to **Replay**, which starts the album again from its first track.
+
+**Queue**: the ordered tracks the persistent player plays in one browser tab, with at most 500 tracks per album. The server authorizes each track; the queue is not kept across tabs, devices or document reloads. See [decision 0027](docs/decisions/0027-persistent-music-player.md).
