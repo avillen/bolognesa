@@ -96,6 +96,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegArgs do
       ]
   end
 
+  # scripts/playback/verify-hevc-fmp4.sh runs these copied-HEVC arguments; keep both in sync.
   defp segment_args(:fmp4, directory),
     do: [
       "-hls_segment_type",

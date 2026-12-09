@@ -155,3 +155,6 @@ jobs:
           ffmpeg -hide_banner -loglevel error -f lavfi -i color=c=black:size=320x180:rate=24 -t 20 -an -c:v libx264 -preset ultrafast -g 24 -pix_fmt yuv420p -movflags +faststart tmp/videojs-fixtures/sample.mp4
           ffmpeg -hide_banner -loglevel error -i tmp/videojs-fixtures/sample.mp4 -c copy -hls_time 2 -hls_list_size 0 -hls_segment_filename 'tmp/videojs-fixtures/segment%03d.ts' tmp/videojs-fixtures/index.m3u8
           npm run test-video-player -- tmp/videojs-fixtures
+
+      - name: Verify copied HEVC Main 10 as fMP4 HLS
+        run: sh scripts/playback/verify-hevc-fmp4.sh tmp/hevc-fmp4
