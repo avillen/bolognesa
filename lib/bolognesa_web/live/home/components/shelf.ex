@@ -15,14 +15,15 @@ defmodule BolognesaWeb.Home.Components.Shelf do
 
     ~H"""
     <section id={"home-shelf-#{@library.id}"} aria-labelledby={"home-shelf-#{@library.id}-title"}>
-      <div class="mb-3 flex items-baseline justify-between gap-4">
-        <h2 id={"home-shelf-#{@library.id}-title"} class="text-xl font-semibold text-ink">
-          {@library.name}
-        </h2>
+      <div class="mb-4 flex flex-wrap items-center gap-x-5">
+        <div class="recent-section-heading">
+          <h2 id={"home-shelf-#{@library.id}-title"}>{@library.name}</h2>
+          <p id={"home-shelf-#{@library.id}-subtitle"}>{subtitle(@library)}</p>
+        </div>
         <.link
           id={"home-shelf-#{@library.id}-all"}
           navigate={section_path(@library, @params)}
-          class="min-h-11 py-3 text-sm text-accent-soft"
+          class="inline-flex min-h-11 items-center text-sm text-muted hover:text-accent-soft"
         >
           {gettext("Ver todo")}
         </.link>
@@ -89,6 +90,10 @@ defmodule BolognesaWeb.Home.Components.Shelf do
     </div>
     """
   end
+
+  defp subtitle(%{content_type: :movie}), do: gettext("Vistas recientemente")
+  defp subtitle(%{content_type: :series}), do: gettext("Seguir viendo")
+  defp subtitle(%{content_type: :music}), do: gettext("Últimos discos escuchados")
 
   defp section_path(%{content_type: :movie}, params), do: ~p"/movies?#{params}"
   defp section_path(%{content_type: :series}, params), do: ~p"/series?#{params}"

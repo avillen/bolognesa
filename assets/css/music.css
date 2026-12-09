@@ -75,7 +75,7 @@
 
 /* Recently played albums on the music home. */
 #music-last-listened { display: flex; flex-direction: column; gap: 16px; }
-.music-recent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.music-recent-grid { --music-line: color-mix(in srgb, var(--color-border) 70%, transparent); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
 .music-recent-card { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto auto; gap: 16px 18px; min-width: 0; padding: 16px; }
 .music-recent-heading { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: subgrid; align-items: center; border-radius: 8px; }
 .music-recent-heading .music-art { grid-column: 1; }
