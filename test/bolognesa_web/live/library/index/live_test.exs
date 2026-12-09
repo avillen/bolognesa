@@ -260,7 +260,7 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
     await_status_updates(view)
     assert has_element?(view, "#library-scan-#{library.id}[disabled]")
     assert has_element?(view, "#library-scan-state-#{library.id}[data-state='queued']")
-    assert {:ok, %{latest_scan: scan}} = Libraries.fetch_scan_status(actor, library.id)
+    assert {:ok, %{latest_scan: scan}} = library_status(actor, library.id)
     assert_enqueued(worker: ScanWorker, args: %{scan_id: scan.id})
     {:ok, reopened, _} = live(conn, ~p"/libraries")
     await_status_updates(reopened)
@@ -320,7 +320,7 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
     await_status_updates(view)
     assert has_element?(view, "#library-scan-state-#{library.id}[data-state='queued']")
     assert has_element?(view, "#library-reinspect-#{library.id}[disabled]")
-    assert {:ok, %{latest_scan: forced}} = Libraries.fetch_scan_status(actor, library.id)
+    assert {:ok, %{latest_scan: forced}} = library_status(actor, library.id)
     assert forced.id != first_scan.id
     assert forced.force_inspection?
 
@@ -452,8 +452,7 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
     File.mkdir_p!(path)
     view |> element("#library-scan-#{library.id}") |> render_click()
 
-    assert {:ok, %{latest_scan: %{state: :queued} = scan}} =
-             Libraries.fetch_scan_status(actor, library.id)
+    assert {:ok, %{latest_scan: %{state: :queued} = scan}} = library_status(actor, library.id)
 
     await_status_updates(view)
     ref = Process.monitor(view.pid)
@@ -570,8 +569,8 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
       Libraries.create_library(actor, %{name: "Current", path: path, content_type: :movie})
 
     {:ok, scan} = Libraries.start_scan(actor, library.id)
-    {:ok, old_status} = Libraries.fetch_scan_status(actor, library.id)
-    {:ok, counts} = Libraries.fetch_inspection_counts(actor, library.id)
+    {:ok, old_status} = library_status(actor, library.id)
+    {:ok, counts} = library_counts(actor, library.id)
     socket = status_socket(actor)
     socket = %{socket | transport_pid: self()}
     socket = Component.assign(socket, :scan_loading?, true)
@@ -686,8 +685,8 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
       Libraries.create_library(actor, %{name: "Retained", path: path, content_type: :movie})
 
     {:ok, _scan} = Libraries.start_scan(actor, library.id)
-    {:ok, status} = Libraries.fetch_scan_status(actor, library.id)
-    {:ok, counts} = Libraries.fetch_inspection_counts(actor, library.id)
+    {:ok, status} = library_status(actor, library.id)
+    {:ok, counts} = library_counts(actor, library.id)
 
     socket =
       %Phoenix.LiveView.Socket{
@@ -718,8 +717,7 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
 
     assert LazyHTML.query(document, "#library-scan-refresh-error") |> LazyHTML.to_tree() != []
 
-    assert {:ok, %{latest_scan: %{state: :queued}}} =
-             Libraries.fetch_scan_status(actor, library.id)
+    assert {:ok, %{latest_scan: %{state: :queued}}} = library_status(actor, library.id)
   end
 
   test "scan reducer delegates authorization and creates no unauthorized job", %{
@@ -797,6 +795,23 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
       {:ok, [_ | _]} -> await_status_updates(view)
     end
   end
+
+  defp library_status(actor, library_id) do
+    with {:ok, entries} <- Libraries.list_library_statuses(actor) do
+      {_library, status, _counts} = find_entry(entries, library_id)
+      {:ok, status}
+    end
+  end
+
+  defp library_counts(actor, library_id) do
+    with {:ok, entries} <- Libraries.list_library_statuses(actor) do
+      {_library, _status, counts} = find_entry(entries, library_id)
+      {:ok, counts}
+    end
+  end
+
+  defp find_entry(entries, library_id),
+    do: Enum.find(entries, fn {library, _status, _counts} -> library.id == library_id end)
 
   defp status_socket(actor) do
     %Phoenix.LiveView.Socket{

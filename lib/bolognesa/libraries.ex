@@ -3,8 +3,6 @@ defmodule Bolognesa.Libraries do
   alias Bolognesa.Accounts
   alias Bolognesa.Libraries.Application.Ports.Repositories.InspectionRepository
   alias Bolognesa.Libraries.Application.UseCases.CreateLibrary
-  alias Bolognesa.Libraries.Application.UseCases.FetchInspectionCounts
-  alias Bolognesa.Libraries.Application.UseCases.FetchScanStatus
   alias Bolognesa.Libraries.Application.UseCases.ListLibraries
   alias Bolognesa.Libraries.Application.UseCases.ListLibraryStatuses
   alias Bolognesa.Libraries.Application.UseCases.RequestInspectionRefresh
@@ -81,14 +79,4 @@ defmodule Bolognesa.Libraries do
         EctoScanRepository,
         EctoInspectionRepository
       )
-
-  @spec fetch_scan_status(AuthenticatedUser.t() | nil, Library.id()) ::
-          {:ok, ScanStatus.t()} | {:error, :forbidden | :not_found | :unavailable}
-  def fetch_scan_status(actor, library_id),
-    do: FetchScanStatus.call(actor, library_id, EctoScanRepository)
-
-  @spec fetch_inspection_counts(AuthenticatedUser.t() | nil, Library.id()) ::
-          {:ok, InspectionCounts.t()} | {:error, :forbidden | :not_found | :unavailable}
-  def fetch_inspection_counts(actor, library_id),
-    do: FetchInspectionCounts.call(actor, library_id, EctoInspectionRepository)
 end

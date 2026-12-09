@@ -177,9 +177,11 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
     parts
     |> Enum.scan(root, &(&2 <> "/" <> &1))
     |> Enum.reduce_while(:ok, fn path, :ok ->
-      case LocalSourcePath.physical_directory(path, :unsafe_entry, :unreadable) do
-        :ok -> {:cont, :ok}
-        error -> {:halt, error}
+      case LocalSourcePath.directory_status(path) do
+        :readable -> {:cont, :ok}
+        # A directory without read permission has always been reported as unsafe here.
+        status when status in [:unreadable, :not_directory] -> {:halt, {:error, :unsafe_entry}}
+        :inaccessible -> {:halt, {:error, :unreadable}}
       end
     end)
   end

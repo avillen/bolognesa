@@ -85,7 +85,8 @@ defmodule Bolognesa.Libraries.InspectionPipelineTest do
   end
 
   defp counts(library_id) do
-    {:ok, result} = Libraries.fetch_inspection_counts(@admin, library_id)
-    result
+    {:ok, entries} = Libraries.list_library_statuses(@admin)
+    {_library, _status, counts} = Enum.find(entries, &(elem(&1, 0).id == library_id))
+    counts
   end
 end

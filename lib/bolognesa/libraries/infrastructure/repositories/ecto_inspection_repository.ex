@@ -79,20 +79,6 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
     do: Inspection.refresh_limited?(state, updated_at, now)
 
   @impl true
-  def counts(library_id) do
-    case Repo.get(LibrarySchema, library_id) do
-      nil ->
-        {:error, :not_found}
-
-      _library ->
-        with {:ok, counts} <- counts_by_library([library_id]), do: {:ok, counts[library_id]}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
-  end
-
-  @impl true
   def counts_by_library(library_ids) do
     rows =
       Repo.all(

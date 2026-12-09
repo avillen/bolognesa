@@ -52,36 +52,6 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository do
   end
 
   @impl true
-  def fetch_status(library_id) do
-    with {:ok, _library} <- find_library(Repo, library_id) do
-      latest =
-        Repo.one(
-          from scan in ScanSchema,
-            where: scan.library_id == ^library_id,
-            order_by: [desc: scan.requested_at, desc: scan.id],
-            limit: 1
-        )
-
-      last_completed_at =
-        Repo.one(
-          from scan in ScanSchema,
-            where: scan.library_id == ^library_id and scan.state == :completed,
-            select: max(scan.finished_at)
-        )
-
-      {:ok,
-       %ScanStatus{
-         library_id: library_id,
-         latest_scan: latest && ScanMapper.to_scan(latest),
-         last_completed_at: last_completed_at
-       }}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-    Postgrex.Error -> {:error, :unavailable}
-  end
-
-  @impl true
   def fetch_statuses(library_ids) do
     latest =
       Repo.all(

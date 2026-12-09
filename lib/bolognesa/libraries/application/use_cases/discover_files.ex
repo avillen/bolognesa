@@ -29,8 +29,13 @@ defmodule Bolognesa.Libraries.Application.UseCases.DiscoverFiles do
         :ok
 
       {:ok, scan, library} ->
-        ports = %{repository: repository, discovery: discovery, notifications: notifications}
-        run(%{scan | job_id: job_id || scan.job_id}, library, ports)
+        run(
+          %{scan | job_id: job_id || scan.job_id},
+          library,
+          repository,
+          discovery,
+          notifications
+        )
 
       {:error, :not_found} ->
         Events.emit(:libraries, :scan, :rejected, Map.put(metadata, :reason, :not_found))
@@ -48,15 +53,15 @@ defmodule Bolognesa.Libraries.Application.UseCases.DiscoverFiles do
     end
   end
 
-  defp run(scan, library, ports) do
-    ports.notifications.notify(scan.library_id)
+  defp run(scan, library, repository, discovery, notifications) do
+    notifications.notify(scan.library_id)
     started = Events.started_at()
     Events.emit(:libraries, :scan, :started, metadata(scan))
     request = DiscoveryRequest.from_library(library)
 
-    with :ok <- ports.discovery.walk(request, &save_batch(scan, &1, ports)),
-         {:ok, completed} <- ports.repository.complete(scan.id, scan.generation) do
-      ports.notifications.notify(completed.library_id)
+    with :ok <- discovery.walk(request, &save_batch(scan, &1, repository, notifications)),
+         {:ok, completed} <- repository.complete(scan.id, scan.generation) do
+      notifications.notify(completed.library_id)
       observe(:completed, completed, started)
       :ok
     else
@@ -65,23 +70,23 @@ defmodule Bolognesa.Libraries.Application.UseCases.DiscoverFiles do
         :ok
 
       {:error, reason} ->
-        record_failure(scan, reason, ports, started)
+        record_failure(scan, reason, repository, notifications, started)
     end
   end
 
-  defp save_batch(scan, entries, ports) do
-    case ports.repository.save_batch(scan.id, scan.generation, entries) do
-      {:ok, saved} -> ports.notifications.notify(saved.library_id)
+  defp save_batch(scan, entries, repository, notifications) do
+    case repository.save_batch(scan.id, scan.generation, entries) do
+      {:ok, saved} -> notifications.notify(saved.library_id)
       {:error, _reason} = error -> error
     end
   end
 
-  defp record_failure(scan, error, ports, started) do
+  defp record_failure(scan, error, repository, notifications, started) do
     {state, result, reason} = classify(error)
 
-    case ports.repository.fail(scan.id, scan.generation, reason, state) do
+    case repository.fail(scan.id, scan.generation, reason, state) do
       :ok ->
-        ports.notifications.notify(scan.library_id)
+        notifications.notify(scan.library_id)
         observe(if(result == :cancel, do: :failed, else: :retryable), scan, started, reason)
         {result, reason}
 

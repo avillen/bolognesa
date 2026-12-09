@@ -173,6 +173,23 @@ defmodule Bolognesa.Libraries.FfprobeMediaProbeTest do
              )
   end
 
+  test "reports an ancestor directory without read permission as unsafe", %{root: root} do
+    directory = Path.join(root, "season")
+    File.mkdir_p!(directory)
+    path = Path.join(directory, "episode.mkv")
+    File.write!(path, "video")
+    observed = file(path, root)
+    executable = fake(root, "printf '{\"format\":{},\"streams\":[]}'")
+    File.chmod!(directory, 0o000)
+
+    try do
+      assert {:error, :unsafe_entry} =
+               FfprobeMediaProbe.inspect(library(root), observed, executable: executable)
+    after
+      File.chmod!(directory, 0o700)
+    end
+  end
+
   test "rejects descendant symlinks and changed observations", %{root: root} do
     target = Path.join(root, "target.mkv")
     File.write!(target, "video")
