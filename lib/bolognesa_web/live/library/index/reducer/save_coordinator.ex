@@ -46,7 +46,7 @@ defmodule BolognesaWeb.Library.Index.Reducer.SaveCoordinator do
   end
 
   defp insert_library(socket, library) do
-    index = Enum.find_index(socket.assigns.navigation_libraries, &(&1.id == library.id))
+    index = Enum.find_index(socket.assigns.navigation.libraries, &(&1.id == library.id))
     row = LibraryState.unscanned(library)
     LibraryRows.insert(socket, row, index || -1)
   end

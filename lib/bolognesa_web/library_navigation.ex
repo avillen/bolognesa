@@ -1,20 +1,34 @@
 defmodule BolognesaWeb.LibraryNavigation do
-  @moduledoc "Load named library navigation at the authenticated LiveView boundary."
+  @moduledoc """
+  Load named library navigation at the authenticated LiveView boundary.
+
+  The navigation is one `:navigation` assign that `Layouts.app` receives whole.
+  """
   use Gettext, backend: BolognesaWeb.Gettext
-  import Phoenix.Component, only: [assign: 3]
+  import Phoenix.Component, only: [assign: 3, update: 3]
   import Phoenix.LiveView, only: [attach_hook: 4, push_navigate: 2, put_flash: 3]
   alias Bolognesa.Libraries
   alias BolognesaWeb.Params
   alias BolognesaWeb.UserAuth
+
+  @typedoc "A library the account can open from the navigation."
+  @type library :: %{id: pos_integer(), name: String.t(), content_type: atom()}
+
+  @typedoc "Navigable libraries, a read failure message, and the library the screen shows."
+  @type t :: %__MODULE__{
+          libraries: [library()],
+          error: String.t() | nil,
+          active_library_id: pos_integer() | nil
+        }
+
+  defstruct libraries: [], error: nil, active_library_id: nil
 
   @spec on_mount(:default, map(), map(), Phoenix.LiveView.Socket.t()) ::
           {:cont, Phoenix.LiveView.Socket.t()}
   def on_mount(:default, _params, _session, socket) do
     socket =
       socket
-      |> assign(:navigation_libraries, [])
-      |> assign(:navigation_error, nil)
-      |> assign(:active_library_id, nil)
+      |> assign(:navigation, %__MODULE__{})
       |> assign(:library_name, nil)
       |> assign(:library_params, %{})
       |> refresh()
@@ -28,14 +42,11 @@ defmodule BolognesaWeb.LibraryNavigation do
     case Libraries.list_libraries(socket.assigns.current_scope.actor) do
       {:ok, libraries} ->
         items = Enum.map(libraries, &Map.take(&1, [:id, :name, :content_type]))
-        socket |> assign(:navigation_libraries, items) |> assign(:navigation_error, nil)
+        update(socket, :navigation, &%{&1 | libraries: items, error: nil})
 
       {:error, _} ->
-        assign(
-          socket,
-          :navigation_error,
-          gettext("No se pudieron cargar las bibliotecas. Recarga para reintentar.")
-        )
+        error = gettext("No se pudieron cargar las bibliotecas. Recarga para reintentar.")
+        update(socket, :navigation, &%{&1 | error: error})
     end
   end
 
@@ -46,18 +57,18 @@ defmodule BolognesaWeb.LibraryNavigation do
   defp select_library(socket, nil, _path) do
     {:cont,
      socket
-     |> assign(:active_library_id, nil)
+     |> select(nil)
      |> assign(:library_name, nil)
      |> assign(:library_params, %{})}
   end
 
-  defp select_library(%{assigns: %{navigation_error: error}} = socket, _value, _path)
+  defp select_library(%{assigns: %{navigation: %{error: error}}} = socket, _value, _path)
        when is_binary(error) do
     {:halt, socket |> put_flash(:error, error) |> push_navigate(to: fallback_path(socket))}
   end
 
   defp select_library(socket, value, path) do
-    library = find_library(socket.assigns.navigation_libraries, value)
+    library = find_library(socket.assigns.navigation.libraries, value)
     apply_selection(socket, library, path)
   end
 
@@ -73,13 +84,16 @@ defmodule BolognesaWeb.LibraryNavigation do
     if matching_type?(library.content_type, path) do
       {:cont,
        socket
-       |> assign(:active_library_id, library.id)
+       |> select(library.id)
        |> assign(:library_name, library.name)
        |> assign(:library_params, %{library_id: library.id})}
     else
       {:halt, push_navigate(socket, to: fallback_path(socket))}
     end
   end
+
+  defp select(socket, library_id),
+    do: update(socket, :navigation, &%{&1 | active_library_id: library_id})
 
   defp fallback_path(socket),
     do: if(UserAuth.admin?(socket.assigns.current_scope), do: "/libraries", else: "/")

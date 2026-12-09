@@ -7,7 +7,7 @@ defmodule BolognesaWeb.Music.Index.Reads do
   def page(socket) do
     %{
       current_scope: %{actor: actor},
-      active_library_id: library,
+      navigation: %{active_library_id: library},
       browse_kind: kind,
       artist_id: artist,
       album_id: album,

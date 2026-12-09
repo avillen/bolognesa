@@ -1,5 +1,6 @@
 defmodule BolognesaWeb.Movie.Index.Reducer.RecentMoviesTest do
   use ExUnit.Case, async: true
+  alias BolognesaWeb.LibraryNavigation
   alias BolognesaWeb.Movie.Index.Reducer.ApplyRecentMovies
   alias BolognesaWeb.Movie.Index.Reducer.LoadRecentMovies
 
@@ -9,7 +10,7 @@ defmodule BolognesaWeb.Movie.Index.Reducer.RecentMoviesTest do
       assigns: %{
         __changed__: %{},
         current_scope: %{actor: nil},
-        active_library_id: 7,
+        navigation: %LibraryNavigation{active_library_id: 7},
         recent_movies: [%{id: 1}],
         recent_scope: {:library, 7}
       }

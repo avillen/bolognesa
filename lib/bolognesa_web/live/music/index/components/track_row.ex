@@ -43,7 +43,7 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
         track={@track}
         browse_kind={@browse_kind}
         album_id={@album_id}
-        active_library_id={@active_library_id}
+        active_library_id={@navigation.active_library_id}
         admin?={@admin?}
       />
     </article>
@@ -81,7 +81,7 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
       data-track-id={@track.track_id}
       data-file-id={@track.id}
       data-album-id={@browse_kind == :album && @album_id}
-      data-library-id={@browse_kind == :album && @active_library_id}
+      data-library-id={@browse_kind == :album && @navigation.active_library_id}
       class="music-track-play"
       aria-label={gettext("Reproducir %{title}", title: @track.title)}
       title={gettext("Reproducir %{title}", title: @track.title)}

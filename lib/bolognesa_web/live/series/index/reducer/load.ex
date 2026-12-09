@@ -7,7 +7,7 @@ defmodule BolognesaWeb.Series.Index.Reducer.Load do
           Phoenix.LiveView.Socket.t()
   def call(socket, query, page) do
     actor = socket.assigns.current_scope.actor
-    library_id = socket.assigns.active_library_id
+    library_id = socket.assigns.navigation.active_library_id
 
     Catalog.load(socket, :series, query, page, fn ->
       Series.list_series(actor, query, page, library_id)

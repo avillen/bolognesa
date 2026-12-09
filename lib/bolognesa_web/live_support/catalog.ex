@@ -85,7 +85,9 @@ defmodule BolognesaWeb.LiveSupport.Catalog do
   """
   @spec load_recent(Socket.t(), atom(), (-> term())) :: Socket.t()
   def load_recent(
-        %{assigns: %{recent_scope: {:library, id}, active_library_id: id}} = socket,
+        %{
+          assigns: %{recent_scope: {:library, id}, navigation: %{active_library_id: id}}
+        } = socket,
         _,
         _
       ),
@@ -94,7 +96,7 @@ defmodule BolognesaWeb.LiveSupport.Catalog do
   def load_recent(socket, recent_key, read) do
     socket
     |> assign(recent_key, [])
-    |> assign(:recent_scope, {:library, socket.assigns.active_library_id})
+    |> assign(:recent_scope, {:library, socket.assigns.navigation.active_library_id})
     |> cancel_async(recent_key)
     |> start_async(recent_key, read)
   end
