@@ -14,9 +14,9 @@ defmodule Bolognesa.Music.FetchTrackTest do
     assert track.title == "Authorized song"
     assert track.artist == "Example"
     assert {:error, :forbidden} = Music.fetch_track(nil, fixture.track.id)
-    assert {:error, :not_found} = Music.fetch_track(fixture.actor, -1)
+    assert :not_found = Music.fetch_track(fixture.actor, -1)
     Repo.update!(Changeset.change(fixture.file, availability: :missing))
-    assert {:error, :not_found} = Music.fetch_track(fixture.actor, fixture.track.id)
-    assert {:error, :not_found} = Music.fetch_track(fixture.actor, 999_999)
+    assert :not_found = Music.fetch_track(fixture.actor, fixture.track.id)
+    assert :not_found = Music.fetch_track(fixture.actor, 999_999)
   end
 end

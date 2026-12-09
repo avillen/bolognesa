@@ -46,7 +46,7 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoTracksReader do
         |> Repo.one(log: false)
 
       case row do
-        nil -> {:error, :not_found}
+        nil -> :not_found
         value -> {:ok, row(value)}
       end
     end)

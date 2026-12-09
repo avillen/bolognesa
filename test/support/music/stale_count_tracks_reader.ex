@@ -4,7 +4,7 @@ defmodule Bolognesa.Music.StaleCountTracksReader do
   alias Bolognesa.Music.Domain.ReadModels.TrackPage
   alias Bolognesa.Music.Domain.ReadModels.TrackRow
   @impl true
-  def fetch_track(_), do: {:error, :not_found}
+  def fetch_track(_), do: :not_found
   @impl true
   def list_tracks(_, _, _, _), do: {:error, :unavailable}
   @impl true

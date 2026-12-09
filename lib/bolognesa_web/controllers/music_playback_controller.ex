@@ -29,6 +29,7 @@ defmodule BolognesaWeb.MusicPlaybackController do
         src: track_src(track_id, file_id)
       })
     else
+      :not_found -> error(conn, :not_found)
       {:error, reason} -> error(conn, reason)
     end
   end
