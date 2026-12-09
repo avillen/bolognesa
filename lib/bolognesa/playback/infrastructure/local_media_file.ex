@@ -1,5 +1,5 @@
 defmodule Bolognesa.Playback.Infrastructure.LocalMediaFile do
-  @moduledoc "Open a validated movie file for bounded positional reads."
+  @moduledoc "Open a validated movie, episode or track file for bounded positional reads."
 
   require Record
   Record.defrecordp(:file_info, Record.extract(:file_info, from_lib: "kernel/include/file.hrl"))
@@ -10,7 +10,8 @@ defmodule Bolognesa.Playback.Infrastructure.LocalMediaFile do
   @type opened :: %{device: IO.device(), size: non_neg_integer()}
   @type failure :: :source_inaccessible | :source_changed | :unsafe_entry | :unreadable
 
-  @type file_access :: atom()
+  @typedoc "A module with `File`'s `lstat/2`, replaceable to simulate a changing file system."
+  @type file_access :: module()
 
   @spec open(Source.t(), file_access()) ::
           {:ok, opened()} | {:error, failure()}

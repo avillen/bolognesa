@@ -53,7 +53,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
         content_ref,
         file_id,
         source,
-        %DeliveryPlan{} = strategy,
+        %DeliveryPlan{} = plan,
         offset_ms,
         replace_reason \\ :session_replaced
       ) do
@@ -62,7 +62,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
       content_ref: content_ref,
       file_id: file_id,
       source: source,
-      strategy: strategy,
+      plan: plan,
       offset_ms: offset_ms
     }
 
@@ -188,7 +188,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
         offset_ms: request.offset_ms,
         duration_ms: source.duration_ms,
         directory: directory,
-        plan: request.strategy
+        plan: request.plan
       }
 
       args =
