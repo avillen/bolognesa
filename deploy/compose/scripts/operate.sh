@@ -36,6 +36,10 @@ case "$operation" in
         fi
       fi
     done
+    # DATABASE_URL embeds the password unencoded; reserved URL characters would stop the app from starting.
+    case "$(runtime_value POSTGRES_PASSWORD)" in
+      *[!A-Za-z0-9._~-]*) echo 'POSTGRES_PASSWORD may contain only letters, digits, and . _ ~ -' >&2; exit 1 ;;
+    esac
     echo 'Deployment preflight passed'
     ;;
   install|update)
