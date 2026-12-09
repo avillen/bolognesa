@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- 10-bit HEVC movies without color labels now play: they are treated as SDR and converted to 8-bit H.264 instead of asking for technical data that never appears.
 - The arrow keys and TV remote move predictably: Up and Down stay in the sidebar or the page, Left returns to the current section, and Right returns to where you were.
 
 ## [0.5.0] - 2026-12-09

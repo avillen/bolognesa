@@ -204,8 +204,18 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
 
   # Present declarations must still be SDR-safe; absent ones are SDR by construction here.
   defp implied_sdr?(video) do
-    video.pixel_format == "yuv420p" and video.bit_depth == 8 and sdr_color_facts?(video) and
+    sdr_color_facts?(video) and (implied_sdr_8bit?(video) or untagged_hevc_main10?(video))
+  end
+
+  defp implied_sdr_8bit?(video) do
+    video.pixel_format == "yuv420p" and video.bit_depth == 8 and
       (video.codec in @legacy_sdr_codecs or (video.codec == "h264" and video.profile != nil))
+  end
+
+  # HDR10 and HLG declare smpte2084/arib-std-b67, so untagged HEVC Main 10 is treated as SDR.
+  defp untagged_hevc_main10?(video) do
+    video.codec == "hevc" and video.profile == "Main 10" and
+      video.pixel_format == "yuv420p10le" and video.bit_depth == 10
   end
 
   # Copy preserves absent color declarations; only explicit unsupported values exclude it.
