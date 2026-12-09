@@ -14,7 +14,7 @@ defmodule BolognesaWeb.Music.Index.Components.Home do
   def home(assigns) do
     ~H"""
     <section id="music-last-listened" aria-labelledby="music-last-listened-title">
-      <div class="music-recent-section-heading">
+      <div class="recent-section-heading">
         <h2 id="music-last-listened-title">
           {gettext("Últimos discos escuchados")}
         </h2>
