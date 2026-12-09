@@ -50,7 +50,7 @@ defmodule BolognesaWeb.Music.Index.Components.DetailHeading do
       <.album_actions
         :if={@browse_kind == :album && !@error && @total > 0}
         album_id={@album_id}
-        active_library_id={@navigation.active_library_id}
+        active_library_id={@active_library_id}
       />
     </div>
     """
@@ -70,7 +70,7 @@ defmodule BolognesaWeb.Music.Index.Components.DetailHeading do
         shape="pill"
         data-music-action="album"
         data-album-id={@album_id}
-        data-library-id={@navigation.active_library_id}
+        data-library-id={@active_library_id}
         aria-label={gettext("Reproducir álbum")}
       ><.icon name="hero-play-solid" class="size-5" />{gettext("Reproducir álbum")}</Button.button>
       <Button.button
@@ -80,7 +80,7 @@ defmodule BolognesaWeb.Music.Index.Components.DetailHeading do
         shape="pill"
         data-music-action="append-album"
         data-album-id={@album_id}
-        data-library-id={@navigation.active_library_id}
+        data-library-id={@active_library_id}
         aria-label={gettext("Añadir álbum a la cola")}
       ><.icon name="hero-plus" class="size-5" />{gettext("Añadir a la cola")}</Button.button>
     </div>
