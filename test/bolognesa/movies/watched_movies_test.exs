@@ -16,7 +16,9 @@ defmodule Bolognesa.Movies.WatchedMoviesTest do
   defmodule FailingRepository do
     @behaviour Bolognesa.Movies.Application.Ports.Repositories.WatchedMoviesRepository
     @impl true
-    def upsert(_, _, _), do: {:error, :unavailable}
+    def mark(_, _, _), do: {:error, :unavailable}
+    @impl true
+    def record(_, _, _), do: {:error, :unavailable}
     @impl true
     def delete(_, _), do: {:error, :unavailable}
   end
@@ -64,8 +66,8 @@ defmodule Bolognesa.Movies.WatchedMoviesTest do
 
   test "the upsert retains the greatest timestamp", ctx do
     later = ~U[2026-01-02 00:00:00.000000Z]
-    assert :ok = Repository.upsert(ctx.actor.id, ctx.movie.id, later)
-    assert :ok = Repository.upsert(ctx.actor.id, ctx.movie.id, ~U[2026-01-01 00:00:00.000000Z])
+    assert :ok = Repository.mark(ctx.actor.id, ctx.movie.id, later)
+    assert :ok = Repository.mark(ctx.actor.id, ctx.movie.id, ~U[2026-01-01 00:00:00.000000Z])
     assert {:ok, ^later} = Reader.fetch_last_watched_at(ctx.actor.id, ctx.movie.id)
   end
 
@@ -122,7 +124,7 @@ defmodule Bolognesa.Movies.WatchedMoviesTest do
     assert Repo.all(MovieWatchedSchema) == []
 
     other = actor("cascade@example.com")
-    assert :ok = Repository.upsert(other.id, ctx.movie.id, DateTime.utc_now())
+    assert :ok = Repository.mark(other.id, ctx.movie.id, DateTime.utc_now())
     Repo.delete!(Repo.get!(MovieSchema, ctx.movie.id))
     assert Repo.all(MovieWatchedSchema) == []
   end
@@ -185,7 +187,7 @@ defmodule Bolognesa.Movies.WatchedMoviesTest do
   defp watch(user_id, movie, days_ago),
     do:
       :ok =
-        Repository.upsert(user_id, movie.id, DateTime.add(DateTime.utc_now(), -days_ago, :day))
+        Repository.mark(user_id, movie.id, DateTime.add(DateTime.utc_now(), -days_ago, :day))
 
   defp recent(actor, library_id) do
     {:ok, movies} = Movies.list_recent_movies(actor, library_id)

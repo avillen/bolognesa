@@ -6,7 +6,12 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.EctoWatchedMoviesReposito
   alias Bolognesa.Repo
 
   @impl true
-  def upsert(user_id, movie_id, watched_at) do
+  def mark(user_id, movie_id, watched_at), do: upsert(user_id, movie_id, watched_at)
+
+  @impl true
+  def record(user_id, movie_id, watched_at), do: upsert(user_id, movie_id, watched_at)
+
+  defp upsert(user_id, movie_id, watched_at) do
     on_conflict =
       from watched in MovieWatchedSchema,
         update: [

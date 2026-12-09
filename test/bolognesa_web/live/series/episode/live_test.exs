@@ -340,7 +340,7 @@ defmodule BolognesaWeb.Series.Episode.LiveTest do
     entry = %Entry{episode_id: ctx.episode_id, part_number: 2}
 
     :ok =
-      EctoWatchedEntriesRepository.upsert(ctx.actor.id, [entry], ~U[2026-11-19 10:00:00.000000Z])
+      EctoWatchedEntriesRepository.mark(ctx.actor.id, [entry], ~U[2026-11-19 10:00:00.000000Z])
 
     {:ok, view, _} = live(ctx.conn, "/episodes/#{ctx.episode_id}?part=2")
     render_async(view)

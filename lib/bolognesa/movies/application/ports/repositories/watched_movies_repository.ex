@@ -4,8 +4,12 @@ defmodule Bolognesa.Movies.Application.Ports.Repositories.WatchedMoviesRepositor
 
   @type adapter :: module()
 
-  @doc "Atomically upsert the movie's watched row, retaining the greatest timestamp."
-  @callback upsert(user_id :: pos_integer(), Movie.id(), DateTime.t()) ::
+  @doc "Atomically upsert the row of a movie the account marked by hand, retaining the greatest timestamp."
+  @callback mark(user_id :: pos_integer(), Movie.id(), DateTime.t()) ::
+              :ok | {:error, :unavailable}
+
+  @doc "Atomically upsert the row of a movie observed playing, retaining the greatest timestamp."
+  @callback record(user_id :: pos_integer(), Movie.id(), DateTime.t()) ::
               :ok | {:error, :unavailable}
 
   @doc "Delete the movie's watched row for the account. A missing row is a no-op."

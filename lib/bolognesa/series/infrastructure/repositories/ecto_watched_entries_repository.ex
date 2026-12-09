@@ -6,7 +6,12 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoWatchedEntriesReposit
   alias Bolognesa.Repo
 
   @impl true
-  def upsert(user_id, entries, watched_at) do
+  def mark(user_id, entries, watched_at), do: upsert(user_id, entries, watched_at)
+
+  @impl true
+  def record(user_id, entries, watched_at), do: upsert(user_id, entries, watched_at)
+
+  defp upsert(user_id, entries, watched_at) do
     rows =
       entries
       |> Enum.uniq()

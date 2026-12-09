@@ -52,7 +52,7 @@ defmodule BolognesaWeb.Series.Season.LiveTest do
     [first, second] = ctx.episode_ids
     watched_at = ~U[2026-11-19 10:00:00.000000Z]
     entry = %Entry{episode_id: first, part_number: nil}
-    :ok = EctoWatchedEntriesRepository.upsert(ctx.actor.id, [entry], watched_at)
+    :ok = EctoWatchedEntriesRepository.mark(ctx.actor.id, [entry], watched_at)
 
     {:ok, view, _} = live(ctx.conn, "/series/seasons/#{ctx.season_id}")
     render_async(view)
@@ -77,7 +77,7 @@ defmodule BolognesaWeb.Series.Season.LiveTest do
     entry = %Entry{episode_id: ctx.episode_id, part_number: 2}
 
     :ok =
-      EctoWatchedEntriesRepository.upsert(ctx.actor.id, [entry], ~U[2026-11-19 10:00:00.000000Z])
+      EctoWatchedEntriesRepository.mark(ctx.actor.id, [entry], ~U[2026-11-19 10:00:00.000000Z])
 
     {:ok, view, _} = live(ctx.conn, "/series/seasons/#{ctx.season_id}")
     render_async(view)

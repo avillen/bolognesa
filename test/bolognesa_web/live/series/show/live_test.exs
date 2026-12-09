@@ -60,7 +60,7 @@ defmodule BolognesaWeb.Series.Show.LiveTest do
     assert has_element?(view, "#series-continue[href='/episodes/#{first}']", "Empezar")
 
     :ok =
-      Repository.upsert(
+      Repository.mark(
         ctx.actor.id,
         [%Entry{episode_id: first, part_number: nil}],
         DateTime.utc_now()
