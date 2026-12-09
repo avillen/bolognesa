@@ -2,6 +2,8 @@ defmodule BolognesaWeb.MediaComponents do
   @moduledoc "Presentation shared by movie, series, episode and music screens."
   use BolognesaWeb, :html
 
+  alias BolognesaWeb.DateFormat
+
   @doc "URL of a TMDB image `path` at `size` (such as `w342`), or `nil` without a path."
   @spec tmdb_image_url(String.t() | nil, String.t()) :: String.t() | nil
   def tmdb_image_url(nil, _size), do: nil
@@ -42,7 +44,7 @@ defmodule BolognesaWeb.MediaComponents do
     ~H"""
     <p :if={@watched_at} id={@id} class={["text-xs text-muted", @class]}>
       {gettext("Visto")} ·
-      <time datetime={Date.to_iso8601(@watched_at)}>{Calendar.strftime(@watched_at, "%d/%m/%Y")}</time>
+      <time datetime={Date.to_iso8601(@watched_at)}>{DateFormat.date(@watched_at)}</time>
       <span :if={@play_count > 0} id={"#{@id}-play-count"}>
         · {ngettext("%{count} reproducción", "%{count} reproducciones", @play_count)}
       </span>

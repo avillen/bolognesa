@@ -149,7 +149,7 @@
             <span aria-hidden="true"><.icon name="hero-calendar-days" class="size-4 shrink-0" /></span>
             <span>
               {gettext("Emisión original:")}
-              <time datetime={Date.to_iso8601(@detail.episode.air_date)}>{air_date(
+              <time datetime={Date.to_iso8601(@detail.episode.air_date)}>{DateFormat.date(
                 @detail.episode.air_date
               )}</time>
             </span>

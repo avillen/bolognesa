@@ -2534,73 +2534,73 @@ msgstr "Ir al artista"
 msgid "Ir al álbum"
 msgstr "Ir al álbum"
 
-#: lib/bolognesa_web/live/series/episode/live.ex:115
+#: lib/bolognesa_web/date_format.ex:18
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "ene"
 msgstr "ene"
 
-#: lib/bolognesa_web/live/series/episode/live.ex:116
+#: lib/bolognesa_web/date_format.ex:19
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "feb"
 msgstr "feb"
 
-#: lib/bolognesa_web/live/series/episode/live.ex:117
+#: lib/bolognesa_web/date_format.ex:20
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "mar"
 msgstr "mar"
 
-#: lib/bolognesa_web/live/series/episode/live.ex:118
+#: lib/bolognesa_web/date_format.ex:21
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "abr"
 msgstr "abr"
 
-#: lib/bolognesa_web/live/series/episode/live.ex:119
+#: lib/bolognesa_web/date_format.ex:22
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "may"
 msgstr "may"
 
-#: lib/bolognesa_web/live/series/episode/live.ex:120
+#: lib/bolognesa_web/date_format.ex:23
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "jun"
 msgstr "jun"
 
-#: lib/bolognesa_web/live/series/episode/live.ex:121
+#: lib/bolognesa_web/date_format.ex:24
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "jul"
 msgstr "jul"
 
-#: lib/bolognesa_web/live/series/episode/live.ex:122
+#: lib/bolognesa_web/date_format.ex:25
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "ago"
 msgstr "ago"
 
-#: lib/bolognesa_web/live/series/episode/live.ex:123
+#: lib/bolognesa_web/date_format.ex:26
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "sep"
 msgstr "sep"
 
-#: lib/bolognesa_web/live/series/episode/live.ex:124
+#: lib/bolognesa_web/date_format.ex:27
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "oct"
 msgstr "oct"
 
-#: lib/bolognesa_web/live/series/episode/live.ex:125
+#: lib/bolognesa_web/date_format.ex:28
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "nov"
 msgstr "nov"
 
-#: lib/bolognesa_web/live/series/episode/live.ex:126
+#: lib/bolognesa_web/date_format.ex:29
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "dic"

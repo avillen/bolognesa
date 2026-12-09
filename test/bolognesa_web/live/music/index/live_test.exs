@@ -71,7 +71,7 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     assert has_element?(
              view,
              "#music-last-listened time[datetime='2026-10-28T14:00:00.000000Z']",
-             "28/10/2026"
+             "28 oct 2026"
            )
 
     refute has_element?(view, "#recent-continue-#{fixture.track.album_id}")
@@ -359,7 +359,7 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
 
     render_hook(view, "refresh", %{})
     render_async(view)
-    assert has_element?(view, "#tracks-#{fixture.file.id}", "28/10/2026")
+    assert has_element?(view, "#tracks-#{fixture.file.id}", "28 oct 2026")
     refute has_element?(view, "#tracks-#{fixture.file.id}", "UTC")
 
     {:ok, album, _} =
@@ -369,7 +369,7 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
       )
 
     render_async(album)
-    assert has_element?(album, "#tracks-#{fixture.file.id}", "28/10/2026")
+    assert has_element?(album, "#tracks-#{fixture.file.id}", "28 oct 2026")
   end
 
   test "shows a track's play count and nothing when it is 0", %{conn: conn, token: token} do
@@ -386,7 +386,7 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     path = "/music?library_id=#{fixture.library.id}&view=tracks"
     {:ok, view, _} = live(init_test_session(conn, user_token: token), path)
     render_async(view)
-    assert has_element?(view, "#tracks-#{fixture.file.id}", "28/10/2026")
+    assert has_element?(view, "#tracks-#{fixture.file.id}", "28 oct 2026")
     refute has_element?(view, "#tracks-#{fixture.file.id}", ~r/\d+ reproducci/)
 
     Repo.query!("UPDATE music_listening_activity SET play_count = 3")
@@ -440,7 +440,7 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     refute has_element?(view, "#music-loading")
     assert has_element?(view, "#tracks-#{fixture.file.id}")
     render_async(view)
-    assert has_element?(view, "#tracks-#{fixture.file.id}", "28/10/2026")
+    assert has_element?(view, "#tracks-#{fixture.file.id}", "28 oct 2026")
 
     assert initial_order ==
              Regex.scan(~r/id="(tracks-\d+)"/, render(view), capture: :all_but_first)
@@ -484,7 +484,7 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     send(reader, :continue)
     render_async(view, 5_000)
     render_async(view, 5_000)
-    assert has_element?(view, "#tracks-#{fixture.file.id}", "28/10/2026")
+    assert has_element?(view, "#tracks-#{fixture.file.id}", "28 oct 2026")
   end
 
   test "navigating away cancels the superseded track page read", %{conn: conn, token: token} do
