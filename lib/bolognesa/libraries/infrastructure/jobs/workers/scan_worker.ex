@@ -30,35 +30,30 @@ defmodule Bolognesa.Libraries.Infrastructure.Jobs.Workers.ScanWorker do
   def perform(job, repository, discovery, notifications \\ LibraryStatusNotifications)
 
   def perform(
-        %Oban.Job{args: %{"scan_id" => id}, attempt: attempt} = job,
+        %Oban.Job{args: %{"scan_id" => id}} = job,
         repository,
         discovery,
         notifications
       )
       when is_integer(id) and id > 0 do
-    metadata = [scan_id: id, job_id: job.id, attempt: attempt]
-
-    execute(
-      id,
-      attempt,
-      repository,
-      discovery,
-      notifications,
-      metadata,
-      System.monotonic_time(:millisecond)
-    )
+    execute(job, repository, discovery, notifications, Events.started_at())
   end
 
   def perform(_job, _repository, _discovery, _notifications), do: {:cancel, :unexpected_failure}
 
-  defp execute(id, attempt, repository, discovery, notifications, metadata, started) do
-    DiscoverFiles.call(id, attempt, repository, discovery, notifications, metadata[:job_id])
+  defp execute(job, repository, discovery, notifications, started) do
+    %Oban.Job{args: %{"scan_id" => id}, attempt: attempt} = job
+    DiscoverFiles.call(id, attempt, repository, discovery, notifications, job.id)
   catch
-    _kind, _value -> unexpected_failure(metadata, started)
+    _kind, _value ->
+      unexpected_failure(
+        %{scan_id: job.args["scan_id"], job_id: job.id, attempt: job.attempt},
+        started
+      )
   end
 
   defp unexpected_failure(metadata, started) do
-    Events.emit(:libraries, :scan, :failed, Map.new([reason: :unexpected_failure] ++ metadata), %{
+    Events.emit(:libraries, :scan, :failed, Map.put(metadata, :reason, :unexpected_failure), %{
       duration_ms: Events.elapsed(started)
     })
 
