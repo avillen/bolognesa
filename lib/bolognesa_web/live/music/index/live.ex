@@ -66,8 +66,7 @@ defmodule BolognesaWeb.Music.Index.Live do
 
   @impl true
   def handle_event("search", %{"search" => %{"query" => query}}, socket) do
-    {:noreply,
-     push_patch(socket, to: Paths.search(socket.assigns.browse_params, query))}
+    {:noreply, push_patch(socket, to: Paths.search(socket.assigns.browse_params, query))}
   end
 
   def handle_event("retry-import", %{"file_id" => file}, socket),

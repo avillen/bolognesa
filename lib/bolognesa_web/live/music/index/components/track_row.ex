@@ -29,8 +29,7 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
         <h2 class="font-semibold break-words">{@track.title}</h2><p class="text-sm break-words">
           <.catalog_link path={catalog_path(@track, :artist)}>{@track.artist}</.catalog_link>
           <%= if @browse_kind != :album do %>
-            ·
-            <.catalog_link path={catalog_path(@track, :album)}>{@track.album}</.catalog_link>
+            · <.catalog_link path={catalog_path(@track, :album)}>{@track.album}</.catalog_link>
           <% end %>
         </p><p class="music-track-meta">
           <span class="music-track-mobile-duration">{@track.duration}</span>

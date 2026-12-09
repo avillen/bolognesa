@@ -8,7 +8,8 @@ defmodule Bolognesa.Music.Infrastructure.ImportEligibility do
 
   @doc "Whether a loaded inspection reports at least one audio stream."
   @spec audio?(%{tracks: map() | nil}) :: boolean()
-  def audio?(inspection), do: Enum.any?(inspection.tracks["items"] || [], &(&1["kind"] == "audio"))
+  def audio?(inspection),
+    do: Enum.any?(inspection.tracks["items"] || [], &(&1["kind"] == "audio"))
 
   @doc "Query condition over a file, its library and its inspection bindings."
   defmacro eligible(file, library, inspection) do
