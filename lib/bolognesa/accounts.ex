@@ -5,6 +5,7 @@ defmodule Bolognesa.Accounts do
   alias Bolognesa.Accounts.Application.UseCases.DeleteMember
   alias Bolognesa.Accounts.Application.UseCases.EndSession
   alias Bolognesa.Accounts.Application.UseCases.InstallAdmin
+  alias Bolognesa.Accounts.Application.UseCases.ListUsers
   alias Bolognesa.Accounts.Application.UseCases.ResetMemberPassword
   alias Bolognesa.Accounts.Application.UseCases.ResolveSession
   alias Bolognesa.Accounts.Application.UseCases.StartPairedSession
@@ -89,9 +90,7 @@ defmodule Bolognesa.Accounts do
 
   @spec list_users(AuthenticatedUser.t() | nil) ::
           {:ok, [User.t()]} | {:error, :forbidden | :unavailable}
-  def list_users(actor) do
-    with :ok <- authorize(actor, :admin), do: EctoUserRepository.list_users()
-  end
+  def list_users(actor), do: ListUsers.call(actor, EctoUserRepository)
 
   @spec reset_member_password(AuthenticatedUser.t() | nil, User.id()) ::
           {:ok, {User.t(), User.password()}} | {:error, :forbidden | :not_found | :unavailable}
