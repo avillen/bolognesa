@@ -4,7 +4,6 @@ defmodule BolognesaWeb.Library.Index.Reducer.SaveCoordinator do
   import Phoenix.Component, only: [assign: 3, to_form: 1]
 
   alias Bolognesa.Libraries
-  alias Bolognesa.Libraries.Domain.ReadModels.Scans.ScanStatus
 
   alias BolognesaWeb.Library.Index.Forms.Library
   alias BolognesaWeb.Library.Index.LibraryRows
@@ -48,7 +47,7 @@ defmodule BolognesaWeb.Library.Index.Reducer.SaveCoordinator do
 
   defp insert_library(socket, library) do
     index = Enum.find_index(socket.assigns.navigation_libraries, &(&1.id == library.id))
-    row = LibraryState.from_domain(library, %ScanStatus{library_id: library.id})
+    row = LibraryState.unscanned(library)
     LibraryRows.insert(socket, row, index || -1)
   end
 

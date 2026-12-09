@@ -5,7 +5,6 @@ defmodule BolognesaWeb.Library.Index.Reducer.InitializeCoordinator do
   import Phoenix.LiveView, only: [connected?: 1]
 
   alias Bolognesa.Libraries
-  alias Bolognesa.Libraries.Domain.ReadModels.Scans.ScanStatus
 
   alias BolognesaWeb.Library.Index.Forms.Library
   alias BolognesaWeb.Library.Index.LibraryRows
@@ -32,7 +31,7 @@ defmodule BolognesaWeb.Library.Index.Reducer.InitializeCoordinator do
 
     case Libraries.list_libraries(socket.assigns.current_scope.actor) do
       {:ok, libraries} ->
-        rows = Enum.map(libraries, &LibraryState.from_domain(&1, %ScanStatus{library_id: &1.id}))
+        rows = Enum.map(libraries, &LibraryState.unscanned/1)
 
         socket
         |> LibraryRows.initialize(rows)
