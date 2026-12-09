@@ -105,6 +105,7 @@ defmodule Bolognesa.Movies.Application.UseCases.IdentifyMovieFile do
     Observation.emit_storage_unavailable(observation, :movies, :identification, :retryable, %{
       failure_stage: :persistence
     })
+
     result
   end
 

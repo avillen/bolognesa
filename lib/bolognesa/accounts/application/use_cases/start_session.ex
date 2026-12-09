@@ -43,8 +43,7 @@ defmodule Bolognesa.Accounts.Application.UseCases.StartSession do
       })
 
   defp observe({:error, :unavailable}),
-    do:
-      Events.emit_storage_unavailable(:accounts, :session, :failed, %{operation: :start})
+    do: Events.emit_storage_unavailable(:accounts, :session, :failed, %{operation: :start})
 
   defp observe(_), do: :ok
 end

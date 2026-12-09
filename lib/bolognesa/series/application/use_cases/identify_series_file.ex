@@ -145,6 +145,7 @@ defmodule Bolognesa.Series.Application.UseCases.IdentifySeriesFile do
     Observation.emit_storage_unavailable(observation, :series, :identification, :retryable, %{
       failure_stage: :persistence
     })
+
     result
   end
 
