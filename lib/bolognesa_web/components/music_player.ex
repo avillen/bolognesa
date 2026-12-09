@@ -28,8 +28,12 @@ defmodule BolognesaWeb.MusicPlayer do
         </button>
         <div class="music-player-track">
           <p id="now-playing" class="music-player-title">{gettext("Nada en reproducción")}</p>
-          <p data-player-artist class="music-player-artist"></p>
-          <p data-player-album class="music-player-album"></p>
+          <p class="music-player-artist">
+            <a data-player-artist></a>
+          </p>
+          <p class="music-player-album">
+            <a data-player-album></a>
+          </p>
         </div>
         <.transport_controls />
         <Button.button
@@ -54,8 +58,8 @@ defmodule BolognesaWeb.MusicPlayer do
           variant="ghost"
           size="round"
           data-player-action="collapse"
-          aria-label={gettext("Cerrar")}
-          title={gettext("Cerrar")}
+          aria-label={gettext("Reducir")}
+          title={gettext("Reducir")}
           hidden
         ><.icon name="hero-chevron-down" class="size-5" /></Button.button>
         <Button.button
@@ -137,6 +141,7 @@ defmodule BolognesaWeb.MusicPlayer do
       data-no-current={gettext("Nada en reproducción")}
       data-options-label={gettext("Más opciones")}
       data-remove-label={gettext("Quitar de la cola")}
+      data-jump-label={gettext("Reproducir ahora")}
       data-up-label={gettext("Subir")}
       data-down-label={gettext("Bajar")}
       hidden

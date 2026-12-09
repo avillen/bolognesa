@@ -79,6 +79,9 @@ defmodule BolognesaWeb.MusicPlaybackController do
     %{
       id: track.id,
       file_id: track.file_id,
+      library_id: track.library_id,
+      artist_id: track.artist_id,
+      album_id: track.album_id,
       title: track.title,
       artist: track.artist,
       album: track.album,

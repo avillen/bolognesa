@@ -17,6 +17,9 @@ defmodule Bolognesa.Music.Domain.ReadModels.TrackRow do
   @type t :: %__MODULE__{
           id: Track.id() | nil,
           file_id: pos_integer(),
+          library_id: pos_integer(),
+          artist_id: pos_integer() | nil,
+          album_id: pos_integer() | nil,
           title: String.t(),
           artist: String.t() | nil,
           album: String.t() | nil,
@@ -32,6 +35,9 @@ defmodule Bolognesa.Music.Domain.ReadModels.TrackRow do
   defstruct [
     :id,
     :file_id,
+    :library_id,
+    :artist_id,
+    :album_id,
     :title,
     :artist,
     :album,

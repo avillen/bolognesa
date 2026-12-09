@@ -105,8 +105,8 @@
 }
 @media (min-width: 641px) and (max-width: 959px) {
  .music-player:not([data-expanded="true"]) { grid-template-columns: 48px minmax(0, 1fr) 44px 48px 44px 44px; }
- .music-player:not([data-expanded="true"]) #music-player-seek { grid-column: 1 / -1; grid-row: 2; }
- .music-player:not([data-expanded="true"]) [data-player-time] { display: none; }
+ .music-player:not([data-expanded="true"]) #music-player-seek { grid-column: 1 / -1; grid-row: 3; }
+ .music-player:not([data-expanded="true"]) [data-player-time] { display: block; grid-column: 2; grid-row: 2; padding-inline: 4px; line-height: 1.2; }
  .music-player:not([data-expanded="true"]) [data-player-action="close"] { grid-column: 6; }
 }
 @media (max-width: 1079px) {
@@ -247,6 +247,8 @@
   .music-player-host:not(:has(.music-player[data-expanded="true"]))::before { display: none; }
   .music-player:not([data-expanded="true"]) { grid-template-columns: 44px minmax(0, 1fr) 44px 44px 44px; align-items: center; gap: 0 4px; padding: 8px 4px 10px 8px; overflow: hidden; border: 1px solid var(--color-border); border-radius: 14px; background: color-mix(in srgb, var(--color-raised) 70%, var(--color-surface)); box-shadow: 0 12px 32px #000a, 0 2px 6px #0006; }
   .music-player:not([data-expanded="true"]) .music-player-art { width: 44px; height: 44px; border-radius: 8px; }
+  /* The elapsed time sits under the title, above the progress line, so the five columns stay put. */
+  .music-player:not([data-expanded="true"]) [data-player-time] { display: block; grid-column: 2; grid-row: 2; padding-inline: 6px 0; font-size: 10px; line-height: 1.2; }
   .music-player:not([data-expanded="true"]) .music-player-track { padding-inline: 6px 0; }
   .music-player:not([data-expanded="true"]) .music-player-title { font-size: 14px; line-height: 1.35; }
   .music-player:not([data-expanded="true"]) .music-player-artist { font-size: 12px; line-height: 1.35; }
@@ -260,3 +262,18 @@
   .music-player:not([data-expanded="true"]) #music-player-seek::-moz-range-progress { height: 3px; border-radius: 0; }
   .music-player:not([data-expanded="true"]) #music-player-seek::-webkit-slider-thumb { margin-top: -3.5px; width: 10px; height: 10px; }
 }
+.music-player:not([data-expanded="true"]) { cursor: pointer; }
+.music-player-track a { color: inherit; }
+.music-player-track a[href]:hover { text-decoration: underline; }
+@media (max-width: 959px) {
+ .music-player:not([data-expanded="true"]) .music-player-track a { pointer-events: none; }
+}
+
+/* Queue and player sleeves reuse the album tones of the lists (see `.music-art[data-tone]` in music.css). */
+#music-player .music-player-art[data-tone], .music-queue-art[data-tone] { color: var(--art-ink); background: var(--art-bg); }
+.music-queue-jump { min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.music-up-next li li .music-queue-jump { flex: 1; }
+.music-queue-jump:hover { text-decoration: underline; }
+.music-up-next h4 a:hover { color: var(--color-foreground); text-decoration: underline; }
+/* A downward swipe at the top must not chain to the document, where pull-to-refresh would reload the page and cut the audio. */
+.music-player[data-expanded="true"], .music-queue-scroll { overscroll-behavior: contain; }

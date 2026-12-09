@@ -6,6 +6,9 @@ defmodule BolognesaWeb.Music.Index.State.Track do
   @type t :: %__MODULE__{
           id: pos_integer(),
           track_id: pos_integer() | nil,
+          library_id: pos_integer(),
+          artist_id: pos_integer() | nil,
+          album_id: pos_integer() | nil,
           title: String.t(),
           artist: String.t(),
           album: String.t(),
@@ -20,6 +23,9 @@ defmodule BolognesaWeb.Music.Index.State.Track do
   defstruct [
     :id,
     :track_id,
+    :library_id,
+    :artist_id,
+    :album_id,
     :title,
     :artist,
     :album,
@@ -36,6 +42,9 @@ defmodule BolognesaWeb.Music.Index.State.Track do
     do: %__MODULE__{
       id: track.file_id,
       track_id: track.id,
+      library_id: track.library_id,
+      artist_id: track.artist_id,
+      album_id: track.album_id,
       title: track.title,
       artist: track.artist || gettext("Artista desconocido"),
       album: track.album || gettext("Sin álbum"),

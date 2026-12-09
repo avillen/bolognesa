@@ -1,5 +1,6 @@
 import {connectPlayerDialog} from "./player_dialog.mjs"
 import {renderQueue} from "./queue_view.mjs"
+import {catalogHref, setArtTone, setCatalogLink} from "./catalog.mjs"
 
 const timeLabel = seconds => {
   if (!Number.isFinite(seconds) || seconds < 0) return "--:--"
@@ -19,6 +20,7 @@ export function connectMusicPlayerView(host, session) {
   const next = host.querySelector('[data-player-action="next"]')
   const toggle = host.querySelector('[data-player-action="toggle"]')
   const queuePosition = host.querySelector("#queue-position")
+  const art = host.querySelector(".music-player-art")
   const time = host.querySelector("[data-player-time]")
   const finished = host.querySelector("#queue-finished")
   const queuePanel = host.querySelector("#music-up-next")
@@ -39,6 +41,8 @@ export function connectMusicPlayerView(host, session) {
     const button = event.target.closest?.("[data-player-action]")
     const action = button?.dataset.playerAction
     if (action) { const menu = button.closest?.("details"); if (menu) menu.open = false }
+    // The compact bar expands from any tap outside its controls, not only from the artwork.
+    if (!action && player.dataset.expanded !== "true" && !event.target.closest?.("a[href], button, input, summary")) dialog.expand()
     if (action === "previous") session.previous()
     if (action === "next") session.next()
     if (action === "toggle") session.getSnapshot().paused ? session.play() : session.pause()
@@ -49,6 +53,10 @@ export function connectMusicPlayerView(host, session) {
     if (action === "queue") setQueueOpen(!queueOpen)
     if (action === "remove-upcoming") {
       session.removeUpcoming(Number(button.dataset.entryId))
+      queueButton?.focus()
+    }
+    if (action === "jump") {
+      session.jumpTo(Number(button.dataset.entryId))
       queueButton?.focus()
     }
     if (action === "clear-upcoming") session.clearUpcoming()
@@ -88,8 +96,12 @@ export function connectMusicPlayerView(host, session) {
   }
   const renderTrack = state => {
     title.textContent = state.selected?.title || ""
-    artist.textContent = state.selected?.artist || ""
-    if (album) album.textContent = state.selected?.album || ""
+    setArtTone(art, state.selected)
+    for (const [link, kind] of [[artist, "artist"], [album, "album"]]) {
+      if (!link) continue
+      link.textContent = state.selected?.[kind] || ""
+      setCatalogLink(link, catalogHref(state.selected, kind))
+    }
   }
   const renderControls = state => {
     const canPrevious = Boolean(state.selected) || state.queueIndex > 0

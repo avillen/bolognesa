@@ -272,6 +272,15 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     assert has_element?(view, "#music-tracks", "Sample Song")
     assert has_element?(view, "#music-tracks", "Sample Artist")
 
+    view
+    |> element("#tracks-#{fixture.file.id} a.music-catalog-link", "Sample Artist")
+    |> render_click()
+
+    assert_patch(
+      view,
+      "/music?artist_id=#{fixture.track.artist_id}&library_id=#{fixture.library.id}&view=albums"
+    )
+
     assert has_element?(
              view,
              "#play-track-#{fixture.track.id}[data-music-action=track][data-track-id='#{fixture.track.id}'][data-file-id='#{fixture.file.id}']"
@@ -279,6 +288,42 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
 
     assert has_element?(view, "#tracks-#{fixture.file.id}[data-state=ready]")
     refute has_element?(view, "#music-screen button[phx-click=play]")
+  end
+
+  test "the track menu goes to the artist and, outside an album, to the album", %{
+    conn: conn,
+    token: token
+  } do
+    fixture =
+      refresh_fixture(
+        tags: %{"title" => "Sample Song", "artist" => "Sample Artist", "album" => "Sample Album"}
+      )
+
+    {:ok, view, _} =
+      live(
+        init_test_session(conn, user_token: token),
+        "/music?library_id=#{fixture.library.id}&view=tracks"
+      )
+
+    render_async(view)
+
+    view |> element("#tracks-#{fixture.file.id} a", "Ir al álbum") |> render_click()
+
+    assert_patch(
+      view,
+      "/music?album_id=#{fixture.track.album_id}&library_id=#{fixture.library.id}&view=album"
+    )
+
+    render_async(view)
+    assert has_element?(view, "#tracks-#{fixture.file.id} a", "Ir al artista")
+    refute has_element?(view, "#tracks-#{fixture.file.id} a", "Ir al álbum")
+
+    view |> element("#tracks-#{fixture.file.id} a", "Ir al artista") |> render_click()
+
+    assert_patch(
+      view,
+      "/music?artist_id=#{fixture.track.artist_id}&library_id=#{fixture.library.id}&view=albums"
+    )
   end
 
   test "shows each track's last played date in songs and album views", %{conn: conn, token: token} do

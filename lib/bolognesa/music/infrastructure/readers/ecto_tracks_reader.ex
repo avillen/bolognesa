@@ -23,9 +23,18 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoTracksReader do
   @page_size 50
 
   # Only the columns row/1 and state/4 read; inspection JSON payloads stay unloaded.
-  @file_fields [:id, :relative_path, :revision]
+  @file_fields [:id, :library_id, :relative_path, :revision]
   @inspection_fields [:id, :token, :observed_revision, :state, :failure_reason, :duration_ms]
-  @track_fields [:id, :title, :observed_revision, :inspection_token, :disc_number, :track_number]
+  @track_fields [
+    :id,
+    :title,
+    :artist_id,
+    :album_id,
+    :observed_revision,
+    :inspection_token,
+    :disc_number,
+    :track_number
+  ]
   @import_fields [:id, :inspection_token, :state, :failure_reason]
 
   @impl true
@@ -185,6 +194,9 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoTracksReader do
     %TrackRow{
       id: track && track.id,
       file_id: file.id,
+      library_id: file.library_id,
+      artist_id: track && track.artist_id,
+      album_id: track && track.album_id,
       title: title,
       artist: artist,
       album: album,

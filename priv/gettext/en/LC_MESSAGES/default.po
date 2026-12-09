@@ -2516,3 +2516,24 @@ msgstr "You haven't played anything from this library yet."
 #, elixir-autogen, elixir-format
 msgid "No se pudo cargar esta biblioteca."
 msgstr "This library could not be loaded."
+
+#: lib/bolognesa_web/components/music_player.ex:61
+#: lib/bolognesa_web/components/music_player.ex:62
+#, elixir-autogen, elixir-format
+msgid "Reducir"
+msgstr "Collapse"
+
+#: lib/bolognesa_web/components/music_player.ex:144
+#, elixir-autogen, elixir-format
+msgid "Reproducir ahora"
+msgstr "Play now"
+
+#: lib/bolognesa_web/live/music/index/components/track_row.ex:171
+#, elixir-autogen, elixir-format
+msgid "Ir al artista"
+msgstr "Go to artist"
+
+#: lib/bolognesa_web/live/music/index/components/track_row.ex:176
+#, elixir-autogen, elixir-format
+msgid "Ir al álbum"
+msgstr "Go to album"

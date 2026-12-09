@@ -25,9 +25,16 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
       </div>
       <div class="music-track-copy">
         <h2 class="font-semibold break-words">{@track.title}</h2><p class="text-sm break-words">
-          {@track.artist}
+          <.catalog_link
+            id={@track.artist_id}
+            params={catalog_params(@track, :artist)}
+          >{@track.artist}</.catalog_link>
           <%= if @browse_kind != :album do %>
-            · {@track.album}
+            ·
+            <.catalog_link
+              id={@track.album_id}
+              params={catalog_params(@track, :album)}
+            >{@track.album}</.catalog_link>
           <% end %>
         </p><p class="music-track-meta">
           <span class="music-track-mobile-duration">{@track.duration}</span>
@@ -104,6 +111,24 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
     """
   end
 
+  defp catalog_params(track, :artist),
+    do: %{library_id: track.library_id, view: :albums, artist_id: track.artist_id}
+
+  defp catalog_params(track, :album),
+    do: %{library_id: track.library_id, view: :album, album_id: track.album_id}
+
+  attr :id, :integer, default: nil
+  attr :params, :map, required: true
+  slot :inner_block, required: true
+
+  defp catalog_link(%{id: nil} = assigns), do: ~H"{render_slot(@inner_block)}"
+
+  defp catalog_link(assigns) do
+    ~H"""
+    <.link patch={~p"/music?#{@params}"} class="music-catalog-link">{render_slot(@inner_block)}</.link>
+    """
+  end
+
   attr :track, :any, required: true
   attr :browse_kind, :atom, required: true
 
@@ -140,6 +165,16 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
           aria-label={gettext("Reproducir solo %{title}", title: @track.title)}
           title={gettext("Reproducir solo esta canción")}
         ><.icon name="hero-play-solid" class="size-5" />{gettext("Reproducir solo esta canción")}</Button.button>
+        <.link
+          :if={@track.artist_id}
+          patch={~p"/music?#{catalog_params(@track, :artist)}"}
+          class={[button_variant(%{variant: "ghost"}), "w-full justify-start"]}
+        ><.icon name="hero-user" class="size-5" />{gettext("Ir al artista")}</.link>
+        <.link
+          :if={@browse_kind != :album && @track.album_id}
+          patch={~p"/music?#{catalog_params(@track, :album)}"}
+          class={[button_variant(%{variant: "ghost"}), "w-full justify-start"]}
+        ><.icon name="hero-musical-note" class="size-5" />{gettext("Ir al álbum")}</.link>
       </div>
     </details>
     """
