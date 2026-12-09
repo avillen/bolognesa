@@ -115,7 +115,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
     # Each session is one FFmpeg producer; suspended sessions still hold a slot.
     max_sessions =
       Keyword.get_lazy(opts, :max_sessions, fn ->
-        Application.get_env(:bolognesa, :transcode_max_sessions, 1)
+        Application.fetch_env!(:bolognesa, :transcode_max_sessions)
       end)
 
     children = [
@@ -196,8 +196,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
           session.plan,
           Path.join(source.path, source.relative_path),
           directory,
-          session.offset_ms,
-          threads: Application.get_env(:bolognesa, :transcode_threads, 2)
+          session.offset_ms
         )
 
       {:ok, session, executable, args}

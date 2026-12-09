@@ -9,6 +9,10 @@ config :bolognesa, :scan_reconciler, false
 
 config :bolognesa, :library_roots, [Path.join(System.tmp_dir!(), "bolognesa-library-test")]
 
+# The runtime configuration, which sets these from the environment, does not run in test.
+config :bolognesa, :transcode_threads, 2
+config :bolognesa, :transcode_max_sessions, 1
+
 config :bcrypt_elixir, :log_rounds, 4
 
 # Configure your database

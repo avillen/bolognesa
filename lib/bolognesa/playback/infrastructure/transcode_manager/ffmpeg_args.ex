@@ -3,18 +3,20 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegArgs do
 
   alias Bolognesa.Playback.Domain.ValueObjects.DeliveryPlan
 
-  @default_threads 2
-
   @doc """
   Builds the FFmpeg arguments for a validated plan.
 
-  `:threads` bounds libx264 encoder threads (`0` lets FFmpeg choose); copied
-  streams ignore it.
+  `:threads` bounds libx264 encoder threads (`0` lets FFmpeg choose) and defaults to the
+  configured `:transcode_threads`; copied streams ignore it.
   """
   @spec for(DeliveryPlan.t(), String.t(), String.t(), non_neg_integer(), keyword()) ::
           [String.t()]
   def for(%DeliveryPlan{} = plan, input, directory, offset_ms, opts \\ []) do
-    threads = Keyword.get(opts, :threads, @default_threads)
+    threads =
+      Keyword.get_lazy(opts, :threads, fn ->
+        Application.fetch_env!(:bolognesa, :transcode_threads)
+      end)
+
     seek = :erlang.float_to_binary(offset_ms / 1_000, decimals: 3)
     audio_map = if plan.audio_index, do: ["-map", "0:#{plan.audio_index}"], else: []
 
