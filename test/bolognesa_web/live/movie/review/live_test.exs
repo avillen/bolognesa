@@ -1,4 +1,21 @@
 defmodule BolognesaWeb.Movie.Review.LiveTest do
+  defmodule BlockingMovieProvider do
+    @moduledoc false
+    @behaviour Bolognesa.Movies.Application.Ports.Providers.MovieProvider
+
+    @impl true
+    def search(_query, _year), do: {:ok, []}
+
+    @impl true
+    def details(_id) do
+      send(Application.fetch_env!(:bolognesa, :blocking_movie_owner), {:details, self()})
+
+      receive do
+        :continue -> {:error, :provider_unavailable}
+      end
+    end
+  end
+
   alias Ecto.UUID
   alias Phoenix.LiveViewTest
   use BolognesaWeb.ConnCase, async: false
@@ -225,5 +242,73 @@ defmodule BolognesaWeb.Movie.Review.LiveTest do
     render_async(view)
     assert has_element?(view, "#review-feedback", "Archivo inválido")
     refute has_element?(view, "#correction-file")
+  end
+
+  test "a patch while saving keeps the correction and shows its result", %{conn: conn} do
+    previous = Application.get_env(:bolognesa, :movie_provider_adapter)
+    Application.put_env(:bolognesa, :movie_provider_adapter, BlockingMovieProvider)
+    Application.put_env(:bolognesa, :blocking_movie_owner, self())
+
+    on_exit(fn ->
+      Application.delete_env(:bolognesa, :blocking_movie_owner)
+
+      if previous,
+        do: Application.put_env(:bolognesa, :movie_provider_adapter, previous),
+        else: Application.delete_env(:bolognesa, :movie_provider_adapter)
+    end)
+
+    {:ok, _} =
+      Accounts.install_admin(%{
+        name: "Ada",
+        email: "patch-saving@example.com",
+        password: "correct horse battery staple"
+      })
+
+    {:ok, token} =
+      Accounts.start_session("patch-saving@example.com", "correct horse battery staple")
+
+    library =
+      Repo.insert!(LibrarySchema.changeset(%LibrarySchema{}, %{name: "Saving", path: "/saving"}))
+
+    [saving_id, other_id] =
+      for name <- ["Saving.mkv", "Other.mkv"] do
+        file =
+          Repo.insert!(
+            MediaFileSchema.changeset(%MediaFileSchema{}, %{
+              library_id: library.id,
+              relative_path: name,
+              size_bytes: 1,
+              modified_at: DateTime.utc_now(),
+              last_seen_generation: UUID.generate()
+            })
+          )
+
+        Repo.insert!(
+          MovieIdentificationSchema.changeset(%MovieIdentificationSchema{}, %{
+            media_file_id: file.id,
+            observed_revision: 1,
+            token: UUID.generate(),
+            state: :pending
+          })
+        )
+
+        file.id
+      end
+
+    conn = init_test_session(conn, user_token: token)
+    {:ok, view, _} = live(conn, ~p"/movies/review?#{%{file_id: saving_id}}")
+    render_async(view)
+
+    view |> form("#correction-choice-form", correction: %{tmdb_id: "5"}) |> render_submit()
+    assert_receive {:details, provider}
+    assert has_element?(view, "#correction-saving")
+
+    render_patch(view, ~p"/movies/review?#{%{file_id: other_id}}")
+    assert has_element?(view, "#correction-saving")
+    assert has_element?(view, "#correction-file", "Saving.mkv")
+
+    send(provider, :continue)
+    render_async(view)
+    assert has_element?(view, "#review-feedback", "No se pudo guardar la corrección")
   end
 end

@@ -23,7 +23,10 @@ defmodule BolognesaWeb.Movie.Review.Live do
     {:ok, Initialize.call(socket)}
   end
 
+  # A patch during a save would cancel the correction before its result is shown.
   @impl true
+  def handle_params(_params, _uri, %{assigns: %{saving?: true}} = socket), do: {:noreply, socket}
+
   def handle_params(params, _uri, socket) do
     page = Params.page(params["page"])
 
