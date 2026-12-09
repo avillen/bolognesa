@@ -6,6 +6,7 @@ defmodule Bolognesa.Libraries do
   alias Bolognesa.Libraries.Application.UseCases.FetchInspectionCounts
   alias Bolognesa.Libraries.Application.UseCases.FetchScanStatus
   alias Bolognesa.Libraries.Application.UseCases.ListLibraries
+  alias Bolognesa.Libraries.Application.UseCases.ListLibraryStatuses
   alias Bolognesa.Libraries.Application.UseCases.RequestInspectionRefresh
   alias Bolognesa.Libraries.Application.UseCases.StartScan
 
@@ -68,6 +69,18 @@ defmodule Bolognesa.Libraries do
           {:ok, Scan.t()} | {:error, :forbidden | :not_found | :scan_in_progress | :unavailable}
   def start_scan(actor, library_id, opts \\ []),
     do: StartScan.call(actor, library_id, EctoScanRepository, LibraryStatusNotifications, opts)
+
+  @doc "Every library with its scan status and inspection counts, read in a fixed number of queries."
+  @spec list_library_statuses(AuthenticatedUser.t() | nil) ::
+          {:ok, [ListLibraryStatuses.entry()]} | {:error, :forbidden | :unavailable}
+  def list_library_statuses(actor),
+    do:
+      ListLibraryStatuses.call(
+        actor,
+        EctoLibraryRepository,
+        EctoScanRepository,
+        EctoInspectionRepository
+      )
 
   @spec fetch_scan_status(AuthenticatedUser.t() | nil, Library.id()) ::
           {:ok, ScanStatus.t()} | {:error, :forbidden | :not_found | :unavailable}

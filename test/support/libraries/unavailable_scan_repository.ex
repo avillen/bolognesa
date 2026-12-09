@@ -8,6 +8,8 @@ defmodule Bolognesa.Libraries.Support.UnavailableScanRepository do
   @impl true
   defdelegate fetch_status(id), to: EctoScanRepository
   @impl true
+  defdelegate fetch_statuses(ids), to: EctoScanRepository
+  @impl true
   defdelegate begin_attempt(id, attempt), to: EctoScanRepository
   @impl true
   def save_batch(_id, _generation, _entries), do: {:error, :unavailable}

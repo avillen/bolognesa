@@ -82,6 +82,41 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository do
   end
 
   @impl true
+  def fetch_statuses(library_ids) do
+    latest =
+      Repo.all(
+        from scan in ScanSchema,
+          where: scan.library_id in ^library_ids,
+          distinct: [asc: scan.library_id],
+          order_by: [desc: scan.requested_at, desc: scan.id]
+      )
+      |> Map.new(&{&1.library_id, ScanMapper.to_scan(&1)})
+
+    completed =
+      Map.new(
+        Repo.all(
+          from scan in ScanSchema,
+            where: scan.library_id in ^library_ids and scan.state == :completed,
+            group_by: scan.library_id,
+            select: {scan.library_id, max(scan.finished_at)}
+        )
+      )
+
+    {:ok,
+     Map.new(library_ids, fn id ->
+       {id,
+        %ScanStatus{
+          library_id: id,
+          latest_scan: Map.get(latest, id),
+          last_completed_at: Map.get(completed, id)
+        }}
+     end)}
+  rescue
+    DBConnection.ConnectionError -> {:error, :unavailable}
+    Postgrex.Error -> {:error, :unavailable}
+  end
+
+  @impl true
   def begin_attempt(scan_id, attempt) do
     Transaction.run(fn ->
       scan_id

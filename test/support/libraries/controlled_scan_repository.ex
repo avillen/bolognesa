@@ -8,6 +8,8 @@ defmodule Bolognesa.Libraries.Support.ControlledScanRepository do
   @impl true
   defdelegate fetch_status(id), to: EctoScanRepository
   @impl true
+  defdelegate fetch_statuses(ids), to: EctoScanRepository
+  @impl true
   defdelegate begin_attempt(id, attempt), to: EctoScanRepository
   @impl true
   defdelegate save_batch(id, generation, entries), to: EctoScanRepository

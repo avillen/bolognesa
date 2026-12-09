@@ -21,27 +21,6 @@ defmodule BolognesaWeb.Library.Index.Reducer.FetchScanStatuses do
     |> assign(:scan_refresh_pending?, false)
     |> assign(:scan_request_id, request_id)
     |> assign(:scan_loading?, true)
-    |> start_async({:scan_statuses, request_id}, fn -> load(actor) end)
+    |> start_async({:scan_statuses, request_id}, fn -> Libraries.list_library_statuses(actor) end)
   end
-
-  defp load(actor) do
-    with {:ok, libraries} <- Libraries.list_libraries(actor) do
-      Enum.reduce_while(libraries, {:ok, []}, fn library, {:ok, rows} ->
-        load_library(actor, library, rows)
-      end)
-      |> ordered()
-    end
-  end
-
-  defp load_library(actor, library, rows) do
-    with {:ok, status} <- Libraries.fetch_scan_status(actor, library.id),
-         {:ok, counts} <- Libraries.fetch_inspection_counts(actor, library.id) do
-      {:cont, {:ok, [{library, status, counts} | rows]}}
-    else
-      {:error, reason} -> {:halt, {:error, reason}}
-    end
-  end
-
-  defp ordered({:ok, rows}), do: {:ok, Enum.reverse(rows)}
-  defp ordered(error), do: error
 end
