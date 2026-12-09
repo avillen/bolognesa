@@ -11,6 +11,7 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
 
   alias Bolognesa.Accounts
   alias Bolognesa.Infrastructure.LocalSourcePath
+  alias Bolognesa.Infrastructure.Persistence.InspectionSchema
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
   alias Bolognesa.Infrastructure.Persistence.MovieSchema
@@ -258,13 +259,51 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
       render_hook(ctx.view, "playback_refresh", %{})
       requested = Repo.get!(Bolognesa.Infrastructure.Persistence.InspectionSchema, inspection.id)
       assert requested.state == :pending
-      assert has_element?(ctx.view, "[role='status']", "Análisis solicitado")
+      assert has_element?(ctx.view, "#movie-refresh-status", "Analizando…")
       render_hook(ctx.view, "playback_refresh", %{})
 
       assert Repo.get!(Bolognesa.Infrastructure.Persistence.InspectionSchema, inspection.id).token ==
                requested.token
 
       refute has_element?(ctx.view, "#movie-video-frame[data-src]")
+    end
+
+    defp request_refresh(ctx) do
+      Repo.update_all(InspectionSchema, set: [updated_at: ~U[2020-01-01 00:00:00Z]])
+      send(ctx.view.pid, {:capability_timeout, report(ctx.view)["generation"]})
+      render_hook(ctx.view, "playback_refresh", %{})
+      assert has_element?(ctx.view, "#movie-refresh-status", "Analizando…")
+    end
+
+    @tag :checking
+    test "a failed analysis keeps the error, explains why and ignores other files", ctx do
+      request_refresh(ctx)
+
+      send(ctx.view.pid, {:inspection_finished, ctx.second.id, :succeeded})
+      assert has_element?(ctx.view, "#movie-refresh-status", "Analizando…")
+
+      send(ctx.view.pid, {:inspection_finished, ctx.first.id, {:failed, :timeout}})
+      assert has_element?(ctx.view, "#movie-refresh-status", "El análisis ha fallado")
+      assert has_element?(ctx.view, "#movie-playback-error")
+    end
+
+    @tag :checking
+    test "a finished analysis retries playback", ctx do
+      request_refresh(ctx)
+      inspect!(ctx.first)
+
+      send(ctx.view.pid, {:inspection_finished, ctx.first.id, :succeeded})
+      refute has_element?(ctx.view, "#movie-playback-error")
+      assert has_element?(ctx.view, "#movie-refresh-done", "Análisis completado")
+      assert has_element?(ctx.view, "#movie-playback-checking")
+    end
+
+    @tag :checking
+    test "a slow analysis stops being awaited", ctx do
+      request_refresh(ctx)
+
+      send(ctx.view.pid, {:refresh_timeout, ctx.first.id})
+      assert has_element?(ctx.view, "#movie-refresh-status", "sigue en curso")
     end
 
     test "loads the first available version and allows switching while ignoring stale errors",

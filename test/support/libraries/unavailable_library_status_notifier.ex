@@ -7,4 +7,11 @@ defmodule Bolognesa.Libraries.Support.UnavailableLibraryStatusNotifier do
   @impl true
   def notify(library_id),
     do: LibraryStatusNotifications.notify(library_id, pubsub: :UnavailableLibraryStatusPubSub)
+
+  @impl true
+  def notify_inspection(file_id, outcome),
+    do:
+      LibraryStatusNotifications.notify_inspection(file_id, outcome,
+        pubsub: :UnavailableLibraryStatusPubSub
+      )
 end

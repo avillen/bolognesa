@@ -86,13 +86,27 @@ defmodule BolognesaWeb.LiveSupport.PlaybackEventsTest do
       assert_refused(next)
     end
 
-    test "the original file and an inspection refresh are prepared through the facade" do
+    test "the original file is prepared through the facade" do
       playback = %PlaybackAttempt{file_id: 3, phase: :error}
 
-      for event <- ["playback_original", "playback_refresh"] do
-        assert {:noreply, next} = PlaybackEvents.handle_event(event, %{}, refused(playback))
-        assert_refused(next)
-      end
+      assert {:noreply, next} =
+               PlaybackEvents.handle_event("playback_original", %{}, refused(playback))
+
+      assert_refused(next)
+    end
+
+    test "a refused inspection refresh keeps the playback error and says why" do
+      playback = %PlaybackAttempt{
+        file_id: 3,
+        phase: :error,
+        error: {:preparation, :detection_unknown}
+      }
+
+      assert {:noreply, next} =
+               PlaybackEvents.handle_event("playback_refresh", %{}, refused(playback))
+
+      assert next.assigns.playback.refresh == {:rejected, :forbidden}
+      assert next.assigns.playback.error == {:preparation, :detection_unknown}
     end
   end
 

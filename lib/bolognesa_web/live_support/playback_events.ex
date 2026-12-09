@@ -62,12 +62,20 @@ defmodule BolognesaWeb.LiveSupport.PlaybackEvents do
     do: {:noreply, transition(socket, &PlaybackAttempt.ended(&1, params))}
 
   @spec handle_info(
-          {:transcode_poll | :capability_timeout, binary()},
+          {:transcode_poll | :capability_timeout, binary()}
+          | {:refresh_timeout, pos_integer()}
+          | {:inspection_finished, pos_integer(), :succeeded | {:failed, atom()}},
           Phoenix.LiveView.Socket.t()
         ) ::
           {:noreply, Phoenix.LiveView.Socket.t()}
   def handle_info({:capability_timeout, generation}, socket),
     do: {:noreply, transition(socket, &PlaybackAttempt.capability_timed_out(&1, generation))}
+
+  def handle_info({:inspection_finished, file_id, outcome}, socket),
+    do: {:noreply, transition(socket, &PlaybackAttempt.inspection_finished(&1, file_id, outcome))}
+
+  def handle_info({:refresh_timeout, file_id}, socket),
+    do: {:noreply, transition(socket, &PlaybackAttempt.refresh_timed_out(&1, file_id))}
 
   def handle_info({:transcode_poll, id}, socket),
     do: {:noreply, transition(socket, &PlaybackAttempt.poll_due(&1, id))}
@@ -146,6 +154,11 @@ defmodule BolognesaWeb.LiveSupport.PlaybackEvents do
     :ok
   end
 
+  defp perform({:schedule_refresh_timeout, file_id, after_ms}, _socket) do
+    Process.send_after(self(), {:refresh_timeout, file_id}, after_ms)
+    :ok
+  end
+
   defp perform({:stop_session, id, reason}, socket) do
     Playback.stop_video_transcode(actor(socket), id, reason)
     :ok
@@ -179,7 +192,9 @@ defmodule BolognesaWeb.LiveSupport.PlaybackEvents do
   defp perform({:refresh_inspection, file_id}, socket) do
     actor = actor(socket)
 
+    # Subscribing first means a fast analysis cannot finish unheard.
     with {:ok, source} <- Playback.start_video(actor, content_ref(socket), file_id),
+         :ok <- Libraries.subscribe_inspection(actor, file_id),
          {:ok, _} <- Libraries.request_inspection_refresh(actor, file_id, source.revision) do
       {:result, :ok}
     else

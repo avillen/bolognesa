@@ -293,18 +293,79 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttemptTest do
                PlaybackAttempt.resolve(attempt, effect, {:error, :missing}, @now)
     end
 
-    test "an inspection refresh is requested once per file" do
-      attempt = checking()
+    defp refreshing do
+      {requested, [effect]} = PlaybackAttempt.refresh(checking())
+      {requested, effect}
+    end
 
-      assert {used, [effect]} = PlaybackAttempt.refresh(attempt)
+    test "an inspection refresh is requested once and its acceptance starts the wait" do
+      {requested, effect} = refreshing()
+
       assert effect == {:refresh_inspection, 3}
-      assert used.refresh_used?
-      assert PlaybackAttempt.refresh(used) == {used, []}
+      assert requested.refresh == :requested
+      assert PlaybackAttempt.refresh(requested) == {requested, []}
 
-      assert {%{refresh_requested?: true}, []} = PlaybackAttempt.resolve(used, effect, :ok, @now)
+      assert {^requested, [{:schedule_refresh_timeout, 3, 120_000}]} =
+               PlaybackAttempt.resolve(requested, effect, :ok, @now)
+    end
 
-      assert {%{error: {:preparation, :missing}}, []} =
-               PlaybackAttempt.resolve(used, effect, {:error, :missing}, @now)
+    test "a rejected refresh keeps the playback error and explains why" do
+      {requested, effect} = refreshing()
+      failed = %{requested | phase: :error, error: {:preparation, :detection_unknown}}
+
+      assert {%{refresh: {:rejected, :missing}, error: {:preparation, :detection_unknown}}, []} =
+               PlaybackAttempt.resolve(failed, effect, {:error, :missing}, @now)
+    end
+
+    test "a refresh rejected for being too soon can be requested again" do
+      {requested, effect} = refreshing()
+      {limited, []} = PlaybackAttempt.resolve(requested, effect, {:error, :refresh_limited}, @now)
+
+      assert limited.refresh == {:rejected, :refresh_limited}
+
+      assert {%{refresh: :requested}, [{:refresh_inspection, 3}]} =
+               PlaybackAttempt.refresh(limited)
+
+      {other, _} = PlaybackAttempt.resolve(requested, effect, {:error, :forbidden}, @now)
+      assert PlaybackAttempt.refresh(other) == {other, []}
+    end
+
+    test "a successful analysis selects the file again, as the retry button does" do
+      {requested, _} = refreshing()
+
+      assert {next, [{:load_candidates, 3}]} =
+               PlaybackAttempt.inspection_finished(requested, 3, :succeeded)
+
+      assert next.refresh == :succeeded
+      assert next.file_id == 3
+      assert next.id != requested.id
+    end
+
+    test "a failed analysis keeps the playback error and reports why" do
+      {requested, _} = refreshing()
+      failed = %{requested | phase: :error, error: {:preparation, :detection_unknown}}
+
+      assert {%{refresh: {:failed, :timeout}, error: {:preparation, :detection_unknown}}, []} =
+               PlaybackAttempt.inspection_finished(failed, 3, {:failed, :timeout})
+    end
+
+    test "giving up on a slow analysis only applies while it is awaited" do
+      {requested, _} = refreshing()
+
+      assert {%{refresh: :timed_out}, []} = PlaybackAttempt.refresh_timed_out(requested, 3)
+      assert PlaybackAttempt.refresh_timed_out(requested, 4) == {requested, []}
+
+      {done, _} = PlaybackAttempt.inspection_finished(requested, 3, :succeeded)
+      assert PlaybackAttempt.refresh_timed_out(done, 3) == {done, []}
+    end
+
+    test "notices about another file or without a request are ignored" do
+      {requested, _} = refreshing()
+      idle = checking()
+
+      assert PlaybackAttempt.inspection_finished(requested, 4, :succeeded) == {requested, []}
+      assert PlaybackAttempt.inspection_finished(idle, 3, :succeeded) == {idle, []}
+      assert PlaybackAttempt.inspection_finished(idle, 3, {:failed, :timeout}) == {idle, []}
     end
   end
 
