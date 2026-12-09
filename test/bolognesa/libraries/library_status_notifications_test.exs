@@ -19,6 +19,19 @@ defmodule Bolognesa.Libraries.LibraryStatusNotificationsTest do
     assert_receive {:library_status_changed, 17}
   end
 
+  test "only administrators may subscribe to one file's inspection" do
+    assert {:error, :forbidden} = Libraries.subscribe_inspection(nil, 5)
+
+    assert {:error, :forbidden} =
+             Libraries.subscribe_inspection(%AuthenticatedUser{role: :member}, 5)
+
+    assert :ok = Libraries.subscribe_inspection(%AuthenticatedUser{role: :admin}, 5)
+    assert :ok = LibraryStatusNotifications.notify_inspection(5, :succeeded)
+    assert :ok = LibraryStatusNotifications.notify_inspection(6, :succeeded)
+    assert_receive {:inspection_finished, 5, :succeeded}
+    refute_receive {:inspection_finished, 6, _}
+  end
+
   test "hints contain only a library reference and reach isolated subscribers" do
     start_supervised!({Phoenix.PubSub, name: :LibraryStatusTestPubSub})
     assert :ok = LibraryStatusNotifications.subscribe(pubsub: :LibraryStatusTestPubSub)

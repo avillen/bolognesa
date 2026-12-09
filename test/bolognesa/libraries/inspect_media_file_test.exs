@@ -44,6 +44,7 @@ defmodule Bolognesa.Libraries.InspectMediaFileTest do
 
   test "stores normalized success and ignores repeated or stale jobs", %{inspection: inspection} do
     :ok = Phoenix.PubSub.subscribe(Bolognesa.PubSub, "libraries:statuses")
+    :ok = LibraryStatusNotifications.subscribe_inspection(inspection.media_file_id)
 
     assert :ok =
              InspectMediaFile.call(
@@ -54,6 +55,9 @@ defmodule Bolognesa.Libraries.InspectMediaFileTest do
                SuccessfulMediaProbe,
                LibraryStatusNotifications
              )
+
+    file_id = inspection.media_file_id
+    assert_receive {:inspection_finished, ^file_id, :succeeded}
 
     library_id = running_library_id(inspection.media_file_id)
     assert_receive {:library_status_changed, ^library_id}
@@ -91,9 +95,12 @@ defmodule Bolognesa.Libraries.InspectMediaFileTest do
 
     assert token == inspection.token
     refute_receive {:library_status_changed, _}
+    refute_receive {:inspection_finished, _, _}
   end
 
   test "records permanent failure without private output", %{inspection: inspection} do
+    :ok = LibraryStatusNotifications.subscribe_inspection(inspection.media_file_id)
+
     assert :ok =
              InspectMediaFile.call(
                inspection.media_file_id,
@@ -106,6 +113,9 @@ defmodule Bolognesa.Libraries.InspectMediaFileTest do
 
     assert %{state: :failed, failure_reason: :invalid_output} =
              Repo.get!(InspectionSchema, inspection.id)
+
+    file_id = inspection.media_file_id
+    assert_receive {:inspection_finished, ^file_id, {:failed, :invalid_output}}
   end
 
   test "does not publish a result after the file becomes absent", %{

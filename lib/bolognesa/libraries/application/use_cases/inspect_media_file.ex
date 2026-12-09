@@ -101,6 +101,7 @@ defmodule Bolognesa.Libraries.Application.UseCases.InspectMediaFile do
   defp finish(:ok, context, outcome, reason, result) do
     observe(outcome, context.metadata, context.started, reason)
     context.notifications.notify(context.file.library_id)
+    context.notifications.notify_inspection(context.file.id, inspection_outcome(outcome, reason))
     result
   end
 
@@ -114,6 +115,9 @@ defmodule Bolognesa.Libraries.Application.UseCases.InspectMediaFile do
     observe(:retryable, metadata, context.started, :storage_unavailable)
     {:error, :storage_unavailable}
   end
+
+  defp inspection_outcome(:completed, _reason), do: :succeeded
+  defp inspection_outcome(:failed, reason), do: {:failed, reason}
 
   defp observe(outcome, metadata, started, reason) do
     metadata = if reason, do: Map.put(metadata, :reason, reason), else: metadata

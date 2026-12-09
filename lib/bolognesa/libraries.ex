@@ -38,6 +38,15 @@ defmodule Bolognesa.Libraries do
     end
   end
 
+  @doc "Subscribes the caller to `{:inspection_finished, file_id, outcome}` for one file."
+  @spec subscribe_inspection(AuthenticatedUser.t() | nil, MediaFile.id()) ::
+          :ok | {:error, :forbidden | :unavailable}
+  def subscribe_inspection(actor, file_id) do
+    with :ok <- BolognesaAccounts.authorize(actor, :admin) do
+      LibraryStatusNotifications.subscribe_inspection(file_id)
+    end
+  end
+
   @spec create_library(AuthenticatedUser.t() | nil, NewLibrary.attrs()) ::
           {:ok, Library.t()}
           | {:error,
