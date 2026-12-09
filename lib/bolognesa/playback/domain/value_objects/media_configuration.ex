@@ -14,7 +14,7 @@ defmodule Bolognesa.Playback.Domain.ValueObjects.MediaConfiguration do
           bit_rate: pos_integer() | nil
         }
   @type t :: %__MODULE__{
-          container: :mp4 | :webm | :matroska | :mpegts,
+          container: :mp4 | :webm | :matroska | :mpegts | :fmp4,
           mime: String.t(),
           video: video(),
           audio: audio() | nil

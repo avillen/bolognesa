@@ -29,14 +29,16 @@ defmodule BolognesaWeb.TranscodeControllerTest do
 
     {:ok, token} = Accounts.start_session("hls@example.com", "correct horse battery staple")
 
-    conn =
-      get(
-        init_test_session(conn, user_token: token),
-        "/movies/1/media/2/hls/00000000-0000-0000-0000-000000000000/secret.txt"
-      )
+    for name <- ["secret.txt", "init.mp4.bak", "seg-1.m4s", "seg-000000.mp4", "Init.mp4"] do
+      conn =
+        get(
+          init_test_session(conn, user_token: token),
+          "/movies/1/media/2/hls/00000000-0000-0000-0000-000000000000/" <> name
+        )
 
-    assert conn.status == 404
-    assert conn.resp_body == ""
+      assert conn.status == 404
+      assert conn.resp_body == ""
+    end
   end
 
   test "serves private HLS and rejects a revoked association", %{conn: conn} do
@@ -163,6 +165,15 @@ defmodule BolognesaWeb.TranscodeControllerTest do
     assert get_resp_header(manifest, "cache-control") == ["private, no-store"]
     segment = get(init_test_session(conn, user_token: token), path <> "/seg-000000.ts")
     assert response(segment, 200) == "synthetic segment"
+    assert [<<"video/mp2t", _::binary>>] = get_resp_header(segment, "content-type")
+
+    # Copied HEVC is published as fMP4: an initialization segment and .m4s fragments.
+    for name <- ["init.mp4", "seg-000001.m4s"] do
+      File.write!(Path.join(session.directory, name), "synthetic fragment")
+      fragment = get(init_test_session(conn, user_token: token), path <> "/" <> name)
+      assert response(fragment, 200) == "synthetic fragment"
+      assert [<<"video/mp4", _::binary>>] = get_resp_header(fragment, "content-type")
+    end
 
     Repo.update!(MediaFileSchema.changeset(file, %{revision: file.revision + 1}))
 

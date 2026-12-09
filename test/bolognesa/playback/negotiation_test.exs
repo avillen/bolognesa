@@ -360,20 +360,60 @@ defmodule Bolognesa.Playback.NegotiationTest do
              Negotiation.candidates(%{source | tracks: [%{video | index: nil}]})
   end
 
-  test "HEVC video and multichannel AAC cannot be copied into the MPEG-TS envelope" do
+  test "HEVC is copied into fMP4 as hvc1 while multichannel AAC becomes AAC" do
     source = source()
     [video, audio] = source.tracks
-
-    source = %{
-      source
-      | tracks: [
-          %{video | codec: "hevc", codec_string: "hvc1.1.6.L93.B0"},
-          %{audio | channels: 6}
-        ]
-    }
+    hevc = %{video | codec: "hevc", codec_string: "hev1.1.6.L93.B0", profile: "Main"}
+    source = %{source | tracks: [hevc, %{audio | channels: 6}]}
 
     {:ok, candidates} = Negotiation.candidates(source)
-    assert Enum.map(candidates, & &1.plan.mode) == [:direct, :full_conversion]
+    assert Enum.map(candidates, & &1.plan.mode) == [:direct, :audio_conversion, :full_conversion]
+    [direct, copied, full] = candidates
+    assert direct.plan.configuration.video.codec_string == "hev1.1.6.L93.B0"
+    assert copied.plan.configuration.container == :fmp4
+    assert copied.plan.configuration.mime == "video/mp4"
+    assert copied.plan.configuration.video.codec_string == "hvc1.1.6.L93.B0"
+    assert full.plan.configuration.container == :mpegts
+
+    # MP3 is only copied in MPEG-TS; profiles outside Main/Main 10 are never copied.
+    mp3 = %{audio | codec: "mp3", codec_string: nil, profile: nil}
+    {:ok, candidates} = Negotiation.candidates(%{source | tracks: [hevc, mp3]})
+
+    assert Enum.map(candidates, & &1.plan.mode) == [
+             :audio_conversion,
+             :video_conversion,
+             :full_conversion
+           ]
+
+    assert [%{plan: %{configuration: %{container: :mpegts}}}] =
+             Enum.filter(candidates, &(&1.plan.audio_action == :copy))
+
+    for changed <- [%{hevc | profile: "Main 4:4:4"}, %{hevc | pixel_format: "yuv420p10le"}] do
+      {:ok, candidates} = Negotiation.candidates(%{source | tracks: [changed, audio]})
+      refute Enum.any?(candidates, &(&1.plan.video_action == :copy))
+    end
+  end
+
+  test "browsers that decode HEVC get the copy; others get the full conversion" do
+    source = untagged_hevc_main10_source()
+    [video, audio, subtitle] = source.tracks
+    source = %{source | tracks: [%{video | codec_string: "hvc1.2.4.L120.90"}, audio, subtitle]}
+
+    assert {:ok, [copied, full] = issued} = Negotiation.candidates(source)
+
+    assert {copied.plan.mode, copied.plan.video_action, copied.plan.audio_action} ==
+             {:audio_conversion, :copy, :aac}
+
+    assert copied.plan.configuration.container == :fmp4
+    assert copied.plan.configuration.video.codec_string == "hvc1.2.4.L120.90"
+    assert copied.plan.configuration.audio.codec_string == "mp4a.40.2"
+    assert full.plan.mode == :full_conversion
+
+    {:ok, positive} = CapabilityReport.new(report(issued, :all), issued, "generation")
+    assert {:ok, %{mode: :audio_conversion}} = Negotiation.select(source, issued, positive)
+
+    {:ok, negative} = CapabilityReport.new(report(issued, full.id), issued, "generation")
+    assert {:ok, %{mode: :full_conversion}} = Negotiation.select(source, issued, negative)
   end
 
   test "missing reports remain unknown and never silently choose direct or conversion" do

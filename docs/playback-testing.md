@@ -53,6 +53,8 @@ or HLS decoding support.
 
 Add `--main-copy` for Main 3.1/720p25 and Main 4.1/1080p30 sources with MP3 audio and absent color declarations; this verifies AAC output, exact retained AVC configuration and copied video bytes.
 
+`scripts/playback/verify-hevc-fmp4.sh tmp/hevc-fmp4` copies a synthetic untagged HEVC Main 10 Matroska source with AC-3 5.1 into fMP4 HLS with the copied-HEVC FFmpeg output arguments, from the start and after a seek, and checks the `hvc1` initialization segment, AAC audio, `.m4s` playlist entries and that no temporary files remain. The CI `video` job runs it.
+
 For a source-derived browser check, place an AAC/MP4 copy of the synthetic source at `sample.mp4` inside its generated output directory, then pass that directory and its `probe.json` to `npm run test-video-player -- <output-directory> <output-directory>/probe.json`. The optional probe checks exact output support before opening media and decodes the generated HLS through the production hook. Use an installed H.264-capable Chrome as above. These checks do not establish physical-device support. The matched remux/full-conversion timing from the default matrix is a local synthetic observation, not target-server capacity.
 
 For the real LiveView path, configure a disposable native demo following [CONTRIBUTING](../CONTRIBUTING.md#local-demo-data). Run `scripts/playback/seed-negotiation-check.exs` through `mix run`, passing the generated fixture directory and that demo's `sample-ids.json`, with the same `BOLOGNESA_DB_NAME` and `BOLOGNESA_LIBRARY_ROOTS` as the demo server. The seeder refuses ordinary databases and adds only its synthetic fixture rows; it does not reset an installation. Start the matching native server, then run:
