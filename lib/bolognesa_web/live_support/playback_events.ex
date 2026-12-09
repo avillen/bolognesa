@@ -6,6 +6,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackEvents do
   `:playback` assign and performs the effects they return.
   """
   alias Bolognesa.Infrastructure.Observability
+  alias Bolognesa.Infrastructure.Observability.PlaybackEvents
   alias Bolognesa.Libraries
   alias Bolognesa.Playback
   alias BolognesaWeb.LiveSupport.PlaybackAttempt
@@ -85,15 +86,11 @@ defmodule BolognesaWeb.LiveSupport.PlaybackEvents do
     attempt = socket.assigns[:playback] || PlaybackAttempt.new()
     session = attempt.session
 
-    Observability.PlaybackEvents.emit(
-      [:bolognesa, :playback, :liveview, :terminated],
-      %{count: 1},
-      %{
-        session_id: session && session.id,
-        file_id: attempt.file_id,
-        termination_reason: Observability.exit_reason(reason)
-      }
-    )
+    PlaybackEvents.emit([:bolognesa, :playback, :liveview, :terminated], %{count: 1}, %{
+      session_id: session && session.id,
+      file_id: attempt.file_id,
+      termination_reason: Observability.exit_reason(reason)
+    })
 
     if session, do: perform({:stop_session, session.id, :liveview_terminated}, socket)
     :ok
