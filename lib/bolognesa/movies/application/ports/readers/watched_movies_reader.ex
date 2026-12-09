@@ -9,7 +9,7 @@ defmodule Bolognesa.Movies.Application.Ports.Readers.WatchedMoviesReader do
               {:ok, {DateTime.t() | nil, non_neg_integer()}} | {:error, :unavailable}
 
   @doc "Confirm that the catalog movie exists."
-  @callback fetch_movie(Movie.id()) :: :ok | {:error, :not_found | :unavailable}
+  @callback fetch_movie(Movie.id()) :: :ok | :not_found | {:error, :unavailable}
 
   @doc "List up to three movies the account watched most recently, newest first; optionally only movies with a confirmed file in the library."
   @callback list_recent_movies(user_id :: pos_integer(), library_id :: pos_integer() | nil) ::
@@ -17,5 +17,5 @@ defmodule Bolognesa.Movies.Application.Ports.Readers.WatchedMoviesReader do
 
   @doc "Confirm that the file is available and identified with the movie."
   @callback fetch_played_movie(Movie.id(), file_id :: pos_integer()) ::
-              :ok | {:error, :not_found | :unavailable}
+              :ok | :not_found | {:error, :unavailable}
 end

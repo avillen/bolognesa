@@ -29,7 +29,7 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoWatchedMoviesReader do
     Availability.run(fn ->
       if Repo.exists?(from(movie in MovieSchema, where: movie.id == ^movie_id), log: false),
         do: :ok,
-        else: {:error, :not_found}
+        else: :not_found
     end)
   end
 
@@ -81,7 +81,7 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoWatchedMoviesReader do
           log: false
         )
 
-      if played?, do: :ok, else: {:error, :not_found}
+      if played?, do: :ok, else: :not_found
     end)
   end
 end
