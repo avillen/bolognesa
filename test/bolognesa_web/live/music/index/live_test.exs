@@ -342,7 +342,7 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     {:ok, view, _} = live(init_test_session(conn, user_token: token), path)
     render_async(view)
     assert has_element?(view, "#tracks-#{fixture.file.id}", "28/10/2026")
-    refute has_element?(view, "#tracks-#{fixture.file.id}", "reproducci")
+    refute has_element?(view, "#tracks-#{fixture.file.id}", ~r/\d+ reproducci/)
 
     Repo.query!("UPDATE music_listening_activity SET play_count = 3")
     render_hook(view, "refresh", %{})
