@@ -184,14 +184,13 @@ defmodule Bolognesa.Playback.NegotiationTest do
     end
   end
 
-  test "untagged HEVC Main 10 is encoded to 8-bit H.264 as SDR" do
+  test "untagged HEVC Main 10 is encoded to 8-bit H.264 with AAC audio" do
     source = untagged_hevc_main10_source()
 
-    assert {:ok, issued} = Negotiation.candidates(source)
-    assert Enum.map(issued, & &1.plan.mode) == [:video_conversion, :full_conversion]
-    assert Enum.all?(issued, &(&1.plan.video_action == :h264))
-    assert Enum.all?(issued, &(&1.plan.configuration.video.codec_string == "avc1.42C029"))
-    assert [_, full] = issued
+    assert {:ok, [full] = issued} = Negotiation.candidates(source)
+    assert full.plan.mode == :full_conversion
+    assert {full.plan.video_action, full.plan.audio_action} == {:h264, :aac}
+    assert full.plan.configuration.video.codec_string == "avc1.42C029"
 
     {:ok, observations} = CapabilityReport.new(report(issued, full.id), issued, "generation")
     assert {:ok, %{mode: :full_conversion}} = Negotiation.select(source, issued, observations)

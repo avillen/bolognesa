@@ -214,8 +214,8 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
 
   # HDR10 and HLG declare smpte2084/arib-std-b67, so untagged HEVC Main 10 is treated as SDR.
   defp untagged_hevc_main10?(video) do
-    video.codec == "hevc" and video.profile == "Main 10" and video.pixel_format == "yuv420p10le" and
-      video.bit_depth == 10
+    video.codec == "hevc" and video.profile == "Main 10" and
+      video.pixel_format == "yuv420p10le" and video.bit_depth == 10
   end
 
   # Copy preserves absent color declarations; only explicit unsupported values exclude it.
