@@ -1,7 +1,7 @@
 defmodule Bolognesa.Libraries.InventoryRequestPlanTest do
   use ExUnit.Case, async: true
 
-  alias Bolognesa.Libraries.Application.InventoryRequestPlan
+  alias Bolognesa.Libraries.Domain.Policies.InventoryRequestPlan
   alias Bolognesa.Libraries.Domain.Entities.MediaFile
   alias Bolognesa.Libraries.Domain.ValueObjects.Files.NewMediaFile
 
