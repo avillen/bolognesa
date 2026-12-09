@@ -47,6 +47,12 @@ export function notargetScroll({atDocument, dir, height}) {
   return (dir === "up" ? -0.8 : 0.8) * height
 }
 
+/** The page scroll that stands in for a focus move when there is nothing left to focus. */
+export function scrollPage(window, dir, atDocument = true) {
+  const top = notargetScroll({atDocument, dir, height: window.innerHeight})
+  if (top) window.scrollBy({top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"})
+}
+
 function isModal(dialog) {
   try { return dialog.matches(":modal") } catch { return false }
 }
@@ -84,11 +90,7 @@ export function connectRemoteNavigation(window) {
   const onArrow = event => {
     if (keepsNativeArrow(event.target, event.key)) event.stopImmediatePropagation()
   }
-  const onNoTarget = event => {
-    const top = notargetScroll({atDocument: event.target === document.documentElement, dir: event.detail.dir,
-      height: window.innerHeight})
-    if (top) window.scrollBy({top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"})
-  }
+  const onNoTarget = event => scrollPage(window, event.detail.dir, event.target === document.documentElement)
   // The polyfill searches from `window` once the focused element is scrolled out of view,
   // but only defines these on elements, so it would throw and the arrows would stop working.
   window.getSpatialNavigationContainer = () => document.activeElement.getSpatialNavigationContainer()

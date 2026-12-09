@@ -39,7 +39,8 @@ Poster links add `scroll-margin-block` to keep part of the neighbouring row in v
 
 The video frame is focusable, marked `data-captures-arrows`, and takes focus when the
 page opens with nothing focused. While the frame itself is focused, OK (Enter) plays or
-pauses, Left/Right seek, and Up/Down move focus out of it, since remotes have their own
+pauses (after a playback error it focuses the first error action), Left/Right seek, and
+Up/Down move focus to the nearest element outside it, since remotes have their own
 volume keys. A control inside the player, or fullscreen, keeps every arrow for Video.js.
 Elsewhere the page hotkeys stop the arrow event before Video.js and call the polyfill's
 `navigate()`.

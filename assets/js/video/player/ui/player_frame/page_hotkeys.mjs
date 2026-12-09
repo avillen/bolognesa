@@ -1,4 +1,4 @@
-import {isEditable} from "../../../../shared/remote_navigation.mjs"
+import {isEditable, scrollPage} from "../../../../shared/remote_navigation.mjs"
 
 // The skin's own hotkeys only listen while the player has focus; these also work from the rest of the page.
 const playerHotkeys = [
@@ -36,6 +36,24 @@ export function remoteKey(key, {focus, fullscreen}) {
   return direction
 }
 
+// The server's and the skin's error actions, which sit inside the frame.
+const errorActions = ".bolognesa-video-error button, .bolognesa-playback-feedback:not([hidden]) button:not([hidden])"
+
+/**
+ * The nearest candidate above or below the frame. The polyfill's search cannot be used here:
+ * it always prefers what is inside its origin, such as the video, which would trap the arrows.
+ */
+export function frameExit(frame, candidates, direction) {
+  const origin = frame.getBoundingClientRect()
+  const center = rect => rect.left + rect.width / 2
+  return candidates.filter(element => !frame.contains(element)).map(element => {
+    const rect = element.getBoundingClientRect()
+    const gap = direction === "up" ? origin.top - rect.bottom : rect.top - origin.bottom
+    return {element, gap, offset: Math.abs(center(rect) - center(origin)), shown: rect.width > 0 && rect.height > 0}
+  }).filter(({gap, shown}) => shown && gap >= 0)
+    .sort((a, b) => a.gap - b.gap || a.offset - b.offset)[0]?.element
+}
+
 /**
  * Binds player hotkeys to the whole page and "n"/"p" to the episode navigation links.
  * Arrows move focus outside the player; the focused frame seeks with Left/Right and plays with Enter.
@@ -47,18 +65,31 @@ export function connectPageHotkeys({frame, skin, video}) {
     Object.assign(hotkey, {keys, action, value, target: "document"})
     skin.append(hotkey)
   }
+  // Page content first, then the sidebar and the music player, like spatial navigation elsewhere.
+  const leaveFrame = direction => {
+    const target = [frame.closest("main"), document.documentElement].reduce((found, area) =>
+      found || (area && frameExit(frame, area.focusableAreas?.({mode: "all"}) || [], direction)), null)
+    if (target) target.focus()
+    else scrollPage(document.defaultView, direction)
+  }
   // Captures before Video.js so a handled entry key never also restarts playback.
   const onKeydown = event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
       isEditable(event.target)) return
     const active = document.activeElement
-    const focus = active === frame ? "frame" : frame.contains(active) ? "player" : "page"
+    // Error actions navigate like the rest of the page, so the arrows can leave them.
+    const focus = active === frame ? "frame" : frame.contains(active) && !active.matches(errorActions) ? "player" : "page"
     const action = remoteKey(event.key, {focus, fullscreen: Boolean(document.fullscreenElement)})
     if (action) {
       // Stopping here keeps the document hotkeys from also seeking or changing the volume.
       event.preventDefault()
       event.stopImmediatePropagation()
-      if (action === "toggle") video.paused ? video.play().catch(() => {}) : video.pause()
+      if (action === "toggle") {
+        // With playback failed there is nothing to play: OK moves to the first error action instead.
+        const errorAction = frame.querySelector(errorActions)
+        if (errorAction) errorAction.focus()
+        else video.paused ? video.play().catch(() => {}) : video.pause()
+      } else if (focus === "frame") leaveFrame(action)
       else document.defaultView.navigate?.(action)
       return
     }
