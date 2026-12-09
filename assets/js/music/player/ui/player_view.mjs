@@ -1,5 +1,6 @@
 import {connectPlayerDialog} from "./player_dialog.mjs"
 import {renderQueue} from "./queue_view.mjs"
+import {catalogHref, setCatalogLink} from "./catalog_href.mjs"
 
 const timeLabel = seconds => {
   if (!Number.isFinite(seconds) || seconds < 0) return "--:--"
@@ -90,15 +91,11 @@ export function connectMusicPlayerView(host, session) {
   }
   const renderTrack = state => {
     title.textContent = state.selected?.title || ""
-    renderCatalogLink(artist, state.selected?.artist, state.selected?.artist_id && {view: "albums", artist_id: state.selected.artist_id}, state.selected)
-    renderCatalogLink(album, state.selected?.album, state.selected?.album_id && {view: "album", album_id: state.selected.album_id}, state.selected)
-  }
-  // The links live in the root layout, outside any LiveView: data-phx-link lets LiveView navigate without a reload that would stop the audio.
-  const renderCatalogLink = (link, text, params, track) => {
-    if (!link) return
-    link.textContent = text || ""
-    const href = params && track.library_id ? `/music?${new URLSearchParams({library_id: track.library_id, ...params})}` : null
-    for (const [name, value] of [["href", href], ["data-phx-link", "redirect"], ["data-phx-link-state", "push"]]) href ? link.setAttribute(name, value) : link.removeAttribute(name)
+    for (const [link, kind] of [[artist, "artist"], [album, "album"]]) {
+      if (!link) continue
+      link.textContent = state.selected?.[kind] || ""
+      setCatalogLink(link, catalogHref(state.selected, kind))
+    }
   }
   const renderControls = state => {
     const canPrevious = Boolean(state.selected) || state.queueIndex > 0

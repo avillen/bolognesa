@@ -27,12 +27,12 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
         <h2 class="font-semibold break-words">{@track.title}</h2><p class="text-sm break-words">
           <.catalog_link
             id={@track.artist_id}
-            params={%{library_id: @track.library_id, view: :albums, artist_id: @track.artist_id}}
+            params={catalog_params(@track, :artist)}
           >{@track.artist}</.catalog_link>
           <%= if @browse_kind != :album do %>
             · <.catalog_link
               id={@track.album_id}
-              params={%{library_id: @track.library_id, view: :album, album_id: @track.album_id}}
+              params={catalog_params(@track, :album)}
             >{@track.album}</.catalog_link>
           <% end %>
         </p><p class="music-track-meta">
@@ -109,6 +109,12 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
     >{gettext("Reanalizar en bibliotecas")}</.link>
     """
   end
+
+  defp catalog_params(track, :artist),
+    do: %{library_id: track.library_id, view: :albums, artist_id: track.artist_id}
+
+  defp catalog_params(track, :album),
+    do: %{library_id: track.library_id, view: :album, album_id: track.album_id}
 
   attr :id, :integer, default: nil
   attr :params, :map, required: true
