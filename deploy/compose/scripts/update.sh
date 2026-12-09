@@ -66,6 +66,8 @@ fi
 app_stopped=1
 compose stop app
 backup=$(DEPLOY_BACKUP_PRUNE=no "$script_dir/backup.sh" "${DEPLOY_BACKUP_DIR:-$DEPLOY_DIR/backups}")
+# backup.sh runs as a child process, so its umask does not reach this shell.
+umask 077
 printf '%s\n' "$old_image" > "$backup.image-ref"
 migration_started=1
 compose run --rm --no-deps app /app/bin/migrate
