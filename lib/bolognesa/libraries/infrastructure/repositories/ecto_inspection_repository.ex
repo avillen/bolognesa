@@ -8,6 +8,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
   alias Bolognesa.Infrastructure.Persistence.InspectionSchema
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
+  alias Bolognesa.Libraries.Domain.Entities.Inspection
   alias Bolognesa.Libraries.Domain.ReadModels.Scans.InspectionCounts
 
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionRepository.InspectionRequestWriter
@@ -72,11 +73,10 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
     end
   end
 
-  defp refresh_limited?(%{state: state, updated_at: updated_at}, now)
-       when state in [:succeeded, :failed],
-       do: DateTime.diff(now, updated_at, :millisecond) < 30_000
+  defp refresh_limited?(nil, _now), do: false
 
-  defp refresh_limited?(_, _), do: false
+  defp refresh_limited?(%{state: state, updated_at: updated_at}, now),
+    do: Inspection.refresh_limited?(state, updated_at, now)
 
   @impl true
   def counts(library_id) do
