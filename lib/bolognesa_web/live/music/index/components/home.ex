@@ -4,6 +4,7 @@ defmodule BolognesaWeb.Music.Index.Components.Home do
 
   alias BolognesaWeb.MediaComponents
   alias BolognesaWeb.Music.Index.Components.Artwork
+  alias BolognesaWeb.Music.Index.Paths
 
   attr :albums, :list, required: true
   attr :status, :atom, required: true
@@ -64,7 +65,7 @@ defmodule BolognesaWeb.Music.Index.Components.Home do
     >
       <.link
         class="music-recent-heading recent-album-open"
-        {%{@open => ~p"/music?#{Map.merge(@library_params, %{view: :album, album_id: @album.id})}"}}
+        {%{@open => Paths.album(@library_params, @album.id)}}
         aria-label={gettext("Ver %{title}", title: @album.title)}
       >
         <Artwork.artwork id={@album.id} title={@album.title} />

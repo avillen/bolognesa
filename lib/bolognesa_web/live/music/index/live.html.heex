@@ -93,7 +93,7 @@
       page={@page}
       page_size={@page_size}
       has_next={@has_next?}
-      path={fn page -> ~p"/music?#{Map.merge(@browse_params, %{query: @query, page: page})}" end}
+      path={fn page -> Paths.page(@browse_params, @query, page) end}
     />
   </section>
 </Layouts.app>

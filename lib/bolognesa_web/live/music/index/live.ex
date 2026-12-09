@@ -10,11 +10,13 @@ defmodule BolognesaWeb.Music.Index.Live do
   alias BolognesaWeb.Music.Index.Components.TrackRow
 
   alias BolognesaWeb.Music.Index.Forms.Filters
+  alias BolognesaWeb.Music.Index.Paths
 
   alias BolognesaWeb.Music.Index.Reducer.ApplyLastListened
   alias BolognesaWeb.Music.Index.Reducer.ApplyListeningResult
   alias BolognesaWeb.Music.Index.Reducer.ApplyPage
   alias BolognesaWeb.Music.Index.Reducer.FlushListeningCoordinator
+  alias BolognesaWeb.Music.Index.Reducer.Initialize
   alias BolognesaWeb.Music.Index.Reducer.Load
   alias BolognesaWeb.Music.Index.Reducer.LoadLastListened
   alias BolognesaWeb.Music.Index.Reducer.RefreshListening
@@ -22,31 +24,7 @@ defmodule BolognesaWeb.Music.Index.Live do
   alias BolognesaWeb.Music.Index.Reducer.RetryImportCoordinator
 
   @impl true
-  def mount(_params, _session, socket) do
-    {:ok,
-     socket
-     |> assign(:browse_kind, :home)
-     |> assign(:artist_id, nil)
-     |> assign(:album_id, nil)
-     |> assign(:heading, nil)
-     |> assign(:album_artist, nil)
-     |> assign(:album_year, nil)
-     |> assign(:browse_params, %{})
-     |> assign(:query, "")
-     |> assign(:page, 1)
-     |> assign(:total, 0)
-     |> assign(:has_next?, false)
-     |> assign(:empty?, false)
-     |> assign(:page_size, 0)
-     |> assign(:loading?, true)
-     |> assign(:error, nil)
-     |> assign(:request_id, nil)
-     |> assign(:visible_track_ids, MapSet.new())
-     |> assign(:pending_listening, MapSet.new())
-     |> assign(:form, to_form(%{"query" => ""}, as: :search))
-     |> stream(:groups, [])
-     |> stream(:tracks, [])}
-  end
+  def mount(_params, _session, socket), do: {:ok, Initialize.call(socket)}
 
   @impl true
   def handle_params(params, _uri, socket) do
@@ -89,7 +67,7 @@ defmodule BolognesaWeb.Music.Index.Live do
   @impl true
   def handle_event("search", %{"search" => %{"query" => query}}, socket) do
     {:noreply,
-     push_patch(socket, to: ~p"/music?#{Map.put(socket.assigns.browse_params, :query, query)}")}
+     push_patch(socket, to: Paths.search(socket.assigns.browse_params, query))}
   end
 
   def handle_event("retry-import", %{"file_id" => file}, socket),
