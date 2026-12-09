@@ -8,7 +8,8 @@ defmodule BolognesaWeb.Series.Show.Reducer.ApplyResult do
   @type result ::
           {:ok,
            {:ok, SeriesDetail.t()}
-           | {:error, :forbidden | :not_found | :unavailable | :too_many_seasons}}
+           | :not_found
+           | {:error, :forbidden | :unavailable | :too_many_seasons}}
           | {:exit, term()}
   @spec call(Phoenix.LiveView.Socket.t(), reference(), result()) :: Phoenix.LiveView.Socket.t()
   def call(socket, request, result) do

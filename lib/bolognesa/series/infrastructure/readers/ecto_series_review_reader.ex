@@ -73,7 +73,7 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReviewReader do
 
       case row do
         nil ->
-          {:error, :not_found}
+          :not_found
 
         {decision, _file} = value ->
           episodes = episodes_by_decision([decision.id])

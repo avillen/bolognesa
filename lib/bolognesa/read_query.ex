@@ -33,6 +33,11 @@ defmodule Bolognesa.ReadQuery do
   def validate_id(id) when is_integer(id) and id > 0, do: :ok
   def validate_id(_), do: {:error, :not_found}
 
+  @doc "Validates the ID of a single-resource lookup, where an invalid ID names nothing."
+  @spec validate_lookup_id(term()) :: :ok | :not_found
+  def validate_lookup_id(id) when is_integer(id) and id > 0, do: :ok
+  def validate_lookup_id(_), do: :not_found
+
   @spec validate_optional_id(term()) :: :ok | {:error, :invalid_query}
   def validate_optional_id(nil), do: :ok
   def validate_optional_id(id) when is_integer(id) and id > 0, do: :ok

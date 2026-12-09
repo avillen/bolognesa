@@ -30,7 +30,7 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoIdentificationReposit
     Availability.run(fn ->
       case Repo.get(MediaFileSchema, id, log: false) do
         %{availability: :available} = file -> {:ok, file_projection(file)}
-        _ -> {:error, :not_found}
+        _ -> :not_found
       end
     end)
   end

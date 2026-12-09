@@ -39,6 +39,9 @@ defmodule Bolognesa.Series.Application.UseCases.CorrectSeriesIdentification do
            :ok <- series_file(file),
            {:ok, selection} <- selection(choice, provider, file.relative_path) do
         repository.correct_series(id, file.revision, selection)
+      else
+        :not_found -> {:error, :not_found}
+        error -> error
       end
 
     observe(result, actor, id, started)

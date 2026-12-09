@@ -85,7 +85,7 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReader do
     Availability.run(fn ->
       case series_row(id) do
         nil ->
-          {:error, :not_found}
+          :not_found
 
         series ->
           seasons =
@@ -170,7 +170,7 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReader do
 
       case row do
         nil ->
-          {:error, :not_found}
+          :not_found
 
         {episode, season, series} ->
           episode_detail(episode, season, series)

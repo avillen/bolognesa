@@ -61,7 +61,7 @@ defmodule Bolognesa.Series.CorrectSeriesIdentificationTest do
   end
 
   test "returns not found when the file does not exist" do
-    assert {:error, :not_found} = Repository.fetch_file(0)
+    assert :not_found = Repository.fetch_file(0)
     assert {:error, :not_found} = correct(@actor, 0, :unidentified)
   end
 

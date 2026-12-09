@@ -7,10 +7,10 @@ defmodule Bolognesa.Series.Application.UseCases.FetchSeriesReviewItem do
   alias Bolognesa.Series.Application.Ports.Readers.SeriesReviewReader
 
   @spec call(AuthenticatedUser.t(), pos_integer(), SeriesReviewReader.adapter()) ::
-          {:ok, SeriesReviewItem.t()} | {:error, :forbidden | :not_found | :unavailable}
+          {:ok, SeriesReviewItem.t()} | :not_found | {:error, :forbidden | :unavailable}
   def call(actor, id, reader) do
     with :ok <- Accounts.authorize(actor, :admin),
-         :ok <- ReadQuery.validate_id(id),
+         :ok <- ReadQuery.validate_lookup_id(id),
          {:ok, row} <- reader.fetch_series_review_item(id) do
       {:ok, SeriesReviewItem.from_domain(row)}
     end

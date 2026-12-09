@@ -19,7 +19,8 @@ defmodule Bolognesa.Series.Application.Ports.Readers.SeriesReader do
   @doc "At most 100 seasons, ordered by number then ID; larger collections return an error."
   @callback fetch_series(Series.id()) ::
               {:ok, {Series.t(), [{Season.t(), Episode.count()}]}}
-              | {:error, :not_found | :unavailable | :too_many_seasons}
+              | :not_found
+              | {:error, :unavailable | :too_many_seasons}
 
   @callback list_episodes(Season.id(), page :: page_number()) ::
               {:ok,
@@ -33,5 +34,6 @@ defmodule Bolognesa.Series.Application.Ports.Readers.SeriesReader do
   @doc "At most 100 versions by file ID."
   @callback fetch_episode(Episode.id()) ::
               {:ok, {Episode.t(), Season.t(), Series.t(), [EpisodeVersion.t()]}}
-              | {:error, :not_found | :unavailable | :too_many_versions}
+              | :not_found
+              | {:error, :unavailable | :too_many_versions}
 end

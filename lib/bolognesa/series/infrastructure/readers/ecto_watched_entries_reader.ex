@@ -132,7 +132,7 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoWatchedEntriesReader do
 
       case rows do
         [] ->
-          {:error, :not_found}
+          :not_found
 
         rows ->
           {:ok, Enum.map(rows, fn {id, part} -> %Entry{episode_id: id, part_number: part} end)}

@@ -11,13 +11,13 @@ defmodule Bolognesa.Series.Domain.Policies.AutoAdvancePolicy do
   alias Bolognesa.Series.Domain.ValueObjects.Entry
 
   @spec call([EntryStatus.t()], [Entry.t()]) ::
-          {:ok, EntryStatus.t()} | {:error, :not_found | :part_unavailable}
+          {:ok, EntryStatus.t()} | :not_found | {:error, :part_unavailable}
   def call(entries, played) do
     case entries
          |> Enum.reverse()
          |> Enum.split_while(&(EntryStatus.entry(&1) not in played)) do
       {following, [last | _]} -> advance(last, Enum.reverse(following))
-      {_, []} -> {:error, :not_found}
+      {_, []} -> :not_found
     end
   end
 
@@ -30,7 +30,7 @@ defmodule Bolognesa.Series.Domain.Policies.AutoAdvancePolicy do
 
   defp advance(_last, following) do
     case Enum.find(following, & &1.available?) do
-      nil -> {:error, :not_found}
+      nil -> :not_found
       %{episode_id: id} -> following |> Enum.find(&(&1.episode_id == id)) |> first_entry()
     end
   end
