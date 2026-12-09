@@ -153,11 +153,7 @@ defmodule BolognesaWeb.Layouts do
         </dialog>
         <p class="app-sidebar-note">{gettext("Tu cine, en casa.")}</p>
       </header>
-      <main
-        id="app-content"
-        class="app-content"
-        style="--spatial-navigation-contain: contain; --spatial-navigation-action: focus"
-      >
+      <main id="app-content" class="app-content">
         {render_slot(@inner_block)}
       </main>
     </div>

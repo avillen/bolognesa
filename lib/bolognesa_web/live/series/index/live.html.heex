@@ -88,12 +88,7 @@
     >
       {ngettext("%{count} serie", "%{count} series", @total)}
     </p>
-    <div
-      id="series-list"
-      phx-update="stream"
-      class="media-poster-grid"
-      style="--spatial-navigation-action: focus"
-    >
+    <div id="series-list" phx-update="stream" class="media-poster-grid">
       <MediaComponents.poster_card
         :for={{id, series} <- @streams.series}
         id={id}

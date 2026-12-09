@@ -9,8 +9,6 @@ import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/bolognesa"
 import topbar from "../vendor/topbar.js"
-// Arrow keys move focus between links and buttons, for TV remotes (decision 0035).
-import "../vendor/spatial-navigation-polyfill.js"
 import {connectRemoteNavigation} from "./shared/remote_navigation.mjs"
 import ImageFallback from "./shared/hooks/image_fallback.js"
 import VideoPlayer from "./video/hooks/video_player.js"
