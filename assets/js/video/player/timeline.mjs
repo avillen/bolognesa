@@ -1,5 +1,5 @@
 // Progress-only updates while playing; seeks, pauses and duration changes pass immediately.
-export const progressStep = 0.25
+const progressStep = 0.25
 
 // Video.js sees file time, while the native video sees only the current FFmpeg session.
 export const fileTimeFeature = native => ({
