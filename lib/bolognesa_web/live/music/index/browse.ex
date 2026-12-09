@@ -1,5 +1,5 @@
-defmodule BolognesaWeb.Music.Index.State.Browse do
-  @moduledoc "The browse state shared by a fresh screen and the music home, which lists nothing."
+defmodule BolognesaWeb.Music.Index.Browse do
+  @moduledoc "Browse state shared by a fresh music screen and the music home, which lists nothing."
   import Phoenix.Component, only: [assign: 3]
   import Phoenix.LiveView, only: [stream: 4]
 

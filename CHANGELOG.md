@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Going back to the music home from an album or artist page no longer keeps that page's title, artist and year in the background.
 - Audio no longer runs ahead of the video when you resume or skip in a HEVC movie that is copied without video conversion; playback now starts at the keyframe before the chosen position.
 - 1080p50 HEVC episodes and untagged 8-bit HEVC now play: HEVC up to level 4.1 is no longer limited to 30 fps, and 8-bit HEVC without color labels is treated as SDR. Re-inspect Matroska HEVC files to use it.
 - "Refresh analysis" on a video that fails to play now shows that it is analyzing, says why if it is refused or fails, and retries playback by itself when the analysis finishes.

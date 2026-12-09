@@ -2,8 +2,8 @@ defmodule BolognesaWeb.Music.Index.Reducer.Load do
   @moduledoc false
   import Phoenix.Component, only: [assign: 3, to_form: 2]
   import Phoenix.LiveView, only: [cancel_async: 2, start_async: 3]
+  alias BolognesaWeb.Music.Index.Browse
   alias BolognesaWeb.Music.Index.Reads
-  alias BolognesaWeb.Music.Index.State.Browse
 
   @spec call(Phoenix.LiveView.Socket.t(), String.t(), pos_integer()) ::
           Phoenix.LiveView.Socket.t()
