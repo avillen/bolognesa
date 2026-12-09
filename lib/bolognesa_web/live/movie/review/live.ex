@@ -37,11 +37,11 @@ defmodule BolognesaWeb.Movie.Review.Live do
 
   @impl true
   def handle_event("select", %{"file_id" => id}, socket) do
-    case positive_id(id) do
+    case Params.fetch_positive(id) do
       {:ok, file_id} ->
         {:noreply, SelectFile.call(socket, file_id)}
 
-      :error ->
+      {:error, _} ->
         {:noreply, assign(socket, :feedback, gettext("Archivo inválido."))}
     end
   end
@@ -64,20 +64,20 @@ defmodule BolognesaWeb.Movie.Review.Live do
   end
 
   def handle_event("choose_candidate", %{"tmdb_id" => id}, socket) do
-    case positive_id(id) do
+    case Params.fetch_positive(id) do
       {:ok, _} ->
         query = socket.assigns.form[:query].value || ""
 
         {:noreply,
          assign(socket, :form, to_form(%{"query" => query, "tmdb_id" => id}, as: :correction))}
 
-      :error ->
+      {:error, _} ->
         {:noreply, assign(socket, :feedback, gettext("Candidato inválido."))}
     end
   end
 
   def handle_event("correct", %{"correction" => %{"tmdb_id" => id}}, socket) do
-    case {socket.assigns.selected_file_id, positive_id(id)} do
+    case {socket.assigns.selected_file_id, Params.fetch_positive(id)} do
       {file_id, {:ok, tmdb_id}} when is_integer(file_id) ->
         {:noreply, BeginCorrection.call(socket, file_id, {:tmdb, tmdb_id})}
 
@@ -98,7 +98,7 @@ defmodule BolognesaWeb.Movie.Review.Live do
 
   def handle_event("retry", %{"file_id" => id}, socket) do
     result =
-      with {:ok, file_id} <- parse_id(id),
+      with {:ok, file_id} <- Params.fetch_positive(id),
            do: Movies.retry(socket.assigns.current_scope.actor, file_id)
 
     case result do
@@ -122,18 +122,4 @@ defmodule BolognesaWeb.Movie.Review.Live do
 
   def handle_async({:correction, request_id}, result, socket),
     do: {:noreply, ApplyCorrectionResultCoordinator.call(socket, request_id, result)}
-
-  defp positive_id(id) do
-    case Params.positive_integer(id) do
-      nil -> :error
-      value -> {:ok, value}
-    end
-  end
-
-  defp parse_id(id) do
-    case positive_id(id) do
-      {:ok, value} -> {:ok, value}
-      :error -> {:error, :invalid_choice}
-    end
-  end
 end

@@ -24,8 +24,8 @@ defmodule BolognesaWeb.TranscodeController do
   end
 
   defp serve(conn, _params, name, mime_type) do
-    with {:ok, movie_id} <- positive_id(entry_param(conn.path_params)),
-         {:ok, file_id} <- positive_id(conn.path_params["file_id"]),
+    with {:ok, movie_id} <- Params.fetch_positive(entry_param(conn.path_params)),
+         {:ok, file_id} <- Params.fetch_positive(conn.path_params["file_id"]),
          {:ok, session} <-
            Playback.video_transcode_session(
              conn.assigns.current_scope.actor,
@@ -99,13 +99,6 @@ defmodule BolognesaWeb.TranscodeController do
   defp entry_param(%{"movie_id" => id}), do: id
   defp entry_param(%{"episode_id" => id}), do: id
   defp entry_param(_), do: nil
-
-  defp positive_id(value) do
-    case Params.positive_integer(value) do
-      nil -> {:error, :not_found}
-      id -> {:ok, id}
-    end
-  end
 
   defp reject(conn, status) do
     conn

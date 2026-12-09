@@ -2,6 +2,7 @@ defmodule BolognesaWeb.Settings.Forms.Password do
   @moduledoc "The password change form. It never carries the typed passwords."
   import Phoenix.Component, only: [to_form: 2]
   use Gettext, backend: BolognesaWeb.Gettext
+  alias BolognesaWeb.AccountFields
   alias Phoenix.HTML.Form
 
   @type errors :: %{
@@ -21,8 +22,7 @@ defmodule BolognesaWeb.Settings.Forms.Password do
 
   defp message(:current_password), do: dgettext_noop("errors", "no es correcta")
 
-  defp message(:new_password),
-    do: dgettext_noop("errors", "debe tener entre 8 y 72 bytes y no contener caracteres nulos")
+  defp message(:new_password), do: AccountFields.password_message()
 
   defp message(:new_password_confirmation),
     do: dgettext_noop("errors", "no coincide con la contraseña nueva")

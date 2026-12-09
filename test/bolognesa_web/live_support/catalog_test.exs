@@ -1,11 +1,10 @@
 defmodule BolognesaWeb.LiveSupport.CatalogTest do
   use ExUnit.Case, async: true
   alias BolognesaWeb.LiveSupport.Catalog
+  alias BolognesaWeb.SocketFixtures
 
   test "a stale request's result is ignored and the current one is applied" do
-    socket = %Phoenix.LiveView.Socket{
-      assigns: %{__changed__: %{}, request_id: make_ref(), loading?: true, error: nil}
-    }
+    socket = SocketFixtures.socket(request_id: make_ref(), loading?: true, error: nil)
 
     assert Catalog.apply_result(socket, :movies, make_ref(), {:exit, :boom}, "failed") == socket
 
