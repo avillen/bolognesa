@@ -12,11 +12,21 @@ covers signing a TV in.
 ## Decision
 
 Remote navigation is always on, for every browser. There is no device detection and no
-setting. `assets/js/app.js` loads the WICG
-[spatial navigation polyfill](https://github.com/WICG/spatial-navigation) (MIT), vendored
-as `assets/vendor/spatial-navigation-polyfill.js` with its licence beside it: arrow keys
-move focus to the nearest link, button or field in that direction, and OK activates it
-natively. Interactive elements are links and buttons, so every one is reachable.
+setting. `shared/spatial_navigation.mjs` moves focus with the arrow keys between two zones
+marked `data-nav-zone`: the sidebar navigation and the page content in `<main>`. OK
+activates the focused link or button natively. Candidates are visible, enabled links,
+buttons, fields, summaries and tabbable elements, outside closed `<details>` and `[inert]`.
+
+In the sidebar, Up and Down step through its items and stop at both ends; Right enters the
+content. In the content, an arrow focuses the candidate strictly in that direction,
+preferring those in the same row or column, then the nearest, then the best aligned.
+Off-screen candidates count, and focusing scrolls them into view; poster links add
+`scroll-margin-block` to keep part of the neighbouring row in view. When nothing lies that
+way, Left enters the sidebar and Up or Down scroll the page; Up and Down never cross zones.
+Entering a zone focuses its last focused element, the sidebar's current page, or the
+first content candidate on screen. With nothing focused, or focus outside both zones such
+as on the brand link, the arrows start in the content. An open modal `<dialog>`, such as
+the mobile navigation, or an open `<details>` menu holding focus, keeps the arrows inside it.
 
 `shared/remote_navigation.mjs` handles Back: `Backspace`, `Escape`, `BrowserBack`,
 `GoBack` and key codes 461 (webOS) and 10009 (Tizen), never while typing in a field.
@@ -26,24 +36,16 @@ Otherwise it leaves fullscreen, closes the open modal `<dialog>` or the `<detail
 holding focus, or releases focus from the video player. Only on TV screens, when
 `matchMedia` matches the same query as the `tv` variant below, does it then call
 `history.back()`; elsewhere Escape and Backspace keep their usual behaviour. Arrows keep
-their native meaning on sliders (Left/Right) and selects (Up/Down); the other axis
-still leaves them.
-
-The polyfill's default action only considers visible candidates and otherwise scrolls
-40px, so a row below the fold took many presses. `<html>`, `<main>` and the poster grids
-set `--spatial-navigation-action: focus`: every candidate counts and focusing scrolls it
-into view. `<main>` is also a spatial navigation container, so arrows stay in the page
-content while it has a target in that direction, before reaching the sidebar or player.
-The polyfill reads both properties only from inline `style` attributes, not stylesheets.
-Poster links add `scroll-margin-block` to keep part of the neighbouring row in view.
+their native meaning in text fields, on sliders (Left/Right) and on selects (Up/Down);
+the other axis still leaves sliders and selects.
 
 The video frame is focusable, marked `data-captures-arrows`, and takes focus when the
 page opens with nothing focused. While the frame itself is focused, OK (Enter) plays or
 pauses (after a playback error it focuses the first error action), Left/Right seek, and
 Up/Down move focus to the nearest element outside it, since remotes have their own
 volume keys. A control inside the player, or fullscreen, keeps every arrow for Video.js.
-Elsewhere the page hotkeys stop the arrow event before Video.js and call the polyfill's
-`navigate()`.
+Elsewhere the page hotkeys stop the arrow event before Video.js and move focus with the
+same search, which leaves out the frame and everything inside it when leaving the frame.
 
 The TV layout uses a Tailwind `tv` custom variant,
 `@media (hover: none) and (min-width: 1280px)`: TV browsers driven by a remote report no
@@ -54,13 +56,13 @@ into view. Other screens keep their layout.
 
 ## Consequences
 
-When Up or Down finds nothing else to focus anywhere in the document, the page scrolls
-by most of a screen, so text beyond the last link or button stays reachable. On TV
+When Up or Down finds nothing else to focus in the page content, the page scrolls by
+most of a screen, so text beyond the last link or button stays reachable. On TV
 screens Escape or Backspace with nothing open goes back a page. Large touch tablets in
 landscape match the `tv` variant and get the TV layout; TVs whose remote acts as a
 pointer report hover and keep the desktop layout, though arrow navigation still works.
 With focus outside the video player, the arrows no longer seek, and Up/Down on the
 focused frame no longer change the volume. The player's own menus, such as subtitles,
-live in Video.js's shadow root, which spatial navigation does not enter; a remote gets
+live in Video.js's shadow root, which arrow navigation does not enter; a remote gets
 play, pause and seeking only. Behaviour on physical TVs has not been verified by
 automated tests.

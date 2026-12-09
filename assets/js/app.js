@@ -10,12 +10,15 @@ import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/bolognesa"
 import topbar from "../vendor/topbar.js"
 import {connectRemoteNavigation} from "./shared/remote_navigation.mjs"
+import {connectSpatialNavigation} from "./shared/spatial_navigation.mjs"
 import ImageFallback from "./shared/hooks/image_fallback.js"
 import VideoPlayer from "./video/hooks/video_player.js"
 import NavigationMenu from "./shared/hooks/navigation_menu.js"
 import ExpandableSynopsis from "./shared/hooks/expandable_synopsis.js"
 import BrowsePosition from "./shared/hooks/browse_position.js"
 
+// Arrow keys move focus by zones and Back closes before going back, for TV remotes (decision 0035).
+connectSpatialNavigation(window)
 connectRemoteNavigation(window)
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
