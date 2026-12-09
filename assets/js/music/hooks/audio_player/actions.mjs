@@ -1,7 +1,9 @@
+import {isPositiveId} from "../../player/model/ids.mjs"
+
 const positiveId = value => {
   if (!/^[1-9]\d*$/.test(value || "")) return null
   const id = Number(value)
-  return Number.isSafeInteger(id) ? id : null
+  return isPositiveId(id) ? id : null
 }
 const trackActions = new Set(["track", "track-only", "append-track", "play-next", "resume-album"])
 const albumActions = new Set(["album", "append-album"])

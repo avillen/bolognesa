@@ -1,3 +1,5 @@
+import {isPositiveId} from "./ids.mjs"
+
 /** Album selection starts at the requested track/file or falls back to the beginning. */
 export function albumTracksFrom(tracks, {trackId, fileId, requireTrack = false}) {
   if (trackId == null) return tracks.slice()
@@ -6,5 +8,5 @@ export function albumTracksFrom(tracks, {trackId, fileId, requireTrack = false})
   return tracks.slice(Math.max(0, found))
 }
 
-export const isReadyTrack = track => Boolean(track && Number.isSafeInteger(track.id) &&
-  track.state === "ready" && Number.isSafeInteger(track.file_id))
+export const isReadyTrack = track => Boolean(track && isPositiveId(track.id) &&
+  track.state === "ready" && isPositiveId(track.file_id))

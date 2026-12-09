@@ -1,5 +1,5 @@
+import {isPositiveId as validId} from "../model/ids.mjs"
 import {MAX_QUEUE_TRACKS} from "../model/queue.mjs"
-const validId = value => Number.isSafeInteger(value) && value > 0
 const failure = code => Object.assign(new Error(code), {code})
 const validTrack = track => track && (track.id === null || validId(track.id)) && validId(track.file_id) && typeof track.title === "string" && typeof track.state === "string"
 
