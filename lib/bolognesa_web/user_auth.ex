@@ -32,7 +32,8 @@ defmodule BolognesaWeb.UserAuth do
 
   @doc "Ends the request with a 503 when the account store cannot be reached."
   @spec service_unavailable(PlugConn.t()) :: PlugConn.t()
-  def service_unavailable(conn), do: conn |> send_resp(503, service_unavailable_message()) |> halt()
+  def service_unavailable(conn),
+    do: conn |> send_resp(503, service_unavailable_message()) |> halt()
 
   @doc "Text shown when the account store cannot be reached."
   @spec service_unavailable_message() :: String.t()
