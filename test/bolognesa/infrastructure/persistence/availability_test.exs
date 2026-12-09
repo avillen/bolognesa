@@ -3,7 +3,7 @@ defmodule Bolognesa.Infrastructure.Persistence.AvailabilityTest do
 
   alias Bolognesa.Infrastructure.Persistence.Availability
 
-  defp disconnected, do: fn -> raise DBConnection.ConnectionError, "closed" end
+  defp disconnected, do: fn -> raise DBConnection.ConnectionError, message: "closed" end
   defp failed_query, do: fn -> raise Postgrex.Error, message: "failed" end
 
   test "returns the operation result when it succeeds" do
