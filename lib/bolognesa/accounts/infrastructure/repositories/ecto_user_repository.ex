@@ -94,6 +94,16 @@ defmodule Bolognesa.Accounts.Infrastructure.Repositories.EctoUserRepository do
   end
 
   @impl true
+  def fetch_admin do
+    case Repo.one(from u in UserSchema, where: u.role == "admin") do
+      nil -> :not_found
+      stored -> {:ok, UserMapper.to_user(stored)}
+    end
+  rescue
+    DBConnection.ConnectionError -> {:error, :unavailable}
+  end
+
+  @impl true
   def insert_session(session) do
     Repo.delete_all(from(s in SessionSchema, where: s.expires_at <= ^session.issued_at),
       log: false
