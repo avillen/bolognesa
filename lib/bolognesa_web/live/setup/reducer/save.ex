@@ -5,6 +5,7 @@ defmodule BolognesaWeb.Setup.Reducer.Save do
   import Phoenix.LiveView, only: [redirect: 2, put_flash: 3]
 
   alias Bolognesa.Accounts
+  alias BolognesaWeb.AccountFields
   alias BolognesaWeb.Setup.Forms.Admin
   alias Ecto.Changeset
 
@@ -47,11 +48,7 @@ defmodule BolognesaWeb.Setup.Reducer.Save do
         redirect(socket, to: "/login")
 
       {:error, {:invalid, errors}} ->
-        changeset =
-          Enum.reduce(errors, changeset, fn {field, message}, acc ->
-            Changeset.add_error(acc, field, message)
-          end)
-
+        changeset = AccountFields.apply_errors(changeset, errors)
         assign(socket, :form, to_form(%{changeset | action: :insert}))
 
       {:error, :unavailable} ->

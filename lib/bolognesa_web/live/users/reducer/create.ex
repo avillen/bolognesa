@@ -4,6 +4,7 @@ defmodule BolognesaWeb.Users.Reducer.Create do
   import Phoenix.LiveView, only: [put_flash: 3]
   use Gettext, backend: BolognesaWeb.Gettext
   alias Bolognesa.Accounts
+  alias BolognesaWeb.AccountFields
   alias BolognesaWeb.Users.Forms.Member
   alias Ecto.Changeset
 
@@ -27,7 +28,7 @@ defmodule BolognesaWeb.Users.Reducer.Create do
         )
 
       {:error, {:invalid, errors}} ->
-        changeset = Enum.reduce(errors, changeset, &add_error/2)
+        changeset = AccountFields.apply_errors(changeset, errors)
         assign(socket, :form, to_form(%{changeset | action: :insert}))
 
       {:error, _} ->
@@ -38,10 +39,4 @@ defmodule BolognesaWeb.Users.Reducer.Create do
         )
     end
   end
-
-  defp add_error({:email, "taken"}, changeset),
-    do: Changeset.add_error(changeset, :email, dgettext_noop("errors", "ya está en uso"))
-
-  defp add_error({field, _}, changeset),
-    do: Changeset.add_error(changeset, field, dgettext_noop("errors", "no es válido"))
 end

@@ -63,6 +63,19 @@ defmodule BolognesaWeb.Setup.LiveTest do
     assert {:ok, :open} = Accounts.setup_status()
   end
 
+  test "an email the backend rejects is reported as a translated field error", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/setup")
+
+    html =
+      view
+      |> form("#setup-form", admin: %{@valid | email: "josé@example.com"})
+      |> render_submit()
+
+    assert html =~ "no es válido"
+    refute html =~ ~r/>\s*invalid\s*</
+    assert {:ok, :open} = Accounts.setup_status()
+  end
+
   test "valid setup creates the administrator and closes setup", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/setup")
     view |> form("#setup-form", admin: @valid) |> render_submit()
