@@ -26,6 +26,7 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
   @copy_aac_profiles ["LC", "HE-AAC"]
   @mp3_codec_string "mp4a.40.34"
   @max_output_frame_rate 30
+  @hevc_formats [{"Main", "yuv420p", 8}, {"Main 10", "yuv420p10le", 10}]
 
   @spec candidates(Source.t()) ::
           {:ok, [PlaybackCandidate.t()]} | {:error, :metadata_required | :no_video}
@@ -217,7 +218,7 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
 
   # Present declarations must still be SDR-safe; absent ones are SDR by construction here.
   defp implied_sdr?(video) do
-    sdr_color_facts?(video) and (implied_sdr_8bit?(video) or untagged_hevc_main10?(video))
+    sdr_color_facts?(video) and (implied_sdr_8bit?(video) or untagged_hevc?(video))
   end
 
   defp implied_sdr_8bit?(video) do
@@ -226,10 +227,7 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
   end
 
   # HDR10 and HLG declare smpte2084/arib-std-b67, so untagged HEVC Main 10 is treated as SDR.
-  defp untagged_hevc_main10?(video) do
-    video.codec == "hevc" and video.profile == "Main 10" and
-      video.pixel_format == "yuv420p10le" and video.bit_depth == 10
-  end
+  defp untagged_hevc?(video), do: video.codec == "hevc" and hevc_format?(video)
 
   # Copy preserves absent color declarations; only explicit unsupported values exclude it.
   defp sdr_color_facts?(video) do
@@ -253,13 +251,13 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
 
   defp copy_video_format?(%TechnicalTrack{codec: "hevc"} = video) do
     exact_codec?(video) and
-      {video.profile, video.pixel_format, video.bit_depth} in [
-        {"Main", "yuv420p", 8},
-        {"Main 10", "yuv420p10le", 10}
-      ]
+      hevc_format?(video)
   end
 
   defp copy_video_format?(_video), do: false
+
+  defp hevc_format?(video),
+    do: {video.profile, video.pixel_format, video.bit_depth} in @hevc_formats
 
   defp copy_video_bounds?(video) do
     video.width <= 1920 and video.height <= 1080 and
