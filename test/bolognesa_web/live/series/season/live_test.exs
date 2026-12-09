@@ -71,9 +71,9 @@ defmodule BolognesaWeb.Series.Season.LiveTest do
   test "episode cards show the play count only when it is above 0", ctx do
     [first, second] = ctx.episode_ids
     at = ~U[2026-11-19 10:00:00.000000Z]
-    :ok = EctoWatchedEntriesRepository.mark(ctx.actor.id, [%Entry{episode_id: first}], at)
-    :ok = EctoWatchedEntriesRepository.record(ctx.actor.id, [%Entry{episode_id: second}], at)
-    :ok = EctoWatchedEntriesRepository.record(ctx.actor.id, [%Entry{episode_id: second}], at)
+    :ok = EctoWatchedEntriesRepository.mark(ctx.actor.id, [%Entry{episode_id: first, part_number: nil}], at)
+    :ok = EctoWatchedEntriesRepository.record(ctx.actor.id, [%Entry{episode_id: second, part_number: nil}], at)
+    :ok = EctoWatchedEntriesRepository.record(ctx.actor.id, [%Entry{episode_id: second, part_number: nil}], at)
 
     {:ok, view, _} = live(ctx.conn, "/series/seasons/#{ctx.season_id}")
     render_async(view)
