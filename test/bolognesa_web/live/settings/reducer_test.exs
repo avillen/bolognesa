@@ -1,5 +1,5 @@
 defmodule BolognesaWeb.Settings.ReducerTest do
-  alias Phoenix.Component
+  alias BolognesaWeb.SocketFixtures
   alias Phoenix.Flash
   use ExUnit.Case, async: true
   alias Bolognesa.Accounts.Domain.Entities.AuthenticatedUser
@@ -10,11 +10,7 @@ defmodule BolognesaWeb.Settings.ReducerTest do
     actor = %AuthenticatedUser{id: 1, name: "Ada", email: "ada@example.com", role: :admin}
 
     socket =
-      %Phoenix.LiveView.Socket{
-        assigns: %{__changed__: %{}, flash: %{}},
-        private: %{live_temp: %{}}
-      }
-      |> Component.assign(
+      SocketFixtures.socket(
         current_scope: %{actor: actor},
         browser_locale: "es",
         locale: "es"
