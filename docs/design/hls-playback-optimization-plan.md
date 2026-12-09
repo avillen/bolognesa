@@ -59,10 +59,10 @@ For functional changes: add the lowest useful failing behavioral regression, con
 - `lib/bolognesa/playback/domain/policies/negotiation.ex`: pure candidate, primary/fallback and rejection policy; no browser, DB or filesystem effects.
 - New `domain/value_objects/playback_decision.ex`: `%PlaybackDecision{primary: DeliveryPlan.t(), fallback: DeliveryPlan.t() | nil}`; both plans derive from the same validated source/report. Primary plan's reason remains the selected-delivery reason.
 - `application/use_cases/select_video_plan.ex` and `lib/bolognesa/playback.ex`: evolve to `select_video_decision(actor, ref, file_id, issued, raw, generation)` returning `{:ok, PlaybackDecision.t()} | {:error, reason}`. Migrate callers/tests together and remove the old selector after migration; no permanent parallel API.
-- `lib/bolognesa_web/live_support/playback_control.ex`, `playback_events.ex`, `playback_state.ex`: UI coordination, current attempt/fallback and authorized effects. Display errors as bounded reason/stage plus eligible actions; business rules remain in Playback.
+- `lib/bolognesa_web/live_support/playback_attempt.ex` (the pure attempt reducer) and `playback_events.ex`: UI coordination, current attempt/fallback and authorized effects. Display errors as bounded reason/stage plus eligible actions; business rules remain in Playback.
 - New `assets/js/video/player/playback_session.mjs`: browser coordinator composed by `video/hooks/video_player.js`; keep `source_controller.mjs`, controllers, recovery and diagnostics as collaborators rather than copying Music's whole layer tree.
 - New `assets/js/video/player/initial_playback.mjs` and `lib/bolognesa_web/live_support/playback_start_hint.ex`: storage hint extraction and closed envelope validation, respectively. No new persisted progress record.
-- New `lib/bolognesa/playback/infrastructure/hls_readiness.ex`: filesystem/playlist inspection with `check(directory) :: :waiting | :ready | {:error, reason}`. Readiness I/O leaves the public facade; the facade delegates and LiveView retains generation-bound notification/polling until task 12's decision.
+- `lib/bolognesa/playback/infrastructure/transcode_manager/hls_playlist.ex`: filesystem/playlist inspection. `read/1` already returns the readiness status with segment count and published milliseconds, and `last_segment/1` the newest segment number. Further readiness rules extend this module instead of adding another; the facade delegates and LiveView retains generation-bound notification/polling until task 12's decision.
 - `transcode_controller.ex`: authorized HTTP delivery. `transcode_manager.ex`: atomic single-slot ownership and current process lifetime until task 12; no worker split as incidental cleanup.
 
 ## Task 1 — Refresh reproducible baselines
@@ -81,7 +81,7 @@ For functional changes: add the lowest useful failing behavioral regression, con
 
 ## Task 2 — Actionable rejection and failure states
 
-**Files:** `negotiation.ex`, `playback_state.ex`, `playback_events.ex`, `lib/bolognesa_web/components/player.ex`, English/Spanish Gettext catalogs; `test/bolognesa/playback/negotiation_test.exs`, `test/bolognesa_web/live_support/playback_events_test.exs`, movie/episode LiveView tests.
+**Files:** `negotiation.ex`, `playback_attempt.ex`, `playback_events.ex`, `lib/bolognesa_web/components/player.ex`, English/Spanish Gettext catalogs; `test/bolognesa/playback/negotiation_test.exs`, `test/bolognesa_web/live_support/playback_events_test.exs`, movie/episode LiveView tests.
 
 **Produces:** closed UI failure stages `inspection`, `compatibility`, `preparation`, `playback`; keep backend reason atoms. Derive eligible refresh/original/retry/compatible actions from validated failure context. Store these presentation fields on the socket, not in a second state store.
 
@@ -109,7 +109,7 @@ For functional changes: add the lowest useful failing behavioral regression, con
 
 ## Task 4 — One primary/fallback negotiation decision
 
-**Files:** new `playback_decision.ex`; `negotiation.ex`, `select_video_plan.ex`, `playback.ex`, `playback_control.ex`, `playback_state.ex`; negotiation and playback event tests.
+**Files:** new `playback_decision.ex`; `negotiation.ex`, `select_video_plan.ex`, `playback.ex`, `playback_attempt.ex`; negotiation and playback event tests.
 
 **Consumes/produces:** validated CapabilityReport and current source -> `PlaybackDecision` as defined above. Auto keeps current least-cost candidate ordering. Fallback keeps current full H.264/AAC-or-silent eligibility, must be positively supported and different from primary; otherwise nil.
 
@@ -153,9 +153,9 @@ For functional changes: add the lowest useful failing behavioral regression, con
 
 ## Task 7 — Readiness and bounded startup policy
 
-**Files:** new `hls_readiness.ex`, new `test/bolognesa/playback/hls_readiness_test.exs`; playback facade, state/events, FFmpeg args only if measurements justify them; transcode manager tests and measurement harness.
+**Files:** `hls_playlist.ex`, `test/bolognesa/playback/transcode_manager_test.exs` (or a new `hls_playlist_test.exs`); playback facade, `playback_attempt.ex`/events, FFmpeg args only if measurements justify them; transcode manager tests and measurement harness.
 
-**Interface:** `HlsReadiness.check(directory)` returns waiting/ready/error after parsing actual published durations and regular referenced segments. Extract existing >=12 seconds or ENDLIST behavior first. Keep the current 12,000 ms deadline until the measurement decision below; no hidden timeout increase.
+**Interface:** `HlsPlaylist.read/1` returns waiting/ready with the published segment count and milliseconds after parsing actual published durations and checking that every referenced segment file exists; it is ready at four published seconds or ENDLIST. Add an error result for a stopped producer only if the fixtures below need it. Keep the current 60,000 ms preparation deadline (`@preparation_ms` in `playback_attempt.ex`) until the measurement decision below; no hidden timeout increase.
 
 - [ ] Add fixtures for partial/atomic manifests, missing segments, short ENDLIST, regular/long/irregular GOPs and stopped producer. Test using deterministic files and messages.
 - [ ] Move readiness I/O out of the facade, keeping generation-bound checks and one terminal outcome. Record admitted-to-ready/failed duration separately from total session lifetime.
