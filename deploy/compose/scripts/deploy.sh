@@ -74,6 +74,7 @@ if [[ $transport == local ]]; then
   exec sh "$DEPLOY_DIR/scripts/operate.sh" "$operation" "$@"
 fi
 command=env
+# Only the settings the remote operate.sh reads. Keep the Makefile export list in step with it.
 for key in DEPLOY_DIR DOCKER_BIN COMPOSE_FILE DEPLOY_HEALTH_URL DEPLOY_BACKUP_DIR DEPLOY_BACKUP_KEEP ALLOW_DATABASE_CONFIG_CHANGE EXPECTED_DATABASE_SOURCE DEPLOY_HTTP_RETRIES DEPLOY_WAIT_ATTEMPTS DEPLOY_WAIT_INTERVAL DEPLOY_MIN_FREE_KIB MEDIA_SERVICES; do
   if [[ -n ${!key:-} ]]; then command+=" $(quote "$key=${!key}")"; fi
 done
