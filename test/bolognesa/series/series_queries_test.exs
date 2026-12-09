@@ -106,11 +106,9 @@ defmodule Bolognesa.Series.SeriesQueriesTest do
 
     assert episode.episode_id == hd(next_decision.episode_ids)
 
-    assert {:error, :not_found} =
-             Series.fetch_next_playable_episode(@actor, episode.episode_id, next.id)
+    assert :not_found = Series.fetch_next_playable_episode(@actor, episode.episode_id, next.id)
 
-    assert {:error, :not_found} =
-             Series.fetch_next_playable_episode(@actor, episode.episode_id, first.id)
+    assert :not_found = Series.fetch_next_playable_episode(@actor, episode.episode_id, first.id)
 
     assert {:error, :forbidden} =
              Series.fetch_next_playable_episode(nil, episode.episode_id, next.id)
@@ -132,8 +130,7 @@ defmodule Bolognesa.Series.SeriesQueriesTest do
 
     assert episode.episode_id == hd(later_decision.episode_ids)
 
-    assert {:error, :not_found} =
-             Series.fetch_next_playable_episode(@actor, episode.episode_id, later.id)
+    assert :not_found = Series.fetch_next_playable_episode(@actor, episode.episode_id, later.id)
   end
 
   test "detail entries use episode order rather than insertion order and stay in the season" do
