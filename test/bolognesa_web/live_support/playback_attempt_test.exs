@@ -322,9 +322,9 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttemptTest do
       {limited, []} = PlaybackAttempt.resolve(requested, effect, {:error, :refresh_limited}, @now)
 
       assert limited.refresh == {:rejected, :refresh_limited}
+
       assert {%{refresh: :requested}, [{:refresh_inspection, 3}]} =
                PlaybackAttempt.refresh(limited)
-
 
       {other, _} = PlaybackAttempt.resolve(requested, effect, {:error, :forbidden}, @now)
       assert PlaybackAttempt.refresh(other) == {other, []}
