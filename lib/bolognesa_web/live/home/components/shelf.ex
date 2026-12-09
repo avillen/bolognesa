@@ -1,0 +1,94 @@
+defmodule BolognesaWeb.Home.Components.Shelf do
+  @moduledoc "One library's recent plays, with its loading, empty and error states."
+  use BolognesaWeb, :html
+  alias BolognesaWeb.MediaComponents
+  alias BolognesaWeb.Movie.Components.RecentShelf, as: MovieShelf
+  alias BolognesaWeb.Music.Index.Components.Home, as: MusicHome
+  alias BolognesaWeb.Series.Components.RecentShelf, as: SeriesShelf
+
+  attr :library, :map, required: true, doc: "`%{id, name, content_type}`"
+  attr :shelf, :map, required: true, doc: "`%{status, items}`"
+
+  @spec shelf(map()) :: Phoenix.LiveView.Rendered.t()
+  def shelf(assigns) do
+    assigns = assign(assigns, :params, %{library_id: assigns.library.id})
+
+    ~H"""
+    <section id={"home-shelf-#{@library.id}"} aria-labelledby={"home-shelf-#{@library.id}-title"}>
+      <div class="mb-3 flex items-baseline justify-between gap-4">
+        <h2 id={"home-shelf-#{@library.id}-title"} class="text-xl font-semibold text-ink">
+          {@library.name}
+        </h2>
+        <.link
+          id={"home-shelf-#{@library.id}-all"}
+          navigate={section_path(@library, @params)}
+          class="min-h-11 py-3 text-sm text-accent-soft"
+        >
+          {gettext("Ver todo")}
+        </.link>
+      </div>
+      <p :if={@shelf.status == :loading} role="status" class="text-muted">
+        {gettext("Cargando…")}
+      </p>
+      <p
+        :if={@shelf.status == :empty}
+        id={"home-shelf-#{@library.id}-empty"}
+        class="rounded-xl border border-dashed border-border p-4 text-sm text-muted"
+      >
+        {gettext("Todavía no has reproducido nada en esta biblioteca.")}
+      </p>
+      <MediaComponents.retry_alert
+        :if={@shelf.status == :error}
+        id={"home-shelf-#{@library.id}-error"}
+        retry={JS.push("retry-recent", value: %{"library-id" => @library.id})}
+      >
+        {gettext("No se pudo cargar esta biblioteca.")}
+      </MediaComponents.retry_alert>
+      <.items
+        :if={@shelf.status == :ready}
+        library={@library}
+        items={@shelf.items}
+        params={@params}
+      />
+    </section>
+    """
+  end
+
+  defp items(%{library: %{content_type: :movie}} = assigns) do
+    ~H"""
+    <MovieShelf.recent_shelf
+      id={"home-shelf-#{@library.id}-movies"}
+      movies={@items}
+      library_params={@params}
+    />
+    """
+  end
+
+  defp items(%{library: %{content_type: :series}} = assigns) do
+    ~H"""
+    <SeriesShelf.recent_shelf
+      id={"home-shelf-#{@library.id}-series"}
+      recent={@items}
+      series_params={@params}
+    />
+    """
+  end
+
+  defp items(%{library: %{content_type: :music}} = assigns) do
+    ~H"""
+    <div class="music-recent-grid">
+      <MusicHome.recent_album_card
+        :for={album <- @items}
+        album={album}
+        library_params={@params}
+        library_id={@library.id}
+        open={:navigate}
+      />
+    </div>
+    """
+  end
+
+  defp section_path(%{content_type: :movie}, params), do: ~p"/movies?#{params}"
+  defp section_path(%{content_type: :series}, params), do: ~p"/series?#{params}"
+  defp section_path(%{content_type: :music}, params), do: ~p"/music?#{params}"
+end

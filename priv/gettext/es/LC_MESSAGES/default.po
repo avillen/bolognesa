@@ -2496,3 +2496,23 @@ msgstr "El análisis ha fallado: error inesperado."
 #, elixir-autogen, elixir-format
 msgid "El análisis sigue en curso. Reintenta más tarde."
 msgstr "El análisis sigue en curso. Reintenta más tarde."
+
+#: lib/bolognesa_web/live/home/components/shelf.ex
+#, elixir-autogen, elixir-format
+msgid "Ver todo"
+msgstr "Ver todo"
+
+#: lib/bolognesa_web/live/home/components/shelf.ex
+#, elixir-autogen, elixir-format
+msgid "Cargando…"
+msgstr "Cargando…"
+
+#: lib/bolognesa_web/live/home/components/shelf.ex
+#, elixir-autogen, elixir-format
+msgid "Todavía no has reproducido nada en esta biblioteca."
+msgstr "Todavía no has reproducido nada en esta biblioteca."
+
+#: lib/bolognesa_web/live/home/components/shelf.ex
+#, elixir-autogen, elixir-format
+msgid "No se pudo cargar esta biblioteca."
+msgstr "No se pudo cargar esta biblioteca."

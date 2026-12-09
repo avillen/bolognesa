@@ -4,6 +4,12 @@ defmodule BolognesaWeb.Home.LiveTest do
   import Phoenix.LiveViewTest
 
   alias Bolognesa.Accounts
+  alias Bolognesa.Infrastructure.Persistence.LibrarySchema
+  alias Bolognesa.Repo
+  alias Bolognesa.Series.Domain.ValueObjects.Entry
+  alias Bolognesa.Series.Infrastructure.Repositories.EctoWatchedEntriesRepository, as: Repository
+  alias Bolognesa.SeriesFixtures
+  alias BolognesaWeb.Home.Components.Shelf
 
   setup do
     {:ok, _} =
@@ -40,5 +46,94 @@ defmodule BolognesaWeb.Home.LiveTest do
     assert :ok = Accounts.end_session(token)
     conn = init_test_session(conn, user_token: token)
     assert {:error, {:redirect, %{to: "/login"}}} = live(conn, ~p"/")
+  end
+
+  defp library(type, name),
+    do:
+      Repo.insert!(%LibrarySchema{
+        name: name,
+        path: "/synthetic/#{System.unique_integer([:positive])}",
+        content_type: type
+      })
+
+  defp logged_in(conn, token), do: init_test_session(conn, user_token: token)
+
+  test "without libraries the welcome panel stays and the account footer is discreet", ctx do
+    {:ok, view, _html} = live(logged_in(ctx.conn, ctx.token), ~p"/")
+    assert has_element?(view, "#home-libraries-link")
+    assert has_element?(view, "#home-movies-link")
+    refute has_element?(view, "[id^='home-shelf-']")
+    assert has_element?(view, "#logout-button")
+  end
+
+  test "each library gets a shelf titled with its name and linking to its section", ctx do
+    movies = library(:movie, "Cine")
+    series = library(:series, "Series de casa")
+    music = library(:music, "Discos")
+
+    {:ok, view, _html} = live(logged_in(ctx.conn, ctx.token), ~p"/")
+    render_async(view)
+
+    assert has_element?(view, "#home-shelf-#{movies.id}-title", "Cine")
+    assert has_element?(view, "#home-shelf-#{series.id}-title", "Series de casa")
+    assert has_element?(view, "#home-shelf-#{music.id}-title", "Discos")
+    assert has_element?(
+             view,
+             "#home-shelf-#{movies.id}-all[href='/movies?library_id=#{movies.id}']"
+           )
+    assert has_element?(
+             view,
+             "#home-shelf-#{series.id}-all[href='/series?library_id=#{series.id}']"
+           )
+    assert has_element?(
+             view,
+             "#home-shelf-#{music.id}-all[href='/music?library_id=#{music.id}']"
+           )
+    assert has_element?(view, "#home-shelf-#{movies.id}-empty")
+    assert has_element?(view, "#home-shelf-#{series.id}-empty")
+    assert has_element?(view, "#home-shelf-#{music.id}-empty")
+  end
+
+  test "a series shelf links straight to the next episode", ctx do
+    library = library(:series, "Series de casa")
+    file = SeriesFixtures.file(library.id, "Serie S01E01E02.mp4")
+    [first, second] = SeriesFixtures.identify(file, 1, [1, 2]).episode_ids
+    {:ok, actor} = Accounts.fetch_authenticated_user(ctx.token)
+
+    :ok =
+      Repository.mark(actor.id, [%Entry{episode_id: first, part_number: nil}], DateTime.utc_now())
+
+    {:ok, view, _html} = live(logged_in(ctx.conn, ctx.token), ~p"/")
+    render_async(view)
+
+    assert has_element?(
+             view,
+             "#home-shelf-#{library.id} a[href^='/episodes/#{second}?library_id=#{library.id}']",
+             "Continuar T1·E2"
+           )
+
+    refute has_element?(view, "#home-shelf-#{library.id}-empty")
+  end
+
+  test "retrying one library reads it again and leaves the others as they are", ctx do
+    movies = library(:movie, "Cine")
+    series = library(:series, "Series de casa")
+    {:ok, view, _html} = live(logged_in(ctx.conn, ctx.token), ~p"/")
+    render_async(view)
+
+    render_hook(view, "retry-recent", %{"library-id" => movies.id})
+    render_hook(view, "retry-recent", %{"library-id" => "999999"})
+    render_async(view)
+
+    assert has_element?(view, "#home-shelf-#{movies.id}-empty")
+    assert has_element?(view, "#home-shelf-#{series.id}-empty")
+  end
+
+  test "a failed shelf offers a retry for its own library" do
+    library = %{id: 7, name: "Cine", content_type: :movie}
+    html = render_component(&Shelf.shelf/1, library: library, shelf: %{status: :error, items: []})
+    assert html =~ ~s(id="home-shelf-7-error")
+    assert html =~ "Reintentar"
+    assert html =~ "retry-recent"
   end
 end

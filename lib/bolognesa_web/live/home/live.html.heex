@@ -6,8 +6,8 @@
   current_scope={@current_scope}
   active_section={:home}
 >
-  <section id="home-screen" class="mx-auto max-w-5xl">
-    <div class="welcome-panel p-7 sm:p-12">
+  <section id="home-screen" class="mx-auto max-w-5xl space-y-10">
+    <div :if={@navigation_libraries == []} class="welcome-panel p-7 sm:p-12">
       <p class="text-xs font-semibold uppercase tracking-[0.25em] text-accent-soft">
         {gettext("Inicio")}
       </p>
@@ -50,16 +50,26 @@
           )
         }
       >{gettext("Ver series")}</.link>
-      <div class="mt-10 flex flex-col gap-4 border-t border-border/70 pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-sm text-muted">
-          {gettext("Sesión iniciada como %{email}", email: @admin_email)}
-        </p>
-        <.form for={@logout_form} action={~p"/logout"} method="delete" id="logout-form">
-          <Button.button id="logout-button" type="submit" variant="outline">
-            {gettext("Cerrar sesión")}
-          </Button.button>
-        </.form>
-      </div>
+    </div>
+    <div :if={@navigation_libraries != []} class="space-y-10">
+      <h1 id="home-welcome" class="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+        {gettext("Hola, %{name}", name: @admin_name)}
+      </h1>
+      <Shelf.shelf
+        :for={library <- @navigation_libraries}
+        library={library}
+        shelf={@shelves[library.id]}
+      />
+    </div>
+    <div class="flex flex-col gap-3 border-t border-border/70 pt-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+      <p class="text-muted">
+        {gettext("Sesión iniciada como %{email}", email: @admin_email)}
+      </p>
+      <.form for={@logout_form} action={~p"/logout"} method="delete" id="logout-form">
+        <Button.button id="logout-button" type="submit" variant="ghost" size="sm">
+          {gettext("Cerrar sesión")}
+        </Button.button>
+      </.form>
     </div>
   </section>
 </Layouts.app>
