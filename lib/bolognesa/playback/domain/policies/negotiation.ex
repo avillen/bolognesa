@@ -132,9 +132,8 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
     encode_video = safe_sdr?(video)
     has_audio = not is_nil(audio)
     copy_audio = not has_audio or copy_audio?(audio)
-    # Copied HEVC needs fMP4 segments; MP3 stays in MPEG-TS, where it is already verified.
     fmp4 = copy_video and video.codec == "hevc"
-    remux_audio = copy_audio and not (fmp4 and has_audio and audio.codec == "mp3")
+    remux_audio = copy_audio and fmp4_audio?(fmp4, audio)
     copied = %{video: copied_video(video), audio: audio_config(audio)}
     encoded = %{video: encoded_video(video), audio: encoded_audio(audio)}
     copy_or_absent = if has_audio, do: :copy, else: :absent
@@ -150,10 +149,7 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
     ]
     |> Enum.filter(&elem(&1, 0))
     |> Enum.map(fn {true, id, mode, {video_action, v}, {audio_action, a}} ->
-      {container, mime} =
-        if fmp4 and video_action == :copy,
-          do: {:fmp4, "video/mp4"},
-          else: {:mpegts, "video/mp2t"}
+      {container, mime} = output_container(fmp4, video_action)
 
       candidate(source, video, audio, %{
         id: id,
@@ -164,6 +160,13 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
       })
     end)
   end
+
+  # Copied HEVC needs fMP4 segments; MP3 stays in MPEG-TS, where it is already verified.
+  defp output_container(true, :copy), do: {:fmp4, "video/mp4"}
+  defp output_container(_fmp4, _video_action), do: {:mpegts, "video/mp2t"}
+
+  defp fmp4_audio?(true, %TechnicalTrack{codec: "mp3"}), do: false
+  defp fmp4_audio?(_fmp4, _audio), do: true
 
   defp candidate(source, video, audio, option) do
     %PlaybackCandidate{
