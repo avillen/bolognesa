@@ -47,6 +47,11 @@ jobs:
           POSTGRES_PASSWORD: validation-only
         run: docker compose --env-file deploy/compose/.env.example -f deploy/compose/compose.yaml config --quiet
 
+      - name: Build development image and check its FFmpeg is the pinned release
+        run: |
+          docker build --file Dockerfile.dev --tag bolognesa-dev-check .
+          docker run --rm --entrypoint ffmpeg bolognesa-dev-check -version | head -n 1 | grep -Eq '^ffmpeg version n?9\.'
+
       - name: Validate deployment script syntax
         run: |
           for script in deploy/compose/scripts/*.sh; do
