@@ -8,6 +8,9 @@ defmodule Bolognesa.Music.Application.UseCases.AlbumTracks do
   alias Bolognesa.Music.Domain.ReadModels.TrackRow
   alias Bolognesa.ReadQuery
 
+  # Album queues hold at most this many tracks (decision 0018); one extra row detects an oversized album.
+  @max_queue 500
+
   @type error ::
           :forbidden
           | :invalid_query
@@ -40,8 +43,8 @@ defmodule Bolognesa.Music.Application.UseCases.AlbumTracks do
           queue_result()
   def queue(actor, id, library, reader) do
     with :ok <- validate(actor, id, "", 1, library),
-         {:ok, result} <- reader.list_album_tracks(id, "", 1, library, 501, actor.id),
-         true <- result.total <= 500 and length(result.items) <= 500 do
+         {:ok, result} <- reader.list_album_tracks(id, "", 1, library, @max_queue + 1, actor.id),
+         true <- result.total <= @max_queue and length(result.items) <= @max_queue do
       {:ok, result.items}
     else
       false -> {:error, :album_too_large}

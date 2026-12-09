@@ -1,3 +1,4 @@
+import {MAX_QUEUE_TRACKS} from "../model/queue.mjs"
 const validId = value => Number.isSafeInteger(value) && value > 0
 const failure = code => Object.assign(new Error(code), {code})
 const validTrack = track => track && (track.id === null || validId(track.id)) && validId(track.file_id) && typeof track.title === "string" && typeof track.state === "string"
@@ -43,7 +44,7 @@ export function createMusicTransport({fetch: fetcher = globalThis.fetch, csrfTok
       if (!validId(albumId) || (libraryId !== null && !validId(libraryId))) throw failure("invalid_request")
       const data = await post("/music/playback/album", {album_id: albumId, library_id: libraryId}, signal)
       const validEntry = track => validTrack(track) && (track.src === undefined || validSource(track.src, track))
-      if (!Array.isArray(data?.tracks) || data.tracks.length > 500 || !data.tracks.every(validEntry)) throw failure("unavailable")
+      if (!Array.isArray(data?.tracks) || data.tracks.length > MAX_QUEUE_TRACKS || !data.tracks.every(validEntry)) throw failure("unavailable")
       return {tracks: data.tracks}
     },
   }

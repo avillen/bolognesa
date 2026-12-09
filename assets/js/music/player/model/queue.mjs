@@ -1,3 +1,6 @@
+/** Album queues hold at most this many tracks; the server enforces the same limit. */
+export const MAX_QUEUE_TRACKS = 500;
+
 const copyTrack = (track) => (track ? { ...track } : null);
 
 export function createMusicQueue() {
@@ -34,7 +37,7 @@ export function createMusicQueue() {
       }
     },
     replace(items) {
-      tracks = items.slice(0, 500).map(entry);
+      tracks = items.slice(0, MAX_QUEUE_TRACKS).map(entry);
       index = -1;
       nextEntries = [];
       revision++;
