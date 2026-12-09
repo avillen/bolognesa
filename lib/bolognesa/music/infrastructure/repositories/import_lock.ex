@@ -1,4 +1,4 @@
-defmodule Bolognesa.Music.Infrastructure.Repositories.EctoImportRepository.ImportLock do
+defmodule Bolognesa.Music.Infrastructure.Repositories.ImportLock do
   @moduledoc false
   import Ecto.Query
 
