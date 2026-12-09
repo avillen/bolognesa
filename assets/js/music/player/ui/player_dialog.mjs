@@ -1,3 +1,5 @@
+import {closeMenus} from "./menus.mjs"
+
 /** Owns modal focus, background inertness, and navigation teardown. */
 export function connectPlayerDialog(host, {onCollapse = () => {}} = {}) {
   const player = host.querySelector("#music-player")
@@ -44,8 +46,7 @@ export function connectPlayerDialog(host, {onCollapse = () => {}} = {}) {
   }
   const onKeydown = event => {
     if (event.key === "Escape" && expanded) {
-      const menu = player.querySelector("details[open]")
-      if (menu) { menu.open = false; menu.querySelector("summary")?.focus(); event.preventDefault(); return }
+      if (closeMenus(player, {restoreFocus: true})) { event.preventDefault(); return }
       event.preventDefault(); collapse(true); return
     }
     if (event.key !== "Tab" || !expanded) return

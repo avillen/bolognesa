@@ -3,6 +3,7 @@ defmodule BolognesaWeb.Music.Index.Components.BrowseCard do
   use BolognesaWeb, :html
 
   alias BolognesaWeb.Music.Index.Components.Artwork
+  alias BolognesaWeb.Music.Index.Paths
 
   attr :id, :string, required: true
   attr :item, :any, required: true
@@ -17,7 +18,9 @@ defmodule BolognesaWeb.Music.Index.Components.BrowseCard do
       <.link
         id={"#{if @browse_kind == :artists, do: "artist", else: "album"}-#{@item.id}"}
         patch={
-          ~p"/music?#{if @browse_kind == :artists, do: Map.merge(@library_params, %{view: :albums, artist_id: @item.id}), else: Map.merge(@browse_params, %{view: :album, album_id: @item.id})}"
+          if @browse_kind == :artists,
+            do: Paths.artist(@library_params, @item.id),
+            else: Paths.album(@browse_params, @item.id)
         }
         class={["music-group-card", @browse_kind == :artists && "music-group-card-artist"]}
       >

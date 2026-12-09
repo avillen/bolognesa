@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Going back to the music home from an album or artist page no longer keeps that page's title, artist and year in the background.
 - The libraries screen no longer fails to load when a scan has lost its background job.
 - When live updates are unavailable, the libraries screen now says so instead of saying the libraries failed to load.
 - A library name or folder with accented characters is now checked against the same length limit the server applies, so the form flags it before you save.

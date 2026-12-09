@@ -6,8 +6,8 @@ defmodule Bolognesa.Music.Infrastructure.Repositories.EctoImportRepository do
 
   alias Bolognesa.Music.Domain.Entities.ImportState
   alias Bolognesa.Music.Infrastructure.Jobs.Oban.ObanImportJob
-  alias Bolognesa.Music.Infrastructure.Repositories.EctoImportRepository.ImportLock
   alias Bolognesa.Music.Infrastructure.Repositories.EctoImportRepository.ObanJobRecovery
+  alias Bolognesa.Music.Infrastructure.Repositories.ImportLock
   alias Bolognesa.Repo
 
   @spec request_in_transaction!(

@@ -2,7 +2,7 @@ import {isReadyTrack} from "../model/selection.mjs"
 import {selectionFailed} from "../model/playback_state.mjs"
 
 /** Queue use cases share the session's state; they never construct media URLs. */
-export function createQueueNavigation({playback, queue, source, activity, commands, selection, transport, notify}) {
+export function createQueueNavigation({playback, queue, source, commands, selection, transport, notify}) {
   async function moveTo(index, retry = false, goingBack = false) {
     if (!queue.at(index) || (!retry && index === queue.index)) return
     if (!goingBack && playback.state.selected && queue.current()) {
@@ -36,10 +36,7 @@ export function createQueueNavigation({playback, queue, source, activity, comman
   }
   function previous() {
     if (playback.state.selected && source.snapshot().position > 3) {
-      activity.select(playback.state.selected, playback.state.selected.duration_ms / 1000)
-      source.restart()
-      playback.state.finished = false
-      playback.endedGeneration = -1
+      selection.restartCurrent()
       notify()
       return
     }
@@ -48,6 +45,8 @@ export function createQueueNavigation({playback, queue, source, activity, comman
       if (index >= 0 && index !== queue.index) return moveTo(index, false, true)
     }
   }
+  const trackRequest = ({trackId, fileId}) =>
+    transport.selectTrack({trackId, fileId}).then(({track, src}) => [{...track, src}])
   function appendRequest(request, {next = false} = {}) {
     return commands.append(request, tracks => {
       if (playback.destroyed) return false
@@ -64,10 +63,10 @@ export function createQueueNavigation({playback, queue, source, activity, comman
   return {
     moveTo, next, previous, jumpTo,
     appendTrack({trackId, fileId}) {
-      return appendRequest(transport.selectTrack({trackId, fileId}).then(({track, src}) => [{...track, src}]))
+      return appendRequest(trackRequest({trackId, fileId}))
     },
     playNext({trackId, fileId}) {
-      return appendRequest(transport.selectTrack({trackId, fileId}).then(({track, src}) => [{...track, src}]), {next: true})
+      return appendRequest(trackRequest({trackId, fileId}), {next: true})
     },
     appendAlbum({albumId, libraryId}) {
       return appendRequest(transport.loadAlbum({albumId, libraryId}).then(({tracks}) => tracks))

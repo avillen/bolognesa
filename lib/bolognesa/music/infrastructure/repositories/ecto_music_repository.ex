@@ -7,8 +7,8 @@ defmodule Bolognesa.Music.Infrastructure.Repositories.EctoMusicRepository do
   alias Bolognesa.Infrastructure.Persistence.MusicTrackSchema
 
   alias Bolognesa.Music.Domain.Policies.Grouping
-  alias Bolognesa.Music.Infrastructure.Repositories.EctoImportRepository.ImportLock
   alias Bolognesa.Music.Infrastructure.Repositories.EctoMusicRepository.MusicMapper
+  alias Bolognesa.Music.Infrastructure.Repositories.ImportLock
   alias Bolognesa.Repo
 
   @impl true

@@ -2,6 +2,8 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
   @moduledoc "A track and its available playback actions."
   use BolognesaWeb, :html
 
+  alias BolognesaWeb.Music.Index.Paths
+
   attr :id, :string, required: true
   attr :track, :any, required: true
   attr :browse_kind, :atom, required: true
@@ -25,16 +27,9 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
       </div>
       <div class="music-track-copy">
         <h2 class="font-semibold break-words">{@track.title}</h2><p class="text-sm break-words">
-          <.catalog_link
-            id={@track.artist_id}
-            params={catalog_params(@track, :artist)}
-          >{@track.artist}</.catalog_link>
+          <.catalog_link path={catalog_path(@track, :artist)}>{@track.artist}</.catalog_link>
           <%= if @browse_kind != :album do %>
-            ·
-            <.catalog_link
-              id={@track.album_id}
-              params={catalog_params(@track, :album)}
-            >{@track.album}</.catalog_link>
+            · <.catalog_link path={catalog_path(@track, :album)}>{@track.album}</.catalog_link>
           <% end %>
         </p><p class="music-track-meta">
           <span class="music-track-mobile-duration">{@track.duration}</span>
@@ -111,21 +106,21 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
     """
   end
 
-  defp catalog_params(track, :artist),
-    do: %{library_id: track.library_id, view: :albums, artist_id: track.artist_id}
+  # nil when the server sent no id for the artist or album.
+  defp catalog_path(%{artist_id: nil}, :artist), do: nil
+  defp catalog_path(%{album_id: nil}, :album), do: nil
+  defp catalog_path(track, :artist), do: Paths.artist(library(track), track.artist_id)
+  defp catalog_path(track, :album), do: Paths.album(library(track), track.album_id)
+  defp library(track), do: %{library_id: track.library_id}
 
-  defp catalog_params(track, :album),
-    do: %{library_id: track.library_id, view: :album, album_id: track.album_id}
-
-  attr :id, :integer, default: nil
-  attr :params, :map, required: true
+  attr :path, :string, default: nil
   slot :inner_block, required: true
 
-  defp catalog_link(%{id: nil} = assigns), do: ~H"{render_slot(@inner_block)}"
+  defp catalog_link(%{path: nil} = assigns), do: ~H"{render_slot(@inner_block)}"
 
   defp catalog_link(assigns) do
     ~H"""
-    <.link patch={~p"/music?#{@params}"} class="music-catalog-link">{render_slot(@inner_block)}</.link>
+    <.link patch={@path} class="music-catalog-link">{render_slot(@inner_block)}</.link>
     """
   end
 
@@ -144,7 +139,6 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
       </summary>
       <div class="music-menu-items">
         <Button.button
-          :if={@track.state == :ready}
           type="button"
           variant="ghost"
           data-music-action="play-next"
@@ -155,7 +149,7 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
           title={gettext("Reproducir a continuación")}
         ><.icon name="hero-forward-solid" class="size-5" />{gettext("Reproducir a continuación")}</Button.button>
         <Button.button
-          :if={@browse_kind == :album && @track.state == :ready}
+          :if={@browse_kind == :album}
           type="button"
           variant="ghost"
           data-music-action="track-only"
@@ -167,12 +161,12 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
         ><.icon name="hero-play-solid" class="size-5" />{gettext("Reproducir solo esta canción")}</Button.button>
         <.link
           :if={@track.artist_id}
-          patch={~p"/music?#{catalog_params(@track, :artist)}"}
+          patch={catalog_path(@track, :artist)}
           class={[button_variant(%{variant: "ghost"}), "w-full justify-start"]}
         ><.icon name="hero-user" class="size-5" />{gettext("Ir al artista")}</.link>
         <.link
           :if={@browse_kind != :album && @track.album_id}
-          patch={~p"/music?#{catalog_params(@track, :album)}"}
+          patch={catalog_path(@track, :album)}
           class={[button_variant(%{variant: "ghost"}), "w-full justify-start"]}
         ><.icon name="hero-musical-note" class="size-5" />{gettext("Ir al álbum")}</.link>
       </div>

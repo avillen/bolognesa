@@ -75,10 +75,7 @@ export function createMusicSession({audio, transport, clock = () => performance.
     if (!playback.state.selected) return
     if (playback.state.finished) {
       if (queue.index >= 0 && queue.nextIndex() !== null) return navigation.next()
-      source.restart()
-      activity.select(playback.state.selected, playback.state.selected.duration_ms / 1000)
-      playback.state.finished = false
-      playback.endedGeneration = -1
+      selection.restartCurrent()
     }
     playback.state.error = null
     notify()
