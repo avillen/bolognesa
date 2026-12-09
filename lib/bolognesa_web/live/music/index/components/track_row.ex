@@ -30,7 +30,8 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
             params={catalog_params(@track, :artist)}
           >{@track.artist}</.catalog_link>
           <%= if @browse_kind != :album do %>
-            · <.catalog_link
+            ·
+            <.catalog_link
               id={@track.album_id}
               params={catalog_params(@track, :album)}
             >{@track.album}</.catalog_link>
