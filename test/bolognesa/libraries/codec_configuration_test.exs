@@ -28,7 +28,10 @@ defmodule Bolognesa.Libraries.CodecConfigurationTest do
 
     assert CodecConfiguration.identifier("hevc", record, "hvc1") == "hvc1.1.6.L93.B0"
     assert CodecConfiguration.identifier("hevc", record, "hev1") == "hev1.1.6.L93.B0"
-    assert CodecConfiguration.identifier("hevc", record, nil) == nil
+    # Matroska reports no sample entry, or a zero tag, for the same complete record.
+    assert CodecConfiguration.identifier("hevc", record, nil) == "hvc1.1.6.L93.B0"
+    assert CodecConfiguration.identifier("hevc", record, "[0][0][0][0]") == "hvc1.1.6.L93.B0"
+    assert CodecConfiguration.identifier("hevc", record, "hevx") == nil
 
     for length <- 0..(byte_size(record) - 1) do
       assert CodecConfiguration.identifier("hevc", binary_part(record, 0, length), "hvc1") == nil

@@ -43,7 +43,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.CodecConfiguration do
            arrays::binary>>,
          tag
        )
-       when tag in ["hvc1", "hev1"] and length in [0, 1, 3] and count > 0 do
+       when tag in [nil, "hvc1", "hev1", "[0][0][0][0]"] and length in [0, 1, 3] and count > 0 do
     case hevc_arrays(arrays, count, []) do
       {:ok, types} ->
         if Enum.all?([32, 33, 34], &(&1 in types)) do
@@ -95,7 +95,13 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.CodecConfiguration do
 
   defp hevc_arrays(_, _, _), do: :error
 
+  # Matroska has no sample entry; a complete hvcC record is what an hvc1 copy carries.
+  defp hevc_entry("hev1"), do: "hev1"
+  defp hevc_entry(_tag), do: "hvc1"
+
   defp hevc_identifier(tag, space, tier, profile, compatibility, constraints, level) do
+    tag = hevc_entry(tag)
+
     reversed =
       Enum.reduce(0..31, 0, fn bit, acc ->
         bor(acc, bsl(band(bsr(compatibility, bit), 1), 31 - bit))
