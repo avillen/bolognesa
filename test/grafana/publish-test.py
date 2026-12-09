@@ -20,6 +20,7 @@ def load_module(path, name):
     return module
 
 
+sys.path.insert(0, str(ROOT / 'grafana'))
 module = load_module(PUBLISHER, 'publisher')
 
 with tempfile.TemporaryDirectory() as directory:
