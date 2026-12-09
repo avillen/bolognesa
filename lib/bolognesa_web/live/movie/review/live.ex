@@ -9,9 +9,12 @@ defmodule BolognesaWeb.Movie.Review.Live do
   alias BolognesaWeb.Movie.Review.Reducer.ApplyCandidatesResult
   alias BolognesaWeb.Movie.Review.Reducer.ApplyCorrectionResultCoordinator
   alias BolognesaWeb.Movie.Review.Reducer.ApplyReviewsResult
+  alias BolognesaWeb.Movie.Review.Reducer.ApplySelectedResult
   alias BolognesaWeb.Movie.Review.Reducer.BeginCorrection
   alias BolognesaWeb.Movie.Review.Reducer.Initialize
   alias BolognesaWeb.Movie.Review.Reducer.Load
+  alias BolognesaWeb.Movie.Review.Reducer.LoadSelected
+  alias BolognesaWeb.Movie.Review.Reducer.Search
   alias BolognesaWeb.Movie.Review.Reducer.SelectFile
   alias BolognesaWeb.Params
 
@@ -20,7 +23,10 @@ defmodule BolognesaWeb.Movie.Review.Live do
     {:ok, Initialize.call(socket)}
   end
 
+  # A patch during a save would cancel the correction before its result is shown.
   @impl true
+  def handle_params(_params, _uri, %{assigns: %{saving?: true}} = socket), do: {:noreply, socket}
+
   def handle_params(params, _uri, socket) do
     page = Params.page(params["page"])
 
@@ -29,39 +35,29 @@ defmodule BolognesaWeb.Movie.Review.Live do
 
     socket =
       if selected_file_id != socket.assigns.selected_file_id,
-        do: SelectFile.call(socket, selected_file_id),
+        do: socket |> SelectFile.call(selected_file_id) |> LoadSelected.call(),
         else: socket
 
     {:noreply, socket |> assign(:page, page) |> Load.call()}
   end
 
   @impl true
+  def handle_event(event, _params, %{assigns: %{saving?: true}} = socket)
+      when event in ["select", "retry"],
+      do: {:noreply, socket}
+
   def handle_event("select", %{"file_id" => id}, socket) do
     case Params.fetch_positive(id) do
       {:ok, file_id} ->
-        {:noreply, SelectFile.call(socket, file_id)}
+        {:noreply, socket |> SelectFile.call(file_id) |> LoadSelected.call()}
 
       {:error, _} ->
         {:noreply, assign(socket, :feedback, gettext("Archivo inválido."))}
     end
   end
 
-  def handle_event("search", %{"correction" => %{"query" => query}}, socket) do
-    actor = socket.assigns.current_scope.actor
-    request_id = make_ref()
-
-    socket =
-      socket
-      |> assign(:search_request_id, request_id)
-      |> assign(:searching?, true)
-      |> assign(:candidates, [])
-      |> assign(:form, to_form(%{"query" => query, "tmdb_id" => ""}, as: :correction))
-
-    {:noreply,
-     start_async(socket, {:candidates, request_id}, fn ->
-       Movies.search_candidates(actor, query)
-     end)}
-  end
+  def handle_event("search", %{"correction" => %{"query" => query}}, socket),
+    do: {:noreply, Search.call(socket, query)}
 
   def handle_event("choose_candidate", %{"tmdb_id" => id}, socket) do
     case Params.fetch_positive(id) do
@@ -114,12 +110,15 @@ defmodule BolognesaWeb.Movie.Review.Live do
   end
 
   @impl true
-  def handle_async({:reviews, request_id}, result, socket),
-    do: {:noreply, ApplyReviewsResult.call(socket, request_id, result)}
+  def handle_async({:reviews, ref}, result, socket),
+    do: {:noreply, ApplyReviewsResult.call(socket, ref, result)}
 
-  def handle_async({:candidates, request_id}, result, socket),
-    do: {:noreply, ApplyCandidatesResult.call(socket, request_id, result)}
+  def handle_async({:selected, ref}, result, socket),
+    do: {:noreply, ApplySelectedResult.call(socket, ref, result)}
 
-  def handle_async({:correction, request_id}, result, socket),
-    do: {:noreply, ApplyCorrectionResultCoordinator.call(socket, request_id, result)}
+  def handle_async({:candidates, ref}, result, socket),
+    do: {:noreply, ApplyCandidatesResult.call(socket, ref, result)}
+
+  def handle_async({:correction, ref}, result, socket),
+    do: {:noreply, ApplyCorrectionResultCoordinator.call(socket, ref, result)}
 end

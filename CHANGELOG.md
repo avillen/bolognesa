@@ -15,6 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Going back from a movie page returns to the same search and page of the catalog, as series pages already did.
+- When correcting a movie file, the panel shows the file name and the movie it is identified with instead of its number, also for files opened from a movie page.
+- Each version on an episode page is shown as a card, like movie versions, and its correction link looks like a button.
 - The libraries screen reads every library's scan and analysis status in a fixed number of database queries, so it stays light while a large library is being analyzed.
 - Browsers that play HEVC now get HEVC videos without video conversion: only the audio is converted when needed, so they play smoothly on a low-power server. Re-inspect Matroska HEVC files to use it.
 - Deployment preflight checks the music library path (`MUSIC_PATH`) and rejects a `POSTGRES_PASSWORD` containing characters that the database URL cannot carry unencoded (`@ : / ? # [ ] %`, spaces or control characters).

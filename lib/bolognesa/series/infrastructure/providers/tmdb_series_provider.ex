@@ -11,7 +11,7 @@ defmodule Bolognesa.Series.Infrastructure.Providers.TmdbSeriesProvider do
   @impl true
   def search(query, year), do: search(query, year, [])
 
-  @spec search(binary(), integer() | nil, keyword()) ::
+  @spec search(String.t(), integer() | nil, keyword()) ::
           {:ok, [SeriesCandidate.t()]} | {:error, SeriesProvider.reason()}
   def search(query, year, opts) do
     params = [query: query, language: "es-ES", include_adult: false, page: 1]

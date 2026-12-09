@@ -73,8 +73,8 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoIdentificationReposit
   defp correct_series_current(file, expected_revision, choice) do
     cond do
       file.availability != :available -> {:error, :not_found}
-      file.revision != expected_revision -> {:error, :source_changed}
       file_projection(file).content_type != :series -> {:error, :wrong_content_type}
+      file.revision != expected_revision -> {:error, :source_changed}
       true -> save_series_correction(file, choice)
     end
   end

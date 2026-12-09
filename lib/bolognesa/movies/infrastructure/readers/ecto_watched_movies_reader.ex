@@ -2,10 +2,9 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoWatchedMoviesReader do
   @moduledoc false
   @behaviour Bolognesa.Movies.Application.Ports.Readers.WatchedMoviesReader
   import Ecto.Query
-  alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
-  alias Bolognesa.Infrastructure.Persistence.MovieIdentificationSchema
   alias Bolognesa.Infrastructure.Persistence.MovieSchema
   alias Bolognesa.Infrastructure.Persistence.MovieWatchedSchema
+  alias Bolognesa.Movies.Infrastructure.Readers.ConfirmedFiles
   alias Bolognesa.Movies.Infrastructure.Readers.EctoMoviesReader.MovieMapper
   alias Bolognesa.Repo
 
@@ -57,13 +56,7 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoWatchedMoviesReader do
   defp in_library(query, nil), do: query
 
   defp in_library(query, library_id) do
-    ids =
-      from identification in MovieIdentificationSchema,
-        join: file in MediaFileSchema,
-        on: file.id == identification.media_file_id,
-        where: file.library_id == ^library_id and identification.state in [:automatic, :manual],
-        select: identification.movie_id
-
+    ids = ConfirmedFiles.movie_ids(library_id)
     where(query, [_watched, movie], movie.id in subquery(ids))
   end
 
@@ -71,13 +64,10 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoWatchedMoviesReader do
   def fetch_played_movie(movie_id, file_id) do
     played? =
       Repo.exists?(
-        from(file in MediaFileSchema,
-          join: identification in MovieIdentificationSchema,
-          on: identification.media_file_id == file.id,
+        from([identification, file] in ConfirmedFiles.query(),
           where:
             file.id == ^file_id and file.availability == :available and
-              identification.movie_id == ^movie_id and
-              identification.state in [:automatic, :manual]
+              identification.movie_id == ^movie_id
         ),
         log: false
       )

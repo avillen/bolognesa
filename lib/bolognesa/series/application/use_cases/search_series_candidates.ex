@@ -6,7 +6,7 @@ defmodule Bolognesa.Series.Application.UseCases.SearchSeriesCandidates do
   alias Bolognesa.Series.Application.Ports.Providers.SeriesProvider
   alias Bolognesa.Series.Domain.ValueObjects.SeriesCandidate
 
-  @spec call(AuthenticatedUser.t(), binary(), SeriesProvider.adapter()) ::
+  @spec call(AuthenticatedUser.t(), String.t(), SeriesProvider.adapter()) ::
           {:ok, [SeriesCandidate.t()]}
           | {:error, :forbidden | :invalid_query | SeriesProvider.reason()}
   def call(actor, query, provider) do

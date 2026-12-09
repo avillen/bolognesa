@@ -4,11 +4,11 @@ defmodule Bolognesa.Series.Domain.ValueObjects.ProviderSeries do
 
   @type t :: %__MODULE__{
           provider_id: pos_integer(),
-          title: binary(),
+          title: String.t(),
           year: integer() | nil,
-          overview: binary() | nil,
-          poster_path: binary() | nil,
-          backdrop_path: binary() | nil
+          overview: String.t() | nil,
+          poster_path: String.t() | nil,
+          backdrop_path: String.t() | nil
         }
 
   defstruct [:provider_id, :title, :year, :overview, :poster_path, :backdrop_path]

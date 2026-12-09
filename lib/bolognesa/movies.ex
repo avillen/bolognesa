@@ -1,10 +1,12 @@
 defmodule Bolognesa.Movies do
   @moduledoc "Owns movie browsing, identification, corrections, recovery, and watched state."
   alias Bolognesa.Accounts.Domain.Entities.AuthenticatedUser
+  alias Bolognesa.Movies.Application.Dto.MovieReviewItem
   alias Bolognesa.Movies.Application.Ports.Providers.MovieProvider
   alias Bolognesa.Movies.Application.UseCases.CorrectMovieIdentification
-  alias Bolognesa.Movies.Application.UseCases.GetMovie
-  alias Bolognesa.Movies.Application.UseCases.GetMovie.Response, as: MovieDetail
+  alias Bolognesa.Movies.Application.UseCases.FetchMovie
+  alias Bolognesa.Movies.Application.UseCases.FetchMovie.Response, as: MovieDetail
+  alias Bolognesa.Movies.Application.UseCases.FetchMovieReviewItem
   alias Bolognesa.Movies.Application.UseCases.ListMovieReviewItems
   alias Bolognesa.Movies.Application.UseCases.ListMovieReviewItems.Response, as: MovieReviewPage
   alias Bolognesa.Movies.Application.UseCases.ListMovies
@@ -51,10 +53,10 @@ defmodule Bolognesa.Movies do
     do: ListMovies.call(actor, query, page, EctoMoviesReader, library_id)
 
   @doc "Read a movie with its versions and the account's latest watched date, if any."
-  @spec get_movie(AuthenticatedUser.t(), Movie.id()) ::
+  @spec fetch_movie(AuthenticatedUser.t(), Movie.id()) ::
           {:ok, MovieDetail.t()} | {:error, reason()}
-  def get_movie(actor, id),
-    do: GetMovie.call(actor, id, EctoMoviesReader, EctoWatchedMoviesReader)
+  def fetch_movie(actor, id),
+    do: FetchMovie.call(actor, id, EctoMoviesReader, EctoWatchedMoviesReader)
 
   @doc "List up to three recently watched movies within the selected library, or all libraries."
   @spec list_recent_movies(AuthenticatedUser.t() | nil, pos_integer() | nil) ::
@@ -91,6 +93,12 @@ defmodule Bolognesa.Movies do
           {:ok, MovieReviewPage.t()} | {:error, reason()}
   def list_review_items(actor, page),
     do: ListMovieReviewItems.call(actor, page, EctoMovieReviewReader)
+
+  @doc "Read one movie file for correction, whether or not it is in the review queue."
+  @spec fetch_review_item(AuthenticatedUser.t(), pos_integer()) ::
+          {:ok, MovieReviewItem.t()} | :not_found | {:error, :forbidden | :unavailable}
+  def fetch_review_item(actor, file_id),
+    do: FetchMovieReviewItem.call(actor, file_id, EctoMovieReviewReader)
 
   @spec search_candidates(AuthenticatedUser.t(), String.t()) ::
           {:ok, [Bolognesa.Movies.Domain.ValueObjects.MovieCandidate.t()]} | {:error, reason()}

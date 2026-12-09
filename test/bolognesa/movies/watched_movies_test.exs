@@ -34,18 +34,18 @@ defmodule Bolognesa.Movies.WatchedMoviesTest do
 
   test "authorizes and records one row per account and movie", ctx do
     assert {:error, :forbidden} = Movies.record_watched(nil, ctx.movie.id, ctx.media_file.id)
-    assert {:ok, %{last_watched_at: nil}} = Movies.get_movie(ctx.actor, ctx.movie.id)
+    assert {:ok, %{last_watched_at: nil}} = Movies.fetch_movie(ctx.actor, ctx.movie.id)
 
     assert :ok = Movies.record_watched(ctx.actor, ctx.movie.id, ctx.media_file.id)
-    assert {:ok, %{last_watched_at: first}} = Movies.get_movie(ctx.actor, ctx.movie.id)
+    assert {:ok, %{last_watched_at: first}} = Movies.fetch_movie(ctx.actor, ctx.movie.id)
     assert :ok = Movies.record_watched(ctx.actor, ctx.movie.id, ctx.media_file.id)
-    assert {:ok, %{last_watched_at: second}} = Movies.get_movie(ctx.actor, ctx.movie.id)
+    assert {:ok, %{last_watched_at: second}} = Movies.fetch_movie(ctx.actor, ctx.movie.id)
 
     assert DateTime.compare(second, first) != :lt
     assert Repo.aggregate(MovieWatchedSchema, :count) == 1
 
     other = actor("other@example.com")
-    assert {:ok, %{last_watched_at: nil}} = Movies.get_movie(other, ctx.movie.id)
+    assert {:ok, %{last_watched_at: nil}} = Movies.fetch_movie(other, ctx.movie.id)
   end
 
   test "marks a known movie now and unmarks it per account", ctx do
@@ -56,16 +56,16 @@ defmodule Bolognesa.Movies.WatchedMoviesTest do
     other = actor("other@example.com")
     assert :ok = Movies.mark_watched(ctx.actor, ctx.movie.id)
     assert :ok = Movies.mark_watched(other, ctx.movie.id)
-    assert {:ok, %{last_watched_at: %DateTime{}}} = Movies.get_movie(ctx.actor, ctx.movie.id)
+    assert {:ok, %{last_watched_at: %DateTime{}}} = Movies.fetch_movie(ctx.actor, ctx.movie.id)
 
     assert :ok = Movies.unmark_watched(ctx.actor, ctx.movie.id)
     assert :ok = Movies.unmark_watched(ctx.actor, ctx.movie.id)
-    assert {:ok, %{last_watched_at: nil}} = Movies.get_movie(ctx.actor, ctx.movie.id)
-    assert {:ok, %{last_watched_at: %DateTime{}}} = Movies.get_movie(other, ctx.movie.id)
+    assert {:ok, %{last_watched_at: nil}} = Movies.fetch_movie(ctx.actor, ctx.movie.id)
+    assert {:ok, %{last_watched_at: %DateTime{}}} = Movies.fetch_movie(other, ctx.movie.id)
   end
 
   test "counts observed playbacks only and resets when unmarked", ctx do
-    play_count = fn -> elem(Movies.get_movie(ctx.actor, ctx.movie.id), 1).play_count end
+    play_count = fn -> elem(Movies.fetch_movie(ctx.actor, ctx.movie.id), 1).play_count end
 
     assert :ok = Movies.mark_watched(ctx.actor, ctx.movie.id)
     assert play_count.() == 0
@@ -159,7 +159,7 @@ defmodule Bolognesa.Movies.WatchedMoviesTest do
       last_watched_at: DateTime.utc_now()
     })
 
-    assert {:ok, %{last_watched_at: watched_at}} = Movies.get_movie(ctx.actor, ctx.movie.id)
+    assert {:ok, %{last_watched_at: watched_at}} = Movies.fetch_movie(ctx.actor, ctx.movie.id)
     assert {:ok, %{items: items, total: 2}} = Movies.list_movies(ctx.actor, "", 1)
 
     assert Map.new(items, &{&1.id, &1.last_watched_at}) ==
@@ -195,11 +195,11 @@ defmodule Bolognesa.Movies.WatchedMoviesTest do
     member = actor("member@example.com")
     assert :ok = Movies.mark_watched(ctx.actor, ctx.movie.id)
 
-    assert {:ok, %{last_watched_at: nil}} = Movies.get_movie(member, ctx.movie.id)
+    assert {:ok, %{last_watched_at: nil}} = Movies.fetch_movie(member, ctx.movie.id)
     assert {:ok, %{items: [%{last_watched_at: nil}]}} = Movies.list_movies(member, "", 1)
     assert {:ok, []} = Movies.list_recent_movies(member, nil)
     assert :ok = Movies.unmark_watched(member, ctx.movie.id)
-    assert {:ok, %{last_watched_at: %DateTime{}}} = Movies.get_movie(ctx.actor, ctx.movie.id)
+    assert {:ok, %{last_watched_at: %DateTime{}}} = Movies.fetch_movie(ctx.actor, ctx.movie.id)
     assert {:error, :forbidden} = Movies.list_review_items(member, 1)
   end
 

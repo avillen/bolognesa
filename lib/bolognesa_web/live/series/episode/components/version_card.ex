@@ -10,10 +10,7 @@ defmodule BolognesaWeb.Series.Episode.Components.VersionCard do
   @spec version_card(map()) :: Phoenix.LiveView.Rendered.t()
   def version_card(assigns) do
     ~H"""
-    <article
-      id={"episode-version-#{@version.id}"}
-      class="episode-version"
-    >
+    <Card.card tag="article" id={"episode-version-#{@version.id}"} class="episode-version">
       <div class="flex flex-wrap items-center gap-2">
         <h3 class="text-sm font-semibold text-ink">
           <span :if={is_nil(@version.part_number) && @parts != []}>{gettext("Episodio completo")} · </span>{@version.format ||
@@ -56,7 +53,7 @@ defmodule BolognesaWeb.Series.Episode.Components.VersionCard do
           :if={@admin?}
           navigate={~p"/series/review?#{%{file_id: @version.id}}"}
           id={"episode-correct-#{@version.id}"}
-          class="inline-flex min-h-11 items-center text-accent-soft"
+          class={button_variant(%{variant: "outline"})}
         >
           {gettext("Corregir identificación")}
         </.link>
@@ -72,7 +69,7 @@ defmodule BolognesaWeb.Series.Episode.Components.VersionCard do
       >
         {gettext("Elegir esta versión")}
       </Button.button>
-    </article>
+    </Card.card>
     """
   end
 end

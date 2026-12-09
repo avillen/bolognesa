@@ -24,7 +24,7 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.EctoIdentificationReposit
   def request_batch!(repo, entries), do: RequestWriter.request_batch!(repo, entries)
 
   @impl true
-  def find_file(id) do
+  def fetch_file(id) do
     case Repo.get(MediaFileSchema, id, log: false) do
       %{availability: :available} = file -> {:ok, file_projection(file)}
       _ -> {:error, :not_found}

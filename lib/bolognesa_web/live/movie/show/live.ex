@@ -3,6 +3,7 @@ defmodule BolognesaWeb.Movie.Show.Live do
   # Capability reports are untrusted; only sanitized playback diagnostics may be logged.
   use BolognesaWeb, {:live_view, log: false}
   alias Bolognesa.Movies
+  alias BolognesaWeb.LiveSupport.CatalogReturn
   alias BolognesaWeb.LiveSupport.PlaybackEvents
   alias BolognesaWeb.LiveSupport.WatchedRecording
   alias BolognesaWeb.MediaComponents
@@ -16,6 +17,12 @@ defmodule BolognesaWeb.Movie.Show.Live do
   @impl true
   def mount(%{"id" => id}, _session, socket),
     do: {:ok, Initialize.call(socket, socket.assigns.current_scope.actor, parse_id(id))}
+
+  @impl true
+  def handle_params(params, _uri, socket) do
+    catalog_params = CatalogReturn.catalog_params(socket.assigns.library_params, params)
+    {:noreply, assign(socket, :catalog_params, catalog_params)}
+  end
 
   @impl true
   def handle_async({:movie, request_id}, result, socket),

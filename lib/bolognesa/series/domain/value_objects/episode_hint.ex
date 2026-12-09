@@ -9,7 +9,7 @@ defmodule Bolognesa.Series.Domain.ValueObjects.EpisodeHint do
   @folder ~r/\A(?:season[ ._-]*|temporada[ ._-]*|s)(\d+)\z/iu
 
   @type t :: %__MODULE__{
-          title: binary(),
+          title: String.t(),
           year: integer() | nil,
           season_number: non_neg_integer(),
           episode_numbers: [pos_integer()],
@@ -158,7 +158,7 @@ defmodule Bolognesa.Series.Domain.ValueObjects.EpisodeHint do
 
     if Regex.match?(~r/\A[\s._-]*\z/u, prefix),
       do: folder_title(path),
-      else: TitleHint.from_path(cleaned <> ".mkv")
+      else: TitleHint.from_title(cleaned)
   end
 
   defp folder_title(path) do
@@ -168,7 +168,7 @@ defmodule Bolognesa.Series.Domain.ValueObjects.EpisodeHint do
 
     case Path.basename(directory) do
       "." -> {:error, :unusable_name}
-      title -> TitleHint.from_path(title <> ".mkv")
+      title -> TitleHint.from_title(title)
     end
   end
 end

@@ -1,4 +1,4 @@
-defmodule Bolognesa.Movies.Application.UseCases.GetMovie.Version do
+defmodule Bolognesa.Movies.Application.UseCases.FetchMovie.Version do
   @moduledoc "Physical version fields exposed by a catalog movie detail read."
 
   alias Bolognesa.Movies.Domain.ReadModels.MovieVersion, as: DomainMovieVersion
