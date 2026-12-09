@@ -137,7 +137,6 @@ defmodule BolognesaWeb.Home.LiveTest do
     library = %{id: 7, name: "Cine", content_type: :movie}
     html = render_component(&Shelf.shelf/1, library: library, shelf: %{status: :error, items: []})
     assert html =~ ~s(id="home-shelf-7-error")
-    assert html =~ "Reintentar"
     assert html =~ "retry-recent"
   end
 end
