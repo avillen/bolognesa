@@ -13,8 +13,8 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionRepository.InspectionRequestWriter
 
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionRepository.ObanJobRecovery
-  alias Bolognesa.Libraries.Infrastructure.Repositories.EctoLibraryRepository.LibraryMapper
-  alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.MediaFileMapper
+  alias Bolognesa.Libraries.Infrastructure.Repositories.LibraryMapper
+  alias Bolognesa.Libraries.Infrastructure.Repositories.MediaFileMapper
   alias Bolognesa.Repo
 
   @spec enqueue_in_transaction!(MediaFileSchema.t(), InspectionSchema.t() | nil) ::

@@ -11,12 +11,12 @@ defmodule Bolognesa.Libraries.ScanInventoryTest do
   alias Bolognesa.Libraries.Domain.ValueObjects.Inspection.TechnicalMedia
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionRepository
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository
+  alias Bolognesa.Libraries.Infrastructure.Repositories.MediaFileMapper
   alias Bolognesa.Libraries.Infrastructure.Services.LibraryStatusNotifications
   alias Bolognesa.Libraries.Support.ControlledFileDiscovery
   alias Ecto.Adapters.SQL
   alias Ecto.Changeset
   alias Ecto.UUID
-  alias EctoScanRepository.MediaFileMapper
   alias EctoScanRepository.ScanMapper
   alias SQL.Sandbox
   alias Task.Supervisor, as: TaskSupervisor

@@ -13,11 +13,11 @@ defmodule Bolognesa.Libraries.StartScanTest do
   alias Bolognesa.Libraries.Domain.ReadModels.Scans.InspectionCounts
 
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository
+  alias Bolognesa.Libraries.Infrastructure.Repositories.MediaFileMapper
   alias Bolognesa.Libraries.Infrastructure.Services.LibraryStatusNotifications
   alias Ecto.Adapters.SQL
 
   alias Ecto.UUID
-  alias EctoScanRepository.MediaFileMapper
   alias ExUnit.CaptureLog
   alias SQL.Sandbox
   alias Task.Supervisor, as: TaskSupervisor

@@ -1,4 +1,4 @@
-defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.MediaFileMapper do
+defmodule Bolognesa.Libraries.Infrastructure.Repositories.MediaFileMapper do
   @moduledoc false
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
   alias Bolognesa.Libraries.Domain.Entities.MediaFile
