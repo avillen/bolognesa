@@ -17,11 +17,11 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository do
 
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionRepository
 
-  alias Bolognesa.Libraries.Infrastructure.Repositories.LibraryMapper
-  alias Bolognesa.Libraries.Infrastructure.Repositories.MediaFileMapper
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.ObanJobRecovery
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.ScanMapper
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.ScanStore
+  alias Bolognesa.Libraries.Infrastructure.Repositories.LibraryMapper
+  alias Bolognesa.Libraries.Infrastructure.Repositories.MediaFileMapper
   alias Bolognesa.Libraries.Infrastructure.Repositories.Transaction
   alias Bolognesa.Movies
   alias Bolognesa.Repo
