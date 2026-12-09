@@ -5,17 +5,22 @@ defmodule BolognesaWeb.TranscodeController do
   alias Bolognesa.Playback
   alias BolognesaWeb.Params
 
-  @segment ~r/\Aseg-[0-9]{6,12}\.ts\z/
+  @segment ~r/\Aseg-[0-9]{6,12}\.(ts|m4s)\z/
 
   @spec manifest(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def manifest(conn, params),
     do: serve(conn, params, "index.m3u8", "application/vnd.apple.mpegurl")
 
   @spec segment(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def segment(conn, %{"segment" => "init.mp4"} = params),
+    do: serve(conn, params, "init.mp4", "video/mp4")
+
   def segment(conn, %{"segment" => name} = params) do
-    if Regex.match?(@segment, name),
-      do: serve(conn, params, name, "video/mp2t"),
-      else: reject_with_event(conn, :segment, :request_validation, :invalid_segment, 404)
+    case Regex.run(@segment, name, capture: :all_but_first) do
+      ["ts"] -> serve(conn, params, name, "video/mp2t")
+      ["m4s"] -> serve(conn, params, name, "video/mp4")
+      _ -> reject_with_event(conn, :segment, :request_validation, :invalid_segment, 404)
+    end
   end
 
   defp serve(conn, _params, name, mime_type) do
@@ -73,7 +78,7 @@ defmodule BolognesaWeb.TranscodeController do
     end
   end
 
-  defp touch_segment(_id, "index.m3u8"), do: :ok
+  defp touch_segment(_id, name) when name in ["index.m3u8", "init.mp4"], do: :ok
 
   defp touch_segment(id, "seg-" <> name),
     do: Playback.touch_video_transcode(id, String.to_integer(Path.rootname(name)))

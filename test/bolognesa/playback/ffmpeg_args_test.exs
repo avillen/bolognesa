@@ -87,6 +87,28 @@ defmodule Bolognesa.Playback.FfmpegArgsTest do
     end
   end
 
+  test "copied HEVC is tagged hvc1 and published as fMP4 segments" do
+    plan = plan(:audio_conversion)
+    plan = %{plan | configuration: %{plan.configuration | container: :fmp4, mime: "video/mp4"}}
+    args = FfmpegArgs.for(plan, "/movies/original.mkv", "/tmp/session", 12_000)
+    pairs = Enum.chunk_every(args, 2, 1, :discard)
+
+    assert ["-c:v", "copy"] in pairs
+    assert ["-tag:v", "hvc1"] in pairs
+    refute "-bsf:v" in args
+    assert ["-hls_segment_type", "fmp4"] in pairs
+    assert ["-hls_fmp4_init_filename", "init.mp4"] in pairs
+    assert ["-hls_segment_filename", "/tmp/session/seg-%06d.m4s"] in pairs
+    assert ["-hls_flags", "delete_segments+temp_file"] in pairs
+    assert ["-ss", "12.000"] in pairs
+    assert List.last(args) == "/tmp/session/index.m3u8"
+
+    pairs = Enum.chunk_every(FfmpegArgs.for(plan(:remux), "/m.mkv", "/tmp/s", 0), 2, 1, :discard)
+    assert ["-hls_segment_type", "mpegts"] in pairs
+    assert ["-hls_segment_filename", "/tmp/s/seg-%06d.ts"] in pairs
+    assert ["-bsf:v", "h264_mp4toannexb"] in pairs
+  end
+
   test "negotiated silent output has no audio map or encoder" do
     plan = plan(:video_conversion)
 

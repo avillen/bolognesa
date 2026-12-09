@@ -132,13 +132,16 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
     encode_video = safe_sdr?(video)
     has_audio = not is_nil(audio)
     copy_audio = not has_audio or copy_audio?(audio)
-    copied = %{video: video_config(video), audio: audio_config(audio)}
+    # Copied HEVC needs fMP4 segments; MP3 stays in MPEG-TS, where it is already verified.
+    fmp4 = copy_video and video.codec == "hevc"
+    remux_audio = copy_audio and not (fmp4 and has_audio and audio.codec == "mp3")
+    copied = %{video: copied_video(video), audio: audio_config(audio)}
     encoded = %{video: encoded_video(video), audio: encoded_audio(audio)}
     copy_or_absent = if has_audio, do: :copy, else: :absent
     aac_or_absent = if has_audio, do: :aac, else: :absent
 
     [
-      {copy_video and copy_audio, "c1", :remux, {:copy, copied}, {copy_or_absent, copied}},
+      {copy_video and remux_audio, "c1", :remux, {:copy, copied}, {copy_or_absent, copied}},
       {copy_video and has_audio, "c2", :audio_conversion, {:copy, copied}, {:aac, encoded}},
       {encode_video and copy_audio, "c3", :video_conversion, {:h264, encoded},
        {copy_or_absent, copied}},
@@ -147,12 +150,17 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
     ]
     |> Enum.filter(&elem(&1, 0))
     |> Enum.map(fn {true, id, mode, {video_action, v}, {audio_action, a}} ->
+      {container, mime} =
+        if fmp4 and video_action == :copy,
+          do: {:fmp4, "video/mp4"},
+          else: {:mpegts, "video/mp2t"}
+
       candidate(source, video, audio, %{
         id: id,
         mode: mode,
         video_action: video_action,
         audio_action: audio_action,
-        configuration: configuration(:mpegts, "video/mp2t", v.video, a.audio)
+        configuration: configuration(container, mime, v.video, a.audio)
       })
     end)
   end
@@ -232,11 +240,21 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
   defp copy_video?(video),
     do: sdr_color_facts?(video) and copy_video_format?(video) and copy_video_bounds?(video)
 
-  defp copy_video_format?(video) do
-    exact_codec?(video) and video.codec == "h264" and video.pixel_format == "yuv420p" and
+  defp copy_video_format?(%TechnicalTrack{codec: "h264"} = video) do
+    exact_codec?(video) and video.pixel_format == "yuv420p" and
       video.bit_depth == 8 and video.profile in ["Constrained Baseline", "Main", "High"] and
       video.level in 1..41
   end
+
+  defp copy_video_format?(%TechnicalTrack{codec: "hevc"} = video) do
+    exact_codec?(video) and
+      {video.profile, video.pixel_format, video.bit_depth} in [
+        {"Main", "yuv420p", 8},
+        {"Main 10", "yuv420p10le", 10}
+      ]
+  end
+
+  defp copy_video_format?(_video), do: false
 
   defp copy_video_bounds?(video) do
     video.width <= 1920 and video.height <= 1080 and
@@ -262,6 +280,12 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
       frame_rate: frame_rate(video.frame_rate),
       bit_rate: video.bit_rate
     }
+
+  # Copied HEVC is written as hvc1 (parameter sets in the init segment), which Safari requires.
+  defp copied_video(%TechnicalTrack{codec: "hevc", codec_string: "hev1." <> rest} = video),
+    do: %{video_config(video) | codec_string: "hvc1." <> rest}
+
+  defp copied_video(video), do: video_config(video)
 
   defp audio_config(nil), do: nil
 

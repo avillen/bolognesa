@@ -79,3 +79,22 @@ test("HLS.js MP3 is probed through the SourceBuffer HLS.js actually uses", async
   assert.equal(none.results[0].transport, "native_hls")
   assert.equal(none.results[0].support, "unsupported")
 })
+
+test("copied HEVC in fMP4 is probed with its exact hvc1 and AAC codecs on both HLS transports", async () => {
+  const hevc = {id: "c2", transports: ["hls_js", "native_hls"], configuration: {mime: "video/mp4",
+    video: {codec_string: "hvc1.2.4.L120.90", width: 1920, height: 800, frame_rate: 23.976, bit_rate: null},
+    audio: {codec_string: "mp4a.40.2", sample_rate: 48000, channels: 2, bit_rate: 128000}}}
+  const exact = 'video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'
+  const queried = []
+  const hlsJs = await probe({Hls: {isSupported: () => true}, MediaSource: {isTypeSupported: type => { queried.push(type); return type === exact }}}, [hevc])
+  assert.deepEqual(queried, [exact])
+  assert.equal(hlsJs.results[0].transport, "hls_js")
+  assert.equal(hlsJs.results[0].support, "supported")
+  const native = await probe({Hls: {isSupported: () => false}, MediaSource: undefined,
+    video: {canPlayType: mime => mime.includes("mpegurl") ? "maybe" : mime === exact ? "probably" : ""}}, [hevc])
+  assert.equal(native.results[0].transport, "native_hls")
+  assert.equal(native.results[0].support, "supported")
+  const without = await probe({Hls: {isSupported: () => true}, MediaSource: {isTypeSupported: () => false},
+    video: {canPlayType: mime => mime.includes("mpegurl") ? "maybe" : ""}}, [hevc])
+  assert.equal(without.results[0].support, "unsupported")
+})

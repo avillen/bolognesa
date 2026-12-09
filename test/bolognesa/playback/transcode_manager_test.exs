@@ -4,6 +4,7 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
   import Bolognesa.TranscodeFixtures
   import ExUnit.CaptureLog
   alias Bolognesa.Playback.Infrastructure.TranscodeManager
+  alias Bolognesa.Playback.Infrastructure.TranscodeManager.HlsPlaylist
 
   setup :transcode_source
 
@@ -140,6 +141,18 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
     path = Path.join(session.directory, "index.m3u8")
     File.write!(path, "#EXTM3U\n#EXTINF:10.427,\nseg-000000.ts\n")
     assert PlaybackContext.video_transcode_status(session.id) == :ready
+  end
+
+  test "fMP4 fragments count as published segments", %{source: source} do
+    {:ok, session} =
+      TranscodeManager.start(1, {:movie, 2}, 3, source, plan(source, :audio_conversion), 0)
+
+    path = Path.join(session.directory, "index.m3u8")
+    File.write!(path, "#EXTM3U\n#EXT-X-MAP:URI=\"init.mp4\"\n#EXTINF:4.0,\nseg-000003.m4s\n")
+    assert PlaybackContext.video_transcode_status(session.id) == :waiting
+    File.write!(Path.join(session.directory, "seg-000003.m4s"), "fragment")
+    assert PlaybackContext.video_transcode_status(session.id) == :ready
+    assert HlsPlaylist.last_segment(session.directory) == 3
   end
 
   test "short segments accumulate four seconds and every referenced file must exist", %{

@@ -41,8 +41,15 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegArgs do
       audio_map ++
       ["-sn", "-dn"] ++
       planned_video_args(plan, threads) ++
-      planned_audio_args(plan.audio_action) ++ output_args(directory)
+      planned_audio_args(plan.audio_action) ++
+      output_args(plan.configuration.container, directory)
   end
+
+  defp planned_video_args(
+         %DeliveryPlan{video_action: :copy, configuration: %{container: :fmp4}},
+         _threads
+       ),
+       do: ["-c:v", "copy", "-tag:v", "hvc1"]
 
   defp planned_video_args(%DeliveryPlan{video_action: :copy}, _threads),
     do: ["-c:v", "copy", "-bsf:v", "h264_mp4toannexb"]
@@ -73,25 +80,39 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegArgs do
   defp planned_audio_args(:aac),
     do: ["-c:a", "aac", "-profile:a", "aac_low", "-b:a", "128k", "-ar", "48000", "-ac", "2"]
 
-  defp output_args(directory) do
-    [
-      "-f",
-      "hls",
+  defp output_args(container, directory) do
+    ["-f", "hls"] ++
+      segment_args(container, directory) ++
+      [
+        "-hls_time",
+        "4",
+        "-hls_list_size",
+        "12",
+        "-hls_delete_threshold",
+        "2",
+        "-hls_flags",
+        "delete_segments+temp_file",
+        Path.join(directory, "index.m3u8")
+      ]
+  end
+
+  defp segment_args(:fmp4, directory),
+    do: [
+      "-hls_segment_type",
+      "fmp4",
+      "-hls_fmp4_init_filename",
+      "init.mp4",
+      "-hls_segment_filename",
+      Path.join(directory, "seg-%06d.m4s")
+    ]
+
+  defp segment_args(:mpegts, directory),
+    do: [
       "-hls_segment_type",
       "mpegts",
-      "-hls_time",
-      "4",
-      "-hls_list_size",
-      "12",
-      "-hls_delete_threshold",
-      "2",
-      "-hls_flags",
-      "delete_segments+temp_file",
       "-hls_segment_filename",
-      Path.join(directory, "seg-%06d.ts"),
-      Path.join(directory, "index.m3u8")
+      Path.join(directory, "seg-%06d.ts")
     ]
-  end
 
   defp encoded_video_args(threads),
     do: [

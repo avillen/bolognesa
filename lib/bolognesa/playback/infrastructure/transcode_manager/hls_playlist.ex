@@ -22,7 +22,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.HlsPlaylist do
   @spec last_segment(Path.t()) :: integer()
   def last_segment(directory) do
     with {:ok, manifest} <- File.read(Path.join(directory, "index.m3u8")),
-         [_ | _] = numbers <- Regex.scan(~r/^seg-([0-9]{6,12})\.ts$/m, manifest) do
+         [_ | _] = numbers <- Regex.scan(~r/^seg-([0-9]{6,12})\.(?:ts|m4s)$/m, manifest) do
       numbers |> List.last() |> List.last() |> String.to_integer()
     else
       _ -> -1
@@ -30,7 +30,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.HlsPlaylist do
   end
 
   defp evaluate(directory, manifest) do
-    segments = Regex.scan(~r/^seg-[0-9]{6,12}\.ts$/m, manifest) |> List.flatten()
+    segments = Regex.scan(~r/^seg-[0-9]{6,12}\.(?:ts|m4s)$/m, manifest) |> List.flatten()
     seconds = published_seconds(manifest)
     enough? = seconds >= @ready_seconds or String.contains?(manifest, "#EXT-X-ENDLIST")
 
