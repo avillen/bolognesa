@@ -5,6 +5,8 @@ import subprocess
 import tempfile
 import unittest
 
+from fake_commands import write_executable
+
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -16,14 +18,14 @@ class ComposeWorktreeTest(unittest.TestCase):
         self.base = Path(self.temp.name)
         self.bin = self.base / "bin"
         self.bin.mkdir()
-        self.write_executable(
-            "git",
+        write_executable(
+            self.bin, "git",
             '#!/bin/sh\ncase "$*" in *--show-toplevel*) printf "%s\\n" "$FAKE_ROOT";; '
             '*--git-common-dir*) printf "%s\\n" "$FAKE_COMMON";; '
             '*--git-path*) printf "%s\\n" "$FAKE_OWNER_FILE";; esac\n',
         )
-        self.write_executable(
-            "docker",
+        write_executable(
+            self.bin, "docker",
             '#!/bin/sh\ncase "$1" in ps) [ "${FAKE_COLLISION:-}" = 1 ] && echo container; exit 0;; '
             'inspect) echo /different/checkout; exit 0;; '
             'volume) [ -n "${FAKE_VOLUME:-}" ] || exit 1; '
@@ -32,11 +34,6 @@ class ComposeWorktreeTest(unittest.TestCase):
             '[ "$#" -gt 3 ] && printf "%s\\n" "$FAKE_IMAGE"; exit 0;; '
             'compose) printf "%s %s\\n" "$*" "$BOLOGNESA_DEV_PORT";; esac\n',
         )
-
-    def write_executable(self, name, contents):
-        path = self.bin / name
-        path.write_text(contents)
-        path.chmod(0o755)
 
     def run_compose(self, name, collision=False):
         root = self.base / name

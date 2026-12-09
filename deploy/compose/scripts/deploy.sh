@@ -58,7 +58,7 @@ upload() {
 case "$operation" in
   build)
     image=${DEPLOY_IMAGE_NAME:-bolognesa:lan}
-    image_tar=${DEPLOY_IMAGE_TAR:-/tmp/bolognesa-image.tar}
+    image_tar=${DEPLOY_IMAGE_TAR:-${TMPDIR:-/tmp}/bolognesa-image.tar}
     args=(buildx build --build-arg BOLOGNESA_LAN_HTTP=true --load -t "$image")
     if [[ -n ${DEPLOY_BUILD_PLATFORM:-} ]]; then args+=(--platform "$DEPLOY_BUILD_PLATFORM"); fi
     "${BUILD_DOCKER_BIN:-docker}" "${args[@]}" "$(cd "$script_dir/../../.." && pwd)"

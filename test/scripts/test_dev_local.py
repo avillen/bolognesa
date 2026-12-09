@@ -5,6 +5,8 @@ import subprocess
 import tempfile
 import unittest
 
+from fake_commands import write_executable
+
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -16,12 +18,9 @@ class LocalWorktreeTest(unittest.TestCase):
         self.base = Path(self.temp.name)
         self.bin = self.base / "bin"
         self.bin.mkdir()
-        git = self.bin / "git"
-        git.write_text('#!/bin/sh\nprintf "%s\\n" "$FAKE_ROOT"\n')
-        git.chmod(0o755)
-        mix = self.bin / "mix"
-        mix.write_text('#!/bin/sh\nprintf "%s|%s|%s|%s\\n" "$*" "$PORT" "$BOLOGNESA_DB_NAME" "$BOLOGNESA_TEST_DB_NAME"\n')
-        mix.chmod(0o755)
+        write_executable(self.bin, "git", '#!/bin/sh\nprintf "%s\\n" "$FAKE_ROOT"\n')
+        write_executable(self.bin, "mix",
+                         '#!/bin/sh\nprintf "%s|%s|%s|%s\\n" "$*" "$PORT" "$BOLOGNESA_DB_NAME" "$BOLOGNESA_TEST_DB_NAME"\n')
 
     def run_local(self, name, action):
         root = self.base / name
