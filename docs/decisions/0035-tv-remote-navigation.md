@@ -23,8 +23,9 @@ preferring those in the same row or column, then the nearest, then the best alig
 Off-screen candidates count, and focusing scrolls them into view; poster links add
 `scroll-margin-block` to keep part of the neighbouring row in view. When nothing lies that
 way, Left enters the sidebar and Up or Down scroll the page; Up and Down never cross zones.
-Entering a zone focuses its last focused element, the sidebar's current page, or the
-first content candidate on screen. With nothing focused, or focus outside both zones such
+Entering a zone focuses its last focused element, the sidebar's current page, the
+sidebar link for the page's first path segment (`/movies/1` enters on the movies link), or
+the first content candidate on screen. With nothing focused, or focus outside both zones such
 as on the brand link, the arrows start in the content. An open modal `<dialog>`, such as
 the mobile navigation, or an open `<details>` menu holding focus, keeps the arrows inside it.
 
@@ -35,9 +36,10 @@ the music menus, the expanded music player and the library dialogs close them fi
 Otherwise it leaves fullscreen, closes the open modal `<dialog>` or the `<details>` menu
 holding focus, or releases focus from the video player. Only on TV screens, when
 `matchMedia` matches the same query as the `tv` variant below, does it then call
-`history.back()`; elsewhere Escape and Backspace keep their usual behaviour. Arrows keep
-their native meaning in text fields, on sliders (Left/Right) and on selects (Up/Down);
-the other axis still leaves sliders and selects.
+`history.back()`; elsewhere Escape and Backspace keep their usual behaviour. Textareas
+keep every arrow. Single-line fields keep Left/Right only to move the caret, until it
+reaches the start or the end with nothing selected; Up/Down always leave them. Sliders
+keep Left/Right. Selects navigate like buttons and open with OK.
 
 The video frame is focusable, marked `data-captures-arrows`, and takes focus when the
 page opens with nothing focused. While the frame itself is focused, OK (Enter) plays or

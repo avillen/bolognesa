@@ -6,13 +6,12 @@ const backKeyCodes = new Set([461, 10009])
 export const tvQuery = "(hover: none) and (min-width: 1280px)"
 
 /**
- * Whether an arrow key keeps its native behaviour instead of moving focus: a slider
- * moves with Left/Right and a select changes with Up/Down. The other axis still leaves
- * them, so a remote never gets stuck.
+ * Whether an arrow key keeps its native behaviour instead of moving focus: a slider moves
+ * with Left/Right, and Up/Down still leave it, so a remote never gets stuck. A select
+ * navigates like a button and opens with OK.
  */
 export function keepsNativeArrow(element, key) {
   if (element?.matches?.('input[type="range"]')) return key === "ArrowLeft" || key === "ArrowRight"
-  if (element?.tagName === "SELECT") return key === "ArrowUp" || key === "ArrowDown"
   return false
 }
 

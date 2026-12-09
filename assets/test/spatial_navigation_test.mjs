@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import {bestCandidate, entryCandidate, fallback, moveFocus, sidebarStep} from "../js/shared/spatial_navigation.mjs"
+import {bestCandidate, entryCandidate, fallback, keepsCaretArrow, moveFocus, sectionPath, sidebarStep} from "../js/shared/spatial_navigation.mjs"
 
 const rect = (left, top, width = 100, height = 150) => ({left, top, width, height, right: left + width, bottom: top + height})
 const at = (name, ...box) => ({element: name, rect: rect(...box)})
@@ -53,6 +53,37 @@ test("entering a zone prefers its last focus, then the current page, then the fi
   assert.equal(entryCandidate({candidates: [], viewport}), undefined)
 })
 
+test("pages without a current sidebar link enter on the link for their section", () => {
+  const viewport = {width: 1000, height: 600}
+  const candidates = [{...at("home", 0, 0), path: "/"}, {...at("movies", 0, 50), path: "/movies"}, {...at("series", 0, 100), path: "/series"}]
+  assert.equal(entryCandidate({pathname: "/movies/1", candidates, viewport}).element, "movies")
+  assert.equal(entryCandidate({pathname: "/series", candidates, viewport}).element, "series")
+  assert.equal(entryCandidate({current: candidates[2], pathname: "/movies", candidates, viewport}).element, "series")
+  assert.equal(entryCandidate({remembered: candidates[0], pathname: "/movies", candidates, viewport}).element, "home")
+  assert.equal(entryCandidate({pathname: "/about", candidates, viewport}).element, "home")
+  assert.equal(sectionPath("/movies/1"), "/movies")
+  assert.equal(sectionPath("/"), null)
+})
+
+test("text fields keep the arrows only while the caret can move; Up and Down always leave a single-line field", () => {
+  const input = (start, end = start, value = "abc") => ({selectionStart: start, selectionEnd: end, value,
+    matches: selector => selector.startsWith("input")})
+  assert.ok(!keepsCaretArrow(input(0), "ArrowUp"))
+  assert.ok(!keepsCaretArrow(input(1), "ArrowDown"))
+  assert.ok(!keepsCaretArrow(input(0), "ArrowLeft"))
+  assert.ok(keepsCaretArrow(input(1), "ArrowLeft"))
+  assert.ok(keepsCaretArrow(input(1), "ArrowRight"))
+  assert.ok(!keepsCaretArrow(input(3), "ArrowRight"))
+  assert.ok(keepsCaretArrow(input(0, 3), "ArrowLeft"))
+  assert.ok(keepsCaretArrow(input(0, 3), "ArrowRight"))
+  assert.ok(!keepsCaretArrow(input(null), "ArrowLeft"))
+  const textarea = {matches: selector => selector.startsWith("textarea")}
+  assert.ok(keepsCaretArrow(textarea, "ArrowUp"))
+  assert.ok(keepsCaretArrow(textarea, "ArrowLeft"))
+  assert.ok(!keepsCaretArrow({matches: () => false}, "ArrowLeft"))
+  assert.ok(!keepsCaretArrow(null, "ArrowLeft"))
+})
+
 test("only Left from the content and Right from the sidebar cross zones; Up and Down at the content's ends scroll", () => {
   assert.equal(fallback("content", "left"), "sidebar")
   assert.equal(fallback("sidebar", "right"), "content")
@@ -84,7 +115,7 @@ function page() {
   ]
   const document = {activeElement: null, querySelectorAll: () => [],
     querySelector: selector => Object.values(zones).find(({dataset}) => selector.includes(`"${dataset.navZone}"`))}
-  const window = {document, innerWidth: 1280, innerHeight: 720, matchMedia: () => ({matches: true}), scrollBy() {}}
+  const window = {document, location: {pathname: "/movies/1"}, innerWidth: 1280, innerHeight: 720, matchMedia: () => ({matches: true}), scrollBy() {}}
   const byName = name => zone.all.find(element => element.name === name)
   return {window, document, focused, byName, frame}
 }

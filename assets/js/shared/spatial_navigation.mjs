@@ -3,9 +3,9 @@ import {isModal, keepsNativeArrow, scrollPage} from "./remote_navigation.mjs"
 // Arrow navigation by zones (decision 0035): the sidebar and the page content, marked `data-nav-zone`.
 const directions = {ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down"}
 const focusable = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"])'
-// Fields whose arrows move the caret; buttons, checkboxes and sliders still navigate.
-const typing = 'textarea, [contenteditable]:not([contenteditable="false"]), input:not([type="button"], [type="submit"], ' +
-  '[type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="image"])'
+// Single-line fields with a caret; buttons, checkboxes and sliders navigate like links.
+const singleLine = 'input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], ' +
+  '[type="range"], [type="file"], [type="color"], [type="image"])'
 // The last element focused in each zone, by zone name: LiveView may replace the zone elements themselves.
 const remembered = new Map()
 
@@ -39,10 +39,35 @@ export function sidebarStep(candidates, element, dir) {
   return candidates[index + (dir === "up" ? -1 : 1)]
 }
 
-/** Where entering a zone lands: its last focused element, the sidebar's current page, then the first one on screen. */
-export function entryCandidate({remembered, current, candidates, viewport}) {
+/**
+ * Whether an arrow stays in a text field to move its caret. Textareas and editable regions keep
+ * every arrow. Single-line fields keep Left/Right only while the caret can still move that way,
+ * and never Up/Down, so a remote always gets out; without a selection API (email) they keep none.
+ */
+export function keepsCaretArrow(element, key) {
+  if (element?.matches?.('textarea, [contenteditable]:not([contenteditable="false"])')) return true
+  if (!element?.matches?.(singleLine) || (key !== "ArrowLeft" && key !== "ArrowRight")) return false
+  const {selectionStart: start, selectionEnd: end, value} = element
+  if (start == null) return false
+  if (start !== end) return true
+  return key === "ArrowLeft" ? start > 0 : end < value.length
+}
+
+/** The sidebar path a page belongs to, its first path segment: /movies/1 belongs to /movies; the home page to none. */
+export function sectionPath(pathname) {
+  const segment = pathname.split("/")[1]
+  return segment ? `/${segment}` : null
+}
+
+/**
+ * Where entering a zone lands: its last focused element, the sidebar's current page, the sidebar
+ * link for the page's section (`pathname`, for pages without a current link), then the first one on screen.
+ */
+export function entryCandidate({remembered, current, pathname, candidates, viewport}) {
   const onScreen = ({rect}) => rect.bottom > 0 && rect.top < viewport.height && rect.right > 0 && rect.left < viewport.width
-  return remembered || current || candidates.find(onScreen) || candidates[0]
+  const section = pathname && sectionPath(pathname)
+  return remembered || current || (section && candidates.find(({path}) => path === section)) ||
+    candidates.find(onScreen) || candidates[0]
 }
 
 /** What an arrow does once its zone has nothing that way: enter the other zone, scroll the page, or nothing. */
@@ -68,7 +93,7 @@ function candidates(scope, exclude) {
   return [...scope.querySelectorAll(focusable)]
     .filter(element => !element.matches(":disabled") && !element.closest("[inert]") && !inClosedDetails(element) &&
       !exclude?.contains(element) && shown(element))
-    .map(element => ({element, rect: element.getBoundingClientRect()}))
+    .map(element => ({element, rect: element.getBoundingClientRect(), path: element.pathname}))
 }
 
 /** A modal dialog, or the open menu holding focus, is its own zone; otherwise the marked zone around focus. */
@@ -94,6 +119,7 @@ function enter(window, scope, name) {
   const target = entryCandidate({
     remembered: found.find(({element}) => element === remembered.get(name)),
     current: name === "sidebar" && found.find(({element}) => element.matches('[aria-current="page"]')),
+    pathname: name === "sidebar" && window.location.pathname,
     candidates: found,
     viewport: {width: window.innerWidth, height: window.innerHeight},
   })
@@ -131,7 +157,7 @@ export function connectSpatialNavigation(window) {
     const active = document.activeElement
     // The video player's own controls keep their arrows; page_hotkeys.mjs handles its frame.
     if (!dir || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || document.fullscreenElement ||
-      keepsNativeArrow(active, event.key) || active?.matches?.(typing) || active?.closest?.("[data-captures-arrows]")) return
+      keepsNativeArrow(active, event.key) || keepsCaretArrow(active, event.key) || active?.closest?.("[data-captures-arrows]")) return
     event.preventDefault()
     moveFocus(window, dir)
   }

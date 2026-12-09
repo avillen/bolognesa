@@ -31,13 +31,13 @@ test("with nothing open, only TV screens go back a page", () => {
   assert.equal(backAction({escape: false, captured: {}, tv: false}), "release")
 })
 
-test("sliders keep Left/Right and selects keep Up/Down; the other axis still navigates", () => {
+test("sliders keep Left/Right and Up/Down still navigate; selects navigate on every axis", () => {
   const range = {matches: selector => selector === 'input[type="range"]'}
   assert.ok(keepsNativeArrow(range, "ArrowLeft"))
   assert.ok(keepsNativeArrow(range, "ArrowRight"))
   assert.ok(!keepsNativeArrow(range, "ArrowDown"))
   const select = {tagName: "SELECT", matches: () => false}
-  assert.ok(keepsNativeArrow(select, "ArrowUp"))
+  assert.ok(!keepsNativeArrow(select, "ArrowDown"))
   assert.ok(!keepsNativeArrow(select, "ArrowRight"))
   assert.ok(!keepsNativeArrow({tagName: "A", matches: () => false}, "ArrowLeft"))
 })
