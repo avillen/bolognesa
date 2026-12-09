@@ -71,7 +71,8 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoWatchedEntriesReader do
         episode_id: entry.id,
         part_number: entry.part_number,
         available?: entry.available_version_count > 0,
-        last_watched_at: watched.last_watched_at
+        last_watched_at: watched.last_watched_at,
+        play_count: coalesce(watched.play_count, 0)
       }
     )
   end

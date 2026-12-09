@@ -6,12 +6,13 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoWatchedEntriesReposit
   alias Bolognesa.Repo
 
   @impl true
-  def mark(user_id, entries, watched_at), do: upsert(user_id, entries, watched_at)
+  def mark(user_id, entries, watched_at), do: upsert(user_id, entries, watched_at, :mark)
 
   @impl true
-  def record(user_id, entries, watched_at), do: upsert(user_id, entries, watched_at)
+  def record(user_id, entries, watched_at), do: upsert(user_id, entries, watched_at, :record)
 
-  defp upsert(user_id, entries, watched_at) do
+  # A manual mark creates the row uncounted and never touches an existing count.
+  defp upsert(user_id, entries, watched_at, kind) do
     rows =
       entries
       |> Enum.uniq()
@@ -20,21 +21,13 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoWatchedEntriesReposit
           user_id: user_id,
           episode_id: entry.episode_id,
           part_number: entry.part_number,
-          last_watched_at: watched_at
+          last_watched_at: watched_at,
+          play_count: initial_count(kind)
         }
       end)
 
-    on_conflict =
-      from watched in SeriesWatchedEntrySchema,
-        update: [
-          set: [
-            last_watched_at:
-              fragment("GREATEST(?, EXCLUDED.last_watched_at)", watched.last_watched_at)
-          ]
-        ]
-
     Repo.insert_all(SeriesWatchedEntrySchema, rows,
-      on_conflict: on_conflict,
+      on_conflict: on_conflict(kind),
       conflict_target: [:user_id, :episode_id, :part_number],
       log: false
     )
@@ -43,6 +36,30 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoWatchedEntriesReposit
   rescue
     DBConnection.ConnectionError -> {:error, :unavailable}
     Postgrex.Error -> {:error, :unavailable}
+  end
+
+  defp initial_count(:mark), do: 0
+  defp initial_count(:record), do: 1
+
+  defp on_conflict(:mark) do
+    from watched in SeriesWatchedEntrySchema,
+      update: [
+        set: [
+          last_watched_at:
+            fragment("GREATEST(?, EXCLUDED.last_watched_at)", watched.last_watched_at)
+        ]
+      ]
+  end
+
+  defp on_conflict(:record) do
+    from watched in SeriesWatchedEntrySchema,
+      update: [
+        set: [
+          last_watched_at:
+            fragment("GREATEST(?, EXCLUDED.last_watched_at)", watched.last_watched_at),
+          play_count: fragment("? + 1", watched.play_count)
+        ]
+      ]
   end
 
   @impl true

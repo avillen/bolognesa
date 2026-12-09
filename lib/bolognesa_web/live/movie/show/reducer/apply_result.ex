@@ -16,6 +16,7 @@ defmodule BolognesaWeb.Movie.Show.Reducer.ApplyResult do
     |> assign(:loading?, false)
     |> assign(:detail, detail)
     |> assign(:watched_at, detail.last_watched_at)
+    |> assign(:play_count, detail.play_count)
     |> select_first_available(detail.versions)
   end
 

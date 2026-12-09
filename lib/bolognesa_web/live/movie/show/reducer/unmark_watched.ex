@@ -11,6 +11,7 @@ defmodule BolognesaWeb.Movie.Show.Reducer.UnmarkWatched do
       :ok ->
         socket
         |> assign(:watched_at, nil)
+        |> assign(:play_count, 0)
         |> put_flash(:info, gettext("Marcado como no visto."))
 
       {:error, _reason} ->

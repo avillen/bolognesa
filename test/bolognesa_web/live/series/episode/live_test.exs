@@ -351,6 +351,23 @@ defmodule BolognesaWeb.Series.Episode.LiveTest do
     refute has_element?(view, "#episode-watched")
   end
 
+  test "the play count follows recorded playbacks and unmarking", ctx do
+    {:ok, view, _} = live(ctx.conn, "/episodes/#{ctx.episode_id}")
+    render_async(view)
+    if has_element?(view, "[data-playback-probe]"), do: negotiate(view)
+    report = %{file_id: to_string(ctx.media_file.id), attempt_id: playback_attempt(view)}
+
+    render_hook(view, "record_watched_entries", report)
+    assert has_element?(view, "#episode-watched-play-count", "1 reproducción")
+
+    view |> element("#episode-watched-action") |> render_click()
+    refute has_element?(view, "#episode-watched")
+
+    view |> element("#episode-watched-action") |> render_click()
+    assert has_element?(view, "#episode-watched", "Visto")
+    refute has_element?(view, "#episode-watched-play-count")
+  end
+
   test "an unwatched episode shows no watched state", ctx do
     {:ok, view, _} = live(ctx.conn, "/episodes/#{ctx.episode_id}")
     render_async(view)

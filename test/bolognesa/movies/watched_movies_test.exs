@@ -64,11 +64,30 @@ defmodule Bolognesa.Movies.WatchedMoviesTest do
     assert {:ok, %{last_watched_at: %DateTime{}}} = Movies.get_movie(other, ctx.movie.id)
   end
 
+  test "counts observed playbacks only and resets when unmarked", ctx do
+    play_count = fn -> elem(Movies.get_movie(ctx.actor, ctx.movie.id), 1).play_count end
+
+    assert :ok = Movies.mark_watched(ctx.actor, ctx.movie.id)
+    assert play_count.() == 0
+
+    assert :ok = Movies.record_watched(ctx.actor, ctx.movie.id, ctx.media_file.id)
+    assert :ok = Movies.record_watched(ctx.actor, ctx.movie.id, ctx.media_file.id)
+    assert play_count.() == 2
+
+    assert :ok = Movies.mark_watched(ctx.actor, ctx.movie.id)
+    assert play_count.() == 2
+
+    assert :ok = Movies.unmark_watched(ctx.actor, ctx.movie.id)
+    assert play_count.() == 0
+    assert :ok = Movies.record_watched(ctx.actor, ctx.movie.id, ctx.media_file.id)
+    assert play_count.() == 1
+  end
+
   test "the upsert retains the greatest timestamp", ctx do
     later = ~U[2026-01-02 00:00:00.000000Z]
     assert :ok = Repository.mark(ctx.actor.id, ctx.movie.id, later)
     assert :ok = Repository.mark(ctx.actor.id, ctx.movie.id, ~U[2026-01-01 00:00:00.000000Z])
-    assert {:ok, ^later} = Reader.fetch_last_watched_at(ctx.actor.id, ctx.movie.id)
+    assert {:ok, {^later, _count}} = Reader.fetch_watched(ctx.actor.id, ctx.movie.id)
   end
 
   test "unavailable or unrelated files record nothing", ctx do
@@ -118,7 +137,7 @@ defmodule Bolognesa.Movies.WatchedMoviesTest do
   test "state survives a version replacement and cascades with account or movie", ctx do
     assert :ok = Movies.record_watched(ctx.actor, ctx.movie.id, ctx.media_file.id)
     Repo.delete!(ctx.media_file)
-    assert {:ok, %DateTime{}} = Reader.fetch_last_watched_at(ctx.actor.id, ctx.movie.id)
+    assert {:ok, {%DateTime{}, _count}} = Reader.fetch_watched(ctx.actor.id, ctx.movie.id)
 
     Repo.delete!(Repo.get!(UserSchema, ctx.actor.id))
     assert Repo.all(MovieWatchedSchema) == []

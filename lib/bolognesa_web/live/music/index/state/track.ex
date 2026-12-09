@@ -40,18 +40,22 @@ defmodule BolognesaWeb.Music.Index.State.Track do
       artist: track.artist || gettext("Artista desconocido"),
       album: track.album || gettext("Sin álbum"),
       duration: duration(track.duration_ms),
-      last_played: last_played(track.last_played_at),
+      last_played: last_played(track.last_played_at, track.play_count),
       state: track.state,
       state_label: label(track.state),
       disc_number: track.disc_number,
       track_number: track.track_number
     }
 
-  defp last_played(nil), do: gettext("Nunca reproducida")
+  defp last_played(nil, _count), do: gettext("Nunca reproducida")
 
-  defp last_played(date) do
+  defp last_played(date, count) do
     formatted = Calendar.strftime(date, "%d/%m/%Y")
-    gettext("Última reproducción: %{date}", date: formatted)
+    text = gettext("Última reproducción: %{date}", date: formatted)
+
+    if count > 0,
+      do: text <> " · " <> ngettext("%{count} reproducción", "%{count} reproducciones", count),
+      else: text
   end
 
   defp duration(nil), do: "—"

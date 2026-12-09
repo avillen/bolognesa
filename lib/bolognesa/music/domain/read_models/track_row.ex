@@ -25,7 +25,8 @@ defmodule Bolognesa.Music.Domain.ReadModels.TrackRow do
           failure_reason: failure_reason() | nil,
           disc_number: pos_integer() | nil,
           track_number: pos_integer() | nil,
-          last_played_at: DateTime.t() | nil
+          last_played_at: DateTime.t() | nil,
+          play_count: non_neg_integer()
         }
 
   defstruct [
@@ -39,6 +40,7 @@ defmodule Bolognesa.Music.Domain.ReadModels.TrackRow do
     :failure_reason,
     :disc_number,
     :track_number,
-    :last_played_at
+    :last_played_at,
+    play_count: 0
   ]
 end

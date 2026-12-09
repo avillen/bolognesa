@@ -14,6 +14,7 @@ defmodule BolognesaWeb.Series.Episode.Live do
   alias BolognesaWeb.Series.Episode.Reducer.Advance
   alias BolognesaWeb.Series.Episode.Reducer.ApplyAdvanceResult
   alias BolognesaWeb.Series.Episode.Reducer.ApplyResultCoordinator
+  alias BolognesaWeb.Series.Episode.Reducer.AssignWatched
   alias BolognesaWeb.Series.Episode.Reducer.Initialize
   alias BolognesaWeb.Series.Episode.Reducer.Load
   alias BolognesaWeb.Series.Episode.Reducer.MarkWatched
@@ -56,8 +57,15 @@ defmodule BolognesaWeb.Series.Episode.Live do
     do: {:noreply, ApplyResultCoordinator.call(socket, request_id, result)}
 
   @impl true
-  def handle_event("record_watched_entries", params, socket),
-    do: WatchedRecording.handle_event(params, socket, &Series.record_watched_entries/3)
+  def handle_event("record_watched_entries", params, socket) do
+    {:reply, reply, updated} =
+      WatchedRecording.handle_event(params, socket, &Series.record_watched_entries/3)
+
+    # A newly saved attempt means the threshold was crossed now; show it without a reload.
+    if updated.assigns.watched_attempt_id != socket.assigns.watched_attempt_id,
+      do: {:reply, reply, AssignWatched.reload(updated)},
+      else: {:reply, reply, updated}
+  end
 
   def handle_event("mark_watched", _params, socket), do: {:noreply, MarkWatched.call(socket)}
 

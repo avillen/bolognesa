@@ -68,6 +68,21 @@ defmodule BolognesaWeb.Series.Season.LiveTest do
     refute has_element?(view, "#episode-watched-#{second}")
   end
 
+  test "episode cards show the play count only when it is above 0", ctx do
+    [first, second] = ctx.episode_ids
+    at = ~U[2026-11-19 10:00:00.000000Z]
+    :ok = EctoWatchedEntriesRepository.mark(ctx.actor.id, [%Entry{episode_id: first}], at)
+    :ok = EctoWatchedEntriesRepository.record(ctx.actor.id, [%Entry{episode_id: second}], at)
+    :ok = EctoWatchedEntriesRepository.record(ctx.actor.id, [%Entry{episode_id: second}], at)
+
+    {:ok, view, _} = live(ctx.conn, "/series/seasons/#{ctx.season_id}")
+    render_async(view)
+
+    assert has_element?(view, "#episode-watched-#{first}", "Visto")
+    refute has_element?(view, "#episode-watched-#{first}-play-count")
+    assert has_element?(view, "#episode-watched-#{second}-play-count", "2 reproducciones")
+  end
+
   test "only the watched part shows the watched state", ctx do
     for part <- [1, 2] do
       file = Bolognesa.SeriesFixtures.file(ctx.library.id, "Example S00E01-part#{part}.mp4")

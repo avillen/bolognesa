@@ -361,6 +361,28 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
       assert [%{last_watched_at: ^watched_at}] = Repo.all(MovieWatchedSchema)
     end
 
+    test "shows the play count once a playback is recorded and drops it when unmarked", ctx do
+      report = %{
+        "attempt_id" => playback_attempt(ctx.view),
+        "file_id" => to_string(ctx.first.id)
+      }
+
+      ctx.view |> element("#movie-watched-action") |> render_click()
+      assert has_element?(ctx.view, "#movie-watched", "Visto")
+      refute has_element?(ctx.view, "#movie-watched-play-count")
+
+      render_hook(ctx.view, "record_watched_entries", report)
+      assert has_element?(ctx.view, "#movie-watched-play-count", "1 reproducción")
+
+      Repo.update_all(MovieWatchedSchema, set: [play_count: 4])
+      {:ok, view, _} = live(ctx.conn, ~p"/movies/#{ctx.movie.id}")
+      render_async(view)
+      assert has_element?(view, "#movie-watched-play-count", "4 reproducciones")
+
+      ctx.view |> element("#movie-watched-action") |> render_click()
+      refute has_element?(ctx.view, "#movie-watched-play-count")
+    end
+
     test "the movie can be marked as watched and unmarked", ctx do
       assert has_element?(ctx.view, "#movie-watched-action", "Marcar como visto")
       refute has_element?(ctx.view, "#movie-watched")

@@ -150,7 +150,8 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoTracksReader do
         select:
           {struct(file, @file_fields), struct(inspection, @inspection_fields),
            struct(track, @track_fields), artist.name, album.title,
-           struct(import_state, @import_fields), activity.last_played_at}
+           struct(import_state, @import_fields), activity.last_played_at,
+           coalesce(activity.play_count, 0)}
       )
 
     if library_id, do: where(query, [file], file.library_id == ^library_id), else: query
@@ -169,7 +170,7 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoTracksReader do
     )
   end
 
-  defp row({file, inspection, track, artist, album, import_state, last_played_at}) do
+  defp row({file, inspection, track, artist, album, import_state, last_played_at, play_count}) do
     state = state(file, inspection, track, import_state)
 
     title =
@@ -192,7 +193,8 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoTracksReader do
       failure_reason: failure(state, inspection, import_state),
       disc_number: track && track.disc_number,
       track_number: track && track.track_number,
-      last_played_at: last_played_at
+      last_played_at: last_played_at,
+      play_count: play_count
     }
   end
 

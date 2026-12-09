@@ -327,6 +327,34 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     assert has_element?(album, "#tracks-#{fixture.file.id}", "28/10/2026")
   end
 
+  test "shows a track's play count and nothing when it is 0", %{conn: conn, token: token} do
+    fixture = refresh_fixture(tags: %{"title" => "Opening", "album" => "Record"})
+
+    %{rows: [[user_id]]} =
+      Repo.query!("SELECT id FROM accounts_users WHERE email = $1", ["music@example.com"])
+
+    Repo.query!(
+      "INSERT INTO music_listening_activity (user_id, track_id, last_played_at, play_count) VALUES ($1, $2, $3, 0)",
+      [user_id, fixture.track.id, ~U[2026-10-28 14:00:00Z]]
+    )
+
+    path = "/music?library_id=#{fixture.library.id}&view=tracks"
+    {:ok, view, _} = live(init_test_session(conn, user_token: token), path)
+    render_async(view)
+    assert has_element?(view, "#tracks-#{fixture.file.id}", "28/10/2026")
+    refute has_element?(view, "#tracks-#{fixture.file.id}", "reproducci")
+
+    Repo.query!("UPDATE music_listening_activity SET play_count = 3")
+    render_hook(view, "refresh", %{})
+    render_async(view)
+    assert has_element?(view, "#tracks-#{fixture.file.id}", "3 reproducciones")
+
+    Repo.query!("UPDATE music_listening_activity SET play_count = 1")
+    render_hook(view, "refresh", %{})
+    render_async(view)
+    assert has_element?(view, "#tracks-#{fixture.file.id}", "1 reproducción")
+  end
+
   test "updates a played track without hiding the album list", %{conn: conn, token: token} do
     fixture = refresh_fixture(tags: %{"title" => "Opening", "album" => "Record"})
 

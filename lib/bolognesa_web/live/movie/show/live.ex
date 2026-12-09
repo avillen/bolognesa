@@ -28,7 +28,11 @@ defmodule BolognesaWeb.Movie.Show.Live do
 
     # A newly saved attempt means the threshold was crossed now; show it without a reload.
     if updated.assigns.watched_attempt_id != socket.assigns.watched_attempt_id,
-      do: {:reply, reply, assign(updated, :watched_at, DateTime.utc_now())},
+      do:
+        {:reply, reply,
+         updated
+         |> assign(:watched_at, DateTime.utc_now())
+         |> assign(:play_count, updated.assigns.play_count + 1)},
       else: {:reply, reply, updated}
   end
 

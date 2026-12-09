@@ -1,10 +1,10 @@
 defmodule BolognesaWeb.Series.Episode.Reducer.MarkWatched do
   @moduledoc false
   use Gettext, backend: BolognesaWeb.Gettext
-  import Phoenix.Component, only: [assign: 3]
   import Phoenix.LiveView, only: [put_flash: 3]
   alias Bolognesa.Series
   alias Bolognesa.Series.Domain.ValueObjects.Entry
+  alias BolognesaWeb.Series.Episode.Reducer.AssignWatched
 
   @spec call(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
   def call(%{assigns: %{detail: detail, active_part: part}} = socket) do
@@ -15,7 +15,7 @@ defmodule BolognesaWeb.Series.Episode.Reducer.MarkWatched do
     with :ok <- Series.mark_entries_watched(actor, {:entry, entry}),
          {:ok, watched} <- Series.list_watched_entries(actor, {:episode, id}) do
       socket
-      |> assign(:watched_at, Map.new(watched, &{&1.part_number, &1.last_watched_at}))
+      |> AssignWatched.call(watched)
       |> put_flash(:info, gettext("Marcado como visto."))
     else
       {:error, _reason} ->

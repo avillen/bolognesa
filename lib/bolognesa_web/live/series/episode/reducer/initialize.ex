@@ -11,6 +11,7 @@ defmodule BolognesaWeb.Series.Episode.Reducer.Initialize do
     |> assign(:multi_episode?, false)
     |> assign(:detail, nil)
     |> assign(:watched_at, %{})
+    |> assign(:play_counts, %{})
     |> assign(:requested_part, nil)
     |> assign(:active_part, nil)
     |> assign(:parts, [])
