@@ -3,7 +3,7 @@ set -eu
 . "$(dirname -- "$0")/common.sh"
 . "$script_dir/backup-lock.sh"
 require_runtime
-sh "$script_dir/prune-backups.sh" --check
+require_backup_keep
 operation=${DEPLOY_OPERATION:-update}
 image_ref=${1:-}
 test -n "${DEPLOY_HEALTH_URL:-}" || { echo 'Set DEPLOY_HEALTH_URL' >&2; exit 2; }
