@@ -2,6 +2,7 @@ defmodule BolognesaWeb.ParamsTest do
   use ExUnit.Case, async: true
 
   import BolognesaWeb.Params, only: [is_safe_id: 1]
+  alias Bolognesa.ReadQuery
   alias BolognesaWeb.Params
 
   test "positive_integer accepts only whole positive decimal text" do
@@ -39,6 +40,6 @@ defmodule BolognesaWeb.ParamsTest do
   end
 
   test "max_page shares the read-query bound" do
-    assert Params.max_page() == Bolognesa.ReadQuery.max_page()
+    assert Params.max_page() == ReadQuery.max_page()
   end
 end

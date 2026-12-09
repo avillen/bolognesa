@@ -3,6 +3,7 @@ defmodule BolognesaWeb.AccountFieldsTest do
 
   alias BolognesaWeb.AccountFields
   alias BolognesaWeb.Users.Forms.Member
+  alias Ecto.Changeset
 
   test "domain errors become translatable field errors" do
     changeset =
@@ -18,7 +19,7 @@ defmodule BolognesaWeb.AccountFieldsTest do
     for password <- ["1234567", "a\0bcdefgh", String.duplicate("a", 73)] do
       changeset =
         {%{}, %{password: :string}}
-        |> Ecto.Changeset.cast(%{password: password}, [:password])
+        |> Changeset.cast(%{password: password}, [:password])
         |> AccountFields.validate_password()
 
       refute changeset.valid?
@@ -26,7 +27,7 @@ defmodule BolognesaWeb.AccountFieldsTest do
 
     ok =
       {%{}, %{password: :string}}
-      |> Ecto.Changeset.cast(%{password: "12345678"}, [:password])
+      |> Changeset.cast(%{password: "12345678"}, [:password])
       |> AccountFields.validate_password()
 
     assert ok.valid?
