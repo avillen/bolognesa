@@ -6,13 +6,13 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.EctoWatchedMoviesReposito
   alias Bolognesa.Repo
 
   @impl true
-  def mark(user_id, movie_id, watched_at), do: upsert(user_id, movie_id, watched_at, :mark)
+  def mark(user_id, movie_id, watched_at), do: upsert(user_id, movie_id, watched_at, 0)
 
   @impl true
-  def record(user_id, movie_id, watched_at), do: upsert(user_id, movie_id, watched_at, :record)
+  def record(user_id, movie_id, watched_at), do: upsert(user_id, movie_id, watched_at, 1)
 
-  # A manual mark creates the row uncounted and never touches an existing count.
-  defp upsert(user_id, movie_id, watched_at, kind) do
+  # `mark` inserts with 0 and `record` with 1; a conflict adds the inserted count to the stored one.
+  defp upsert(user_id, movie_id, watched_at, initial_count) do
     Repo.insert_all(
       MovieWatchedSchema,
       [
@@ -20,10 +20,10 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.EctoWatchedMoviesReposito
           user_id: user_id,
           movie_id: movie_id,
           last_watched_at: watched_at,
-          play_count: initial_count(kind)
+          play_count: initial_count
         }
       ],
-      on_conflict: on_conflict(kind),
+      on_conflict: on_conflict(),
       conflict_target: [:user_id, :movie_id],
       log: false
     )
@@ -34,26 +34,13 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.EctoWatchedMoviesReposito
     Postgrex.Error -> {:error, :unavailable}
   end
 
-  defp initial_count(:mark), do: 0
-  defp initial_count(:record), do: 1
-
-  defp on_conflict(:mark) do
-    from watched in MovieWatchedSchema,
-      update: [
-        set: [
-          last_watched_at:
-            fragment("GREATEST(?, EXCLUDED.last_watched_at)", watched.last_watched_at)
-        ]
-      ]
-  end
-
-  defp on_conflict(:record) do
+  defp on_conflict do
     from watched in MovieWatchedSchema,
       update: [
         set: [
           last_watched_at:
             fragment("GREATEST(?, EXCLUDED.last_watched_at)", watched.last_watched_at),
-          play_count: fragment("? + 1", watched.play_count)
+          play_count: fragment("? + EXCLUDED.play_count", watched.play_count)
         ]
       ]
   end

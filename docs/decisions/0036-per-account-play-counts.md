@@ -30,6 +30,6 @@ the watched or last-played information and nothing when it is 0.
 Counts are a best-effort total, not a history: there are no events, per-play dates,
 statistics or rankings. The migration backfills music rows with 1, which were always
 observed, and movie and series rows with 0, because manual marks cannot be told apart
-from observed playbacks. Rollback drops the column and its counts. The Series and
+from observed playbacks. Rollback drops the column, and refuses to run while any count exceeds its backfill value (0 for movies and series, 1 for music). The Series and
 Movies repository ports separate `mark` (manual) from `record` (observed) so only
 `record` counts.

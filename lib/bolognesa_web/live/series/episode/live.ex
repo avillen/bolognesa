@@ -58,13 +58,13 @@ defmodule BolognesaWeb.Series.Episode.Live do
 
   @impl true
   def handle_event("record_watched_entries", params, socket) do
-    {:reply, reply, updated} =
-      WatchedRecording.handle_event(params, socket, &Series.record_watched_entries/3)
-
     # A newly saved attempt means the threshold was crossed now; show it without a reload.
-    if updated.assigns.watched_attempt_id != socket.assigns.watched_attempt_id,
-      do: {:reply, reply, AssignWatched.reload(updated)},
-      else: {:reply, reply, updated}
+    WatchedRecording.handle_event(
+      params,
+      socket,
+      &Series.record_watched_entries/3,
+      &AssignWatched.reload/1
+    )
   end
 
   def handle_event("mark_watched", _params, socket), do: {:noreply, MarkWatched.call(socket)}

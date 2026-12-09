@@ -17,6 +17,16 @@ defmodule Bolognesa.Repo.Migrations.AddPlayCounts do
   end
 
   def down do
+    execute """
+    DO $$ BEGIN
+      IF EXISTS (SELECT 1 FROM movies_watched WHERE play_count > 0)
+         OR EXISTS (SELECT 1 FROM series_watched_entries WHERE play_count > 0)
+         OR EXISTS (SELECT 1 FROM music_listening_activity WHERE play_count > 1) THEN
+        RAISE EXCEPTION 'Cannot discard play counts';
+      END IF;
+    END $$
+    """
+
     for table <- @tables do
       drop constraint(table, :"#{table}_play_count_non_negative")
 
