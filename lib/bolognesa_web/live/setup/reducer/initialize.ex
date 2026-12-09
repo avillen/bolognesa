@@ -1,11 +1,11 @@
 defmodule BolognesaWeb.Setup.Reducer.Initialize do
   @moduledoc false
-  use Gettext, backend: BolognesaWeb.Gettext
   import Phoenix.Component, only: [assign: 3, to_form: 1]
   import Phoenix.LiveView, only: [redirect: 2, put_flash: 3]
 
   alias Bolognesa.Accounts
   alias BolognesaWeb.Setup.Forms.Admin
+  alias BolognesaWeb.UserAuth
 
   @spec call(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
   def call(socket) do
@@ -21,7 +21,7 @@ defmodule BolognesaWeb.Setup.Reducer.Initialize do
       {:error, :unavailable} ->
         socket
         |> assign(:form, to_form(Admin.changeset()))
-        |> put_flash(:error, gettext("Servicio temporalmente no disponible. Inténtalo de nuevo."))
+        |> put_flash(:error, UserAuth.service_unavailable_message())
     end
   end
 end
