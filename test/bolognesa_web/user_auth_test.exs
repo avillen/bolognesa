@@ -23,6 +23,7 @@ defmodule BolognesaWeb.UserAuthTest do
     conn = UserAuth.assign_scope_result(conn, {:error, :unavailable})
     assert conn.halted
     assert conn.status == 503
+    assert conn.resp_body == UserAuth.service_unavailable_message()
     refute conn.resp_body =~ "token"
   end
 end

@@ -32,12 +32,12 @@ defmodule Bolognesa.Application do
         optional_children(:identification_reconciler, [
           {IdentificationReconciler,
            context: :movies,
-           name: Bolognesa.Movies.Infrastructure.Jobs.Reconcilers.IdentificationReconciler,
+           name: :movies_identification_reconciler,
            use_case: Bolognesa.Movies.Application.UseCases.ReconcileIdentifications,
            repository: Bolognesa.Movies.Infrastructure.Repositories.EctoIdentificationRepository},
           {IdentificationReconciler,
            context: :series,
-           name: Bolognesa.Series.Infrastructure.Jobs.Reconcilers.IdentificationReconciler,
+           name: :series_identification_reconciler,
            use_case: Bolognesa.Series.Application.UseCases.ReconcileIdentifications,
            repository: Bolognesa.Series.Infrastructure.Repositories.EctoIdentificationRepository}
         ]) ++

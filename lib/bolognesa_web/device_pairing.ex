@@ -14,11 +14,16 @@ defmodule BolognesaWeb.DevicePairing do
   @typedoc "Random code that names one waiting login screen."
   @type code :: String.t()
 
+  @code_shape ~r/\A[A-Za-z0-9_-]{22}\z/
   @salt "device pairing"
   @token_max_age_seconds 30
 
   @spec new_code() :: code()
   def new_code, do: 16 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false)
+
+  @doc "Whether `value` has the shape of a code from `new_code/0`."
+  @spec valid_code?(term()) :: boolean()
+  def valid_code?(value), do: is_binary(value) and Regex.match?(@code_shape, value)
 
   @spec code_url(code()) :: String.t()
   def code_url(code), do: url(~p"/pair/#{code}")

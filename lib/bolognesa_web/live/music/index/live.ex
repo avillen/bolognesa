@@ -2,6 +2,7 @@ defmodule BolognesaWeb.Music.Index.Live do
   @moduledoc false
   use BolognesaWeb, :live_view
 
+  import BolognesaWeb.Params, only: [is_safe_id: 1]
   alias BolognesaWeb.MediaComponents
   alias BolognesaWeb.Music.Index.Components.BrowseCard
   alias BolognesaWeb.Music.Index.Components.BrowseControls
@@ -96,7 +97,7 @@ defmodule BolognesaWeb.Music.Index.Live do
     do: {:noreply, RetryImportCoordinator.call(socket, file)}
 
   def handle_event("listening-activity", %{"track_id" => track_id}, socket)
-      when is_integer(track_id) and track_id > 0 and track_id <= 9_007_199_254_740_991,
+      when is_safe_id(track_id),
       do: {:noreply, socket |> RefreshListening.call(track_id) |> LoadLastListened.call()}
 
   def handle_event("listening-activity", _params, socket), do: {:noreply, socket}

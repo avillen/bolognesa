@@ -32,4 +32,14 @@ defmodule BolognesaWeb.Pair.LiveTest do
     assert user_id == actor.id
     assert has_element?(view, "#pair-approved")
   end
+
+  test "a malformed code goes back home without a confirmation screen", %{conn: conn} do
+    assert {:error, {:redirect, %{to: "/"}}} = live(conn, "/pair/not-a-code")
+    assert {:error, {:redirect, %{to: "/"}}} = live(conn, "/pair/" <> String.duplicate("a", 200))
+  end
+
+  test "codes from new_code/0 are valid" do
+    assert DevicePairing.valid_code?(DevicePairing.new_code())
+    refute DevicePairing.valid_code?(nil)
+  end
 end

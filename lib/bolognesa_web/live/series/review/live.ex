@@ -24,7 +24,7 @@ defmodule BolognesaWeb.Series.Review.Live do
   def handle_params(_, _, %{assigns: %{saving?: true}} = socket), do: {:noreply, socket}
 
   def handle_params(params, _, socket) do
-    page = min(integer(params["page"], 1, 1), 100_000)
+    page = min(integer(params["page"], 1, 1), Params.max_page())
     file_id = integer(params["file_id"], 1, nil)
 
     socket =

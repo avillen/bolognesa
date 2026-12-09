@@ -1,9 +1,10 @@
 defmodule BolognesaWeb.Home.Reducer.ApplyRecentTest do
   use ExUnit.Case, async: true
   alias BolognesaWeb.Home.Reducer.ApplyRecent
+  alias BolognesaWeb.SocketFixtures
 
   setup do
-    %{socket: %Phoenix.LiveView.Socket{assigns: %{__changed__: %{}, shelves: %{}}}}
+    %{socket: SocketFixtures.socket(shelves: %{})}
   end
 
   test "each library keeps its own status", %{socket: socket} do

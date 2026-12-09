@@ -1,11 +1,12 @@
 defmodule BolognesaWeb.Setup.Reducer.Save do
   @moduledoc false
-  use Gettext, backend: BolognesaWeb.Gettext
   import Phoenix.Component, only: [assign: 3, to_form: 1]
   import Phoenix.LiveView, only: [redirect: 2, put_flash: 3]
 
   alias Bolognesa.Accounts
+  alias BolognesaWeb.AccountFields
   alias BolognesaWeb.Setup.Forms.Admin
+  alias BolognesaWeb.UserAuth
   alias Ecto.Changeset
 
   @spec call(Phoenix.LiveView.Socket.t(), map()) :: Phoenix.LiveView.Socket.t()
@@ -18,11 +19,7 @@ defmodule BolognesaWeb.Setup.Reducer.Save do
         validate_and_save(socket, params)
 
       {:error, :unavailable} ->
-        put_flash(
-          socket,
-          :error,
-          gettext("Servicio temporalmente no disponible. Inténtalo de nuevo.")
-        )
+        put_flash(socket, :error, UserAuth.service_unavailable_message())
     end
   end
 
@@ -47,19 +44,11 @@ defmodule BolognesaWeb.Setup.Reducer.Save do
         redirect(socket, to: "/login")
 
       {:error, {:invalid, errors}} ->
-        changeset =
-          Enum.reduce(errors, changeset, fn {field, message}, acc ->
-            Changeset.add_error(acc, field, message)
-          end)
-
+        changeset = AccountFields.apply_errors(changeset, errors)
         assign(socket, :form, to_form(%{changeset | action: :insert}))
 
       {:error, :unavailable} ->
-        put_flash(
-          socket,
-          :error,
-          gettext("Servicio temporalmente no disponible. Inténtalo de nuevo.")
-        )
+        put_flash(socket, :error, UserAuth.service_unavailable_message())
     end
   end
 end
