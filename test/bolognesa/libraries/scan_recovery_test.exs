@@ -199,6 +199,19 @@ defmodule Bolognesa.Libraries.ScanRecoveryTest do
     assert Repo.get!(ScanSchema, queued.id).state == :failed
   end
 
+  test "a scan without a linked job is failed by recovery and can still be read", %{scan: scan} do
+    Repo.update_all(Query.from(s in ScanSchema, where: s.id == ^scan.id), set: [job_id: nil])
+
+    assert %{error: nil, changed_library_ids: [library_id]} =
+             EctoScanRepository.reconcile_jobs(DateTime.utc_now())
+
+    assert library_id == scan.library_id
+    assert %{state: :failed, failure_reason: :unexpected_failure} = Repo.get!(ScanSchema, scan.id)
+
+    assert {:ok, %{latest_scan: %{state: :failed, job_id: nil}}} =
+             EctoScanRepository.fetch_status(scan.library_id)
+  end
+
   test "queued and retrying states reconcile terminal outcomes without a deadline", %{scan: scan} do
     job_state(scan, "discarded")
 
