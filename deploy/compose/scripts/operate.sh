@@ -26,7 +26,7 @@ case "$operation" in
     test "$available_kib" -ge "$minimum_kib" || { echo 'Insufficient deployment storage for image/backup budget' >&2; exit 1; }
     "$DOCKER_BIN" version --format 'Docker {{.Server.Version}} {{.Server.Arch}}'
     command -v curl >/dev/null
-    for key in MEDIA_PATH MOVIES_PATH SERIES_PATH POSTGRES_DATA_PATH; do
+    for key in MEDIA_PATH MOVIES_PATH SERIES_PATH MUSIC_PATH POSTGRES_DATA_PATH; do
       source_path=$(runtime_value "$key")
       if [ -n "$source_path" ]; then
         test -d "$source_path" || { echo "Configured $key directory does not exist" >&2; exit 1; }
