@@ -159,9 +159,9 @@ start_server
 if [[ "$mode" == "--verify-fullscreen" ]]; then
   node scripts/playback/verify-episode-fullscreen.mjs
 elif [[ "$mode" == "--verify-music-host" ]]; then
-  node scripts/playback/verify-music-host.mjs
+  node scripts/music/verify-music-host.mjs
 elif [[ "$mode" == "--verify-persistent-music" ]]; then
-  node scripts/playback/verify-persistent-music.mjs
+  node scripts/music/verify-persistent-music.mjs
 else
   run_capture app
 fi
