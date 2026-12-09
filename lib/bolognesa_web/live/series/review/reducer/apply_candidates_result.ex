@@ -3,7 +3,7 @@ defmodule BolognesaWeb.Series.Review.Reducer.ApplyCandidatesResult do
   use Gettext, backend: BolognesaWeb.Gettext
   import Phoenix.Component, only: [assign: 2]
   import Phoenix.LiveView, only: [stream: 4]
-  alias BolognesaWeb.Series.Review.AsyncRequest
+  alias BolognesaWeb.LiveSupport.AsyncRequest
 
   @spec call(Phoenix.LiveView.Socket.t(), reference(), {:ok, term()} | {:exit, term()}) ::
           Phoenix.LiveView.Socket.t()

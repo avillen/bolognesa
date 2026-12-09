@@ -12,6 +12,7 @@ defmodule BolognesaWeb.Movie.Review.Live do
   alias BolognesaWeb.Movie.Review.Reducer.BeginCorrection
   alias BolognesaWeb.Movie.Review.Reducer.Initialize
   alias BolognesaWeb.Movie.Review.Reducer.Load
+  alias BolognesaWeb.Movie.Review.Reducer.Search
   alias BolognesaWeb.Movie.Review.Reducer.SelectFile
   alias BolognesaWeb.Params
 
@@ -37,48 +38,31 @@ defmodule BolognesaWeb.Movie.Review.Live do
 
   @impl true
   def handle_event("select", %{"file_id" => id}, socket) do
-    case positive_id(id) do
-      {:ok, file_id} ->
-        {:noreply, SelectFile.call(socket, file_id)}
-
-      :error ->
-        {:noreply, assign(socket, :feedback, gettext("Archivo inválido."))}
+    case Params.positive_integer(id) do
+      nil -> {:noreply, assign(socket, :feedback, gettext("Archivo inválido."))}
+      file_id -> {:noreply, SelectFile.call(socket, file_id)}
     end
   end
 
-  def handle_event("search", %{"correction" => %{"query" => query}}, socket) do
-    actor = socket.assigns.current_scope.actor
-    request_id = make_ref()
-
-    socket =
-      socket
-      |> assign(:search_request_id, request_id)
-      |> assign(:searching?, true)
-      |> assign(:candidates, [])
-      |> assign(:form, to_form(%{"query" => query, "tmdb_id" => ""}, as: :correction))
-
-    {:noreply,
-     start_async(socket, {:candidates, request_id}, fn ->
-       Movies.search_candidates(actor, query)
-     end)}
-  end
+  def handle_event("search", %{"correction" => %{"query" => query}}, socket),
+    do: {:noreply, Search.call(socket, query)}
 
   def handle_event("choose_candidate", %{"tmdb_id" => id}, socket) do
-    case positive_id(id) do
-      {:ok, _} ->
+    case Params.positive_integer(id) do
+      nil ->
+        {:noreply, assign(socket, :feedback, gettext("Candidato inválido."))}
+
+      _ ->
         query = socket.assigns.form[:query].value || ""
 
         {:noreply,
          assign(socket, :form, to_form(%{"query" => query, "tmdb_id" => id}, as: :correction))}
-
-      :error ->
-        {:noreply, assign(socket, :feedback, gettext("Candidato inválido."))}
     end
   end
 
   def handle_event("correct", %{"correction" => %{"tmdb_id" => id}}, socket) do
-    case {socket.assigns.selected_file_id, positive_id(id)} do
-      {file_id, {:ok, tmdb_id}} when is_integer(file_id) ->
+    case {socket.assigns.selected_file_id, Params.positive_integer(id)} do
+      {file_id, tmdb_id} when is_integer(file_id) and is_integer(tmdb_id) ->
         {:noreply, BeginCorrection.call(socket, file_id, {:tmdb, tmdb_id})}
 
       _ ->
@@ -98,8 +82,10 @@ defmodule BolognesaWeb.Movie.Review.Live do
 
   def handle_event("retry", %{"file_id" => id}, socket) do
     result =
-      with {:ok, file_id} <- parse_id(id),
-           do: Movies.retry(socket.assigns.current_scope.actor, file_id)
+      case Params.positive_integer(id) do
+        nil -> {:error, :invalid_choice}
+        file_id -> Movies.retry(socket.assigns.current_scope.actor, file_id)
+      end
 
     case result do
       {:ok, _} ->
@@ -114,26 +100,12 @@ defmodule BolognesaWeb.Movie.Review.Live do
   end
 
   @impl true
-  def handle_async({:reviews, request_id}, result, socket),
-    do: {:noreply, ApplyReviewsResult.call(socket, request_id, result)}
+  def handle_async({:reviews, ref}, result, socket),
+    do: {:noreply, ApplyReviewsResult.call(socket, ref, result)}
 
-  def handle_async({:candidates, request_id}, result, socket),
-    do: {:noreply, ApplyCandidatesResult.call(socket, request_id, result)}
+  def handle_async({:candidates, ref}, result, socket),
+    do: {:noreply, ApplyCandidatesResult.call(socket, ref, result)}
 
-  def handle_async({:correction, request_id}, result, socket),
-    do: {:noreply, ApplyCorrectionResultCoordinator.call(socket, request_id, result)}
-
-  defp positive_id(id) do
-    case Params.positive_integer(id) do
-      nil -> :error
-      value -> {:ok, value}
-    end
-  end
-
-  defp parse_id(id) do
-    case positive_id(id) do
-      {:ok, value} -> {:ok, value}
-      :error -> {:error, :invalid_choice}
-    end
-  end
+  def handle_async({:correction, ref}, result, socket),
+    do: {:noreply, ApplyCorrectionResultCoordinator.call(socket, ref, result)}
 end
