@@ -256,11 +256,11 @@ defmodule Bolognesa.Playback.NegotiationTest do
       ]
     }
 
-    assert {:ok, [remux | _] = issued} = Negotiation.candidates(source)
+    assert {:ok, [_direct, remux | _] = issued} = Negotiation.candidates(source)
     full = List.last(issued)
 
     assert Enum.map(issued, & &1.plan.mode) ==
-             [:remux, :audio_conversion, :video_conversion, :full_conversion]
+             [:direct, :remux, :audio_conversion, :video_conversion, :full_conversion]
 
     assert {remux.plan.mode, remux.plan.audio_action} == {:remux, :copy}
     assert remux.plan.configuration.container == :fmp4
@@ -268,7 +268,7 @@ defmodule Bolognesa.Playback.NegotiationTest do
     assert full.plan.mode == :full_conversion
     assert full.plan.configuration.video.frame_rate == 25.0
 
-    {:ok, positive} = CapabilityReport.new(report(issued, :all), issued, "generation")
+    {:ok, positive} = CapabilityReport.new(report(issued, remux.id), issued, "generation")
     assert {:ok, %{mode: :remux}} = Negotiation.select(source, issued, positive)
 
     {:ok, negative} = CapabilityReport.new(report(issued, full.id), issued, "generation")
