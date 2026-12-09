@@ -42,7 +42,8 @@ class ComposeWorktreeTest(unittest.TestCase):
         root = self.base / name
         target = root / "scripts/dev"
         target.mkdir(parents=True, exist_ok=True)
-        shutil.copy(ROOT / "scripts/dev/compose.sh", target / "compose.sh")
+        for script in ("compose.sh", "worktree.sh"):
+            shutil.copy(ROOT / "scripts/dev" / script, target / script)
         env = dict(os.environ, PATH=f'{self.bin}:{os.environ["PATH"]}',
                    FAKE_ROOT=str(root), FAKE_COMMON=str(self.base / "common"))
         if collision:
@@ -68,7 +69,7 @@ class ComposeWorktreeTest(unittest.TestCase):
         root = self.base / "checkout"
         target = root / "scripts/dev"
         target.mkdir(parents=True, exist_ok=True)
-        for script in ("compose.sh", "docker-teardown.sh"):
+        for script in ("compose.sh", "docker-teardown.sh", "worktree.sh"):
             shutil.copy(ROOT / "scripts/dev" / script, target / script)
         main = root if primary else self.base / "primary"
         main.mkdir(exist_ok=True)

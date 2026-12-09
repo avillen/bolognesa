@@ -27,7 +27,8 @@ class LocalWorktreeTest(unittest.TestCase):
         root = self.base / name
         target = root / "scripts/dev"
         target.mkdir(parents=True, exist_ok=True)
-        shutil.copy(ROOT / "scripts/dev/local.sh", target / "local.sh")
+        for script in ("local.sh", "worktree.sh"):
+            shutil.copy(ROOT / "scripts/dev" / script, target / script)
         env = dict(os.environ, PATH=f'{self.bin}:{os.environ["PATH"]}', FAKE_ROOT=str(root))
         return subprocess.run(["sh", str(target / "local.sh"), action],
                               env=env, text=True, capture_output=True)
