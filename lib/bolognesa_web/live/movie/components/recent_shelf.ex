@@ -7,6 +7,7 @@ defmodule BolognesaWeb.Movie.Components.RecentShelf do
     default: "movies-recent-shelf",
     doc: "unique when several shelves share a page"
 
+  attr :heading, :string, default: "h2", values: ~w(h2 h3), doc: "level of the hidden title"
   attr :movies, :list, required: true
   attr :library_params, :map, required: true
 
@@ -14,7 +15,9 @@ defmodule BolognesaWeb.Movie.Components.RecentShelf do
   def recent_shelf(assigns) do
     ~H"""
     <section id={@id} aria-labelledby={"#{@id}-title"}>
-      <h2 id={"#{@id}-title"} class="sr-only">{gettext("Vistas recientemente")}</h2>
+      <.dynamic_tag tag_name={@heading} id={"#{@id}-title"} class="sr-only">
+        {gettext("Vistas recientemente")}
+      </.dynamic_tag>
       <div class="media-shelf">
         <MediaComponents.shelf_tile
           :for={{movie, index} <- Enum.with_index(@movies)}

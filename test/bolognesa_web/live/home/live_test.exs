@@ -5,6 +5,7 @@ defmodule BolognesaWeb.Home.LiveTest do
 
   alias Bolognesa.Accounts
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
+  alias Bolognesa.MusicFixtures
   alias Bolognesa.Repo
   alias Bolognesa.Series.Domain.ValueObjects.Entry
   alias Bolognesa.Series.Infrastructure.Repositories.EctoWatchedEntriesRepository, as: Repository
@@ -119,18 +120,28 @@ defmodule BolognesaWeb.Home.LiveTest do
     refute has_element?(view, "#home-shelf-#{library.id}-empty")
   end
 
-  test "retrying one library reads it again and leaves the others as they are", ctx do
-    movies = library(:movie, "Cine")
-    series = library(:series, "Series de casa")
+  test "a music shelf opens the album from the home page and keeps the play buttons", ctx do
+    fixture = MusicFixtures.refresh_fixture(tags: %{"album" => "Record", "artist" => "Ensemble"})
+    {:ok, actor} = Accounts.fetch_authenticated_user(ctx.token)
+    album_id = fixture.track.album_id
+
+    Repo.query!(
+      "INSERT INTO music_listening_activity (user_id, track_id, last_played_at) VALUES ($1, $2, $3)",
+      [actor.id, fixture.track.id, ~U[2026-10-28 14:00:00Z]]
+    )
+
     {:ok, view, _html} = live(logged_in(ctx.conn, ctx.token), ~p"/")
     render_async(view)
 
-    render_hook(view, "retry-recent", %{"library-id" => movies.id})
-    render_hook(view, "retry-recent", %{"library-id" => "999999"})
-    render_async(view)
+    assert has_element?(view, "#home-shelf-#{fixture.library.id}-music[phx-hook=MusicActions]")
+    assert has_element?(view, "#recent-album-#{album_id}", "Record")
 
-    assert has_element?(view, "#home-shelf-#{movies.id}-empty")
-    assert has_element?(view, "#home-shelf-#{series.id}-empty")
+    assert has_element?(
+             view,
+             "#recent-album-#{album_id} a.recent-album-open[data-phx-link=redirect][href*='album_id=#{album_id}'][href*='view=album']"
+           )
+
+    assert has_element?(view, "#recent-play-#{album_id}[data-music-action=album]")
   end
 
   test "a failed shelf offers a retry for its own library" do

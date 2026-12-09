@@ -8,6 +8,7 @@ defmodule BolognesaWeb.Series.Components.RecentShelf do
     default: "series-continue-shelf",
     doc: "unique when several shelves share a page"
 
+  attr :heading, :string, default: "h2", values: ~w(h2 h3), doc: "level of the hidden title"
   attr :recent, :list, required: true, doc: "`{series, continue_target}` pairs"
   attr :series_params, :map, required: true
 
@@ -15,7 +16,9 @@ defmodule BolognesaWeb.Series.Components.RecentShelf do
   def recent_shelf(assigns) do
     ~H"""
     <section id={@id} aria-labelledby={"#{@id}-title"}>
-      <h2 id={"#{@id}-title"} class="sr-only">{gettext("Seguir viendo")}</h2>
+      <.dynamic_tag tag_name={@heading} id={"#{@id}-title"} class="sr-only">
+        {gettext("Seguir viendo")}
+      </.dynamic_tag>
       <div class="media-shelf">
         <MediaComponents.shelf_tile
           :for={{{series, target}, index} <- Enum.with_index(@recent)}
