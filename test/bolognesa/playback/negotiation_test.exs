@@ -4,6 +4,7 @@ defmodule Bolognesa.Playback.NegotiationTest do
   alias Bolognesa.Playback.Domain.ReadModels.Source
   alias Bolognesa.Playback.Domain.ReadModels.TechnicalTrack
   alias Bolognesa.Playback.Domain.ValueObjects.CapabilityReport
+  alias Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegArgs
 
   test "selects the cheapest positively supported transformation with absolute indexes" do
     source = source()
@@ -181,6 +182,24 @@ defmodule Bolognesa.Playback.NegotiationTest do
       modes = with {:ok, candidates} <- result, do: Enum.map(candidates, & &1.plan.mode)
       refute is_list(modes) and Enum.any?(modes, &(&1 in [:video_conversion, :full_conversion]))
     end
+  end
+
+  test "the output announced to the browser is the output FFmpeg is told to produce" do
+    assert {:ok, candidates} = Negotiation.candidates(source())
+    plan = Enum.find(candidates, &(&1.plan.mode == :full_conversion)).plan
+    %{video: video, audio: audio} = plan.configuration
+
+    pairs =
+      plan
+      |> FfmpegArgs.for("/movies/input.mkv", "/tmp/session", 0, threads: 2)
+      |> Enum.chunk_every(2, 1, :discard)
+
+    assert ["-vf", "scale=#{video.width}:#{video.height}:flags=fast_bilinear"] in pairs
+    assert ["-r", Float.to_string(video.frame_rate)] in pairs
+    assert ["-maxrate:v", "#{div(video.bit_rate, 1_000_000)}M"] in pairs
+    assert ["-b:a", "#{div(audio.bit_rate, 1_000)}k"] in pairs
+    assert ["-ar", Integer.to_string(audio.sample_rate)] in pairs
+    assert ["-ac", Integer.to_string(audio.channels)] in pairs
   end
 
   test "untagged HEVC Main 10 is encoded to 8-bit H.264 with AAC audio" do

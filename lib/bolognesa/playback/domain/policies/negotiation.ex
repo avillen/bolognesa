@@ -6,6 +6,7 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
   alias Bolognesa.Playback.Domain.ValueObjects.CapabilityReport
   alias Bolognesa.Playback.Domain.ValueObjects.DeliveryPlan
   alias Bolognesa.Playback.Domain.ValueObjects.MediaConfiguration
+  alias Bolognesa.Playback.Domain.ValueObjects.OutputProfile
   alias Bolognesa.Playback.Domain.ValueObjects.PlaybackCandidate
 
   @type error ::
@@ -25,7 +26,7 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
   @copy_sample_rates [32_000, 44_100, 48_000]
   @copy_aac_profiles ["LC", "HE-AAC"]
   @mp3_codec_string "mp4a.40.34"
-  @max_output_frame_rate 30
+  @max_output_frame_rate OutputProfile.max_frame_rate()
   # general_level_idc is 30 x level: HEVC 4.1 covers 1080p up to ~68 fps.
   @max_hevc_copy_level 123
   @hevc_formats [{"Main", "yuv420p", 8}, {"Main 10", "yuv420p10le", 10}]
@@ -261,8 +262,8 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
     do: {video.profile, video.pixel_format, video.bit_depth} in @hevc_formats
 
   defp copy_video_bounds?(video) do
-    video.width <= 1920 and video.height <= 1080 and
-      (is_nil(video.bit_rate) or video.bit_rate <= 8_000_000)
+    video.width <= OutputProfile.max_width() and video.height <= OutputProfile.max_height() and
+      (is_nil(video.bit_rate) or video.bit_rate <= OutputProfile.video_bit_rate())
   end
 
   # The browser still has to confirm each copied configuration; anything else becomes AAC-LC.
@@ -305,18 +306,21 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
 
   defp encoded_audio(nil), do: nil
 
-  defp encoded_audio(_),
-    do: %{codec_string: "mp4a.40.2", sample_rate: 48_000, channels: 2, bit_rate: 128_000}
+  defp encoded_audio(_), do: OutputProfile.audio()
 
   defp encoded_video(video) do
-    scale = min(1.0, min(1920 / video.width, 1080 / video.height))
+    scale =
+      min(
+        1.0,
+        min(OutputProfile.max_width() / video.width, OutputProfile.max_height() / video.height)
+      )
 
     %{
-      codec_string: "avc1.42C029",
+      codec_string: OutputProfile.video_codec_string(),
       width: max(2, trunc(video.width * scale / 2) * 2),
       height: max(2, trunc(video.height * scale / 2) * 2),
       frame_rate: output_frame_rate(frame_rate(video.frame_rate)),
-      bit_rate: 8_000_000
+      bit_rate: OutputProfile.video_bit_rate()
     }
   end
 

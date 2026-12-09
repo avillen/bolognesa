@@ -2,6 +2,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegArgs do
   @moduledoc "Closed FFmpeg argument list for a short sliding HLS stream."
 
   alias Bolognesa.Playback.Domain.ValueObjects.DeliveryPlan
+  alias Bolognesa.Playback.Domain.ValueObjects.OutputProfile
 
   @doc """
   Builds the FFmpeg arguments for a validated plan.
@@ -46,7 +47,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegArgs do
       audio_map ++
       ["-sn", "-dn"] ++
       planned_video_args(plan, threads) ++
-      planned_audio_args(plan.audio_action) ++
+      planned_audio_args(plan.audio_action, plan.configuration) ++
       output_args(plan.configuration.container, directory)
   end
 
@@ -69,13 +70,13 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegArgs do
     encoded_video_args(threads) ++
       [
         "-profile:v",
-        "baseline",
+        OutputProfile.x264_profile(),
         "-level:v",
-        "4.1",
+        OutputProfile.x264_level(),
         "-maxrate:v",
-        "8M",
+        bit_rate(video.bit_rate),
         "-bufsize:v",
-        "16M",
+        bit_rate(video.bit_rate * 2),
         "-vf",
         "scale=#{video.width}:#{video.height}:flags=fast_bilinear",
         "-r",
@@ -83,11 +84,27 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegArgs do
       ]
   end
 
-  defp planned_audio_args(:copy), do: ["-c:a", "copy"]
-  defp planned_audio_args(:absent), do: ["-an"]
+  defp planned_audio_args(:copy, _configuration), do: ["-c:a", "copy"]
+  defp planned_audio_args(:absent, _configuration), do: ["-an"]
 
-  defp planned_audio_args(:aac),
-    do: ["-c:a", "aac", "-profile:a", "aac_low", "-b:a", "128k", "-ar", "48000", "-ac", "2"]
+  defp planned_audio_args(:aac, %{audio: audio}) do
+    [
+      "-c:a",
+      "aac",
+      "-profile:a",
+      "aac_low",
+      "-b:a",
+      bit_rate(audio.bit_rate),
+      "-ar",
+      Integer.to_string(audio.sample_rate),
+      "-ac",
+      Integer.to_string(audio.channels)
+    ]
+  end
+
+  # FFmpeg accepts the same whole-megabit and kilobit spellings the plan states in bits.
+  defp bit_rate(bits) when rem(bits, 1_000_000) == 0, do: "#{div(bits, 1_000_000)}M"
+  defp bit_rate(bits), do: "#{div(bits, 1_000)}k"
 
   defp output_args(container, directory) do
     ["-f", "hls"] ++
