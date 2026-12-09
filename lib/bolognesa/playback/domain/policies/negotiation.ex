@@ -132,7 +132,7 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
     encode_video = safe_sdr?(video)
     has_audio = not is_nil(audio)
     copy_audio = not has_audio or copy_audio?(audio)
-    fmp4 = copy_video and video.codec == "hevc"
+    fmp4 = hevc_copy?(copy_video, video)
     remux_audio = copy_audio and fmp4_audio?(fmp4, audio)
     copied = %{video: copied_video(video), audio: audio_config(audio)}
     encoded = %{video: encoded_video(video), audio: encoded_audio(audio)}
@@ -164,6 +164,8 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
   # Copied HEVC needs fMP4 segments; MP3 stays in MPEG-TS, where it is already verified.
   defp output_container(true, :copy), do: {:fmp4, "video/mp4"}
   defp output_container(_fmp4, _video_action), do: {:mpegts, "video/mp2t"}
+
+  defp hevc_copy?(copy_video, %TechnicalTrack{codec: codec}), do: copy_video and codec == "hevc"
 
   defp fmp4_audio?(true, %TechnicalTrack{codec: "mp3"}), do: false
   defp fmp4_audio?(_fmp4, _audio), do: true
