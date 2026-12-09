@@ -158,7 +158,7 @@ defmodule Bolognesa.Series.Domain.ValueObjects.EpisodeHint do
 
     if Regex.match?(~r/\A[\s._-]*\z/u, prefix),
       do: folder_title(path),
-      else: TitleHint.from_path(cleaned <> ".mkv")
+      else: TitleHint.from_title(cleaned)
   end
 
   defp folder_title(path) do
@@ -168,7 +168,7 @@ defmodule Bolognesa.Series.Domain.ValueObjects.EpisodeHint do
 
     case Path.basename(directory) do
       "." -> {:error, :unusable_name}
-      title -> TitleHint.from_path(title <> ".mkv")
+      title -> TitleHint.from_title(title)
     end
   end
 end

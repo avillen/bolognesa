@@ -3,20 +3,24 @@ defmodule Bolognesa.Series.Domain.ValueObjects.TitleHint do
 
   @release_words ~w(1080p 2160p 720p 480p bluray brrip webrip web-dl dvdrip hdrip h264 h265 x264 x265 hevc ac3 dts remux)
 
-  @spec from_path(binary()) ::
-          {:ok, %{title: String.t(), year: integer() | nil}} | {:error, :unusable_name}
+  @type result :: {:ok, %{title: String.t(), year: integer() | nil}} | {:error, :unusable_name}
+
+  @spec from_path(binary()) :: result()
   def from_path(path) when is_binary(path) do
-    if String.valid?(path) do
-      path
-      |> Path.basename()
-      |> Path.rootname()
-      |> parse_name()
-    else
-      {:error, :unusable_name}
-    end
+    if String.valid?(path),
+      do: path |> Path.basename() |> Path.rootname() |> from_title(),
+      else: {:error, :unusable_name}
   end
 
   def from_path(_path), do: {:error, :unusable_name}
+
+  @doc "Derives the hint from a name that has no directory or extension, such as a folder name."
+  @spec from_title(binary()) :: result()
+  def from_title(title) when is_binary(title) do
+    if String.valid?(title), do: parse_name(title), else: {:error, :unusable_name}
+  end
+
+  def from_title(_title), do: {:error, :unusable_name}
 
   defp parse_name(stem) do
     {title_part, year} = split_year(stem)
