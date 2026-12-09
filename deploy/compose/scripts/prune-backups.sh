@@ -1,14 +1,8 @@
 #!/bin/sh
 set -eu
 keep=${DEPLOY_BACKUP_KEEP:-3}
-case "$keep" in
-  ''|*[!0-9]*) echo 'DEPLOY_BACKUP_KEEP must be a positive integer' >&2; exit 2 ;;
-esac
-if ! [ "$keep" -gt 0 ] 2>/dev/null; then
-  echo 'DEPLOY_BACKUP_KEEP must be a positive integer' >&2
-  exit 2
-fi
-if [ "${1:-}" = --check ]; then exit 0; fi
+case "$keep" in ''|*[!0-9]*) keep=0 ;; esac
+[ "$keep" -gt 0 ] 2>/dev/null || { echo 'DEPLOY_BACKUP_KEEP must be a positive integer' >&2; exit 2; }
 dry_run=false
 if [ "${1:-}" = --dry-run ]; then dry_run=true; shift; fi
 backup_dir=${1:?Usage: prune-backups.sh [--dry-run] BACKUP_DIR [PROTECTED_FILENAME]}

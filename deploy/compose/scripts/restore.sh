@@ -38,6 +38,11 @@ if [ "$confirm" != yes ]; then
   fi
 fi
 
+# Same lock as backup, update and cleanup: a concurrent dump or migration must not overlap the restore.
+. "$script_dir/backup-lock.sh"
+backup_lock_acquire "${DEPLOY_BACKUP_DIR:-$DEPLOY_DIR/backups}"
+trap backup_lock_release 0
+
 compose stop app
 compose exec -T db dropdb -U bolognesa --if-exists bolognesa
 compose exec -T db createdb -U bolognesa -O bolognesa bolognesa

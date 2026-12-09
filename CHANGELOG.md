@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Browsers that play HEVC now get HEVC videos without video conversion: only the audio is converted when needed, so they play smoothly on a low-power server. Re-inspect Matroska HEVC files to use it.
+- Deployment preflight checks the music library path (`MUSIC_PATH`) and rejects a `POSTGRES_PASSWORD` containing characters that the database URL cannot carry unencoded (`@ : / ? # [ ] %`, spaces or control characters).
 
 ### Fixed
 
@@ -26,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - "Refresh analysis" on a video that fails to play now shows that it is analyzing, says why if it is refused or fails, and retries playback by itself when the analysis finishes.
 - 10-bit HEVC movies without color labels now play: they are treated as SDR and converted to 8-bit H.264 instead of asking for technical data that never appears.
 - The arrow keys and TV remote move predictably: Up and Down stay in the sidebar or the page, Left returns to the current section, and Right returns to where you were.
+- `restore` refuses to start while a backup, update or cleanup is running, so it never overlaps one.
 
 ## [0.5.0] - 2026-12-09
 

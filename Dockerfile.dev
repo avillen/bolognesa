@@ -2,12 +2,18 @@
 ARG ELIXIR_VERSION=1.20.3
 ARG OTP_VERSION=28.3.3
 ARG DEBIAN_VERSION=trixie-20260824-slim
+# Same pinned FFmpeg as production: Debian's build is older than playback needs.
+ARG FFMPEG_IMAGE="docker.io/mwader/static-ffmpeg:9.0.2-1@sha256:f5d100184884eb3e82b0eb14bb5ebf98da99826ac824989720297fb9ef21c822"
+
+FROM ${FFMPEG_IMAGE} AS ffmpeg
 
 FROM docker.io/hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends build-essential git curl ffmpeg inotify-tools socat ca-certificates \
+  && apt-get install -y --no-install-recommends build-essential git curl inotify-tools socat ca-certificates \
   && rm -rf /var/lib/apt/lists/*
+
+COPY --from=ffmpeg /ffmpeg /ffprobe /usr/local/bin/
 
 RUN mix local.hex --force && mix local.rebar --force
 

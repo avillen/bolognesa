@@ -27,6 +27,12 @@ require_runtime() {
   test -f .env || { echo "Missing $DEPLOY_DIR/.env; configure the installation first" >&2; exit 1; }
   compose config --quiet
 }
+# Callers check the retention setting before changing anything; prune-backups.sh enforces it too.
+require_backup_keep() {
+  keep=${DEPLOY_BACKUP_KEEP:-3}
+  case "$keep" in ''|*[!0-9]*) keep=0 ;; esac
+  [ "$keep" -gt 0 ] 2>/dev/null || { echo 'DEPLOY_BACKUP_KEEP must be a positive integer' >&2; exit 2; }
+}
 database_id() { compose ps -a -q db; }
 wait_database() {
   existing_db=$(database_id)

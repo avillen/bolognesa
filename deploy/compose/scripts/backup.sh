@@ -3,7 +3,7 @@ set -eu
 . "$(dirname -- "$0")/common.sh"
 . "$script_dir/backup-lock.sh"
 require_runtime
-sh "$script_dir/prune-backups.sh" --check
+require_backup_keep
 backup_dir=${1:-${DEPLOY_BACKUP_DIR:-$DEPLOY_DIR/backups}}
 umask 077
 mkdir -p "$backup_dir"

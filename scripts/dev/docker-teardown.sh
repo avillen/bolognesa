@@ -2,7 +2,7 @@
 set -eu
 
 cd "$(dirname "$0")/../.."
-worktree=$(git rev-parse --show-toplevel)
+. scripts/dev/worktree.sh
 common=$(git rev-parse --path-format=absolute --git-common-dir)
 primary=$(cd "$(dirname "$common")" && pwd -P)
 current=$(cd "$worktree" && pwd -P)
@@ -11,20 +11,7 @@ if [ "$current" = "$primary" ]; then
   exit 1
 fi
 
-checksum=$(printf '%s' "$worktree" | cksum | awk '{print $1}')
-project="bolognesa-dev-$checksum"
-lock="${TMPDIR:-/tmp}/bolognesa-dev-$checksum.lock"
-i=0
-until mkdir "$lock" 2>/dev/null; do
-  i=$((i + 1))
-  if [ "$i" -ge 300 ]; then
-    echo "Timed out waiting for development startup: $lock" >&2
-    exit 1
-  fi
-  sleep 2
-done
-trap 'rmdir "$lock"' EXIT
-trap 'exit 1' HUP INT TERM
+acquire_dev_lock
 
 # Unlabelled volumes need a matching container or the owner record written by
 # docker-ensure.sh; compose.sh validates any remaining container's checkout path.

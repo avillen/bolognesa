@@ -2,10 +2,8 @@
 set -eu
 
 cd "$(dirname "$0")/../.."
-worktree=$(git rev-parse --show-toplevel)
-checksum=$(printf '%s' "$worktree" | cksum | awk '{print $1}')
-project="bolognesa-dev-$checksum"
-BOLOGNESA_DEV_PORT=$((20000 + checksum % 30000))
+. scripts/dev/worktree.sh
+BOLOGNESA_DEV_PORT=$dev_port
 BOLOGNESA_GIT_COMMON_DIR=$(git rev-parse --path-format=absolute --git-common-dir)
 export BOLOGNESA_GIT_COMMON_DIR BOLOGNESA_DEV_PORT
 

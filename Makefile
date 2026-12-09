@@ -1,7 +1,10 @@
 SHELL := /bin/bash
 .SHELLFLAGS := -euo pipefail -c
 
-.PHONY: help local-up local-down local-logs screenshots check-screenshots grafana-build grafana-check grafana-publish
+.PHONY: help local-up local-down local-logs screenshots check-screenshots grafana-build grafana-check grafana-publish \
+  deploy-preflight deploy-init deploy-build deploy-upload deploy-install deploy-update deploy-release \
+  deploy-release-scheduled deploy-backup deploy-restore deploy-status deploy-logs deploy-console deploy-psql \
+  deploy-stop deploy-media-up deploy-media-status deploy-media-logs deploy-media-stop
 
 help:
 	@printf '%s\n' \
@@ -9,6 +12,7 @@ help:
 	  'screenshots           Regenerate README screenshots with isolated demo data' \
 	  'check-screenshots     Verify README screenshots are up to date' \
 	  'grafana-build         Generate and check the Grafana overview' \
+	  'grafana-check         Run the Grafana generator and publisher checks without network access' \
 	  'grafana-publish       Publish the Grafana overview to Grafana Cloud' \
 	  'deploy-init/upload   Prepare and distribute the selected server recipe' \
 	  'deploy-preflight     Validate Docker, Compose and configured paths' \
@@ -62,7 +66,6 @@ export DEPLOY_CONFIG DEPLOY_TRANSPORT DEPLOY_HOST DEPLOY_DIR DEPLOY_SOURCE_DIR D
 export BUILD_DOCKER_BIN IMAGE_REF BACKUP_FILE DEPLOY_MIN_FREE_KIB MEDIA_SERVICES
 export ALLOW_DATABASE_CONFIG_CHANGE EXPECTED_DATABASE_SOURCE IMAGE_REPOSITORY DEPLOY_WORKFLOW DEPLOY_ARTIFACT DEPLOY_RUN_ID COMMIT_SHA
 
-.PHONY: deploy-preflight deploy-init deploy-build deploy-upload deploy-install deploy-update deploy-release deploy-release-scheduled deploy-backup deploy-restore deploy-status deploy-logs deploy-console deploy-psql deploy-stop
 .NOTPARALLEL: deploy-install deploy-update deploy-release deploy-release-scheduled deploy-media-up
 
 deploy-install: deploy-upload deploy-preflight
@@ -84,6 +87,5 @@ deploy-restore:
 deploy-media-up: deploy-upload deploy-preflight
 	@bash $(DEPLOY_SCRIPT) media-up
 
-.PHONY: deploy-media-up deploy-media-status deploy-media-logs deploy-media-stop
 deploy-preflight deploy-init deploy-build deploy-upload deploy-backup deploy-status deploy-logs deploy-console deploy-psql deploy-stop deploy-media-status deploy-media-logs deploy-media-stop:
 	@bash $(DEPLOY_SCRIPT) $(patsubst deploy-%,%,$@)
