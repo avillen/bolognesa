@@ -72,4 +72,87 @@ defmodule Bolognesa.MusicFixtures do
       )
     )
   end
+
+  @spec add_tracks(map(), pos_integer()) :: {non_neg_integer(), nil | [term()]}
+  def add_tracks(f, count) do
+    file_attrs = Map.from_struct(f.file) |> Map.drop([:id, :__meta__])
+    track_attrs = Map.from_struct(f.track) |> Map.drop([:id, :__meta__])
+
+    files =
+      for _ <- 1..count,
+          do:
+            Map.put(
+              file_attrs,
+              :relative_path,
+              "album/song-#{System.unique_integer([:positive])}.mp3"
+            )
+
+    {_, inserted} =
+      Repo.insert_all(Bolognesa.Infrastructure.Persistence.MediaFileSchema, files,
+        returning: [:id],
+        log: false
+      )
+
+    tracks = Enum.map(inserted, &Map.put(track_attrs, :media_file_id, &1.id))
+
+    Repo.insert_all(Bolognesa.Infrastructure.Persistence.MusicTrackSchema, tracks,
+      returning: [:id],
+      log: false
+    )
+  end
+
+  @spec listening_actor(atom()) :: AuthenticatedUser.t()
+  def listening_actor(role \\ :admin) do
+    user =
+      Repo.insert!(%Bolognesa.Infrastructure.Persistence.UserSchema{
+        name: "Listener",
+        email: "listener-#{System.unique_integer([:positive])}@example.com",
+        role: Atom.to_string(role),
+        hashed_password: "unused"
+      })
+
+    %Bolognesa.Accounts.Domain.Entities.AuthenticatedUser{id: user.id, role: role}
+  end
+
+  @spec record_activity(pos_integer(), pos_integer(), DateTime.t()) :: term()
+  def record_activity(user_id, track_id, played_at) do
+    Repo.query!(
+      """
+      INSERT INTO music_listening_activity (user_id, track_id, last_played_at)
+      VALUES ($1, $2, $3)
+      ON CONFLICT (user_id, track_id) DO UPDATE SET last_played_at = EXCLUDED.last_played_at
+      """,
+      [user_id, track_id, played_at]
+    )
+  end
+
+  @spec count_queries((-> result)) :: {result, non_neg_integer()} when result: term()
+  def count_queries(fun) do
+    reference = make_ref()
+
+    :ok =
+      :telemetry.attach(
+        reference,
+        [:bolognesa, :repo, :query],
+        fn _event, _measurements, _metadata, {owner, tag} ->
+          if self() == owner, do: send(owner, {tag, :query})
+        end,
+        {self(), reference}
+      )
+
+    try do
+      result = fun.()
+      {result, query_count(reference, 0)}
+    after
+      :telemetry.detach(reference)
+    end
+  end
+
+  defp query_count(reference, count) do
+    receive do
+      {^reference, :query} -> query_count(reference, count + 1)
+    after
+      0 -> count
+    end
+  end
 end
