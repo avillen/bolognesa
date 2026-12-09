@@ -85,11 +85,15 @@ defmodule BolognesaWeb.LiveSupport.PlaybackEvents do
     attempt = socket.assigns[:playback] || PlaybackAttempt.new()
     session = attempt.session
 
-    :telemetry.execute([:bolognesa, :playback, :liveview, :terminated], %{count: 1}, %{
-      session_id: session && session.id,
-      file_id: attempt.file_id,
-      termination_reason: Observability.exit_reason(reason)
-    })
+    Observability.PlaybackEvents.emit(
+      [:bolognesa, :playback, :liveview, :terminated],
+      %{count: 1},
+      %{
+        session_id: session && session.id,
+        file_id: attempt.file_id,
+        termination_reason: Observability.exit_reason(reason)
+      }
+    )
 
     if session, do: perform({:stop_session, session.id, :liveview_terminated}, socket)
     :ok
