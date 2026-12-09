@@ -33,18 +33,16 @@ defmodule Bolognesa.Movies.Infrastructure.Providers.TmdbMovieResponse do
     results
     |> Enum.filter(&is_map/1)
     |> Enum.reject(&(&1["adult"] == true))
-    |> Enum.reduce([], fn raw, acc ->
-      case candidate(raw) do
-        {:ok, value} -> [value | acc]
-        _ -> acc
-      end
-    end)
-    |> Enum.reverse()
+    |> Enum.flat_map(&candidate/1)
     |> Enum.take(5)
   end
 
-  defp candidate(raw) when is_map(raw), do: MovieCandidate.new(attrs(raw))
-  defp candidate(_raw), do: {:error, :invalid_candidate}
+  defp candidate(raw) do
+    case MovieCandidate.new(attrs(raw)) do
+      {:ok, candidate} -> [candidate]
+      _ -> []
+    end
+  end
 
   defp attrs(raw) do
     %{
