@@ -25,6 +25,6 @@ defmodule BolognesaWeb.Movie.Show.Reducer.Initialize do
     |> assign(:error, nil)
     |> assign(:playback, PlaybackAttempt.new())
     |> assign(:request_id, request_id)
-    |> start_async({:movie, request_id}, fn -> Movies.get_movie(actor, id) end)
+    |> start_async({:movie, request_id}, fn -> Movies.fetch_movie(actor, id) end)
   end
 end

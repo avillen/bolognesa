@@ -3,8 +3,8 @@ defmodule Bolognesa.Movies do
   alias Bolognesa.Accounts.Domain.Entities.AuthenticatedUser
   alias Bolognesa.Movies.Application.Ports.Providers.MovieProvider
   alias Bolognesa.Movies.Application.UseCases.CorrectMovieIdentification
-  alias Bolognesa.Movies.Application.UseCases.GetMovie
-  alias Bolognesa.Movies.Application.UseCases.GetMovie.Response, as: MovieDetail
+  alias Bolognesa.Movies.Application.UseCases.FetchMovie
+  alias Bolognesa.Movies.Application.UseCases.FetchMovie.Response, as: MovieDetail
   alias Bolognesa.Movies.Application.UseCases.ListMovieReviewItems
   alias Bolognesa.Movies.Application.UseCases.ListMovieReviewItems.Response, as: MovieReviewPage
   alias Bolognesa.Movies.Application.UseCases.ListMovies
@@ -51,10 +51,10 @@ defmodule Bolognesa.Movies do
     do: ListMovies.call(actor, query, page, EctoMoviesReader, library_id)
 
   @doc "Read a movie with its versions and the account's latest watched date, if any."
-  @spec get_movie(AuthenticatedUser.t(), Movie.id()) ::
+  @spec fetch_movie(AuthenticatedUser.t(), Movie.id()) ::
           {:ok, MovieDetail.t()} | {:error, reason()}
-  def get_movie(actor, id),
-    do: GetMovie.call(actor, id, EctoMoviesReader, EctoWatchedMoviesReader)
+  def fetch_movie(actor, id),
+    do: FetchMovie.call(actor, id, EctoMoviesReader, EctoWatchedMoviesReader)
 
   @doc "List up to three recently watched movies within the selected library, or all libraries."
   @spec list_recent_movies(AuthenticatedUser.t() | nil, pos_integer() | nil) ::

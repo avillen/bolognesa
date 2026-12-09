@@ -76,7 +76,7 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMoviesReader do
     do: from([file: file] in query, where: file.library_id == ^library_id)
 
   @impl true
-  def get_movie(id) do
+  def fetch_movie(id) do
     case Repo.one(
            from(movie in MovieSchema,
              where: movie.id == ^id,

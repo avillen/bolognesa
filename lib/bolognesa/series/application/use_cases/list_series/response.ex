@@ -1,7 +1,7 @@
-defmodule Bolognesa.Series.Application.UseCases.SearchSeries.Response do
+defmodule Bolognesa.Series.Application.UseCases.ListSeries.Response do
   @moduledoc "Public series page result."
   alias Bolognesa.Series.Application.Ports.Readers.SeriesReader
-  alias Bolognesa.Series.Application.UseCases.SearchSeries.Item, as: SeriesListItem
+  alias Bolognesa.Series.Application.UseCases.ListSeries.Item, as: SeriesListItem
   alias Bolognesa.Series.Domain.ReadModels.Episode
   alias Bolognesa.Series.Domain.ReadModels.Series
 
