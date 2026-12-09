@@ -93,7 +93,7 @@
             <div :if={user.role == :member} class="flex flex-wrap gap-2">
               <%= case @confirm do %>
                 <% {:reset, id} when id == user.id -> %>
-                  <.confirmation
+                  <Confirmation.confirmation
                     action={:reset}
                     user_id={user.id}
                     event="reset_password"
@@ -103,9 +103,9 @@
                       "¿Restablecer la contraseña de %{name}? La actual dejará de funcionar y se cerrarán todas sus sesiones.",
                       name: user.name
                     )}
-                  </.confirmation>
+                  </Confirmation.confirmation>
                 <% {:delete, id} when id == user.id -> %>
-                  <.confirmation
+                  <Confirmation.confirmation
                     action={:delete}
                     user_id={user.id}
                     event="delete"
@@ -115,7 +115,7 @@
                       "¿Borrar a %{name}? Se perderán sus sesiones y lo que ha visto y escuchado.",
                       name: user.name
                     )}
-                  </.confirmation>
+                  </Confirmation.confirmation>
                 <% _ -> %>
                   <Button.button
                     id={"reset-password-#{user.id}"}

@@ -3,6 +3,7 @@ defmodule BolognesaWeb.Users.Live do
   use BolognesaWeb, :live_view
   on_mount {BolognesaWeb.UserAuth, :ensure_admin}
   alias BolognesaWeb.Params
+  alias BolognesaWeb.Users.Components.Confirmation
   alias BolognesaWeb.Users.Reducer.Create
   alias BolognesaWeb.Users.Reducer.Delete
   alias BolognesaWeb.Users.Reducer.Initialize
@@ -49,34 +50,5 @@ defmodule BolognesaWeb.Users.Live do
       nil -> socket
       user_id -> operation.(socket, user_id)
     end
-  end
-
-  attr :action, :atom, required: true, values: [:reset, :delete]
-  attr :user_id, :integer, required: true
-  attr :event, :string, required: true
-  attr :label, :string, required: true
-  slot :inner_block, required: true
-
-  defp confirmation(assigns) do
-    ~H"""
-    <p class="w-full text-sm text-accent-soft">{render_slot(@inner_block)}</p>
-    <Button.button
-      id={"confirm-#{@action}-#{@user_id}"}
-      type="button"
-      phx-click={@event}
-      phx-value-id={@user_id}
-      phx-mounted={JS.focus()}
-    >
-      {@label}
-    </Button.button>
-    <Button.button
-      id={"cancel-confirm-#{@user_id}"}
-      type="button"
-      variant="outline"
-      phx-click="cancel_confirm"
-    >
-      {gettext("Cancelar")}
-    </Button.button>
-    """
   end
 end
