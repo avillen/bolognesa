@@ -97,10 +97,7 @@
         viewer_id={@current_scope.actor.id}
         retry_file_id={Enum.find_value(@part_versions, &(&1.availability == :available && &1.id))}
         class="episode-player space-y-3"
-        poster={
-          @detail.episode.still_path &&
-            "https://image.tmdb.org/t/p/w780#{@detail.episode.still_path}"
-        }
+        poster={MediaComponents.tmdb_image_url(@detail.episode.still_path, "w780")}
         attempt={@playback}
         entry_id={elem(@content_ref, 1)}
         admin?={admin?(@current_scope)}

@@ -31,7 +31,7 @@ defmodule BolognesaWeb.Series.Season.Components.EpisodeCard do
             id={"episode-still-#{@episode.key}"}
             phx-hook="ImageFallback"
             phx-update="ignore"
-            src={"https://image.tmdb.org/t/p/w300#{@episode.still_path}"}
+            src={MediaComponents.tmdb_image_url(@episode.still_path, "w300")}
             alt=""
             loading="lazy"
             class="absolute inset-0 size-full object-cover"

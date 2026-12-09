@@ -2,6 +2,8 @@ defmodule BolognesaWeb.Series.Show.Components.SeasonCard do
   @moduledoc false
   use BolognesaWeb, :html
 
+  alias BolognesaWeb.MediaComponents
+
   attr :id, :string, required: true
   attr :season, :any, required: true
   attr :series_params, :map, required: true
@@ -21,7 +23,7 @@ defmodule BolognesaWeb.Series.Show.Components.SeasonCard do
             id={"season-poster-#{@season.id}"}
             phx-hook="ImageFallback"
             phx-update="ignore"
-            src={"https://image.tmdb.org/t/p/w185#{@season.poster_path}"}
+            src={MediaComponents.tmdb_image_url(@season.poster_path, "w185")}
             alt=""
             loading="lazy"
             class="absolute inset-0 size-full object-cover"

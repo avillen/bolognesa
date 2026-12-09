@@ -2,6 +2,11 @@ defmodule BolognesaWeb.MediaComponents do
   @moduledoc "Presentation shared by movie, series, episode and music screens."
   use BolognesaWeb, :html
 
+  @doc "URL of a TMDB image `path` at `size` (such as `w342`), or `nil` without a path."
+  @spec tmdb_image_url(String.t() | nil, String.t()) :: String.t() | nil
+  def tmdb_image_url(nil, _size), do: nil
+  def tmdb_image_url(path, size), do: "https://image.tmdb.org/t/p/#{size}#{path}"
+
   attr :id, :string, required: true
   attr :text, :string, required: true
 
@@ -158,7 +163,7 @@ defmodule BolognesaWeb.MediaComponents do
             id={@poster_id}
             phx-hook="ImageFallback"
             phx-update="ignore"
-            src={"https://image.tmdb.org/t/p/#{@poster_size}#{@poster_path}"}
+            src={tmdb_image_url(@poster_path, @poster_size)}
             alt={gettext("Cartel de %{value0}", value0: @title)}
             loading="lazy"
             class="absolute inset-0 size-full object-cover"
@@ -199,7 +204,7 @@ defmodule BolognesaWeb.MediaComponents do
           id={"#{@id}-art"}
           phx-hook="ImageFallback"
           phx-update="ignore"
-          src={"https://image.tmdb.org/t/p/#{if @lead?, do: "w1280", else: "w780"}#{@art}"}
+          src={tmdb_image_url(@art, if(@lead?, do: "w1280", else: "w780"))}
           alt=""
           loading="lazy"
         />
