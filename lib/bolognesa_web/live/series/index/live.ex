@@ -3,7 +3,7 @@ defmodule BolognesaWeb.Series.Index.Live do
   use BolognesaWeb, :live_view
   alias BolognesaWeb.MediaComponents
   alias BolognesaWeb.Params
-  alias BolognesaWeb.Series.Components.ContinueLink
+  alias BolognesaWeb.Series.Components.RecentShelf
   alias BolognesaWeb.Series.Index.Reducer.ApplyRecentSeries
   alias BolognesaWeb.Series.Index.Reducer.ApplyResult
   alias BolognesaWeb.Series.Index.Reducer.Initialize

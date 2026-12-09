@@ -49,7 +49,8 @@ defmodule BolognesaWeb.Music.Index.Components.Home do
   attr :library_params, :map, required: true
   attr :library_id, :integer, default: nil
 
-  defp recent_album_card(assigns) do
+  @spec recent_album_card(map()) :: Phoenix.LiveView.Rendered.t()
+  def recent_album_card(assigns) do
     ~H"""
     <Card.card
       tag="article"
