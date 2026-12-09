@@ -33,30 +33,12 @@ defmodule Bolognesa.Accounts.Infrastructure.Repositories.EctoUserRepository do
   end
 
   @impl true
-  def insert_initial_admin(user, hashed_password) do
-    attrs = %{name: user.name, email: user.email}
-    record = %UserSchema{role: "admin", hashed_password: hashed_password}
-
-    case record |> UserSchema.changeset(attrs) |> Repo.insert(log: false) do
-      {:ok, stored} -> {:ok, UserMapper.to_user(stored)}
-      {:error, changeset} -> {:error, map_insert_error(changeset)}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-  end
+  def insert_initial_admin(user, hashed_password),
+    do: insert_user("admin", user, hashed_password, &map_insert_error/1)
 
   @impl true
-  def insert_member(member, hashed_password) do
-    attrs = %{name: member.name, email: member.email}
-    record = %UserSchema{role: "member", hashed_password: hashed_password}
-
-    case record |> UserSchema.changeset(attrs) |> Repo.insert(log: false) do
-      {:ok, stored} -> {:ok, UserMapper.to_user(stored)}
-      {:error, changeset} -> {:error, member_insert_error(changeset)}
-    end
-  rescue
-    DBConnection.ConnectionError -> {:error, :unavailable}
-  end
+  def insert_member(member, hashed_password),
+    do: insert_user("member", member, hashed_password, &member_insert_error/1)
 
   @impl true
   def list_users do
@@ -156,6 +138,18 @@ defmodule Bolognesa.Accounts.Infrastructure.Repositories.EctoUserRepository do
     case Repo.delete_all(from(s in SessionSchema, where: s.token_hash == ^token_hash), log: false) do
       {0, _} -> {:ok, :not_found}
       {_count, _} -> {:ok, :deleted}
+    end
+  rescue
+    DBConnection.ConnectionError -> {:error, :unavailable}
+  end
+
+  defp insert_user(role, user, hashed_password, map_error) do
+    attrs = %{name: user.name, email: user.email}
+    record = %UserSchema{role: role, hashed_password: hashed_password}
+
+    case record |> UserSchema.changeset(attrs) |> Repo.insert(log: false) do
+      {:ok, stored} -> {:ok, UserMapper.to_user(stored)}
+      {:error, changeset} -> {:error, map_error.(changeset)}
     end
   rescue
     DBConnection.ConnectionError -> {:error, :unavailable}
