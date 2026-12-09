@@ -1,9 +1,6 @@
-const storageKey = "bolognesa.playback.checkpoint"
-const lifetimeMs = 12 * 60 * 60 * 1000
+import {browserStorage, maxMs, storedLifetimeMs} from "./checkpoint_storage.mjs"
 
-function browserStorage() {
-  try { return sessionStorage } catch { return null }
-}
+const storageKey = "bolognesa.playback.checkpoint"
 
 // One checkpoint per tab. Stored values are hints; the server validates HLS start offsets.
 export function createPlaybackRecovery(hook, storage = browserStorage()) {
@@ -15,15 +12,15 @@ export function createPlaybackRecovery(hook, storage = browserStorage()) {
       const point = JSON.parse(storage?.getItem(storageKey) || "null")
       if (el.dataset.recoveryScope && point?.scope === el.dataset.recoveryScope &&
           point.fileId === el.dataset.fileId && Number.isInteger(point.positionMs) &&
-          point.positionMs >= 0 && point.positionMs <= 2147483647 && typeof point.paused === "boolean" &&
-          Number.isFinite(point.savedAt) && Date.now() >= point.savedAt && Date.now() - point.savedAt < lifetimeMs) return point
+          point.positionMs >= 0 && point.positionMs <= maxMs && typeof point.paused === "boolean" &&
+          Number.isFinite(point.savedAt) && Date.now() >= point.savedAt && Date.now() - point.savedAt < storedLifetimeMs) return point
     } catch {}
     return null
   }
   const save = () => {
     if (!active || pending || complete || !scope || video.ended || video.error) return
     const positionMs = Math.floor(((video.fileTimeline?.offset || 0) + video.currentTime) * 1000)
-    if (!Number.isFinite(positionMs) || positionMs < 0 || positionMs > 2147483647) return
+    if (!Number.isFinite(positionMs) || positionMs < 0 || positionMs > maxMs) return
     try {
       storage?.setItem(storageKey, JSON.stringify({scope,
         fileId, positionMs, paused: video.paused, savedAt: Date.now()}))
