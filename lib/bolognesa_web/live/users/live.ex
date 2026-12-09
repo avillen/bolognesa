@@ -2,6 +2,7 @@ defmodule BolognesaWeb.Users.Live do
   @moduledoc false
   use BolognesaWeb, :live_view
   on_mount {BolognesaWeb.UserAuth, :ensure_admin}
+  alias BolognesaWeb.Params
   alias BolognesaWeb.Users.Reducer.Create
   alias BolognesaWeb.Users.Reducer.Delete
   alias BolognesaWeb.Users.Reducer.Initialize
@@ -43,14 +44,12 @@ defmodule BolognesaWeb.Users.Live do
   def handle_event("dismiss_password", _params, socket),
     do: {:noreply, assign(socket, :generated, nil)}
 
-  defp with_user_id(socket, id, operation) when is_binary(id) do
-    case Integer.parse(id) do
-      {user_id, ""} -> operation.(socket, user_id)
-      _ -> socket
+  defp with_user_id(socket, id, operation) do
+    case Params.positive_integer(id) do
+      nil -> socket
+      user_id -> operation.(socket, user_id)
     end
   end
-
-  defp with_user_id(socket, _id, _operation), do: socket
 
   attr :action, :atom, required: true, values: [:reset, :delete]
   attr :user_id, :integer, required: true
