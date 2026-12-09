@@ -11,8 +11,6 @@ defmodule Bolognesa.Libraries do
   alias Bolognesa.Libraries.Domain.Entities.Library
   alias Bolognesa.Libraries.Domain.Entities.MediaFile
   alias Bolognesa.Libraries.Domain.Entities.Scan
-  alias Bolognesa.Libraries.Domain.ReadModels.Scans.InspectionCounts
-  alias Bolognesa.Libraries.Domain.ReadModels.Scans.ScanStatus
   alias Bolognesa.Libraries.Domain.ValueObjects.Files.NewLibrary
 
   alias Bolognesa.Libraries.Infrastructure.Services.LocalFileSource
