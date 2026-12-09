@@ -11,6 +11,26 @@ defmodule Bolognesa.Infrastructure.LocalSourcePath do
     end
   end
 
+  @doc "Device and inode of a file, used to detect that a path now names something else."
+  @spec identity(File.Stat.t()) :: {non_neg_integer(), non_neg_integer(), non_neg_integer()}
+  def identity(stat), do: {stat.inode, stat.major_device, stat.minor_device}
+
+  @doc """
+  Checks that `path` is a readable directory without following a final link.
+
+  Anything that is not a directory is reported as `unsafe_reason`; a directory that cannot be
+  read, or a path that cannot be inspected, as `unreadable_reason`.
+  """
+  @spec physical_directory(String.t(), atom(), atom()) :: :ok | {:error, atom()}
+  def physical_directory(path, unsafe_reason, unreadable_reason) do
+    case File.lstat(path, time: :posix) do
+      {:ok, %{type: :directory, access: access}} when access in [:read, :read_write] -> :ok
+      {:ok, %{type: :directory}} -> {:error, unreadable_reason}
+      {:ok, _} -> {:error, unsafe_reason}
+      {:error, _} -> {:error, unreadable_reason}
+    end
+  end
+
   defp real_path(path) do
     resolve(Path.expand(path), 0)
   end

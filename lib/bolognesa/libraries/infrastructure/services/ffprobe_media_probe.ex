@@ -128,7 +128,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
          :ok <- same?(root, path),
          :ok <- source_ancestors(root),
          {:ok, stat} <- File.stat(root, time: :posix) do
-      {:ok, root, identity(stat)}
+      {:ok, root, LocalSourcePath.identity(stat)}
     else
       {:error, :source_changed} = error -> error
       _ -> {:error, :source_inaccessible}
@@ -160,7 +160,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
          {:ok, modified_at} <- DateTime.from_unix(stat.mtime),
          :ok <- same?(file.size_bytes, stat.size),
          :ok <- same?(file.modified_at, modified_at) do
-      {:ok, path, identity(stat)}
+      {:ok, path, LocalSourcePath.identity(stat)}
     else
       {:ok, _} -> {:error, :unsafe_entry}
       false -> {:error, :unreadable}
@@ -171,24 +171,14 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
   end
 
   defp physical_ancestors(root, parts) do
-    Enum.reduce_while(parts, {:ok, root}, fn part, {:ok, parent} ->
-      path = parent <> "/" <> part
-
-      case File.lstat(path, time: :posix) do
-        {:ok, %{type: :directory, access: access}} when access in [:read, :read_write] ->
-          {:cont, {:ok, path}}
-
-        {:ok, _} ->
-          {:halt, {:error, :unsafe_entry}}
-
-        {:error, _} ->
-          {:halt, {:error, :unreadable}}
+    parts
+    |> Enum.scan(root, &(&2 <> "/" <> &1))
+    |> Enum.reduce_while(:ok, fn path, :ok ->
+      case LocalSourcePath.physical_directory(path, :unsafe_entry, :unreadable) do
+        :ok -> {:cont, :ok}
+        error -> {:halt, error}
       end
     end)
-    |> case do
-      {:ok, _} -> :ok
-      error -> error
-    end
   end
 
   defp same?(%DateTime{} = stored, %DateTime{} = observed) do
@@ -199,6 +189,4 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
 
   defp same?(value, value), do: :ok
   defp same?(_, _), do: {:error, :source_changed}
-
-  defp identity(stat), do: {stat.inode, stat.major_device, stat.minor_device}
 end

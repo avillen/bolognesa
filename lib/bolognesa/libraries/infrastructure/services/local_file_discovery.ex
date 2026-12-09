@@ -23,7 +23,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.LocalFileDiscovery do
          {:ok, stat} <- source_stat(root),
          source = %{
            root: root,
-           identity: identity(stat),
+           identity: LocalSourcePath.identity(stat),
            extensions: MediaExtensions.for_type(type)
          },
          {:ok, entries} <- list_directory(source, ""),
@@ -117,14 +117,16 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.LocalFileDiscovery do
   defp check_directory(source, relative_path) do
     with :ok <- check_source_ancestors(source.root),
          {:ok, stat} <- source_stat(source.root),
-         :ok <- same_identity(source.identity, identity(stat)) do
+         :ok <- same_identity(source.identity, LocalSourcePath.identity(stat)) do
       check_descendant_ancestors(source, relative_path)
     end
   end
 
   defp check_source_ancestors(root) do
     Enum.reduce_while(ancestor_paths(root), :ok, fn path, :ok ->
-      continue_check(check_physical_directory(path, :source_changed, :source_inaccessible))
+      continue_check(
+        LocalSourcePath.physical_directory(path, :source_changed, :source_inaccessible)
+      )
     end)
   end
 
@@ -133,18 +135,13 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.LocalFileDiscovery do
   defp check_descendant_ancestors(source, relative_path) do
     Enum.reduce_while(ancestor_paths(relative_path), :ok, fn path, :ok ->
       continue_check(
-        check_physical_directory(absolute_path(source, path), :unsafe_entry, :entry_unreadable)
+        LocalSourcePath.physical_directory(
+          absolute_path(source, path),
+          :unsafe_entry,
+          :entry_unreadable
+        )
       )
     end)
-  end
-
-  defp check_physical_directory(path, unsafe_reason, unreadable_reason) do
-    case File.lstat(path, time: :posix) do
-      {:ok, %{type: :directory, access: access}} when access in [:read, :read_write] -> :ok
-      {:ok, %{type: :directory}} -> {:error, unreadable_reason}
-      {:ok, _} -> {:error, unsafe_reason}
-      {:error, _} -> {:error, unreadable_reason}
-    end
   end
 
   defp source_stat(root) do
@@ -173,8 +170,6 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.LocalFileDiscovery do
 
   defp same_identity(identity, identity), do: :ok
   defp same_identity(_, _), do: {:error, :source_changed}
-
-  defp identity(stat), do: {stat.inode, stat.major_device, stat.minor_device}
 
   defp ancestor_paths(path) do
     path |> Path.split() |> Enum.scan(&Path.join(&2, &1))
