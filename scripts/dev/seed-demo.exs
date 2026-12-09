@@ -2,9 +2,8 @@
 alias Bolognesa.Repo
 alias Bolognesa.Infrastructure.Persistence.{LibrarySchema, UserSchema}
 
-if Mix.env() != :dev or not String.starts_with?(System.fetch_env!("BOLOGNESA_DB_NAME"), "bolognesa_demo_") do
-  raise "Demo data requires a dedicated demo database"
-end
+Code.require_file("demo_support.exs", __DIR__)
+DemoSupport.require_demo_database!()
 
 root = System.fetch_env!("BOLOGNESA_LIBRARY_ROOTS")
 
