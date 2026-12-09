@@ -42,14 +42,13 @@ permissions:
 
 jobs:
   verify:
+    if: inputs.update != true
     runs-on: ubuntu-26.04
     timeout-minutes: 15
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v7
         with:
-          persist-credentials: ${{ inputs.update == true }}
+          persist-credentials: false
 
       - name: Read Elixir and OTP versions from the Dockerfile
         id: versions
@@ -97,11 +96,74 @@ jobs:
         run: npm ci
 
       - name: Verify README screenshots
-        if: inputs.update != true
         run: make check-screenshots
 
+      - name: Preserve failed synthetic captures
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: readme-capture-failure
+          path: /tmp/bolognesa-screenshots.*/output/*.png
+          retention-days: 3
+
+  # Only this job may push: it runs solely for a manual update and holds the write token.
+  regenerate:
+    if: inputs.update == true
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: true
+
+      - name: Read Elixir and OTP versions from the Dockerfile
+        id: versions
+        run: |
+          echo "elixir=$(sed -n 's/^ARG ELIXIR_VERSION=//p' Dockerfile)" >> "$GITHUB_OUTPUT"
+          echo "otp=$(sed -n 's/^ARG OTP_VERSION=//p' Dockerfile)" >> "$GITHUB_OUTPUT"
+
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: ${{ steps.versions.outputs.elixir }}
+          otp-version: ${{ steps.versions.outputs.otp }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Restore screenshot dependencies and build
+        id: screenshot-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            deps
+            _build/screenshots
+          key: ${{ runner.os }}-screenshots-build-v2-otp-${{ steps.versions.outputs.otp }}-elixir-${{ steps.versions.outputs.elixir }}-${{ hashFiles('mix.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-screenshots-build-v2-otp-${{ steps.versions.outputs.otp }}-elixir-${{ steps.versions.outputs.elixir }}-
+
+      - name: Install Mix dependencies
+        run: mix deps.get --check-locked
+
+      - name: Compile screenshot environment
+        run: MIX_ENV=screenshots mix compile
+
+      - name: Save screenshot dependencies and build
+        if: steps.screenshot-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            deps
+            _build/screenshots
+          key: ${{ steps.screenshot-cache.outputs.cache-primary-key }}
+
+      - name: Install Node dependencies
+        run: npm ci
+
       - name: Regenerate and commit README screenshots
-        if: inputs.update == true
         run: |
           make screenshots
           git add docs/screenshots
@@ -112,7 +174,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git commit -m "docs(screenshots): regenerate README captures in CI"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git push origin "HEAD:$GITHUB_REF_NAME"
 
       - name: Preserve failed synthetic captures
         if: failure()
