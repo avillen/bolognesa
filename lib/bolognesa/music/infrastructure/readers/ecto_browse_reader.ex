@@ -18,69 +18,13 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoBrowseReader do
   @impl true
   def list_recent_albums(library_id, user_id) do
     with :ok <- QueryFilters.library_scope(library_id) do
-      # Candidates come from the account's activity (unique user_id/track_id index), scoped
-      # before DISTINCT, instead of probing every album.
-      latest =
-        from(track in MusicTrackSchema,
-          join: activity in MusicListeningActivitySchema,
-          on: activity.track_id == track.id and activity.user_id == ^user_id,
-          join: file in MediaFileSchema,
-          on: file.id == track.media_file_id,
-          distinct: track.album_id,
-          order_by: [desc: activity.last_played_at, asc: track.id],
-          select: %{
-            album_id: track.album_id,
-            track_id: track.id,
-            file_id: file.id,
-            track_title: track.title,
-            track_available?: file.availability == :available,
-            last_played_at: activity.last_played_at
-          }
-        )
-        |> scope(library_id)
-
-      albums =
-        collection(:albums, nil) |> scope(library_id) |> exclude(:order_by) |> exclude(:select)
-
-      # The album collection keeps only albums with an available file before LIMIT.
-      recent =
-        from([album, artist] in albums,
-          join: latest in subquery(latest),
-          on: latest.album_id == album.id,
-          order_by: [desc: latest.last_played_at, asc: album.id],
-          limit: 3,
-          select: %{
-            id: album.id,
-            title: album.title,
-            artist: artist.name,
-            last_played_at: latest.last_played_at,
-            track_id: latest.track_id,
-            file_id: latest.file_id,
-            track_title: latest.track_title,
-            track_available?: latest.track_available?
-          }
-        )
-
-      final =
-        from(track in MusicTrackSchema,
-          join: file in MediaFileSchema,
-          on: file.id == track.media_file_id,
-          where: track.album_id == parent_as(:recent).id and file.availability == :available,
-          order_by: [
-            desc_nulls_first: track.disc_number,
-            desc_nulls_first: track.track_number,
-            desc: file.relative_path,
-            desc: track.id
-          ],
-          limit: 1,
-          select: %{id: track.id}
-        )
+      recent = recent_albums(library_id, latest_activity(library_id, user_id))
 
       # The final track is looked up only for the three selected albums.
       query =
         from(recent in subquery(recent),
           as: :recent,
-          inner_lateral_join: final in subquery(final),
+          inner_lateral_join: final in subquery(final_track()),
           on: true,
           order_by: [desc: recent.last_played_at, asc: recent.id],
           select: %{
@@ -101,6 +45,68 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoBrowseReader do
   rescue
     DBConnection.ConnectionError -> {:error, :unavailable}
     Postgrex.Error -> {:error, :unavailable}
+  end
+
+  # Candidates come from the account's activity (unique user_id/track_id index), scoped
+  # before DISTINCT, instead of probing every album.
+  defp latest_activity(library_id, user_id) do
+    from(track in MusicTrackSchema,
+      join: activity in MusicListeningActivitySchema,
+      on: activity.track_id == track.id and activity.user_id == ^user_id,
+      join: file in MediaFileSchema,
+      on: file.id == track.media_file_id,
+      distinct: track.album_id,
+      order_by: [desc: activity.last_played_at, asc: track.id],
+      select: %{
+        album_id: track.album_id,
+        track_id: track.id,
+        file_id: file.id,
+        track_title: track.title,
+        track_available?: file.availability == :available,
+        last_played_at: activity.last_played_at
+      }
+    )
+    |> scope(library_id)
+  end
+
+  # The album collection keeps only albums with an available file before LIMIT.
+  defp recent_albums(library_id, latest) do
+    albums =
+      collection(:albums, nil) |> scope(library_id) |> exclude(:order_by) |> exclude(:select)
+
+    from([album, artist] in albums,
+      join: latest in subquery(latest),
+      on: latest.album_id == album.id,
+      order_by: [desc: latest.last_played_at, asc: album.id],
+      limit: 3,
+      select: %{
+        id: album.id,
+        title: album.title,
+        artist: artist.name,
+        last_played_at: latest.last_played_at,
+        track_id: latest.track_id,
+        file_id: latest.file_id,
+        track_title: latest.track_title,
+        track_available?: latest.track_available?
+      }
+    )
+  end
+
+  # The last available track in album queue order, for the album bound as `:recent`.
+  defp final_track do
+    from(track in MusicTrackSchema,
+      join: file in MediaFileSchema,
+      on: file.id == track.media_file_id,
+      where: track.album_id == parent_as(:recent).id and file.availability == :available,
+      order_by: [
+        desc_nulls_first: track.disc_number,
+        desc_nulls_first: track.track_number,
+        desc: file.relative_path,
+        desc: track.id
+      ],
+      limit: 1,
+      select: %{id: track.id}
+    )
   end
 
   @impl true
