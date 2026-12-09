@@ -1,4 +1,5 @@
 import AudioPlayer from "./music/hooks/audio_player.js"
+import MusicActions from "./music/hooks/music_actions.js"
 import {createMusicTransport} from "./music/player/adapters/transport.mjs"
 import {initializeBrowserRuntime} from "./browser_runtime.mjs"
 import {connectTransportDiagnostics} from "./shared/transport_diagnostics.mjs"
@@ -26,7 +27,7 @@ window.bolognesaRuntime = initializeBrowserRuntime(document, {transport: createM
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {AudioPlayer, ...colocatedHooks, ImageFallback, VideoPlayer, NavigationMenu, BrowsePosition, ExpandableSynopsis},
+  hooks: {AudioPlayer, MusicActions, ...colocatedHooks, ImageFallback, VideoPlayer, NavigationMenu, BrowsePosition, ExpandableSynopsis},
 })
 
 connectTransportDiagnostics(liveSocket.getSocket())

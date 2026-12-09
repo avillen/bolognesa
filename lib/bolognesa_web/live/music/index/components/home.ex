@@ -49,7 +49,13 @@ defmodule BolognesaWeb.Music.Index.Components.Home do
   attr :library_params, :map, required: true
   attr :library_id, :integer, default: nil
 
-  defp recent_album_card(assigns) do
+  attr :open, :atom,
+    values: [:patch, :navigate],
+    default: :patch,
+    doc: "`:navigate` when the card is outside the music LiveView"
+
+  @spec recent_album_card(map()) :: Phoenix.LiveView.Rendered.t()
+  def recent_album_card(assigns) do
     ~H"""
     <Card.card
       tag="article"
@@ -58,7 +64,7 @@ defmodule BolognesaWeb.Music.Index.Components.Home do
     >
       <.link
         class="music-recent-heading recent-album-open"
-        patch={~p"/music?#{Map.merge(@library_params, %{view: :album, album_id: @album.id})}"}
+        {%{@open => ~p"/music?#{Map.merge(@library_params, %{view: :album, album_id: @album.id})}"}}
         aria-label={gettext("Ver %{title}", title: @album.title)}
       >
         <Artwork.artwork id={@album.id} title={@album.title} />

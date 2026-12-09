@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The home page now shows one shelf per library with what you played recently, so you can pick up where you left off. A series goes straight to its next episode.
 - Songs, series episodes and movies now show how many times you have played each one. Only playback you watch or listen to counts; marking as watched by hand does not, and marking as unwatched resets the count.
 
 ### Changed

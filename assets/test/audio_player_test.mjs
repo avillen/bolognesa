@@ -109,3 +109,20 @@ test("refreshes visible track dates after listening activity is saved", () => {
     hook.destroyed.call(context)
   } finally { globalThis.window = originalWindow; globalThis.MutationObserver = originalObserver }
 })
+
+test("the home page hook runs play buttons on the session and stops on destroy", async () => {
+  const {default: musicActions} = await import("../js/music/hooks/music_actions.js")
+  const listeners = new Map(), calls = []
+  const button = {dataset: {musicAction: "album", albumId: "2"}}
+  const el = {addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: name => listeners.delete(name), contains: () => true}
+  const originalWindow = globalThis.window
+  globalThis.window = {bolognesaRuntime: {musicSession: {playAlbum: value => calls.push(value)}}}
+  try {
+    const context = {el}
+    musicActions.mounted.call(context)
+    listeners.get("click")({target: {closest: () => button}, preventDefault() {}, stopImmediatePropagation() {}})
+    assert.deepEqual(calls, [{albumId: 2, libraryId: null}])
+    musicActions.destroyed.call(context)
+    assert.equal(listeners.size, 0)
+  } finally { globalThis.window = originalWindow }
+})

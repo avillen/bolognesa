@@ -2505,3 +2505,23 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "El análisis sigue en curso. Reintenta más tarde."
 msgstr ""
+
+#: lib/bolognesa_web/live/home/components/shelf.ex
+#, elixir-autogen, elixir-format
+msgid "Ver todo"
+msgstr ""
+
+#: lib/bolognesa_web/live/home/components/shelf.ex
+#, elixir-autogen, elixir-format
+msgid "Cargando…"
+msgstr ""
+
+#: lib/bolognesa_web/live/home/components/shelf.ex
+#, elixir-autogen, elixir-format
+msgid "Todavía no has reproducido nada en esta biblioteca."
+msgstr ""
+
+#: lib/bolognesa_web/live/home/components/shelf.ex
+#, elixir-autogen, elixir-format
+msgid "No se pudo cargar esta biblioteca."
+msgstr ""
