@@ -36,10 +36,14 @@ case "$operation" in
         fi
       fi
     done
-    # DATABASE_URL embeds the password unencoded; reserved URL characters would stop the app from starting.
-    case "$(runtime_value POSTGRES_PASSWORD)" in
-      *[!A-Za-z0-9._~-]*) echo 'POSTGRES_PASSWORD may contain only letters, digits, and . _ ~ -' >&2; exit 1 ;;
-    esac
+    # DATABASE_URL embeds the password unencoded. Reject only what breaks its parsing; the value is never printed.
+    db_password=$(runtime_value POSTGRES_PASSWORD)
+    case "$db_password" in *[@:/?#%\[\]\ ]*) bad_password=yes ;; *) bad_password=no ;; esac
+    if [ "$bad_password" = no ] && printf '%s' "$db_password" | LC_ALL=C grep -q '[[:cntrl:]]'; then bad_password=yes; fi
+    if [ "$bad_password" = yes ]; then
+      echo 'POSTGRES_PASSWORD contains a character that breaks DATABASE_URL (@ : / ? # [ ] % space or control character)' >&2
+      exit 1
+    fi
     echo 'Deployment preflight passed'
     ;;
   install|update)

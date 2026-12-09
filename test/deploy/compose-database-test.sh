@@ -53,6 +53,8 @@ if SYNTHETIC_POSTGRES_PASSWORD='bad/value' sh "$repo_dir/deploy/compose/scripts/
   echo 'Preflight accepted a password that breaks DATABASE_URL' >&2; exit 1
 fi
 SYNTHETIC_POSTGRES_PASSWORD='Abc-123_x.~' sh "$repo_dir/deploy/compose/scripts/operate.sh" preflight >/dev/null
+# Sub-delimiters are valid in a URL userinfo and must not block an existing installation.
+SYNTHETIC_POSTGRES_PASSWORD='a!$&()*+,;=b' sh "$repo_dir/deploy/compose/scripts/operate.sh" preflight >/dev/null
 if MUSIC_PATH="$test_dir/missing-music" sh "$repo_dir/deploy/compose/scripts/operate.sh" preflight >/dev/null 2>&1; then
   echo 'Preflight accepted a missing music library' >&2; exit 1
 fi
