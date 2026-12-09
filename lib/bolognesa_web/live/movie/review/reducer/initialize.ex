@@ -13,6 +13,7 @@ defmodule BolognesaWeb.Movie.Review.Reducer.Initialize do
     |> assign(:error, nil)
     |> assign(:feedback, nil)
     |> assign(:selected_file_id, nil)
+    |> assign(:selected_item, nil)
     |> assign(:candidates, [])
     |> assign(:searching?, false)
     |> assign(:saving?, false)

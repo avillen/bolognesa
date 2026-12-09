@@ -3,6 +3,7 @@ defmodule BolognesaWeb.Movie.Review.ReducersTest do
 
   alias BolognesaWeb.Movie.Review.Reducer.ApplyCandidatesResult
   alias BolognesaWeb.Movie.Review.Reducer.ApplyCorrectionResultCoordinator
+  alias BolognesaWeb.Movie.Review.Reducer.ApplySelectedResult
   alias BolognesaWeb.Movie.Review.Reducer.BeginCorrection
   alias BolognesaWeb.Movie.Review.Reducer.Initialize
   alias BolognesaWeb.Movie.Review.Reducer.Search
@@ -43,7 +44,7 @@ defmodule BolognesaWeb.Movie.Review.ReducersTest do
 
     socket =
       Component.assign(socket,
-        requests: %{candidates: ref, correction: ref},
+        requests: %{candidates: ref, correction: ref, selected: ref},
         searching?: true,
         saving?: true
       )
@@ -53,6 +54,7 @@ defmodule BolognesaWeb.Movie.Review.ReducersTest do
     assert selected.assigns.requests == %{}
     assert selected.assigns.selected_file_id == 7
     assert ApplyCandidatesResult.call(selected, ref, {:exit, {:shutdown, :cancel}}) == selected
+    assert ApplySelectedResult.call(selected, ref, {:exit, {:shutdown, :cancel}}) == selected
 
     assert ApplyCorrectionResultCoordinator.call(selected, ref, {:exit, {:shutdown, :cancel}}) ==
              selected

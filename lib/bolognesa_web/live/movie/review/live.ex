@@ -9,9 +9,11 @@ defmodule BolognesaWeb.Movie.Review.Live do
   alias BolognesaWeb.Movie.Review.Reducer.ApplyCandidatesResult
   alias BolognesaWeb.Movie.Review.Reducer.ApplyCorrectionResultCoordinator
   alias BolognesaWeb.Movie.Review.Reducer.ApplyReviewsResult
+  alias BolognesaWeb.Movie.Review.Reducer.ApplySelectedResult
   alias BolognesaWeb.Movie.Review.Reducer.BeginCorrection
   alias BolognesaWeb.Movie.Review.Reducer.Initialize
   alias BolognesaWeb.Movie.Review.Reducer.Load
+  alias BolognesaWeb.Movie.Review.Reducer.LoadSelected
   alias BolognesaWeb.Movie.Review.Reducer.Search
   alias BolognesaWeb.Movie.Review.Reducer.SelectFile
   alias BolognesaWeb.Params
@@ -30,7 +32,7 @@ defmodule BolognesaWeb.Movie.Review.Live do
 
     socket =
       if selected_file_id != socket.assigns.selected_file_id,
-        do: SelectFile.call(socket, selected_file_id),
+        do: socket |> SelectFile.call(selected_file_id) |> LoadSelected.call(),
         else: socket
 
     {:noreply, socket |> assign(:page, page) |> Load.call()}
@@ -44,7 +46,7 @@ defmodule BolognesaWeb.Movie.Review.Live do
   def handle_event("select", %{"file_id" => id}, socket) do
     case Params.positive_integer(id) do
       nil -> {:noreply, assign(socket, :feedback, gettext("Archivo inválido."))}
-      file_id -> {:noreply, SelectFile.call(socket, file_id)}
+      file_id -> {:noreply, socket |> SelectFile.call(file_id) |> LoadSelected.call()}
     end
   end
 
@@ -106,6 +108,9 @@ defmodule BolognesaWeb.Movie.Review.Live do
   @impl true
   def handle_async({:reviews, ref}, result, socket),
     do: {:noreply, ApplyReviewsResult.call(socket, ref, result)}
+
+  def handle_async({:selected, ref}, result, socket),
+    do: {:noreply, ApplySelectedResult.call(socket, ref, result)}
 
   def handle_async({:candidates, ref}, result, socket),
     do: {:noreply, ApplyCandidatesResult.call(socket, ref, result)}

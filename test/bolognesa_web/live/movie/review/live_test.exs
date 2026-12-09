@@ -5,9 +5,11 @@ defmodule BolognesaWeb.Movie.Review.LiveTest do
   import Phoenix.LiveViewTest
 
   alias Bolognesa.Accounts
+  alias Bolognesa.Infrastructure.Persistence.MovieSchema
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
   alias Bolognesa.Infrastructure.Persistence.MovieIdentificationSchema
+  alias Bolognesa.MovieIdentificationFixtures
   alias Bolognesa.Repo
 
   test "review queue shows correction controls", %{conn: conn} do
@@ -165,5 +167,63 @@ defmodule BolognesaWeb.Movie.Review.LiveTest do
     assert has_element?(view, "#correction-tmdb-id[value='123']")
     view |> element("#review-select-#{b_id}") |> render_click()
     assert has_element?(view, "#correction-tmdb-id[value='']")
+  end
+
+  test "a file opened from its movie shows its name and current movie", %{conn: conn} do
+    {:ok, _} =
+      Accounts.install_admin(%{
+        name: "Ada",
+        email: "opened@example.com",
+        password: "correct horse battery staple"
+      })
+
+    {:ok, token} = Accounts.start_session("opened@example.com", "correct horse battery staple")
+
+    library =
+      Repo.insert!(LibrarySchema.changeset(%LibrarySchema{}, %{name: "Opened", path: "/opened"}))
+
+    file =
+      Repo.insert!(
+        MediaFileSchema.changeset(%MediaFileSchema{}, %{
+          library_id: library.id,
+          relative_path: "carpeta/Confirmada.mkv",
+          size_bytes: 1,
+          modified_at: DateTime.utc_now(),
+          last_seen_generation: UUID.generate()
+        })
+      )
+
+    movie =
+      Repo.insert!(
+        MovieSchema.changeset(%MovieSchema{}, %{
+          provider: :tmdb,
+          provider_id: 77,
+          title: "Película actual"
+        })
+      )
+
+    MovieIdentificationFixtures.insert_decision!(
+      %{
+        media_file_id: file.id,
+        observed_revision: 1,
+        token: UUID.generate(),
+        state: :automatic,
+        origin: :automatic
+      },
+      movie.id
+    )
+
+    conn = init_test_session(conn, user_token: token)
+    {:ok, view, _} = live(conn, ~p"/movies/review?#{%{file_id: file.id}}")
+    render_async(view)
+
+    refute has_element?(view, "#review-select-#{file.id}")
+    assert has_element?(view, "#correction-file", "Confirmada.mkv")
+    assert has_element?(view, "#correction-current-movie", "Película actual")
+
+    {:ok, view, _} = live(conn, ~p"/movies/review?#{%{file_id: file.id + 1_000}}")
+    render_async(view)
+    assert has_element?(view, "#review-feedback", "Archivo inválido")
+    refute has_element?(view, "#correction-file")
   end
 end

@@ -8,7 +8,9 @@ defmodule BolognesaWeb.Movie.Review.Reducer.SelectFile do
     socket
     |> AsyncRequest.cancel(:candidates)
     |> AsyncRequest.cancel(:correction)
+    |> AsyncRequest.cancel(:selected)
     |> assign(:selected_file_id, file_id)
+    |> assign(:selected_item, nil)
     |> assign(:candidates, [])
     |> assign(:searching?, false)
     |> assign(:saving?, false)

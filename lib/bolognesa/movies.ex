@@ -1,10 +1,12 @@
 defmodule Bolognesa.Movies do
   @moduledoc "Owns movie browsing, identification, corrections, recovery, and watched state."
   alias Bolognesa.Accounts.Domain.Entities.AuthenticatedUser
+  alias Bolognesa.Movies.Application.Dto.MovieReviewItem
   alias Bolognesa.Movies.Application.Ports.Providers.MovieProvider
   alias Bolognesa.Movies.Application.UseCases.CorrectMovieIdentification
   alias Bolognesa.Movies.Application.UseCases.FetchMovie
   alias Bolognesa.Movies.Application.UseCases.FetchMovie.Response, as: MovieDetail
+  alias Bolognesa.Movies.Application.UseCases.FetchMovieReviewItem
   alias Bolognesa.Movies.Application.UseCases.ListMovieReviewItems
   alias Bolognesa.Movies.Application.UseCases.ListMovieReviewItems.Response, as: MovieReviewPage
   alias Bolognesa.Movies.Application.UseCases.ListMovies
@@ -91,6 +93,12 @@ defmodule Bolognesa.Movies do
           {:ok, MovieReviewPage.t()} | {:error, reason()}
   def list_review_items(actor, page),
     do: ListMovieReviewItems.call(actor, page, EctoMovieReviewReader)
+
+  @doc "Read one movie file for correction, whether or not it is in the review queue."
+  @spec fetch_review_item(AuthenticatedUser.t(), pos_integer()) ::
+          {:ok, MovieReviewItem.t()} | {:error, reason()}
+  def fetch_review_item(actor, file_id),
+    do: FetchMovieReviewItem.call(actor, file_id, EctoMovieReviewReader)
 
   @spec search_candidates(AuthenticatedUser.t(), String.t()) ::
           {:ok, [Bolognesa.Movies.Domain.ValueObjects.MovieCandidate.t()]} | {:error, reason()}
