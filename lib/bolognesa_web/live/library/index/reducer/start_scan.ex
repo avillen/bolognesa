@@ -11,18 +11,11 @@ defmodule BolognesaWeb.Library.Index.Reducer.StartScan do
   def call(socket, web_id, opts \\ []) do
     socket = ScanStatuses.cancel(socket)
 
-    with {:ok, id} <- parse_id(web_id),
+    with {:ok, id} <- Params.fetch_positive(web_id),
          {:ok, _scan} <- Libraries.start_scan(socket.assigns.current_scope.actor, id, opts) do
       assign(socket, :scan_feedback, nil)
     else
       {:error, reason} -> assign(socket, :scan_feedback, message(reason))
-    end
-  end
-
-  defp parse_id(id) do
-    case Params.positive_integer(id) do
-      nil -> {:error, :not_found}
-      value -> {:ok, value}
     end
   end
 

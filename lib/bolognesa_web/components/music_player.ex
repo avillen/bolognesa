@@ -4,6 +4,7 @@ defmodule BolognesaWeb.MusicPlayer do
 
   attr :current_scope, :map, default: nil
 
+  @spec host(map()) :: Phoenix.LiveView.Rendered.t()
   def host(assigns) do
     ~H"""
     <aside

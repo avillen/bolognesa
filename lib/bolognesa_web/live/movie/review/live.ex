@@ -44,9 +44,12 @@ defmodule BolognesaWeb.Movie.Review.Live do
       do: {:noreply, socket}
 
   def handle_event("select", %{"file_id" => id}, socket) do
-    case Params.positive_integer(id) do
-      nil -> {:noreply, assign(socket, :feedback, gettext("Archivo inválido."))}
-      file_id -> {:noreply, socket |> SelectFile.call(file_id) |> LoadSelected.call()}
+    case Params.fetch_positive(id) do
+      {:ok, file_id} ->
+        {:noreply, socket |> SelectFile.call(file_id) |> LoadSelected.call()}
+
+      {:error, _} ->
+        {:noreply, assign(socket, :feedback, gettext("Archivo inválido."))}
     end
   end
 
@@ -54,21 +57,21 @@ defmodule BolognesaWeb.Movie.Review.Live do
     do: {:noreply, Search.call(socket, query)}
 
   def handle_event("choose_candidate", %{"tmdb_id" => id}, socket) do
-    case Params.positive_integer(id) do
-      nil ->
-        {:noreply, assign(socket, :feedback, gettext("Candidato inválido."))}
-
-      _ ->
+    case Params.fetch_positive(id) do
+      {:ok, _} ->
         query = socket.assigns.form[:query].value || ""
 
         {:noreply,
          assign(socket, :form, to_form(%{"query" => query, "tmdb_id" => id}, as: :correction))}
+
+      {:error, _} ->
+        {:noreply, assign(socket, :feedback, gettext("Candidato inválido."))}
     end
   end
 
   def handle_event("correct", %{"correction" => %{"tmdb_id" => id}}, socket) do
-    case {socket.assigns.selected_file_id, Params.positive_integer(id)} do
-      {file_id, tmdb_id} when is_integer(file_id) and is_integer(tmdb_id) ->
+    case {socket.assigns.selected_file_id, Params.fetch_positive(id)} do
+      {file_id, {:ok, tmdb_id}} when is_integer(file_id) ->
         {:noreply, BeginCorrection.call(socket, file_id, {:tmdb, tmdb_id})}
 
       _ ->
@@ -88,10 +91,8 @@ defmodule BolognesaWeb.Movie.Review.Live do
 
   def handle_event("retry", %{"file_id" => id}, socket) do
     result =
-      case Params.positive_integer(id) do
-        nil -> {:error, :invalid_choice}
-        file_id -> Movies.retry(socket.assigns.current_scope.actor, file_id)
-      end
+      with {:ok, file_id} <- Params.fetch_positive(id),
+           do: Movies.retry(socket.assigns.current_scope.actor, file_id)
 
     case result do
       {:ok, _} ->

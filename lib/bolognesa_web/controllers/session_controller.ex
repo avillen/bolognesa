@@ -18,7 +18,7 @@ defmodule BolognesaWeb.SessionController do
         |> redirect(to: "/login")
 
       {:error, :unavailable} ->
-        send_resp(conn, 503, gettext("Servicio temporalmente no disponible"))
+        UserAuth.service_unavailable(conn)
     end
   end
 
@@ -35,7 +35,7 @@ defmodule BolognesaWeb.SessionController do
       sign_in(conn, token)
     else
       {:error, :unavailable} ->
-        send_resp(conn, 503, gettext("Servicio temporalmente no disponible"))
+        UserAuth.service_unavailable(conn)
 
       {:error, _invalid_or_expired} ->
         reject_pairing(conn)
@@ -78,7 +78,7 @@ defmodule BolognesaWeb.SessionController do
         |> redirect(to: "/login")
 
       {:error, :unavailable} ->
-        send_resp(conn, 503, gettext("Servicio temporalmente no disponible"))
+        UserAuth.service_unavailable(conn)
     end
   end
 end

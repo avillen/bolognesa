@@ -3,6 +3,13 @@ defmodule Bolognesa.ReadQuery do
 
   @type error :: {:error, :not_found | :invalid_query | :invalid_page}
 
+  @max_text_bytes 256
+  @max_page 100_000
+
+  @doc "Highest page number a read accepts."
+  @spec max_page() :: pos_integer()
+  def max_page, do: @max_page
+
   @spec validate(term(), term(), term()) :: :ok | error()
   def validate(text, page, library_id) do
     with :ok <- validate_text(text),
@@ -12,14 +19,14 @@ defmodule Bolognesa.ReadQuery do
   end
 
   @spec validate_text(term()) :: :ok | {:error, :invalid_query}
-  def validate_text(text) when is_binary(text) and byte_size(text) <= 256 do
+  def validate_text(text) when is_binary(text) and byte_size(text) <= @max_text_bytes do
     if String.valid?(text), do: :ok, else: {:error, :invalid_query}
   end
 
   def validate_text(_), do: {:error, :invalid_query}
 
   @spec validate_page(term()) :: :ok | {:error, :invalid_page}
-  def validate_page(page) when is_integer(page) and page in 1..100_000, do: :ok
+  def validate_page(page) when is_integer(page) and page in 1..@max_page, do: :ok
   def validate_page(_), do: {:error, :invalid_page}
 
   @spec validate_id(term()) :: :ok | {:error, :not_found}

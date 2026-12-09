@@ -1,8 +1,8 @@
 defmodule BolognesaWeb.Setup.Forms.Admin do
+  alias BolognesaWeb.AccountFields
   alias Ecto.Changeset
 
   @moduledoc "Validation for the first administrator form."
-  use Gettext, backend: BolognesaWeb.Gettext
   use Ecto.Schema
   import Ecto.Changeset
 
@@ -20,18 +20,8 @@ defmodule BolognesaWeb.Setup.Forms.Admin do
     |> cast(params, [:name, :email, :password, :password_confirmation])
     |> validate_required([:name, :email, :password, :password_confirmation])
     |> validate_length(:name, max: 120)
-    |> validate_format(:email, ~r/\A[^\s@]+@[^\s@]+\.[^\s@]+\z/)
-    |> validate_change(:password, fn :password, password ->
-      if byte_size(password) in 8..72 and :binary.match(password, <<0>>) == :nomatch,
-        do: [],
-        else: [
-          password:
-            dgettext_noop(
-              "errors",
-              "debe tener entre 8 y 72 bytes y no contener caracteres nulos"
-            )
-        ]
-    end)
+    |> AccountFields.validate_email()
+    |> AccountFields.validate_password()
     |> validate_confirmation(:password, required: true)
   end
 end

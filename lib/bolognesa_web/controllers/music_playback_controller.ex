@@ -1,10 +1,11 @@
 defmodule BolognesaWeb.MusicPlaybackController do
   use BolognesaWeb, :controller
 
+  import BolognesaWeb.Params, only: [is_safe_id: 1]
+
   alias Bolognesa.Music
   alias Bolognesa.Playback
 
-  @max_safe_integer 9_007_199_254_740_991
   @error_responses %{
     unauthenticated: {401, :unauthenticated},
     forbidden: {403, :forbidden},
@@ -16,6 +17,7 @@ defmodule BolognesaWeb.MusicPlaybackController do
     unavailable: {503, :unavailable}
   }
 
+  @spec track(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def track(conn, %{"track_id" => track_id, "file_id" => file_id}) do
     with {:ok, actor} <- actor(conn),
          :ok <- validate_ids(track_id, file_id),
@@ -33,6 +35,7 @@ defmodule BolognesaWeb.MusicPlaybackController do
 
   def track(conn, _params), do: error(conn, :invalid_request)
 
+  @spec activity(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def activity(conn, %{"track_id" => track_id, "file_id" => file_id}) do
     with {:ok, actor} <- actor(conn),
          :ok <- validate_ids(track_id, file_id),
@@ -46,11 +49,12 @@ defmodule BolognesaWeb.MusicPlaybackController do
 
   def activity(conn, _params), do: error(conn, :invalid_request)
 
+  @spec album(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def album(conn, %{"album_id" => album_id} = params) do
     library_id = Map.get(params, "library_id")
 
     with {:ok, actor} <- actor(conn),
-         true <- valid_id?(album_id) and (is_nil(library_id) or valid_id?(library_id)),
+         true <- is_safe_id(album_id) and (is_nil(library_id) or is_safe_id(library_id)),
          {:ok, tracks} <- Music.album_queue(actor, album_id, library_id) do
       json(conn, %{tracks: Enum.map(tracks, &queue_track/1)})
     else
@@ -67,13 +71,11 @@ defmodule BolognesaWeb.MusicPlaybackController do
   defp actor(_conn), do: {:error, :unauthenticated}
 
   defp validate_ids(track_id, file_id) do
-    if valid_id?(track_id) and valid_id?(file_id), do: :ok, else: {:error, :invalid_request}
+    if is_safe_id(track_id) and is_safe_id(file_id), do: :ok, else: {:error, :invalid_request}
   end
 
   defp matching_file(file_id, file_id), do: :ok
   defp matching_file(_, _), do: {:error, :not_found}
-
-  defp valid_id?(value), do: is_integer(value) and value > 0 and value <= @max_safe_integer
 
   defp public_track(track) do
     %{

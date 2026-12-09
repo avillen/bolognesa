@@ -8,7 +8,7 @@ defmodule BolognesaWeb.LiveSupport.CatalogReturn do
   """
   alias BolognesaWeb.Params
 
-  @max_page 100_000
+  @max_page Params.max_page()
 
   @doc "Params a catalog adds to its detail links."
   @spec detail_params(map(), term(), term()) :: map()

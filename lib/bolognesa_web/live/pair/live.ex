@@ -4,8 +4,11 @@ defmodule BolognesaWeb.Pair.Live do
   alias BolognesaWeb.DevicePairing
 
   @impl true
-  def mount(%{"code" => code}, _session, socket),
-    do: {:ok, socket |> assign(:code, code) |> assign(:approved?, false)}
+  def mount(%{"code" => code}, _session, socket) do
+    if DevicePairing.valid_code?(code),
+      do: {:ok, socket |> assign(:code, code) |> assign(:approved?, false)},
+      else: {:ok, redirect(socket, to: ~p"/")}
+  end
 
   # Only this explicit confirmation signs the other device in; opening the URL does not.
   @impl true
