@@ -2537,3 +2537,75 @@ msgstr "Go to artist"
 #, elixir-autogen, elixir-format
 msgid "Ir al álbum"
 msgstr "Go to album"
+
+#: lib/bolognesa_web/live/series/episode/live.ex:115
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "ene"
+msgstr "Jan"
+
+#: lib/bolognesa_web/live/series/episode/live.ex:116
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "feb"
+msgstr "Feb"
+
+#: lib/bolognesa_web/live/series/episode/live.ex:117
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "mar"
+msgstr "Mar"
+
+#: lib/bolognesa_web/live/series/episode/live.ex:118
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "abr"
+msgstr "Apr"
+
+#: lib/bolognesa_web/live/series/episode/live.ex:119
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "may"
+msgstr "May"
+
+#: lib/bolognesa_web/live/series/episode/live.ex:120
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "jun"
+msgstr "Jun"
+
+#: lib/bolognesa_web/live/series/episode/live.ex:121
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "jul"
+msgstr "Jul"
+
+#: lib/bolognesa_web/live/series/episode/live.ex:122
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "ago"
+msgstr "Aug"
+
+#: lib/bolognesa_web/live/series/episode/live.ex:123
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "sep"
+msgstr "Sep"
+
+#: lib/bolognesa_web/live/series/episode/live.ex:124
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "oct"
+msgstr "Oct"
+
+#: lib/bolognesa_web/live/series/episode/live.ex:125
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "nov"
+msgstr "Nov"
+
+#: lib/bolognesa_web/live/series/episode/live.ex:126
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "dic"
+msgstr "Dec"
