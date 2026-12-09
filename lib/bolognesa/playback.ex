@@ -2,10 +2,15 @@ defmodule Bolognesa.Playback do
   @moduledoc "Authorize audio and video sources for direct or transcode playback."
 
   alias Bolognesa.Accounts.Domain.Entities.AuthenticatedUser
+  alias Bolognesa.Playback.Application.Ports.Services.DeliveryExecutor
+  alias Bolognesa.Playback.Application.UseCases.AuthorizeSource
+  alias Bolognesa.Playback.Application.UseCases.AuthorizeTranscodeSession
+  alias Bolognesa.Playback.Application.UseCases.ListVideoCandidates
   alias Bolognesa.Playback.Application.UseCases.PrepareVideoDelivery
   alias Bolognesa.Playback.Application.UseCases.SelectVideoPlan
   alias Bolognesa.Playback.Application.UseCases.StartTrackPlayback
   alias Bolognesa.Playback.Application.UseCases.StartVideoPlayback
+  alias Bolognesa.Playback.Application.UseCases.ValidateVideoSource
   alias Bolognesa.Playback.Domain.Policies.Negotiation
   alias Bolognesa.Playback.Domain.ReadModels.Source
   alias Bolognesa.Playback.Domain.ReadModels.TranscodeSession
@@ -17,27 +22,22 @@ defmodule Bolognesa.Playback do
   alias Bolognesa.Playback.Infrastructure.Repositories.EctoPlaybackRepository
   alias Bolognesa.Playback.Infrastructure.TranscodeManager
 
-  @type reason :: :forbidden | :not_found | :missing | :unavailable
+  @type reason :: AuthorizeSource.error()
   @type negotiation_reason ::
-          reason() | LocalMediaFile.failure() | Negotiation.error() | :invalid_report
-  @type transcode_reason ::
-          reason()
-          | LocalMediaFile.failure()
-          | TranscodeManager.failure()
-          | :unsupported
-          | :invalid_offset
+          reason() | DeliveryExecutor.error() | Negotiation.error() | :invalid_report
+  @type transcode_reason :: reason() | DeliveryExecutor.error() | :invalid_offset
 
   @doc """
   Authorize and resolve a currently linked, available video source.
   This does not start media delivery or create a transcode session.
   """
-  @spec start_video(AuthenticatedUser.t(), ContentRef.t(), integer()) ::
-          {:ok, Source.t()} | {:error, :forbidden | :not_found | :missing | :unavailable}
+  @spec start_video(AuthenticatedUser.t() | nil, ContentRef.t(), integer()) ::
+          {:ok, Source.t()} | {:error, reason()}
   def start_video(actor, content_ref, file_id),
     do: StartVideoPlayback.call(actor, content_ref, file_id, EctoPlaybackRepository)
 
   @spec start_track(AuthenticatedUser.t() | nil, integer(), integer()) ::
-          {:ok, Source.t()} | {:error, :forbidden | :not_found | :missing | :unavailable}
+          {:ok, Source.t()} | {:error, reason()}
   def start_track(actor, track_id, file_id),
     do: StartTrackPlayback.call(actor, track_id, file_id, EctoPlaybackRepository)
 
@@ -47,7 +47,7 @@ defmodule Bolognesa.Playback do
           pos_integer(),
           DeliveryPlan.t(),
           non_neg_integer(),
-          TranscodeSession.stop_reason() | :session_replaced
+          TranscodeSession.replace_reason()
         ) ::
           {:ok, :direct} | {:ok, :transcode, TranscodeSession.t()} | {:error, transcode_reason()}
   def prepare_video(
@@ -70,19 +70,21 @@ defmodule Bolognesa.Playback do
           LocalDeliveryExecutor
         )
 
-  @spec video_candidates(AuthenticatedUser.t(), ContentRef.t(), integer()) ::
+  @spec video_candidates(AuthenticatedUser.t() | nil, ContentRef.t(), integer()) ::
           {:ok, Source.t(), [PlaybackCandidate.t()]}
           | {:error, negotiation_reason()}
   def video_candidates(actor, content_ref, file_id) do
-    with {:ok, source} <- start_video(actor, content_ref, file_id),
-         :ok <- LocalMediaFile.validate(source),
-         {:ok, candidates} <- Negotiation.candidates(source) do
-      {:ok, source, candidates}
-    end
+    ListVideoCandidates.call(
+      actor,
+      content_ref,
+      file_id,
+      EctoPlaybackRepository,
+      LocalDeliveryExecutor
+    )
   end
 
   @spec select_video_plan(
-          AuthenticatedUser.t(),
+          AuthenticatedUser.t() | nil,
           ContentRef.t(),
           integer(),
           [PlaybackCandidate.t()],
@@ -102,49 +104,31 @@ defmodule Bolognesa.Playback do
     )
   end
 
-  @spec prepare_original(AuthenticatedUser.t(), ContentRef.t(), integer()) ::
+  @spec prepare_original(AuthenticatedUser.t() | nil, ContentRef.t(), integer()) ::
           {:ok, :direct} | {:error, transcode_reason()}
   def prepare_original(actor, content_ref, file_id) do
-    with {:ok, source} <- start_video(actor, content_ref, file_id),
-         :ok <- LocalMediaFile.validate(source),
+    with {:ok, _source} <-
+           ValidateVideoSource.call(
+             actor,
+             content_ref,
+             file_id,
+             EctoPlaybackRepository,
+             LocalDeliveryExecutor
+           ),
          do: {:ok, :direct}
   end
 
   @spec video_transcode_session(AuthenticatedUser.t(), ContentRef.t(), integer(), String.t()) ::
-          {:ok, Bolognesa.Playback.Domain.ReadModels.TranscodeSession.t()}
-          | {:error, transcode_reason()}
+          {:ok, TranscodeSession.t()} | {:error, transcode_reason()}
   def video_transcode_session(actor, content_ref, file_id, session_id) do
-    with {:ok, session} <- TranscodeManager.lookup(session_id),
-         true <-
-           session.actor_id == actor.id and session.content_ref == content_ref and
-             session.file_id == file_id do
-      revalidate_session(actor, content_ref, file_id, session)
-    else
-      false -> {:error, :not_found}
-      {:error, reason} -> {:error, reason}
-    end
-  end
-
-  defp revalidate_session(actor, content_ref, file_id, session) do
-    case validate_transcode_source(actor, content_ref, file_id, session) do
-      :ok ->
-        {:ok, session}
-
-      {:error, reason} ->
-        TranscodeManager.stop(session.id, :source_invalidated)
-        {:error, reason}
-    end
-  end
-
-  defp validate_transcode_source(actor, content_ref, file_id, session) do
-    with {:ok, source} <- start_video(actor, content_ref, file_id),
-         true <- source.revision == session.revision,
-         :ok <- LocalMediaFile.validate(source) do
-      :ok
-    else
-      false -> {:error, :source_changed}
-      {:error, reason} -> {:error, reason}
-    end
+    AuthorizeTranscodeSession.call(
+      actor,
+      content_ref,
+      file_id,
+      session_id,
+      EctoPlaybackRepository,
+      LocalDeliveryExecutor
+    )
   end
 
   @spec stop_video_transcode(AuthenticatedUser.t(), String.t(), TranscodeManager.stop_reason()) ::

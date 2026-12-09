@@ -2,6 +2,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegProcess do
   @moduledoc "Start the FFmpeg OS process behind a port and control it with POSIX signals."
 
   @kill_after_ms 5_000
+  @killed_wait_ms 2_000
 
   @type action :: :suspend | :resume
 
@@ -59,12 +60,20 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegProcess do
     end
   end
 
-  # An encoder can finish its work and then hang on exit, ignoring TERM.
+  # An encoder can finish its work and then hang on exit, ignoring TERM. KILL cannot be
+  # ignored, so its exit status follows promptly.
   defp await_exit(port, pid) do
     receive do
       {^port, {:exit_status, _status}} -> :ok
     after
-      @kill_after_ms -> kill(pid, "KILL")
+      @kill_after_ms ->
+        kill(pid, "KILL")
+
+        receive do
+          {^port, {:exit_status, _status}} -> :ok
+        after
+          @killed_wait_ms -> :ok
+        end
     end
   end
 

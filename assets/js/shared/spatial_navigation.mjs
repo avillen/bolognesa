@@ -1,4 +1,5 @@
-import {isModal, keepsNativeArrow, scrollPage} from "./remote_navigation.mjs"
+import {isModal, scrollPage} from "./dom.mjs"
+import {keepsNativeArrow} from "./remote_navigation.mjs"
 
 // Arrow navigation by zones (decision 0035): the sidebar and the page content, marked `data-nav-zone`.
 const directions = {ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down"}

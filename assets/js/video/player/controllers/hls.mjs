@@ -1,4 +1,4 @@
-import {mediaErrorKind} from "./direct.mjs"
+import {hlsErrorKind, mediaErrorKind} from "./error_kind.mjs"
 
 /** Authorized HLS source lifecycle. Positions sent to LiveView use whole-file milliseconds. */
 export function createHlsController({video, config, pushEvent, reportPlaybackError, onReady, Hls}) {
@@ -53,8 +53,7 @@ export function createHlsController({video, config, pushEvent, reportPlaybackErr
     if (config.transport === "hls_js" && Hls.isSupported()) {
       hls = new Hls({lowLatencyMode: false, liveSyncDurationCount: 3, startPosition: 0})
       hls.on(Hls.Events.MANIFEST_PARSED, ready)
-      hls.on(Hls.Events.ERROR, (_event, data) => { if (data.fatal) onError(data.type === "mediaError" ? "media" :
-        data.type === "networkError" ? "network" : "unknown", true) })
+      hls.on(Hls.Events.ERROR, (_event, data) => { if (data.fatal) onError(hlsErrorKind(data), true) })
       hls.loadSource(config.src)
       hls.attachMedia(video)
       return

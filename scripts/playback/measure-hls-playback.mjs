@@ -7,7 +7,7 @@ import {mkdir, readFile, writeFile} from "node:fs/promises"
 import {dirname, resolve} from "node:path"
 import {performance} from "node:perf_hooks"
 import {build} from "esbuild"
-import {chromium} from "playwright"
+import {openBrowser} from "../lib/browser.mjs"
 import {parseFixture, publishedSegments, renderPlaylist, summarizePhase} from "./hls-measurement-helpers.mjs"
 
 const args = process.argv.slice(2)
@@ -125,9 +125,7 @@ try {
   assert.deepEqual(control.requests.map(({resource, status}) => [resource, status]), [["manifest", 200], ["segment", 200], ["manifest", 404]])
   assert.equal(control.requests[1].bytes, segmentBodies[0].length)
   control.requests = []; control.expired = false; control.previousManifest = null
-  browser = process.env.BOLOGNESA_SCREENSHOT_BROWSER_WS
-    ? await chromium.connect(process.env.BOLOGNESA_SCREENSHOT_BROWSER_WS, {exposeNetwork: "<loopback>"})
-    : await chromium.launch({headless: true, channel: process.env.BOLOGNESA_TEST_BROWSER_CHANNEL})
+  browser = await openBrowser()
   const run = async state => {
     const page = await browser.newPage()
     page.on("pageerror", error => state.errors.push({phase: state.phase, name: error.name, message: error.message}))

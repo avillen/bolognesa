@@ -6,8 +6,7 @@ defmodule Bolognesa.Playback.Domain.ValueObjects.CapabilityReport do
   @type observation :: %{
           transport: DeliveryPlan.transport(),
           support: :supported | :unsupported | :unknown,
-          smooth: :yes | :no | :unknown,
-          power_efficient: :yes | :no | :unknown
+          smooth: :yes | :no | :unknown
         }
   @type t :: %__MODULE__{
           preference: :auto | :compatible,
@@ -53,8 +52,10 @@ defmodule Bolognesa.Playback.Domain.ValueObjects.CapabilityReport do
          true <- transport in candidate.transports,
          {:ok, support} <- support(raw["support"]),
          {:ok, smooth} <- performance(Map.get(raw, "smooth", "unknown")),
-         {:ok, power} <- performance(Map.get(raw, "power_efficient", "unknown")) do
-      {:ok, id, %{transport: transport, support: support, smooth: smooth, power_efficient: power}}
+         # Pages loaded before the browser stopped sending this field still do; no policy
+         # reads it, so it is validated and not kept.
+         {:ok, _power_efficient} <- performance(Map.get(raw, "power_efficient", "unknown")) do
+      {:ok, id, %{transport: transport, support: support, smooth: smooth}}
     else
       _ -> :error
     end
