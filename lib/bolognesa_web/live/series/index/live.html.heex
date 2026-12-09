@@ -27,7 +27,7 @@
     <RecentShelf.recent_shelf
       :if={@recent_series != [] && @query == ""}
       recent={@recent_series}
-      series_params={@series_params}
+      series_params={@detail_params}
     />
     <p :if={@loading?} id="series-loading" role="status" class="text-muted">
       {gettext("Cargando series…")}
@@ -71,7 +71,7 @@
         id={id}
         class="series-catalog-card"
         title={series.title}
-        navigate={~p"/series/#{series.id}?#{@series_params}"}
+        navigate={~p"/series/#{series.id}?#{@detail_params}"}
         poster_path={series.poster_path}
         poster_id={"#{id}-poster"}
         icon="hero-tv"
