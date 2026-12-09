@@ -77,18 +77,22 @@ defmodule BolognesaWeb.Home.LiveTest do
     assert has_element?(view, "#home-shelf-#{movies.id}-title", "Cine")
     assert has_element?(view, "#home-shelf-#{series.id}-title", "Series de casa")
     assert has_element?(view, "#home-shelf-#{music.id}-title", "Discos")
+
     assert has_element?(
              view,
              "#home-shelf-#{movies.id}-all[href='/movies?library_id=#{movies.id}']"
            )
+
     assert has_element?(
              view,
              "#home-shelf-#{series.id}-all[href='/series?library_id=#{series.id}']"
            )
+
     assert has_element?(
              view,
              "#home-shelf-#{music.id}-all[href='/music?library_id=#{music.id}']"
            )
+
     assert has_element?(view, "#home-shelf-#{movies.id}-empty")
     assert has_element?(view, "#home-shelf-#{series.id}-empty")
     assert has_element?(view, "#home-shelf-#{music.id}-empty")
