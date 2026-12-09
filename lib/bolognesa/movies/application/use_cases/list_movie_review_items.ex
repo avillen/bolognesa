@@ -2,8 +2,8 @@ defmodule Bolognesa.Movies.Application.UseCases.ListMovieReviewItems do
   @moduledoc "Authorize paginated identification review."
 
   alias Bolognesa.Accounts
-  alias Bolognesa.Movies.Application.Ports.Readers.MovieReviewReader
   alias Bolognesa.Movies.Application.Dto.MovieReviewItem
+  alias Bolognesa.Movies.Application.Ports.Readers.MovieReviewReader
   alias Bolognesa.Movies.Application.UseCases.ListMovieReviewItems.Response, as: MovieReviewPage
   alias Bolognesa.ReadQuery
 
