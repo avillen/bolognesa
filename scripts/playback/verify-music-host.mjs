@@ -1,17 +1,13 @@
 // Browser regression for the rendered root host, using the isolated screenshot fixture.
 import assert from "node:assert/strict"
-import {chromium} from "playwright"
+import {openBrowser, postLogin} from "../lib/browser.mjs"
 const base = process.env.BOLOGNESA_URL
-const browser = await chromium.connect(process.env.BOLOGNESA_SCREENSHOT_BROWSER_WS, {exposeNetwork: "<loopback>"})
+const browser = await openBrowser()
 try {
   const page = await browser.newPage()
   await page.goto(`${base}/login`)
   assert.equal(await page.locator("#music-player-host").count(), 0, "public login page must not render the player host")
-  const csrf = await page.locator('input[name="_csrf_token"]').inputValue()
-  const response = await page.request.post(`${base}/login`, {form: {
-    _csrf_token: csrf, "login[email]": "demo@example.test",
-    "login[password]": "demo-password-only-for-screenshots",
-  }})
+  const response = await postLogin(page, base)
   assert.ok(response.ok())
   await page.goto(`${base}/music`)
   await page.waitForFunction(() => document.querySelector('[data-phx-main]')?.classList.contains('phx-connected'))

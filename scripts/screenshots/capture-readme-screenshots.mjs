@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { mkdir, readFile } from "node:fs/promises";
-import { chromium } from "playwright";
+import { openBrowser } from "../lib/browser.mjs";
 import {verifySeriesUI} from "./verify-series-ui.mjs";
 
 const baseUrl = process.env.BOLOGNESA_URL ?? "http://127.0.0.1:4001";
@@ -11,9 +11,7 @@ const outputDirectory = process.env.BOLOGNESA_SCREENSHOT_OUTPUT_DIR
 await mkdir(outputDirectory, { recursive: true });
 const screenshotPath = (name) => `${outputDirectory}/${name}`;
 
-const browser = process.env.BOLOGNESA_SCREENSHOT_BROWSER_WS
-  ? await chromium.connect(process.env.BOLOGNESA_SCREENSHOT_BROWSER_WS, { exposeNetwork: "<loopback>" })
-  : await chromium.launch({ headless: true });
+const browser = await openBrowser();
 try {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 1000 },
