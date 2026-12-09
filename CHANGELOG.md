@@ -13,7 +13,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- The home page now has the same layout as the library sections: a wider page, the same heading, and each library's shelf with a subtitle and its "Ver todo" link next to the title.
 - Browsers that play HEVC now get HEVC videos without video conversion: only the audio is converted when needed, so they play smoothly on a low-power server. Re-inspect Matroska HEVC files to use it.
 
 ### Fixed

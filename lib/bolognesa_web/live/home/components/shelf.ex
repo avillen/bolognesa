@@ -15,18 +15,18 @@ defmodule BolognesaWeb.Home.Components.Shelf do
 
     ~H"""
     <section id={"home-shelf-#{@library.id}"} aria-labelledby={"home-shelf-#{@library.id}-title"}>
-      <div class="mb-4 flex flex-wrap items-center gap-x-5">
-        <div class="recent-section-heading">
+      <div class="recent-section-heading mb-4">
+        <div class="flex flex-wrap items-baseline gap-x-5">
           <h2 id={"home-shelf-#{@library.id}-title"}>{@library.name}</h2>
-          <p id={"home-shelf-#{@library.id}-subtitle"}>{subtitle(@library)}</p>
+          <.link
+            id={"home-shelf-#{@library.id}-all"}
+            navigate={section_path(@library, @params)}
+            class="inline-flex min-h-11 items-center text-sm text-muted hover:text-accent-soft"
+          >
+            {gettext("Ver todo")}
+          </.link>
         </div>
-        <.link
-          id={"home-shelf-#{@library.id}-all"}
-          navigate={section_path(@library, @params)}
-          class="inline-flex min-h-11 items-center text-sm text-muted hover:text-accent-soft"
-        >
-          {gettext("Ver todo")}
-        </.link>
+        <p id={"home-shelf-#{@library.id}-subtitle"}>{subtitle(@library)}</p>
       </div>
       <p :if={@shelf.status == :loading} role="status" class="text-muted">
         {gettext("Cargando…")}
