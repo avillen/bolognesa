@@ -1,6 +1,7 @@
 import {createPlaybackFeedback} from "./player_frame/playback_feedback.mjs"
 import {connectFullscreenState} from "./player_frame/fullscreen_state.mjs"
 import {connectPageHotkeys} from "./player_frame/page_hotkeys.mjs"
+import {updateServerAudio} from "../audio_switch.mjs"
 
 export function createPlayerFrame({el, video, pushEvent}) {
   const document = el.ownerDocument
@@ -35,6 +36,7 @@ export function createPlayerFrame({el, video, pushEvent}) {
   return {
     update(data) {
       feedback.update(data)
+      updateServerAudio(video, data, pushEvent)
       // Session changes retain the frame; a different file starts a new opening.
       if (fileId === data.fileId) return
       fileId = data.fileId

@@ -648,11 +648,16 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
       negotiate(ctx.view)
       session = preparing_session(ctx.view)
       assert session.plan.audio_index == 1
-      refute has_element?(ctx.view, "#movie-audio-track")
+      refute has_element?(ctx.view, "#movie-video-frame[data-audio-tracks]")
       make_ready(ctx.view, session)
 
-      assert has_element?(ctx.view, "#movie-audio-track option[value='1'][selected]", "AC3")
-      assert has_element?(ctx.view, "#movie-audio-track option[value='2']", "ENG · AAC")
+      assert [
+               %{"id" => "1", "label" => original, "enabled" => true},
+               %{"id" => "2", "label" => english, "language" => "eng", "enabled" => false}
+             ] = audio_tracks(ctx.view)
+
+      assert original =~ "AC3"
+      assert english =~ "ENG · AAC"
 
       render_hook(ctx.view, "playback_audio", %{
         "session_id" => session.id,
@@ -674,7 +679,7 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
                "#movie-video-frame[data-video-id='movie-video-#{next.id}'][data-autoplay='false']"
              )
 
-      assert has_element?(ctx.view, "#movie-audio-track option[value='2'][selected]")
+      assert [%{"enabled" => false}, %{"id" => "2", "enabled" => true}] = audio_tracks(ctx.view)
     end
 
     test "a checkpoint hint starts one producer at the restored offset and keeps pause", ctx do
@@ -1051,6 +1056,15 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
 
     {:ok, session} = TranscodeManager.lookup(id)
     session
+  end
+
+  defp audio_tracks(view) do
+    view
+    |> element("#movie-video-frame")
+    |> render()
+    |> LazyHTML.from_fragment()
+    |> LazyHTML.attribute("data-audio-tracks")
+    |> then(fn [json] -> Jason.decode!(json) end)
   end
 
   defp make_ready(view, session) do

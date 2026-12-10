@@ -24,16 +24,34 @@ test("OK plays or pauses on the focused frame and clicks natively elsewhere", ()
   assert.equal(remoteKey("Enter", {focus: "page", fullscreen: false}), null)
 })
 
-test("the focused frame seeks with Left/Right and lets Up/Down move focus out", () => {
+test("the focused frame seeks with Left/Right, leaves upward and enters the control bar downward", () => {
   assert.equal(remoteKey("ArrowLeft", {focus: "frame", fullscreen: false}), null)
   assert.equal(remoteKey("ArrowRight", {focus: "frame", fullscreen: false}), null)
-  assert.equal(remoteKey("ArrowDown", {focus: "frame", fullscreen: false}), "down")
+  assert.equal(remoteKey("ArrowDown", {focus: "frame", fullscreen: false}), "controls")
   assert.equal(remoteKey("ArrowUp", {focus: "frame", fullscreen: false}), "up")
 })
 
-test("controls inside the player and fullscreen keep every arrow", () => {
+test("a control bar button steps along the bar, returns to the frame or leaves downward", () => {
+  assert.equal(remoteKey("ArrowLeft", {focus: "control", fullscreen: false}), "previous")
+  assert.equal(remoteKey("ArrowRight", {focus: "control", fullscreen: false}), "next")
+  assert.equal(remoteKey("ArrowUp", {focus: "control", fullscreen: false}), "frame")
+  assert.equal(remoteKey("ArrowDown", {focus: "control", fullscreen: false}), "down")
+  assert.equal(remoteKey("Enter", {focus: "control", fullscreen: false}), null)
+})
+
+test("Back on a control bar button returns to the frame; elsewhere the shared Back handler takes it", () => {
+  assert.equal(remoteKey("Back", {focus: "control", fullscreen: false}), "frame")
+  assert.equal(remoteKey("Back", {focus: "control", fullscreen: true}), null)
+  assert.equal(remoteKey("Back", {focus: "player", fullscreen: false}), null)
+  assert.equal(remoteKey("Back", {focus: "frame", fullscreen: false}), null)
+  assert.equal(remoteKey("Back", {focus: "page", fullscreen: false}), null)
+})
+
+test("menus, sliders and fullscreen keep every arrow for Video.js", () => {
   assert.equal(remoteKey("ArrowDown", {focus: "player", fullscreen: false}), null)
+  assert.equal(remoteKey("ArrowLeft", {focus: "player", fullscreen: false}), null)
   assert.equal(remoteKey("ArrowDown", {focus: "frame", fullscreen: true}), null)
+  assert.equal(remoteKey("ArrowRight", {focus: "control", fullscreen: true}), null)
 })
 
 test("elsewhere the arrows move focus spatially", () => {

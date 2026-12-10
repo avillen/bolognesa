@@ -12,10 +12,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Songs, series episodes and movies now show how many times you have played each one. Every playback you watch or listen to is kept with its date; marking as watched by hand does not count, and marking as unwatched keeps the count. Last played dates of songs recorded before this update are reset.
 - In the music player and song lists, the artist and album names now open their page. On a narrow screen, tapping anywhere on the mini player opens the full player, not only the artwork.
 - The music player and its queue are easier to use: the cover takes the colour of the album, the queue links each album to its page and plays a waiting song when you tap its title, and swiping down folds the full player. The "⋯" menu of each song also goes to its artist or album.
-- When a video has several audio tracks, the player shows an audio menu to switch between them, for example from the dub to the original language. Playback restarts where you were. The track marked as default plays first, and the choice is not remembered when you reopen the video.
+- When a video has several audio tracks, the player's settings menu lets you switch between them, for example from the dub to the original language. Playback restarts where you were. The track marked as default plays first, and the choice is not remembered when you reopen the video.
 
 ### Changed
 
+- A TV remote now reaches the video player's controls: Down from the video enters the control bar, Left and Right move between its buttons, and OK opens the settings menu.
 - Going back from a movie page returns to the same search and page of the catalog, as series pages already did.
 - When correcting a movie file, the panel shows the file name and the movie it is identified with instead of its number, also for files opened from a movie page.
 - Each version on an episode page is shown as a card, like movie versions, and its correction link looks like a button.

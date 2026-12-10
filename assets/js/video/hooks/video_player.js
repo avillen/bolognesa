@@ -1,6 +1,7 @@
 import {getBrowserRuntime} from "../../browser_runtime.mjs"
 import {createPlayer, videoFeatures, timeFeature, bufferFeature} from "../../../vendor/videojs.min.mjs"
 import {fileTimeFeature, fileBufferFeature} from "../player/timeline.mjs"
+import {serverAudioFeature} from "../player/audio_switch.mjs"
 import {createPlaybackDiagnostics} from "../player/playback_diagnostics.mjs"
 import {createPlaybackRecovery} from "../player/playback_recovery.mjs"
 import {createWatchedPlayback} from "../player/watched_playback.mjs"
@@ -8,10 +9,14 @@ import Hls from "../../../vendor/hls.min.mjs"
 import {probePlaybackCapabilities} from "../player/playback_capabilities.mjs"
 import {createSourceController} from "../player/source_controller.mjs"
 import {createPlayerFrame} from "../player/ui/player_frame.mjs"
+import {focusedControlsFeature} from "../player/ui/player_frame/control_bar.mjs"
 
 const {PlayerElement} = createPlayer({features: videoFeatures.map(feature => {
   if (feature === timeFeature) return fileTimeFeature(feature)
   if (feature === bufferFeature) return fileBufferFeature(feature)
+  // The vendored bundle exports only the features it replaces by identity; the rest match by name.
+  if (feature.name === "controls") return focusedControlsFeature(feature)
+  if (feature.name === "audioTrack") return serverAudioFeature(feature)
   return feature
 })})
 customElements.define("bolognesa-video-player", PlayerElement)

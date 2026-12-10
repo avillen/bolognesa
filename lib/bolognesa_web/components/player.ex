@@ -48,6 +48,10 @@ defmodule BolognesaWeb.Player do
         data-file-id={@attempt.file_id}
         data-recovery-scope={"#{@viewer_id}:#{@kind}:#{@entry_id}"}
         data-session-id={@attempt.session && @attempt.session.id}
+        data-audio-tracks={
+          !@playback_error && @attempt.session && @attempt.phase == :ready &&
+            Jason.encode!(audio_tracks(@attempt))
+        }
         data-paused-server={to_string(@attempt.stream_paused?)}
         data-autoplay={
           to_string(@attempt.phase == :ready && (!@attempt.session || @attempt.stream_autoplay?))
@@ -159,21 +163,6 @@ defmodule BolognesaWeb.Player do
           </p>
         </div>
       </div>
-      <.input
-        :if={
-          !@playback_error && @attempt.session && @attempt.phase == :ready &&
-            length(@attempt.audio_tracks) > 1
-        }
-        id={"#{@prefix}-audio-track"}
-        type="select"
-        name="audio_index"
-        label={gettext("Pista de audio")}
-        options={audio_options(@attempt.audio_tracks)}
-        value={@attempt.plan && @attempt.plan.audio_index}
-        phx-hook="AudioTrackSelect"
-        data-video-id={@video_id}
-        data-session-id={@attempt.session.id}
-      />
       <Button.button
         :if={
           !@playback_error && @attempt.compatible_available? &&
@@ -294,10 +283,20 @@ defmodule BolognesaWeb.Player do
   defp error_reason({:preparation, _reason}), do: "preparation_failed"
   defp error_reason({:transcode, _stage}), do: "transcode_failed"
 
-  defp audio_options(tracks) do
+  # Video.js audio track items for the skin's Audio menu, which hides with fewer than two.
+  defp audio_tracks(%{audio_tracks: tracks, plan: plan}) do
+    current = plan && plan.audio_index
+
     tracks
     |> Enum.with_index(1)
-    |> Enum.map(fn {track, number} -> {audio_label(track, number), track.index} end)
+    |> Enum.map(fn {track, number} ->
+      %{
+        id: to_string(track.index),
+        label: audio_label(track, number),
+        language: track.language,
+        enabled: track.index == current
+      }
+    end)
   end
 
   # Codec and channels tell apart tracks that share a language, or have none.
