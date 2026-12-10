@@ -129,14 +129,14 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
   """
   @spec select_audio(t(), map()) :: {t(), [effect()]}
   def select_audio(
-        %{phase: :ready, session: %{id: id} = session, plan: %{audio_index: current}} = attempt,
-        %{"session_id" => id, "audio_index" => index, "position_ms" => position} = params
+        %{plan: %{audio_index: current}} = attempt,
+        %{"audio_index" => index} = params
       ) do
-    with index when is_integer(index) and index != current <- Params.integer(index, 0..65_535),
-         true <- Enum.any?(attempt.audio_tracks, &(&1.index == index)),
-         offset when is_integer(offset) <- offset(position, session.duration_ms) do
+    with {offset, playing?} <- stream_position(attempt, params),
+         index when is_integer(index) and index != current <- Params.integer(index, 0..65_535),
+         true <- Enum.any?(attempt.audio_tracks, &(&1.index == index)) do
       {next, effects} = start_over(attempt, attempt.file_id, index)
-      {%{next | start: %{position_ms: offset, paused: params["playing"] != "true"}}, effects}
+      {%{next | start: %{position_ms: offset, paused: not playing?}}, effects}
     else
       _ -> {attempt, []}
     end
@@ -163,17 +163,12 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
 
   @doc "Redelivers the displayed stream from a new offset, keeping the browser's play state."
   @spec seek(t(), map()) :: {t(), [effect()]}
-  def seek(
-        %{phase: :ready, session: %{id: id} = session} = attempt,
-        %{"session_id" => id, "position_ms" => position} = params
-      ) do
-    case offset(position, session.duration_ms) do
+  def seek(attempt, params) do
+    case stream_position(attempt, params) do
+      {offset, playing?} -> {attempt, [deliver(attempt, offset, :seek, playing?)]}
       nil -> {attempt, []}
-      offset -> {attempt, [deliver(attempt, offset, :seek, params["playing"] == "true")]}
     end
   end
-
-  def seek(attempt, _params), do: {attempt, []}
 
   @doc """
   Handles a browser playback failure of the direct file (`:file`) or the
@@ -420,6 +415,19 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
     next = %{direct(new(), file_id) | id: UUID.generate()}
     {next, stop(attempt, :version_selected) ++ [{:load_candidates, file_id, audio_index}]}
   end
+
+  # A browser position on the displayed stream: its whole-file offset and whether it was playing.
+  defp stream_position(
+         %{phase: :ready, session: %{id: id} = session},
+         %{"session_id" => id, "position_ms" => position} = params
+       ) do
+    case offset(position, session.duration_ms) do
+      nil -> nil
+      offset -> {offset, params["playing"] == "true"}
+    end
+  end
+
+  defp stream_position(_attempt, _params), do: nil
 
   # Whether a browser event names what is displayed: the stream's session, or the direct file.
   defp displays?(%{session: %{id: id}}, {:session, id}), do: true
