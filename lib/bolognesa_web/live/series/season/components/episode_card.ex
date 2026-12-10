@@ -72,7 +72,7 @@ defmodule BolognesaWeb.Series.Season.Components.EpisodeCard do
         :if={@episode.available_version_count > 0}
         id={"episode-play-#{@episode.key}"}
         navigate={
-          ~p"/episodes/#{@episode.id}?#{Map.put(Navigation.episode_target_params(@series_params, @page, @episode), :play, 1)}"
+          ~p"/episodes/#{@episode.id}?#{Navigation.episode_play_params(@series_params, @page, @episode)}"
         }
         class={button_variant(%{variant: "outline"}, "series-episode-play")}
         aria-label={

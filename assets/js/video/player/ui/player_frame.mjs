@@ -1,5 +1,5 @@
 import {createPlaybackFeedback} from "./player_frame/playback_feedback.mjs"
-import {connectFullscreenState} from "./player_frame/fullscreen_state.mjs"
+import {connectFullscreenState, requestFullscreenForPlay} from "./player_frame/fullscreen_state.mjs"
 import {connectPageHotkeys} from "./player_frame/page_hotkeys.mjs"
 import {updateServerAudio} from "../audio_switch.mjs"
 
@@ -50,15 +50,4 @@ export function createPlayerFrame({el, video, pushEvent}) {
       feedback.destroy()
     },
   }
-}
-
-// The play buttons add `play=1`; the click's user activation is still valid while the frame mounts.
-function requestFullscreenForPlay(skin) {
-  const url = new URL(skin.ownerDocument.location)
-  if (url.searchParams.get("play") !== "1") return
-  const request = skin.requestFullscreen ?? skin.webkitRequestFullscreen
-  // A denied request leaves the player in its window.
-  Promise.resolve(request?.call(skin)).catch(() => {})
-  url.searchParams.delete("play")
-  history.replaceState(history.state, "", url)
 }

@@ -995,6 +995,7 @@ msgstr "Repeat the new password"
 
 #: lib/bolognesa_web/components/music_player.ex:46
 #: lib/bolognesa_web/components/music_player.ex:48
+#: lib/bolognesa_web/live/movie/components/recent_shelf.ex:39
 #: lib/bolognesa_web/live/movie/show/live.html.heex:129
 #: lib/bolognesa_web/live/series/season/live.html.heex:124
 #, elixir-autogen, elixir-format
