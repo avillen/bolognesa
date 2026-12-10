@@ -69,6 +69,10 @@ fi
 grep -q 'already holds the backup lock' "$test_dir/restore.err"
 if grep -q 'stopped\|dropped' "$TRACE"; then echo 'Restore changed the database while the lock was held' >&2; exit 1; fi
 rmdir "$test_dir/installation/backups/.bolognesa-backup.lock"
+# Restore validates with the existing database, then restores into the recipe's (possibly new) database with the app stopped.
+: > "$TRACE"
+sh "$repo_dir/deploy/compose/scripts/restore.sh" "$test_dir/restore.dump" --yes >/dev/null
+test "$(grep -v started-existing-db "$TRACE" | tr '\n' ' ')" = 'stopped recreated-db dropped '
 cat > "$test_dir/bin/df" <<'SH'
 #!/bin/sh
 printf 'Filesystem 1024-blocks Used Available Capacity Mounted\n'
