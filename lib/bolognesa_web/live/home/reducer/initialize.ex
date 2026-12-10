@@ -1,7 +1,7 @@
 defmodule BolognesaWeb.Home.Reducer.Initialize do
   @moduledoc false
   use Gettext, backend: BolognesaWeb.Gettext
-  import Phoenix.Component, only: [assign: 3, to_form: 2]
+  import Phoenix.Component, only: [assign: 3]
   alias BolognesaWeb.Home.Reducer.LoadRecent
 
   @spec call(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
@@ -11,8 +11,6 @@ defmodule BolognesaWeb.Home.Reducer.Initialize do
     socket
     |> assign(:page_title, gettext("Inicio"))
     |> assign(:admin_name, actor.name)
-    |> assign(:admin_email, actor.email)
-    |> assign(:logout_form, to_form(%{}, as: :logout))
     |> assign(:shelves, %{})
     |> load_shelves()
   end

@@ -75,13 +75,6 @@ msgstr "Actions"
 msgid "Actual:"
 msgstr "Current:"
 
-#: lib/bolognesa_web/components/layouts.ex:127
-#: lib/bolognesa_web/live/settings/live.html.heex:11
-#: lib/bolognesa_web/live/settings/reducer/initialize.ex:9
-#, elixir-autogen, elixir-format
-msgid "Ajustes"
-msgstr "Settings"
-
 #: lib/bolognesa_web/live/library/index/state/library.ex:131
 #, elixir-autogen, elixir-format
 msgid "Almacenamiento no disponible"
@@ -915,6 +908,13 @@ msgstr "Movies"
 #, elixir-autogen, elixir-format
 msgid "Pendiente de escaneo"
 msgstr "Waiting for scan"
+
+#: lib/bolognesa_web/components/layouts.ex:147
+#: lib/bolognesa_web/live/settings/live.html.heex:9
+#: lib/bolognesa_web/live/settings/reducer/initialize.ex:10
+#, elixir-autogen, elixir-format
+msgid "Perfil"
+msgstr "Profile"
 
 #: lib/bolognesa_web/live/settings/live.html.heex:12
 #, elixir-autogen, elixir-format

@@ -144,7 +144,7 @@ defmodule BolognesaWeb.Layouts do
                 class={nav_link_class()}
                 aria-current={@active_section == :settings && "page"}
               >
-                <.icon name="hero-cog-6-tooth" class="size-5" /> <span>{gettext("Ajustes")}</span>
+                <.icon name="hero-user-circle" class="size-5" /> <span>{gettext("Perfil")}</span>
               </.link>
               <.link
                 navigate={~p"/about"}

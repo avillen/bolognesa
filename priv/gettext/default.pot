@@ -83,13 +83,6 @@ msgstr ""
 msgid "Actual:"
 msgstr ""
 
-#: lib/bolognesa_web/components/layouts.ex:127
-#: lib/bolognesa_web/live/settings/live.html.heex:11
-#: lib/bolognesa_web/live/settings/reducer/initialize.ex:9
-#, elixir-autogen, elixir-format
-msgid "Ajustes"
-msgstr ""
-
 #: lib/bolognesa_web/live/library/index/state/library.ex:131
 #, elixir-autogen, elixir-format
 msgid "Almacenamiento no disponible"
@@ -922,6 +915,13 @@ msgstr ""
 #: lib/bolognesa_web/live/library/index/state/library.ex:141
 #, elixir-autogen, elixir-format
 msgid "Pendiente de escaneo"
+msgstr ""
+
+#: lib/bolognesa_web/components/layouts.ex:147
+#: lib/bolognesa_web/live/settings/live.html.heex:9
+#: lib/bolognesa_web/live/settings/reducer/initialize.ex:10
+#, elixir-autogen, elixir-format
+msgid "Perfil"
 msgstr ""
 
 #: lib/bolognesa_web/live/settings/live.html.heex:12

@@ -24,7 +24,7 @@ defmodule BolognesaWeb.Home.LiveTest do
     %{token: token}
   end
 
-  test "a verified administrator sees their identity and a logout form", %{
+  test "a verified administrator sees their identity and no sign-out form on Inicio", %{
     conn: conn,
     token: token
   } do
@@ -33,10 +33,7 @@ defmodule BolognesaWeb.Home.LiveTest do
     assert has_element?(view, "#home-screen")
     assert has_element?(view, "#home-welcome", "Ada")
     assert has_element?(view, "#home-libraries-link[href='/libraries']")
-    assert has_element?(view, "#logout-button")
-    assert has_element?(view, "#logout-form[action='/logout']")
-    assert has_element?(view, "#logout-form input[name='_method'][value='delete']")
-    assert has_element?(view, "#logout-form input[name='_csrf_token']")
+    refute has_element?(view, "#logout-form")
   end
 
   test "an anonymous visitor cannot mount Inicio", %{conn: conn} do
@@ -59,12 +56,11 @@ defmodule BolognesaWeb.Home.LiveTest do
 
   defp logged_in(conn, token), do: init_test_session(conn, user_token: token)
 
-  test "without libraries the welcome panel stays and the account footer is discreet", ctx do
+  test "without libraries the welcome panel stays", ctx do
     {:ok, view, _html} = live(logged_in(ctx.conn, ctx.token), ~p"/")
     assert has_element?(view, "#home-libraries-link")
     assert has_element?(view, "#home-movies-link")
     refute has_element?(view, "[id^='home-shelf-']")
-    assert has_element?(view, "#logout-button")
   end
 
   test "each library gets a shelf titled with its name and linking to its section", ctx do

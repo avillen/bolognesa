@@ -61,15 +61,5 @@
         shelf={@shelves[library.id]}
       />
     </div>
-    <div class="flex flex-col gap-3 border-t border-border/70 pt-4 text-sm sm:flex-row sm:items-center sm:justify-between">
-      <p class="text-muted">
-        {gettext("Sesión iniciada como %{email}", email: @admin_email)}
-      </p>
-      <.form for={@logout_form} action={~p"/logout"} method="delete" id="logout-form">
-        <Button.button id="logout-button" type="submit" variant="ghost" size="sm">
-          {gettext("Cerrar sesión")}
-        </Button.button>
-      </.form>
-    </div>
   </section>
 </Layouts.app>

@@ -19,6 +19,17 @@ defmodule BolognesaWeb.Settings.LiveTest do
     assert redirected_to(get(build_conn(), "/settings")) == "/login"
   end
 
+  test "the profile shows who is signed in and the sign-out form", %{conn: conn} do
+    {:ok, view, _} = live(conn, "/settings")
+    assert has_element?(view, "#nav-settings", "Perfil")
+    assert has_element?(view, "#profile-name", "Ada")
+    assert has_element?(view, "#profile-session", "Sesión iniciada como ada@example.com")
+    assert has_element?(view, "#logout-button", "Cerrar sesión")
+    assert has_element?(view, "#logout-form[action='/logout']")
+    assert has_element?(view, "#logout-form input[name='_method'][value='delete']")
+    assert has_element?(view, "#logout-form input[name='_csrf_token']")
+  end
+
   test "saving reloads and applies the account locale", %{conn: conn, token: token} do
     conn = put_req_header(conn, "accept-language", "es")
     {:ok, view, _} = live(conn, "/settings")
