@@ -91,6 +91,8 @@
 .music-recent-meta { min-width: 0; color: var(--color-muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .music-recent-track strong { color: var(--color-ink); font-weight: 600; }
 .music-recent-date { margin-top: 2px; }
+.music-track-last-played { display: inline-flex; align-items: center; gap: 0 10px; }
+.music-track-stat { display: inline-flex; align-items: center; gap: 3px; }
 .music-recent-actions { position: relative; z-index: 1; display: flex; flex: none; gap: 6px; }
 
 /* Album and artist detail heading. */
