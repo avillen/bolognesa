@@ -4,6 +4,8 @@ services:
   db:
     image: postgres:17-bookworm
     init: true
+    # Sized for a small NAS: the database is tiny, and the defaults assume a larger host.
+    command: [postgres, -c, shared_buffers=32MB, -c, max_connections=20]
     restart: unless-stopped
     mem_limit: ${DB_MEMORY_LIMIT:-256m}
     cpus: ${DB_CPUS:-1.0}
