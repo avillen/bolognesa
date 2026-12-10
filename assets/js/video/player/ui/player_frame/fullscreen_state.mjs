@@ -11,14 +11,15 @@ export function connectFullscreenState(skin) {
   }
 }
 
-/** The play buttons add `play=1`; their click's user activation is still valid while the frame mounts. */
+/** The play buttons add `play=1`; Video.js fullscreens its `media-container` in the skin's shadow root, so request that, or F would re-request instead of leaving. */
 export function requestFullscreenForPlay(skin) {
   const {location, defaultView: {history}} = skin.ownerDocument
   const url = new URL(location.href)
   if (url.searchParams.get("play") !== "1") return
-  const request = skin.requestFullscreen ?? skin.webkitRequestFullscreen
+  const target = skin.shadowRoot?.querySelector("media-container") ?? skin
+  const request = target.requestFullscreen ?? target.webkitRequestFullscreen
   // A denied request leaves the player in its window.
-  Promise.resolve(request?.call(skin)).catch(() => {})
+  Promise.resolve(request?.call(target)).catch(() => {})
   url.searchParams.delete("play")
   history.replaceState(history.state, "", url)
 }
