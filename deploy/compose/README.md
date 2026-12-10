@@ -1,6 +1,6 @@
 # Linux deployment with Docker Compose
 
-Run Bolognesa and PostgreSQL 17 on a private Linux server. **This LAN/HTTP profile must not be exposed directly to the public Internet.** Do not forward its port on your router. HTTP does not encrypt credentials or cookies; Tailscale protects traffic inside its tunnel.
+Run Bolognesa and PostgreSQL 19 on a private Linux server. **This LAN/HTTP profile must not be exposed directly to the public Internet.** Do not forward its port on your router. HTTP does not encrypt credentials or cookies; Tailscale protects traffic inside its tunnel.
 
 For your own development machine, use the [local quick start](../../README.md#try-it-with-docker). It uses development credentials; this server profile generates secrets and provides backup/update safeguards.
 
@@ -70,7 +70,7 @@ Preflight checks a configurable free-space budget (`DEPLOY_MIN_FREE_KIB`, defaul
 
 ## Backup, update, and recovery
 
-**0.x releases do not guarantee database/application compatibility.** Read the target release's migration notes before updating. PostgreSQL 17 is used by Compose and CI; other major versions are unverified. These scripts do not upgrade PostgreSQL major versions. Never reuse an existing data directory with a different major-version image.
+**0.x releases do not guarantee database/application compatibility.** Read the target release's migration notes before updating. PostgreSQL 19 is used by Compose and CI; other major versions are unverified. These scripts do not upgrade PostgreSQL major versions. Each major version needs new storage; never point an image at a volume or data directory written by another major version.
 
 ```sh
 make deploy-backup

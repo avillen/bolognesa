@@ -2,7 +2,7 @@ name: ${COMPOSE_PROJECT_NAME:-bolognesa-server}
 
 services:
   db:
-    image: postgres:17-bookworm
+    image: postgres:19-bookworm
     init: true
     restart: unless-stopped
     mem_limit: ${DB_MEMORY_LIMIT:-256m}
@@ -17,7 +17,7 @@ services:
       POSTGRES_USER: bolognesa
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
-      - database:/var/lib/postgresql/data
+      - postgresql:/var/lib/postgresql
     healthcheck:
       test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
       interval: 10s
@@ -68,4 +68,4 @@ services:
     command: ["/app/bin/server"]
 
 volumes:
-  database:
+  postgresql:

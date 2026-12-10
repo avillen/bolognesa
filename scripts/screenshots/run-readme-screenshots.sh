@@ -96,7 +96,7 @@ docker run --detach --rm \
   --env POSTGRES_PASSWORD=postgres \
   --env POSTGRES_DB=bolognesa_screenshots \
   --publish 127.0.0.1::5432 \
-  postgres:17 >/dev/null
+  postgres:19 >/dev/null
 container_started="true"
 db_port="$(docker port "$container_name" 5432/tcp | awk -F: '{print $NF}')"
 

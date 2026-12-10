@@ -2,13 +2,13 @@ name: bolognesa
 
 services:
   db:
-    image: postgres:17-bookworm
+    image: postgres:19-bookworm
     environment:
       POSTGRES_DB: bolognesa
       POSTGRES_USER: bolognesa
       POSTGRES_PASSWORD: local-development-only
     volumes:
-      - database:/var/lib/postgresql/data
+      - postgresql:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U bolognesa -d bolognesa"]
       interval: 5s
@@ -42,4 +42,4 @@ services:
     command: ["sh", "-c", "/app/bin/migrate && exec /app/bin/server"]
 
 volumes:
-  database:
+  postgresql:

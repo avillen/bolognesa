@@ -15,8 +15,8 @@ acquire_dev_lock
 
 # Unlabelled volumes need a matching container or the owner record written by
 # docker-ensure.sh; compose.sh validates any remaining container's checkout path.
-if docker volume inspect "${project}_database" >/dev/null 2>&1; then
-  owner=$(docker volume inspect "${project}_database" -f '{{index .Labels "bolognesa.worktree"}}')
+if docker volume inspect "${project}_postgresql" >/dev/null 2>&1; then
+  owner=$(docker volume inspect "${project}_postgresql" -f '{{index .Labels "bolognesa.worktree"}}')
   if [ -n "$owner" ] && [ "$owner" != '<no value>' ]; then
     actual=$(cd "$owner" 2>/dev/null && pwd -P) || actual=$owner
     if [ "$actual" != "$current" ]; then
