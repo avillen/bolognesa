@@ -53,6 +53,9 @@ defmodule BolognesaWeb.LiveSupport.PlaybackEvents do
   def handle_event("playback_seek", params, socket),
     do: {:noreply, transition(socket, &PlaybackAttempt.seek(&1, params))}
 
+  def handle_event("playback_audio", params, socket),
+    do: {:noreply, unless_loading(socket, &PlaybackAttempt.select_audio(&1, params))}
+
   def handle_event("playback_pause", %{"session_id" => id}, socket),
     do: {:noreply, transition(socket, &PlaybackAttempt.pause(&1, id))}
 
@@ -165,8 +168,10 @@ defmodule BolognesaWeb.LiveSupport.PlaybackEvents do
     :ok
   end
 
-  defp perform({:load_candidates, file_id}, socket),
-    do: {:result, Playback.video_candidates(actor(socket), content_ref(socket), file_id)}
+  defp perform({:load_candidates, file_id, audio_index}, socket),
+    do:
+      {:result,
+       Playback.video_candidates(actor(socket), content_ref(socket), file_id, audio_index)}
 
   defp perform({:select_plan, _purpose, file_id, candidates, raw}, socket) do
     {:result,

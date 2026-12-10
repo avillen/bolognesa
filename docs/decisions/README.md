@@ -40,3 +40,4 @@
 | [0034](0034-qr-code-device-pairing.md) | Implemented locally | QR code sign-in confirmed from a signed-in device, without server-side pairing state |
 | [0035](0035-tv-remote-navigation.md) | Implemented locally | Arrow-key navigation by zones, a Back key that closes before going back, and a `tv` layout variant |
 | [0036](0036-per-account-play-counts.md) | Implemented locally | One play count per account and song, series entry or movie; only observed playbacks count, manual marks do not |
+| [0037](0037-audio-track-selection.md) | Implemented locally | One audio track per plan, chosen in the player; switching restarts the attempt at the current position, without HLS audio renditions |

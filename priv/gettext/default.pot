@@ -2614,3 +2614,28 @@ msgstr ""
 msgctxt "month"
 msgid "dic"
 msgstr ""
+
+#: lib/bolognesa_web/components/player.ex:170
+#, elixir-autogen, elixir-format
+msgid "Pista de audio"
+msgstr ""
+
+#: lib/bolognesa_web/components/player.ex:307
+#, elixir-autogen, elixir-format
+msgid "Pista %{number}"
+msgstr ""
+
+#: lib/bolognesa_web/components/player.ex:315
+#, elixir-autogen, elixir-format
+msgid "mono"
+msgstr ""
+
+#: lib/bolognesa_web/components/player.ex:316
+#, elixir-autogen, elixir-format
+msgid "estéreo"
+msgstr ""
+
+#: lib/bolognesa_web/components/player.ex:317
+#, elixir-autogen, elixir-format
+msgid "%{count} canales"
+msgstr ""

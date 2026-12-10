@@ -70,14 +70,21 @@ defmodule Bolognesa.Playback do
           LocalDeliveryExecutor
         )
 
-  @spec video_candidates(AuthenticatedUser.t() | nil, ContentRef.t(), integer()) ::
+  @doc "Issues candidates for the given audio track index, or for the default one when `nil`."
+  @spec video_candidates(
+          AuthenticatedUser.t() | nil,
+          ContentRef.t(),
+          integer(),
+          non_neg_integer() | nil
+        ) ::
           {:ok, Source.t(), [PlaybackCandidate.t()]}
           | {:error, negotiation_reason()}
-  def video_candidates(actor, content_ref, file_id) do
+  def video_candidates(actor, content_ref, file_id, audio_index \\ nil) do
     ListVideoCandidates.call(
       actor,
       content_ref,
       file_id,
+      audio_index,
       EctoPlaybackRepository,
       LocalDeliveryExecutor
     )

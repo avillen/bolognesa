@@ -94,7 +94,7 @@ defmodule BolognesaWeb.Series.Episode.Live do
   end
 
   def handle_event(event, params, socket)
-      when event in ["playback_seek", "playback_resume", "playback_error"],
+      when event in ["playback_seek", "playback_resume", "playback_error", "playback_audio"],
       do: handle_playback_action(event, params, socket)
 
   def handle_event(event, params, socket), do: PlaybackEvents.handle_event(event, params, socket)

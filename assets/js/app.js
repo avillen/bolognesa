@@ -14,6 +14,7 @@ import {connectRemoteNavigation} from "./shared/remote_navigation.mjs"
 import {connectSpatialNavigation} from "./shared/spatial_navigation.mjs"
 import ImageFallback from "./shared/hooks/image_fallback.js"
 import VideoPlayer from "./video/hooks/video_player.js"
+import AudioTrackSelect from "./video/hooks/audio_track_select.js"
 import NavigationMenu from "./shared/hooks/navigation_menu.js"
 import ExpandableSynopsis from "./shared/hooks/expandable_synopsis.js"
 import BrowsePosition from "./shared/hooks/browse_position.js"
@@ -27,7 +28,7 @@ window.bolognesaRuntime = initializeBrowserRuntime(document, {transport: createM
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {AudioPlayer, MusicActions, ...colocatedHooks, ImageFallback, VideoPlayer, NavigationMenu, BrowsePosition, ExpandableSynopsis},
+  hooks: {AudioPlayer, MusicActions, ...colocatedHooks, ImageFallback, VideoPlayer, AudioTrackSelect, NavigationMenu, BrowsePosition, ExpandableSynopsis},
 })
 
 connectTransportDiagnostics(liveSocket.getSocket())

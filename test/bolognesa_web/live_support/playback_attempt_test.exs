@@ -12,8 +12,8 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttemptTest do
   defp checking(file_id \\ 3) do
     {attempt, [effect]} = PlaybackAttempt.select(PlaybackAttempt.new(), file_id)
 
-    {attempt, _} =
-      PlaybackAttempt.resolve(attempt, effect, {:ok, %{duration_ms: 60_000}, [@candidate]}, @now)
+    source = %{duration_ms: 60_000, tracks: []}
+    {attempt, _} = PlaybackAttempt.resolve(attempt, effect, {:ok, source, [@candidate]}, @now)
 
     attempt
   end
@@ -24,7 +24,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttemptTest do
 
       assert {attempt, effects} = PlaybackAttempt.select(displayed, 3)
 
-      assert effects == [{:stop_session, "old", :version_selected}, {:load_candidates, 3}]
+      assert effects == [{:stop_session, "old", :version_selected}, {:load_candidates, 3, nil}]
       assert attempt.file_id == 3
       assert attempt.session == nil
       assert is_binary(attempt.id)
@@ -38,7 +38,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttemptTest do
                PlaybackAttempt.resolve(
                  attempt,
                  effect,
-                 {:ok, %{duration_ms: 60_000}, [@candidate]},
+                 {:ok, %{duration_ms: 60_000, tracks: []}, [@candidate]},
                  @now
                )
 
@@ -333,7 +333,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttemptTest do
     test "a successful analysis selects the file again, as the retry button does" do
       {requested, _} = refreshing()
 
-      assert {next, [{:load_candidates, 3}]} =
+      assert {next, [{:load_candidates, 3, nil}]} =
                PlaybackAttempt.inspection_finished(requested, 3, :succeeded)
 
       assert next.refresh == :succeeded
@@ -424,6 +424,56 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttemptTest do
                PlaybackAttempt.reset(streaming())
 
       assert empty == PlaybackAttempt.new()
+    end
+  end
+
+  describe "switching the audio track" do
+    @tracks [%{kind: :audio, index: 1}, %{kind: :audio, index: 2}]
+    @switch %{
+      "session_id" => "s1",
+      "audio_index" => "2",
+      "position_ms" => "5000",
+      "playing" => "true"
+    }
+
+    defp dubbed, do: %{streaming() | plan: Map.put(@plan, :audio_index, 1), audio_tracks: @tracks}
+
+    test "starts a new attempt for the track at the browser's position and play state" do
+      attempt = dubbed()
+
+      assert {next, [stop, load]} = PlaybackAttempt.select_audio(attempt, @switch)
+      assert stop == {:stop_session, "s1", :version_selected}
+      assert load == {:load_candidates, 3, 2}
+      assert next.id != attempt.id
+      assert next.start == %{position_ms: 5000, paused: false}
+
+      source = %{duration_ms: 60_000, tracks: [%{kind: :video, index: 0} | @tracks]}
+      {checking, _} = PlaybackAttempt.resolve(next, load, {:ok, source, [@candidate]}, @now)
+      assert checking.audio_tracks == @tracks
+
+      # The stored checkpoint lags the position the switch was asked at.
+      stale = %{"position_ms" => 1000, "paused" => true}
+      report = %{"generation" => checking.probe.generation, "initial" => stale}
+      {checking, [select]} = PlaybackAttempt.report(checking, report)
+      {_, effects} = PlaybackAttempt.resolve(checking, select, {:ok, @plan}, @now)
+
+      assert {:deliver, 3, @plan, 5000, :version_selected, true} in effects
+    end
+
+    test "ignores the current, unknown or invalid track and other sessions" do
+      attempt = dubbed()
+
+      for params <- [
+            %{@switch | "audio_index" => "1"},
+            %{@switch | "audio_index" => "9"},
+            %{@switch | "audio_index" => "spanish"},
+            %{@switch | "session_id" => "old"},
+            %{@switch | "position_ms" => "70000"}
+          ] do
+        assert PlaybackAttempt.select_audio(attempt, params) == {attempt, []}
+      end
+
+      assert PlaybackAttempt.select_audio(preparing(), @switch) |> elem(1) == []
     end
   end
 
