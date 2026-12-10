@@ -137,10 +137,18 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttemptTest do
                PlaybackAttempt.seek(attempt, %{
                  "session_id" => "s1",
                  "position_ms" => "30000",
-                 "playing" => "false"
+                 "playing" => false
                })
 
       assert effect == delivery(attempt, 30_000, :seek, false)
+
+      for playing <- [true, "true"] do
+        params = %{"session_id" => "s1", "position_ms" => "30000", "playing" => playing}
+        assert {_, [{:deliver, 3, _, 30_000, :seek, autoplay}]} =
+                 PlaybackAttempt.seek(attempt, params)
+
+        assert autoplay == (playing == true)
+      end
 
       next = %{@session | id: "s2", offset_ms: 30_000}
 
@@ -433,7 +441,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttemptTest do
       "session_id" => "s1",
       "audio_index" => "2",
       "position_ms" => "5000",
-      "playing" => "true"
+      "playing" => true
     }
 
     defp dubbed, do: %{streaming() | plan: Map.put(@plan, :audio_index, 1), audio_tracks: @tracks}

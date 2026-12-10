@@ -429,7 +429,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
        ) do
     case offset(position, session.duration_ms) do
       nil -> nil
-      offset -> {offset, params["playing"] == "true"}
+      offset -> {offset, params["playing"] == true}
     end
   end
 

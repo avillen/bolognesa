@@ -24,7 +24,7 @@ test("a committed seek sends file time once and suppresses errors from the obsol
   context.controller.update(el.dataset)
   el.dispatchEvent(new Event("error"))
   el.dispatchEvent(new Event("pause"))
-  assert.deepEqual(events, [["playback_seek", {session_id: "a", position_ms: "400000", playing: "true"}]])
+  assert.deepEqual(events, [["playback_seek", {session_id: "a", position_ms: "400000", playing: true}]])
   context.controller.destroy()
 })
 
@@ -63,7 +63,7 @@ test("seeking while paused does not request autoplay", () => {
   const {context, el, events} = setup()
   el.paused = true
   el.fileTimeline.seek(20)
-  assert.deepEqual(events, [["playback_seek", {session_id: "a", position_ms: "20000", playing: "false"}]])
+  assert.deepEqual(events, [["playback_seek", {session_id: "a", position_ms: "20000", playing: false}]])
   context.controller.destroy()
 })
 

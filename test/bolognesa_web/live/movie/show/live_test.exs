@@ -600,7 +600,7 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
       render_hook(ctx.view, "playback_seek", %{
         "session_id" => session.id,
         "position_ms" => "10000",
-        "playing" => "true"
+        "playing" => true
       })
 
       next = preparing_session(ctx.view)
@@ -649,7 +649,7 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
         "session_id" => session.id,
         "audio_index" => "2",
         "position_ms" => "10000",
-        "playing" => "false"
+        "playing" => false
       })
 
       assert_receive {:session_closed, %{session_id: closed_id, reason: :version_selected}}
@@ -686,7 +686,7 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
       render_hook(ctx.view, "playback_seek", %{
         "session_id" => session.id,
         "position_ms" => "20000",
-        "playing" => "true"
+        "playing" => true
       })
 
       assert_receive {:session_started, %{offset_ms: 20_000}}
