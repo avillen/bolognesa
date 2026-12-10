@@ -2615,11 +2615,6 @@ msgctxt "month"
 msgid "dic"
 msgstr ""
 
-#: lib/bolognesa_web/components/player.ex:170
-#, elixir-autogen, elixir-format
-msgid "Pista de audio"
-msgstr ""
-
 #: lib/bolognesa_web/components/player.ex:307
 #, elixir-autogen, elixir-format
 msgid "Pista %{number}"

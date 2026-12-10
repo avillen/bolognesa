@@ -14,11 +14,13 @@ otherwise the default-flagged one, otherwise the first by index. Plan selection 
 validation rebuild candidates for the plan's own track, so a non-default choice stays
 consistent with the source checks.
 
-When a file has two or more audio tracks, the player shows a native select below the
-video. Choosing another track starts a new attempt for that track at the browser's
-current position and play state: the session stops, candidates load and are probed
-again, because the track's codec decides which deliveries exist. The select sits outside
-the player frame so remote navigation reaches it ([0035](0035-tv-remote-navigation.md)). HLS never offers
+When a file has two or more audio tracks, the Audio submenu of the Video.js settings
+menu lists them: the frame renders them as `data-audio-tracks`, and a wrapper around
+Video.js's `audioTrack` feature publishes them in place of the native track list.
+Choosing another track starts a new attempt for that track at the browser's current
+position and play state: the session stops, candidates load and are probed again,
+because the track's codec decides which deliveries exist. A remote reaches the menu
+through the control bar ([0035](0035-tv-remote-navigation.md)). HLS never offers
 alternative audio renditions (`EXT-X-MEDIA`): one producer per session keeps memory
 within what the server has.
 

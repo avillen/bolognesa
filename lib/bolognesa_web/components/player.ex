@@ -163,21 +163,6 @@ defmodule BolognesaWeb.Player do
           </p>
         </div>
       </div>
-      <.input
-        :if={
-          !@playback_error && @attempt.session && @attempt.phase == :ready &&
-            length(@attempt.audio_tracks) > 1
-        }
-        id={"#{@prefix}-audio-track"}
-        type="select"
-        name="audio_index"
-        label={gettext("Pista de audio")}
-        options={audio_options(@attempt.audio_tracks)}
-        value={@attempt.plan && @attempt.plan.audio_index}
-        phx-hook="AudioTrackSelect"
-        data-video-id={@video_id}
-        data-session-id={@attempt.session.id}
-      />
       <Button.button
         :if={
           !@playback_error && @attempt.compatible_available? &&
@@ -297,12 +282,6 @@ defmodule BolognesaWeb.Player do
 
   defp error_reason({:preparation, _reason}), do: "preparation_failed"
   defp error_reason({:transcode, _stage}), do: "transcode_failed"
-
-  defp audio_options(tracks) do
-    tracks
-    |> Enum.with_index(1)
-    |> Enum.map(fn {track, number} -> {audio_label(track, number), track.index} end)
-  end
 
   # Video.js audio track items for the skin's Audio menu, which hides with fewer than two.
   defp audio_tracks(%{audio_tracks: tracks, plan: plan}) do
