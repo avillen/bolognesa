@@ -272,6 +272,14 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     assert has_element?(view, "#music-tracks", "Sample Song")
     assert has_element?(view, "#music-tracks", "Sample Artist")
 
+    assert has_element?(
+             view,
+             "#play-track-#{fixture.track.id}[data-music-action=track][data-track-id='#{fixture.track.id}'][data-file-id='#{fixture.file.id}']"
+           )
+
+    assert has_element?(view, "#tracks-#{fixture.file.id}[data-state=ready]")
+    refute has_element?(view, "#music-screen button[phx-click=play]")
+
     view
     |> element("#tracks-#{fixture.file.id} a.music-catalog-link", "Sample Artist")
     |> render_click()
@@ -280,16 +288,6 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
       view,
       "/music?artist_id=#{fixture.track.artist_id}&library_id=#{fixture.library.id}&view=albums"
     )
-
-    render_async(view)
-
-    assert has_element?(
-             view,
-             "#play-track-#{fixture.track.id}[data-music-action=track][data-track-id='#{fixture.track.id}'][data-file-id='#{fixture.file.id}']"
-           )
-
-    assert has_element?(view, "#tracks-#{fixture.file.id}[data-state=ready]")
-    refute has_element?(view, "#music-screen button[phx-click=play]")
   end
 
   test "the track menu goes to the artist and, outside an album, to the album", %{
