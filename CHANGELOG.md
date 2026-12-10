@@ -32,6 +32,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Pressing F now leaves the full screen that a Play button opened.
 - Seeking in a video whose picture is copied no longer fails with some HEVC and H.264 files with open GOPs, and no longer falls back to a full conversion.
 - Going back to the music home from an album or artist page no longer keeps that page's title, artist and year in the background.
 - The libraries screen no longer fails to load when a scan has lost its background job.
