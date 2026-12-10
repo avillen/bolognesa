@@ -44,7 +44,7 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
            )
 
     Repo.query!(
-      "INSERT INTO music_listening_activity (user_id, track_id, last_played_at) VALUES ($1, $2, $3)",
+      "INSERT INTO music_plays (user_id, track_id, played_at) VALUES ($1, $2, $3)",
       [user_id, fixture.track.id, ~U[2026-10-28 14:00:00Z]]
     )
 
@@ -339,7 +339,7 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
       """)
 
     Repo.query!(
-      "INSERT INTO music_listening_activity (user_id, track_id, last_played_at) VALUES ($1, $2, $3)",
+      "INSERT INTO music_plays (user_id, track_id, played_at) VALUES ($1, $2, $3)",
       [other_id, fixture.track.id, ~U[2025-01-01 00:00:00Z]]
     )
 
@@ -353,7 +353,7 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     assert has_element?(view, "#tracks-#{fixture.file.id}", "Nunca reproducida")
 
     Repo.query!(
-      "INSERT INTO music_listening_activity (user_id, track_id, last_played_at) VALUES ($1, $2, $3)",
+      "INSERT INTO music_plays (user_id, track_id, played_at) VALUES ($1, $2, $3)",
       [user_id, fixture.track.id, ~U[2026-10-28 14:00:00Z]]
     )
 
@@ -378,26 +378,30 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     %{rows: [[user_id]]} =
       Repo.query!("SELECT id FROM accounts_users WHERE email = $1", ["music@example.com"])
 
-    Repo.query!(
-      "INSERT INTO music_listening_activity (user_id, track_id, last_played_at, play_count) VALUES ($1, $2, $3, 0)",
-      [user_id, fixture.track.id, ~U[2026-10-28 14:00:00Z]]
-    )
+    play = fn date ->
+      Repo.query!(
+        "INSERT INTO music_plays (user_id, track_id, played_at) VALUES ($1, $2, $3)",
+        [user_id, fixture.track.id, date]
+      )
+    end
 
     path = "/music?library_id=#{fixture.library.id}&view=tracks"
     {:ok, view, _} = live(init_test_session(conn, user_token: token), path)
     render_async(view)
-    assert has_element?(view, "#tracks-#{fixture.file.id}", "28 oct 2026")
+    assert has_element?(view, "#tracks-#{fixture.file.id}", "Nunca reproducida")
     refute has_element?(view, "#tracks-#{fixture.file.id}", ~r/\d+ reproducci/)
 
-    Repo.query!("UPDATE music_listening_activity SET play_count = 3")
-    render_hook(view, "refresh", %{})
-    render_async(view)
-    assert has_element?(view, "#tracks-#{fixture.file.id}", "3 reproducciones")
-
-    Repo.query!("UPDATE music_listening_activity SET play_count = 1")
+    play.(~U[2026-10-26 14:00:00Z])
     render_hook(view, "refresh", %{})
     render_async(view)
     assert has_element?(view, "#tracks-#{fixture.file.id}", "1 reproducción")
+
+    play.(~U[2026-10-28 14:00:00Z])
+    play.(~U[2026-10-27 14:00:00Z])
+    render_hook(view, "refresh", %{})
+    render_async(view)
+    assert has_element?(view, "#tracks-#{fixture.file.id}", "28 oct 2026")
+    assert has_element?(view, "#tracks-#{fixture.file.id}", "3 reproducciones")
   end
 
   test "updates a played track without hiding the album list", %{conn: conn, token: token} do
@@ -429,7 +433,7 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     assert length(initial_order) == 2
 
     Repo.query!(
-      "INSERT INTO music_listening_activity (user_id, track_id, last_played_at) VALUES ($1, $2, $3)",
+      "INSERT INTO music_plays (user_id, track_id, played_at) VALUES ($1, $2, $3)",
       [user_id, fixture.track.id, ~U[2026-10-28 14:00:00Z]]
     )
 
@@ -473,7 +477,7 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     assert_receive {:track_page_read, reader}, 5_000
 
     Repo.query!(
-      "INSERT INTO music_listening_activity (user_id, track_id, last_played_at) VALUES ($1, $2, $3)",
+      "INSERT INTO music_plays (user_id, track_id, played_at) VALUES ($1, $2, $3)",
       [user_id, fixture.track.id, ~U[2026-10-28 14:00:00Z]]
     )
 
@@ -731,8 +735,9 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
         fn _, _, metadata, _ ->
           query = metadata.query
 
-          if String.contains?(query, "music_listening_activity") and
-               not String.contains?(query, "count(") and library_id in metadata.params do
+          # The page read is the only one joining plays with a LIMIT; the album total has none.
+          if String.contains?(query, "music_plays") and String.contains?(query, "LIMIT") and
+               library_id in metadata.params do
             :telemetry.detach(handler)
             send(parent, {:track_page_read, self()})
 

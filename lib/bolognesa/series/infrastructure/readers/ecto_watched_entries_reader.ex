@@ -6,6 +6,7 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoWatchedEntriesReader do
   alias Bolognesa.Infrastructure.Persistence.EpisodeSchema
   alias Bolognesa.Infrastructure.Persistence.SeasonSchema
   alias Bolognesa.Infrastructure.Persistence.SeriesIdentificationEpisodeSchema
+  alias Bolognesa.Infrastructure.Persistence.SeriesPlaySchema
   alias Bolognesa.Infrastructure.Persistence.SeriesSchema
   alias Bolognesa.Infrastructure.Persistence.SeriesWatchedEntrySchema
   alias Bolognesa.Repo
@@ -61,6 +62,10 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoWatchedEntriesReader do
       on:
         watched.episode_id == entry.id and watched.user_id == ^user_id and
           fragment("? IS NOT DISTINCT FROM ?", watched.part_number, entry.part_number),
+      left_join: plays in subquery(plays(user_id)),
+      on:
+        plays.episode_id == entry.id and
+          fragment("? IS NOT DISTINCT FROM ?", plays.part_number, entry.part_number),
       order_by: [season.number, entry.number, asc_nulls_first: entry.part_number],
       select: %EntryStatus{
         series_id: season.series_id,
@@ -71,9 +76,17 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoWatchedEntriesReader do
         part_number: entry.part_number,
         available?: entry.available_version_count > 0,
         last_watched_at: watched.last_watched_at,
-        play_count: coalesce(watched.play_count, 0)
+        play_count: coalesce(plays.count, 0)
       }
     )
+  end
+
+  # Only the account's plays are aggregated, from its index leading with user_id.
+  defp plays(user_id) do
+    from play in SeriesPlaySchema,
+      where: play.user_id == ^user_id,
+      group_by: [play.episode_id, play.part_number],
+      select: %{episode_id: play.episode_id, part_number: play.part_number, count: count()}
   end
 
   defp in_library(query, nil), do: query

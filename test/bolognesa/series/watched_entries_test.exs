@@ -1,6 +1,7 @@
 defmodule Bolognesa.Series.WatchedEntriesTest do
   use Bolognesa.DataCase, async: true
   alias Bolognesa.Accounts.Domain.Entities.AuthenticatedUser
+  alias Bolognesa.Infrastructure.Persistence.SeriesPlaySchema
   alias Bolognesa.Infrastructure.Persistence.SeriesWatchedEntrySchema
   alias Bolognesa.Infrastructure.Persistence.UserSchema
   alias Bolognesa.Libraries.Domain.ValueObjects.Files.NewMediaFile
@@ -111,36 +112,40 @@ defmodule Bolognesa.Series.WatchedEntriesTest do
     assert {:ok, []} = Series.list_watched_entries(ctx.actor, {:series, ctx.series_id})
   end
 
-  test "counts observed playbacks only and resets when unmarked", ctx do
-    play_count = fn ->
+  test "counts observed plays only and keeps them when unmarked", ctx do
+    status = fn ->
       {:ok, [status]} = Series.list_watched_entries(ctx.actor, {:episode, ctx.episode_id})
-      status.play_count
+      status
     end
 
     assert :ok = Series.mark_entries_watched(ctx.actor, {:entry, ctx.entry})
-    assert play_count.() == 0
+    assert status.().play_count == 0
+    assert Repo.all(SeriesPlaySchema) == []
 
     assert :ok = Series.record_watched_entries(ctx.actor, ctx.episode_id, ctx.media_file.id)
     assert :ok = Series.record_watched_entries(ctx.actor, ctx.episode_id, ctx.media_file.id)
-    assert play_count.() == 2
+    assert status.().play_count == 2
 
     assert :ok = Series.mark_entries_watched(ctx.actor, {:season, ctx.season_id})
-    assert play_count.() == 2
+    assert status.().play_count == 2
 
     assert :ok = Series.unmark_entry_watched(ctx.actor, ctx.entry)
+    assert %{last_watched_at: nil, play_count: 2} = status.()
     assert :ok = Series.record_watched_entries(ctx.actor, ctx.episode_id, ctx.media_file.id)
-    assert play_count.() == 1
+    assert status.().play_count == 3
   end
 
-  test "recording several entries at once counts every one", ctx do
+  test "recording several entries at once appends a play for every one", ctx do
     parts = for part <- [1, 2], do: %{ctx.entry | part_number: part}
     now = DateTime.utc_now()
 
-    assert :ok = Repository.record(ctx.actor.id, parts, now)
+    assert :ok = Repository.record(ctx.actor.id, parts ++ parts, now)
     assert :ok = Repository.record(ctx.actor.id, parts, now)
     assert :ok = Repository.mark(ctx.actor.id, parts, now)
 
-    assert [2, 2] = SeriesWatchedEntrySchema |> Repo.all() |> Enum.map(& &1.play_count)
+    plays = SeriesPlaySchema |> Repo.all() |> Enum.frequencies_by(& &1.part_number)
+    assert plays == %{1 => 2, 2 => 2}
+    assert Repo.aggregate(SeriesWatchedEntrySchema, :count) == 2
   end
 
   test "latest timestamp wins for numbered parts, with account-scoped reads", ctx do

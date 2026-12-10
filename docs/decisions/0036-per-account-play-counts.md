@@ -1,6 +1,6 @@
 # 0036. Per-account play counts
 
-Status: Implemented locally.
+Status: Superseded by [0038](0038-per-play-history.md).
 
 ## Context
 

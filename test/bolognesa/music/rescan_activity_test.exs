@@ -15,7 +15,7 @@ defmodule Bolognesa.Music.RescanActivityTest do
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository
   alias Bolognesa.Music
 
-  test "rescans and metadata refresh retain each account's activity at the same path" do
+  test "rescans and metadata refresh retain each account's plays at the same path" do
     f = refresh_fixture(tags: %{"album" => "Original", "title" => "First"})
     first = actor()
     second = actor(:member)
@@ -51,7 +51,7 @@ defmodule Bolognesa.Music.RescanActivityTest do
     assert album.last_played_at == first_date
   end
 
-  test "missing and renamed paths retain activity only with the original identity" do
+  test "missing and renamed paths retain plays only with the original identity" do
     f = refresh_fixture(tags: %{"album" => "Original"})
     listener = actor()
     date = ~U[2026-10-01 10:00:00.123456Z]
@@ -99,7 +99,7 @@ defmodule Bolognesa.Music.RescanActivityTest do
 
   defp record(actor, track, date) do
     Repo.query!(
-      "INSERT INTO music_listening_activity (user_id, track_id, last_played_at) VALUES ($1, $2, $3)",
+      "INSERT INTO music_plays (user_id, track_id, played_at) VALUES ($1, $2, $3)",
       [actor.id, track.id, date]
     )
   end
@@ -115,7 +115,7 @@ defmodule Bolognesa.Music.RescanActivityTest do
 
     assert %{rows: [[^expected]]} =
              Repo.query!(
-               "SELECT last_played_at FROM music_listening_activity WHERE user_id = $1 AND track_id = $2",
+               "SELECT played_at FROM music_plays WHERE user_id = $1 AND track_id = $2",
                [actor.id, track.id]
              )
   end

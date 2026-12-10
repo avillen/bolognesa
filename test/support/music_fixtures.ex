@@ -117,11 +117,7 @@ defmodule Bolognesa.MusicFixtures do
   @spec record_activity(pos_integer(), pos_integer(), DateTime.t()) :: term()
   def record_activity(user_id, track_id, played_at) do
     Repo.query!(
-      """
-      INSERT INTO music_listening_activity (user_id, track_id, last_played_at)
-      VALUES ($1, $2, $3)
-      ON CONFLICT (user_id, track_id) DO UPDATE SET last_played_at = EXCLUDED.last_played_at
-      """,
+      "INSERT INTO music_plays (user_id, track_id, played_at) VALUES ($1, $2, $3)",
       [user_id, track_id, played_at]
     )
   end

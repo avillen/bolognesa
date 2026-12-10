@@ -57,16 +57,17 @@ Original media remains read-only. Inventory identity follows library and relativ
 
 ### Series watched entries
 
-Series owns one latest watched timestamp and play count per account, catalog episode, and
-optional numbered part. See [decision 0029](../decisions/0029-series-watched-entries.md) for
-file-independent identity and qualifying playback observation, and
-[decision 0036](../decisions/0036-per-account-play-counts.md) for counting only observed
-playbacks.
+Series owns one latest watched timestamp per account, catalog episode, and optional
+numbered part, plus an append-only history of observed plays. See
+[decision 0029](../decisions/0029-series-watched-entries.md) for file-independent identity
+and qualifying playback observation, and [decision 0038](../decisions/0038-per-play-history.md)
+for play history: only observed playbacks append plays, unmarking keeps them, and counts are
+aggregated in the query that loads the rows.
 Keep these durable dates separate from Playback's temporary same-tab position recovery.
 
 ### Music listening contracts
 
-Listening activity stores at most one latest timestamp per account and track. The browser reports after 30 seconds of observed playback, or half a shorter track; pauses and seeks do not count. Retry transient failures only while that selection remains active. This is a best-effort client observation. Refreshes and replacements at the same path retain activity; renames create a new identity. Deleting an account or track deletes its activity.
+Listening activity appends one play per qualifying playback for the account and track; the latest play is the track's last played date and the number of plays its count ([decision 0038](../decisions/0038-per-play-history.md)). The browser reports after 30 seconds of observed playback, or half a shorter track; pauses and seeks do not count. Retry transient failures only while that selection remains active. This is a best-effort client observation. Refreshes and replacements at the same path retain activity; renames create a new identity. Deleting an account or track deletes its plays.
 
 Album `last_played_at` is the account's latest activity across its current tracks, including temporarily missing files; no activity returns `nil`. It is derived independently of browsing filters and pagination and does not prove completion. Albums without available files remain hidden.
 

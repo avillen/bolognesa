@@ -3,6 +3,7 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoWatchedMoviesReader do
   @behaviour Bolognesa.Movies.Application.Ports.Readers.WatchedMoviesReader
   import Ecto.Query
   alias Bolognesa.Infrastructure.Persistence.Availability
+  alias Bolognesa.Infrastructure.Persistence.MoviePlaySchema
   alias Bolognesa.Infrastructure.Persistence.MovieSchema
   alias Bolognesa.Infrastructure.Persistence.MovieWatchedSchema
   alias Bolognesa.Movies.Infrastructure.Readers.ConfirmedFiles
@@ -12,14 +13,21 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoWatchedMoviesReader do
   @impl true
   def fetch_watched(user_id, movie_id) do
     Availability.run(fn ->
+      # An aggregate without GROUP BY yields one row even with no plays or watched row.
+      plays =
+        from play in MoviePlaySchema,
+          where: play.user_id == ^user_id and play.movie_id == ^movie_id,
+          select: %{count: count()}
+
       {:ok,
        Repo.one(
-         from(watched in MovieWatchedSchema,
-           where: watched.user_id == ^user_id and watched.movie_id == ^movie_id,
-           select: {watched.last_watched_at, watched.play_count}
+         from(plays in subquery(plays),
+           left_join: watched in MovieWatchedSchema,
+           on: watched.user_id == ^user_id and watched.movie_id == ^movie_id,
+           select: {watched.last_watched_at, plays.count}
          ),
          log: false
-       ) || {nil, 0}}
+       )}
     end)
   end
 

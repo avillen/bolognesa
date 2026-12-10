@@ -14,8 +14,7 @@ defmodule BolognesaWeb.Series.Episode.Reducer.ApplyResultCoordinator do
   end
 
   defp apply_result(socket, {:ok, {:ok, detail}}) do
-    watched =
-      Enum.filter(detail.entries, &(&1.episode_id == detail.episode.id and &1.last_watched_at))
+    watched = Enum.filter(detail.entries, &(&1.episode_id == detail.episode.id))
 
     socket
     |> AssignWatched.call(watched)

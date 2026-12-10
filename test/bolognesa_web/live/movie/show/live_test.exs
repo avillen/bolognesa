@@ -14,6 +14,7 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
   alias Bolognesa.Infrastructure.Persistence.InspectionSchema
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
+  alias Bolognesa.Infrastructure.Persistence.MoviePlaySchema
   alias Bolognesa.Infrastructure.Persistence.MovieSchema
   alias Bolognesa.Infrastructure.Persistence.MovieWatchedSchema
   alias Bolognesa.Playback.Infrastructure.TranscodeManager
@@ -380,7 +381,7 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
       assert [%{last_watched_at: ^watched_at}] = Repo.all(MovieWatchedSchema)
     end
 
-    test "shows the play count once a playback is recorded and drops it when unmarked", ctx do
+    test "shows the play count once a playback is recorded and keeps it when unmarked", ctx do
       report = %{
         "attempt_id" => playback_attempt(ctx.view),
         "file_id" => to_string(ctx.first.id)
@@ -393,13 +394,21 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
       render_hook(ctx.view, "record_watched_entries", report)
       assert has_element?(ctx.view, "#movie-watched-play-count", "1 reproducción")
 
-      Repo.update_all(MovieWatchedSchema, set: [play_count: 4])
+      [play] = Repo.all(MoviePlaySchema)
+      play = Map.take(play, [:user_id, :movie_id, :played_at])
+      Repo.insert_all(MoviePlaySchema, [play, play, play])
       {:ok, view, _} = live(ctx.conn, ~p"/movies/#{ctx.movie.id}")
       render_async(view)
       assert has_element?(view, "#movie-watched-play-count", "4 reproducciones")
 
       ctx.view |> element("#movie-watched-action") |> render_click()
-      refute has_element?(ctx.view, "#movie-watched-play-count")
+      refute has_element?(ctx.view, "#movie-watched", "Visto")
+      assert has_element?(ctx.view, "#movie-watched-play-count", "1 reproducción")
+
+      {:ok, view, _} = live(ctx.conn, ~p"/movies/#{ctx.movie.id}")
+      render_async(view)
+      refute has_element?(view, "#movie-watched", "Visto")
+      assert has_element?(view, "#movie-watched-play-count", "4 reproducciones")
     end
 
     test "the movie can be marked as watched and unmarked", ctx do

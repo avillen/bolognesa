@@ -14,7 +14,6 @@ defmodule BolognesaWeb.Series.Episode.Reducer.UnmarkWatched do
       :ok ->
         socket
         |> assign(:watched_at, Map.delete(socket.assigns.watched_at, part))
-        |> assign(:play_counts, Map.delete(socket.assigns.play_counts, part))
         |> put_flash(:info, gettext("Marcado como no visto."))
 
       {:error, _reason} ->

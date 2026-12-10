@@ -271,7 +271,7 @@ music_tracks =
 # The persistent-player regression starts unplayed to verify its activity update.
 if System.get_env("BOLOGNESA_VERIFY_PERSISTENT_MUSIC") != "1" do
   Repo.query!(
-    "INSERT INTO music_listening_activity (user_id, track_id, last_played_at) VALUES ($1, $2, $3)",
+    "INSERT INTO music_plays (user_id, track_id, played_at) VALUES ($1, $2, $3)",
     [actor.id, hd(music_tracks).id, ~U[2026-01-15 12:00:00.000000Z]],
     log: false
   )

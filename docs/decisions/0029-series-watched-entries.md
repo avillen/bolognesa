@@ -1,6 +1,6 @@
 # 0029. Account-owned watched season entries in Series
 
-Status: Implemented locally. Amended by [0036](0036-per-account-play-counts.md), which adds a play count per account and entry.
+Status: Implemented locally. Amended by [0038](0038-per-play-history.md), which keeps a history of observed plays per account and entry.
 
 ## Context
 

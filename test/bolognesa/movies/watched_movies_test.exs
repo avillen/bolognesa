@@ -1,6 +1,7 @@
 defmodule Bolognesa.Movies.WatchedMoviesTest do
   use Bolognesa.DataCase, async: true
   alias Bolognesa.Accounts.Domain.Entities.AuthenticatedUser
+  alias Bolognesa.Infrastructure.Persistence.MoviePlaySchema
   alias Bolognesa.Infrastructure.Persistence.MovieSchema
   alias Bolognesa.Infrastructure.Persistence.MovieWatchedSchema
   alias Bolognesa.Infrastructure.Persistence.UserSchema
@@ -64,11 +65,12 @@ defmodule Bolognesa.Movies.WatchedMoviesTest do
     assert {:ok, %{last_watched_at: %DateTime{}}} = Movies.fetch_movie(other, ctx.movie.id)
   end
 
-  test "counts observed playbacks only and resets when unmarked", ctx do
+  test "counts observed plays only and keeps them when unmarked", ctx do
     play_count = fn -> elem(Movies.fetch_movie(ctx.actor, ctx.movie.id), 1).play_count end
 
     assert :ok = Movies.mark_watched(ctx.actor, ctx.movie.id)
     assert play_count.() == 0
+    assert Repo.all(MoviePlaySchema) == []
 
     assert :ok = Movies.record_watched(ctx.actor, ctx.movie.id, ctx.media_file.id)
     assert :ok = Movies.record_watched(ctx.actor, ctx.movie.id, ctx.media_file.id)
@@ -78,9 +80,22 @@ defmodule Bolognesa.Movies.WatchedMoviesTest do
     assert play_count.() == 2
 
     assert :ok = Movies.unmark_watched(ctx.actor, ctx.movie.id)
-    assert play_count.() == 0
+
+    assert {:ok, %{last_watched_at: nil, play_count: 2}} =
+             Movies.fetch_movie(ctx.actor, ctx.movie.id)
+
     assert :ok = Movies.record_watched(ctx.actor, ctx.movie.id, ctx.media_file.id)
-    assert play_count.() == 1
+    assert play_count.() == 3
+    assert {:ok, %{play_count: 0}} = Movies.fetch_movie(actor("other@example.com"), ctx.movie.id)
+  end
+
+  test "recording appends a play at the watched timestamp", ctx do
+    at = ~U[2026-01-02 00:00:00.000000Z]
+    assert :ok = Repository.record(ctx.actor.id, ctx.movie.id, at)
+    assert :ok = Repository.record(ctx.actor.id, ctx.movie.id, at)
+
+    assert [%{played_at: ^at}, %{played_at: ^at}] = Repo.all(MoviePlaySchema)
+    assert {:ok, {^at, 2}} = Reader.fetch_watched(ctx.actor.id, ctx.movie.id)
   end
 
   test "the upsert retains the greatest timestamp", ctx do
@@ -104,6 +119,7 @@ defmodule Bolognesa.Movies.WatchedMoviesTest do
              Movies.record_watched(ctx.actor, ctx.movie.id, ctx.media_file.id)
 
     assert Repo.all(MovieWatchedSchema) == []
+    assert Repo.all(MoviePlaySchema) == []
   end
 
   test "failed persistence emits a sanitized Movies observation", ctx do

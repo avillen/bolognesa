@@ -7,13 +7,14 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoBrowseReader do
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
   alias Bolognesa.Infrastructure.Persistence.MusicAlbumSchema
   alias Bolognesa.Infrastructure.Persistence.MusicArtistSchema
-  alias Bolognesa.Infrastructure.Persistence.MusicListeningActivitySchema
+  alias Bolognesa.Infrastructure.Persistence.MusicPlaySchema
   alias Bolognesa.Infrastructure.Persistence.MusicTrackSchema
 
   alias Bolognesa.Music.Domain.ReadModels.BrowseItem
   alias Bolognesa.Music.Domain.ReadModels.BrowsePage
   alias Bolognesa.Music.Domain.ReadModels.RecentAlbum
   alias Bolognesa.Music.Infrastructure.Readers.QueryFilters
+  alias Bolognesa.Music.Infrastructure.Readers.TrackPlays
   alias Bolognesa.Repo
 
   @impl true
@@ -47,12 +48,12 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoBrowseReader do
     end)
   end
 
-  # Candidates come from the account's activity (unique user_id/track_id index), scoped
-  # before DISTINCT, instead of probing every album.
+  # Candidates come from the account's plays, aggregated per track and scoped before
+  # DISTINCT, instead of probing every album.
   defp latest_activity(library_id, user_id) do
     from(track in MusicTrackSchema,
-      join: activity in MusicListeningActivitySchema,
-      on: activity.track_id == track.id and activity.user_id == ^user_id,
+      join: activity in subquery(TrackPlays.query(user_id)),
+      on: activity.track_id == track.id,
       join: file in MediaFileSchema,
       on: file.id == track.media_file_id,
       distinct: track.album_id,
@@ -141,10 +142,10 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoBrowseReader do
   defp with_activity(query, :albums, user_id) do
     latest =
       from(track in MusicTrackSchema,
-        join: activity in MusicListeningActivitySchema,
-        on: activity.track_id == track.id and activity.user_id == ^user_id,
+        join: play in MusicPlaySchema,
+        on: play.track_id == track.id and play.user_id == ^user_id,
         where: track.album_id == parent_as(:album).id,
-        select: max(activity.last_played_at)
+        select: max(play.played_at)
       )
 
     select_merge(query, [], %{

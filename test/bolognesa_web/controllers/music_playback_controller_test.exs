@@ -106,7 +106,7 @@ defmodule BolognesaWeb.MusicPlaybackControllerTest do
     refute mismatched.resp_body =~ "src"
   end
 
-  test "qualifying playback records one latest value for the account and track", %{
+  test "each qualifying playback records one play for the account and track", %{
     conn: conn,
     token: token
   } do
@@ -123,19 +123,12 @@ defmodule BolognesaWeb.MusicPlaybackControllerTest do
       assert response.status == 200
     end
 
-    assert %{rows: [[played_at, 2]]} =
-             Repo.query!(
-               "SELECT last_played_at, play_count FROM music_listening_activity WHERE track_id = $1",
-               [fixture.track.id]
-             )
+    plays_query = "SELECT played_at FROM music_plays WHERE track_id = $1 ORDER BY played_at"
+    assert %{rows: [[_], [_]] = plays} = Repo.query!(plays_query, [fixture.track.id])
 
     assert :ok = BolognesaMusic.refresh_track(fixture.file.id, fixture.file.revision)
 
-    assert %{rows: [[^played_at]]} =
-             Repo.query!(
-               "SELECT last_played_at FROM music_listening_activity WHERE track_id = $1",
-               [fixture.track.id]
-             )
+    assert %{rows: ^plays} = Repo.query!(plays_query, [fixture.track.id])
   end
 
   test "activity rejects an unrelated file", %{conn: conn, token: token} do
@@ -180,7 +173,7 @@ defmodule BolognesaWeb.MusicPlaybackControllerTest do
 
     assert %{rows: [[2]]} =
              Repo.query!(
-               "SELECT count(*) FROM music_listening_activity WHERE track_id = $1",
+               "SELECT count(DISTINCT user_id) FROM music_plays WHERE track_id = $1",
                [fixture.track.id]
              )
   end

@@ -2,9 +2,9 @@ defmodule Bolognesa.Music.Application.Ports.Readers.BrowseReader do
   @moduledoc """
   Library-scoped artist and album browsing.
 
-  Album `last_played_at` is the latest activity for the account across all tracks
+  Album `last_played_at` is the account's latest play across all tracks
   currently associated with the album, including temporarily missing files. It is
-  nil without activity and does not indicate album completion. Artist items have
+  nil without plays and does not indicate album completion. Artist items have
   no activity date. Aggregation is independent of browsing filters and pagination.
 
   Pages hold up to `BrowsePage.page_size` items and are not counted:
