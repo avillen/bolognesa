@@ -281,8 +281,7 @@ try {
     assert.equal(await page.locator('#music-player [data-player-action="expand"]').evaluate(node => node === document.activeElement), true)
   }
 
-  await page.locator('a[href="/"][data-phx-link="redirect"]').first().click()
-  await page.waitForURL(url => url.pathname === "/")
+  await navigate(page, "/settings", "/settings")
   await page.locator("#logout-button").click()
   await page.waitForURL(url => url.pathname === "/login")
   assert.equal(await page.locator("#music-player-host").count(), 0)

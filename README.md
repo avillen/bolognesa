@@ -56,7 +56,7 @@ Boloñesa is a self-hosted media center for movies, TV series, and local music, 
 
   | Settings | About |
   | --- | --- |
-  | [<img src="docs/screenshots/settings.png" alt="Settings screen" width="260">](docs/screenshots/settings.png) | [<img src="docs/screenshots/about.png" alt="About screen" width="260">](docs/screenshots/about.png) |
+  | [<img src="docs/screenshots/settings.png" alt="Profile screen" width="260">](docs/screenshots/settings.png) | [<img src="docs/screenshots/about.png" alt="About screen" width="260">](docs/screenshots/about.png) |
 </details>
 
 These captures use synthetic media. A screenshot does not establish playback support on a device.
