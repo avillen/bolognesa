@@ -17,7 +17,8 @@ consistent with the source checks.
 When a file has two or more audio tracks, the player shows a native select below the
 video. Choosing another track starts a new attempt for that track at the browser's
 current position and play state: the session stops, candidates load and are probed
-again, because the track's codec decides which deliveries exist. HLS never offers
+again, because the track's codec decides which deliveries exist. The select sits outside
+the player frame so remote navigation reaches it ([0035](0035-tv-remote-navigation.md)). HLS never offers
 alternative audio renditions (`EXT-X-MEDIA`): one producer per session keeps memory
 within what the server has.
 
