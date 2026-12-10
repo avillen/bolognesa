@@ -80,8 +80,10 @@ defmodule Bolognesa.Movies.WatchedMoviesTest do
     assert play_count.() == 2
 
     assert :ok = Movies.unmark_watched(ctx.actor, ctx.movie.id)
+
     assert {:ok, %{last_watched_at: nil, play_count: 2}} =
              Movies.fetch_movie(ctx.actor, ctx.movie.id)
+
     assert :ok = Movies.record_watched(ctx.actor, ctx.movie.id, ctx.media_file.id)
     assert play_count.() == 3
     assert {:ok, %{play_count: 0}} = Movies.fetch_movie(actor("other@example.com"), ctx.movie.id)
