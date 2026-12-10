@@ -75,8 +75,7 @@ The helper also makes Git metadata available for Git worktrees. After changing
 `Dockerfile.dev`, rebuild with `sh scripts/dev/compose.sh build` and then run
 `sh scripts/dev/docker-ensure.sh` again.
 Stop the containers with `sh scripts/dev/compose.sh down`; the database
-volume is retained. PostgreSQL 19 uses the `postgresql` volume; development data
-in the PostgreSQL 17 `database` volume is not migrated. To run checks, use
+volume is retained. To run checks, use
 `sh scripts/dev/compose.sh exec app mix precommit`.
 
 If your Worktrunk setup runs `scripts/dev/docker-teardown.sh` before removing a linked
