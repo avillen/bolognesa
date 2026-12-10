@@ -104,7 +104,7 @@ operation fails before changing backups; retry when the first operation finishes
 If an interrupted process leaves `.bolognesa-backup.lock` behind, verify that no backup
 or update is still running before removing that lock directory and its `owner` file.
 
-Update obtains the image, stops the app, backs up the database and records the old image, migrates, starts the app, and checks HTTP before saving the new image reference. Transient connection errors are normal while Phoenix starts.
+Update obtains the image and checks it for pending migrations. Without any, it backs up the database and records the old image while the current app keeps serving, then recreates the app and checks HTTP before saving the new image reference; otherwise (or if the check fails) it stops the app, backs up, migrates and starts the app first. Transient connection errors are normal while Phoenix starts.
 
 If failure occurs before migrations, update attempts to restore the old image. Once migrations start, failure leaves the app stopped. An older image does not undo migrations: inspect the schema and backup before recovery.
 

@@ -16,6 +16,20 @@ defmodule Bolognesa.Release do
     end
   end
 
+  @spec pending_migrations?() :: boolean()
+  def pending_migrations? do
+    load_app()
+
+    Enum.any?(repos(), fn repo ->
+      {:ok, pending, _} =
+        Migrator.with_repo(repo, fn repo ->
+          Enum.any?(Migrator.migrations(repo), &match?({:down, _, _}, &1))
+        end)
+
+      pending
+    end)
+  end
+
   @spec rollback(Bolognesa.Repo, non_neg_integer()) :: {:ok, [integer()], [atom()]}
   def rollback(repo, version) do
     load_app()
