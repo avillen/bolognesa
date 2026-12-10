@@ -10,13 +10,10 @@ const isBarButton = element => element.matches(`${bar} :is(${focusable})`) && !e
 /** The bar's buttons a remote steps through with Left/Right, in reading order. */
 export const barControls = skin => [...skin.shadowRoot.querySelectorAll(`${bar} :is(${focusable})`)].filter(isBarButton)
 
-/**
- * The bar button holding keyboard focus inside the skin, or null. A clicked button keeps focus
- * too, but there the arrows keep seeking and changing the volume through the skin's hotkeys.
- */
+/** The bar button holding focus inside the skin, or null. */
 export function focusedBarControl(skin) {
   const active = skin.shadowRoot.activeElement
-  return active?.matches(":focus-visible") && isBarButton(active) ? active : null
+  return active && isBarButton(active) ? active : null
 }
 
 /**

@@ -57,12 +57,16 @@ export function connectPageHotkeys({frame, skin, video}) {
     Object.assign(hotkey, {keys, action, value, target: "document"})
     skin.append(hotkey)
   }
+  let clicked = null
+  const onPointerdown = event => { clicked = event.target.closest?.("button, [tabindex]") ?? null }
+  skin.shadowRoot.addEventListener("pointerdown", onPointerdown, {capture: true})
   // Captures before Video.js so a handled entry key never also restarts playback.
   const onKeydown = event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
       isEditable(event.target)) return
     const active = document.activeElement
-    const control = active === skin ? focusedBarControl(skin) : null
+    // A clicked button keeps the skin's seek and volume arrows; the remote steps from buttons it reached.
+    const control = active === skin && skin.shadowRoot.activeElement !== clicked ? focusedBarControl(skin) : null
     // Error actions navigate like the rest of the page, so the arrows can leave them.
     const focus = active === frame ? "frame" : control ? "control"
       : frame.contains(active) && !active.matches(errorActions) ? "player" : "page"
@@ -93,5 +97,8 @@ export function connectPageHotkeys({frame, skin, video}) {
     link.click()
   }
   document.addEventListener("keydown", onKeydown, {capture: true})
-  return () => document.removeEventListener("keydown", onKeydown, {capture: true})
+  return () => {
+    document.removeEventListener("keydown", onKeydown, {capture: true})
+    skin.shadowRoot.removeEventListener("pointerdown", onPointerdown, {capture: true})
+  }
 }
