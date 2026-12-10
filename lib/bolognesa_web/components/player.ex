@@ -48,6 +48,10 @@ defmodule BolognesaWeb.Player do
         data-file-id={@attempt.file_id}
         data-recovery-scope={"#{@viewer_id}:#{@kind}:#{@entry_id}"}
         data-session-id={@attempt.session && @attempt.session.id}
+        data-audio-tracks={
+          !@playback_error && @attempt.session && @attempt.phase == :ready &&
+            Jason.encode!(audio_tracks(@attempt))
+        }
         data-paused-server={to_string(@attempt.stream_paused?)}
         data-autoplay={
           to_string(@attempt.phase == :ready && (!@attempt.session || @attempt.stream_autoplay?))
@@ -298,6 +302,22 @@ defmodule BolognesaWeb.Player do
     tracks
     |> Enum.with_index(1)
     |> Enum.map(fn {track, number} -> {audio_label(track, number), track.index} end)
+  end
+
+  # Video.js audio track items for the skin's Audio menu, which hides with fewer than two.
+  defp audio_tracks(%{audio_tracks: tracks, plan: plan}) do
+    current = plan && plan.audio_index
+
+    tracks
+    |> Enum.with_index(1)
+    |> Enum.map(fn {track, number} ->
+      %{
+        id: to_string(track.index),
+        label: audio_label(track, number),
+        language: track.language,
+        enabled: track.index == current
+      }
+    end)
   end
 
   # Codec and channels tell apart tracks that share a language, or have none.
