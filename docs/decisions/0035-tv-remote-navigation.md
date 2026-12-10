@@ -34,7 +34,8 @@ the mobile navigation, or an open `<details>` menu holding focus, keeps the arro
 A non-Escape Back key is redispatched as `Escape`, so the existing Escape bindings of
 the music menus, the expanded music player and the library dialogs close them first.
 Otherwise it leaves fullscreen, closes the open modal `<dialog>` or the `<details>` menu
-holding focus, or releases focus from the video player. Only on TV screens, when
+holding focus, or releases focus from the video player; on a control bar button the page
+hotkeys take it first and return focus to the frame. Only on TV screens, when
 `matchMedia` matches the same query as the `tv` variant below, does it then call
 `history.back()`; elsewhere Escape and Backspace keep their usual behaviour. Textareas
 keep every arrow. Single-line fields keep Left/Right only to move the caret, until it

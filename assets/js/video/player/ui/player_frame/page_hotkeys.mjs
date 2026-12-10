@@ -1,5 +1,6 @@
 import {isEditable} from "../../../../shared/dom.mjs"
 import {moveFocus} from "../../../../shared/spatial_navigation.mjs"
+import {isBackKey} from "../../../../shared/remote_navigation.mjs"
 import {filePosition} from "../../timeline.mjs"
 import {barControls, focusedBarControl} from "./control_bar.mjs"
 
@@ -29,11 +30,14 @@ const arrowDirections = {ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", 
  * "control" (a button of the skin's control bar), "player" (anything else inside the skin, such
  * as an open menu or a slider) or "page". Returns "toggle" to play or pause, "controls" to enter
  * the control bar, "frame" to return to the frame, "previous" or "next" to step along the bar,
- * a spatial navigation direction, or null to leave the key to Video.js or the browser.
+ * a spatial navigation direction, or null to leave the key to Video.js or the browser. `key` is
+ * "Back" for any remote Back key.
  */
 export function remoteKey(key, {focus, fullscreen}) {
   // OK on a remote is Enter: on the frame it plays or pauses, on a button it clicks natively.
   if (key === "Enter") return focus === "frame" ? "toggle" : null
+  // Back on a bar button returns to the frame; elsewhere remote_navigation.mjs handles it.
+  if (key === "Back") return focus === "control" && !fullscreen ? "frame" : null
   const direction = arrowDirections[key]
   if (!direction || fullscreen || focus === "player") return null
   // The focused frame keeps Left/Right for seeking; Up leaves it, since remotes have volume keys.
@@ -70,7 +74,7 @@ export function connectPageHotkeys({frame, skin, video}) {
     // Error actions navigate like the rest of the page, so the arrows can leave them.
     const focus = active === frame ? "frame" : control ? "control"
       : frame.contains(active) && !active.matches(errorActions) ? "player" : "page"
-    const action = remoteKey(event.key, {focus, fullscreen: Boolean(document.fullscreenElement)})
+    const action = remoteKey(isBackKey(event) ? "Back" : event.key, {focus, fullscreen: Boolean(document.fullscreenElement)})
     if (action) {
       // Stopping here keeps the document hotkeys from also seeking or changing the volume.
       event.preventDefault()

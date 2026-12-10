@@ -39,6 +39,14 @@ test("a control bar button steps along the bar, returns to the frame or leaves d
   assert.equal(remoteKey("Enter", {focus: "control", fullscreen: false}), null)
 })
 
+test("Back on a control bar button returns to the frame; elsewhere the shared Back handler takes it", () => {
+  assert.equal(remoteKey("Back", {focus: "control", fullscreen: false}), "frame")
+  assert.equal(remoteKey("Back", {focus: "control", fullscreen: true}), null)
+  assert.equal(remoteKey("Back", {focus: "player", fullscreen: false}), null)
+  assert.equal(remoteKey("Back", {focus: "frame", fullscreen: false}), null)
+  assert.equal(remoteKey("Back", {focus: "page", fullscreen: false}), null)
+})
+
 test("menus, sliders and fullscreen keep every arrow for Video.js", () => {
   assert.equal(remoteKey("ArrowDown", {focus: "player", fullscreen: false}), null)
   assert.equal(remoteKey("ArrowLeft", {focus: "player", fullscreen: false}), null)
