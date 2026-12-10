@@ -210,12 +210,19 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoBrowseReader do
               select: 1
             )
           ),
-        order_by: [asc: a.normalized_title],
         select: %{id: a.id, title: a.title, subtitle: artist.name, year: a.year}
       )
 
-    filter_artist(query, artist_id)
+    query
+    |> filter_artist(artist_id)
+    |> order_albums(artist_id)
   end
+
+  # An artist's albums go newest first, undated ones last; the general list stays alphabetical.
+  defp order_albums(query, nil), do: order_by(query, [a], asc: a.normalized_title)
+
+  defp order_albums(query, _artist_id),
+    do: order_by(query, [a], desc_nulls_last: a.year, asc: a.normalized_title)
 
   defp filter_artist(query, nil), do: query
 
