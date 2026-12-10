@@ -91,8 +91,6 @@
 .music-recent-meta { min-width: 0; color: var(--color-muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .music-recent-track strong { color: var(--color-ink); font-weight: 600; }
 .music-recent-date { margin-top: 2px; }
-.music-track-last-played { display: inline-flex; align-items: center; gap: 0 10px; }
-.music-track-stat { display: inline-flex; align-items: center; gap: 3px; }
 .music-recent-actions { position: relative; z-index: 1; display: flex; flex: none; gap: 6px; }
 
 /* Album and artist detail heading. */
@@ -122,6 +120,9 @@
 .music-track-copy h2 { font-size: 15px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; transition: color .15s; }
 .music-track-copy > p { color: var(--color-muted); font-size: 13px; overflow-wrap: anywhere; }
 .music-track-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 2px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.music-track-last-played { display: inline-flex; align-items: center; gap: 0 10px; }
+.music-track-stat { display: inline-flex; align-items: center; gap: 3px; }
+.music-track-last-played:not(:has(.music-track-stat)) { display: contents; }
 .music-track-row[data-state="ready"] .music-track-state { display: none; }
 .music-track-state { padding: 1px 8px; border-radius: 999px; background: var(--color-raised); color: var(--color-ink); font-size: 11px; font-weight: 600; }
 .music-track-row[data-state="import_failed"] .music-track-state, .music-track-row[data-state="inspection_failed"] .music-track-state { background: #7f1d1d66; color: #fecaca; }

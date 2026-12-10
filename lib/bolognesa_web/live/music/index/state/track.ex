@@ -56,7 +56,7 @@ defmodule BolognesaWeb.Music.Index.State.Track do
       duration: duration(track.duration_ms),
       last_played: last_played(track.last_played_at, track.play_count),
       last_played_date: track.last_played_at && DateFormat.date(track.last_played_at),
-      play_count: track.play_count || 0,
+      play_count: track.play_count,
       state: track.state,
       state_label: label(track.state),
       disc_number: track.disc_number,
