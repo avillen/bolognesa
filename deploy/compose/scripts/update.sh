@@ -63,12 +63,15 @@ if [ -n "$old_app" ]; then
   old_image=$("$DOCKER_BIN" inspect --format '{{.Config.Image}}' "$old_app")
   old_running=$("$DOCKER_BIN" inspect --format '{{.State.Running}}' "$old_app")
 fi
+backup_database() {
+  backup=$(DEPLOY_BACKUP_PRUNE=no "$script_dir/backup.sh" "${DEPLOY_BACKUP_DIR:-$DEPLOY_DIR/backups}")
+  # backup.sh runs as a child process, so its umask does not reach this shell.
+  umask 077
+  printf '%s\n' "$old_image" > "$backup.image-ref"
+}
 app_stopped=1
 compose stop app
-backup=$(DEPLOY_BACKUP_PRUNE=no "$script_dir/backup.sh" "${DEPLOY_BACKUP_DIR:-$DEPLOY_DIR/backups}")
-# backup.sh runs as a child process, so its umask does not reach this shell.
-umask 077
-printf '%s\n' "$old_image" > "$backup.image-ref"
+backup_database
 migration_started=1
 compose run --rm --no-deps app /app/bin/migrate
 compose up -d --force-recreate app
