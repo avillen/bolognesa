@@ -41,7 +41,7 @@ defmodule BolognesaWeb.Series.Season.LiveTest do
 
       assert has_element?(
                view,
-               "#episode-play-#{ctx.episode_id}-part-#{part}[href='/episodes/#{ctx.episode_id}?part=#{part}']"
+               "#episode-play-#{ctx.episode_id}-part-#{part}[href='/episodes/#{ctx.episode_id}?part=#{part}&play=1']"
              )
     end
 
@@ -119,7 +119,7 @@ defmodule BolognesaWeb.Series.Season.LiveTest do
 
     assert has_element?(
              view,
-             "#episode-play-#{ctx.episode_id}[href='/episodes/#{ctx.episode_id}']"
+             "#episode-play-#{ctx.episode_id}[href='/episodes/#{ctx.episode_id}?play=1']"
            )
 
     refute has_element?(view, "#episode-list a a")

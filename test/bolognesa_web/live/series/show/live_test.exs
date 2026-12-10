@@ -57,7 +57,7 @@ defmodule BolognesaWeb.Series.Show.LiveTest do
     [first, second] = Bolognesa.SeriesFixtures.identify(file, 1, [1, 2]).episode_ids
     {:ok, view, _} = live(ctx.conn, "/series/#{ctx.series_id}")
     render_async(view)
-    assert has_element?(view, "#series-continue[href='/episodes/#{first}']", "Empezar")
+    assert has_element?(view, "#series-continue[href='/episodes/#{first}?play=1']", "Empezar")
 
     :ok =
       Repository.mark(
@@ -68,6 +68,6 @@ defmodule BolognesaWeb.Series.Show.LiveTest do
 
     {:ok, view, _} = live(ctx.conn, "/series/#{ctx.series_id}")
     render_async(view)
-    assert has_element?(view, "#series-continue[href='/episodes/#{second}']", "Continuar T1·E2")
+    assert has_element?(view, "#series-continue[href='/episodes/#{second}?play=1']", "Continuar T1·E2")
   end
 end

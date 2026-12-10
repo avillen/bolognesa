@@ -2295,11 +2295,6 @@ msgstr ""
 msgid "Vistas recientemente"
 msgstr ""
 
-#: lib/bolognesa_web/live/movie/index/live.html.heex
-#, elixir-autogen, elixir-format
-msgid "Ver ficha"
-msgstr ""
-
 #: lib/bolognesa_web/components/layouts.ex
 #, elixir-autogen, elixir-format
 msgid "Usuarios"

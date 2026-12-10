@@ -2286,11 +2286,6 @@ msgstr "No hay películas que coincidan con tu búsqueda."
 msgid "Vistas recientemente"
 msgstr "Vistas recientemente"
 
-#: lib/bolognesa_web/live/movie/index/live.html.heex
-#, elixir-autogen, elixir-format
-msgid "Ver ficha"
-msgstr "Ver ficha"
-
 #: lib/bolognesa_web/components/layouts.ex
 #, elixir-autogen, elixir-format
 msgid "Usuarios"

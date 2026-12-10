@@ -226,9 +226,11 @@ defmodule BolognesaWeb.Movie.Index.LiveTest do
 
     assert has_element?(
              view,
-             "#recent-movie-open-#{older.id}[href='/movies/#{older.id}']",
-             "Ver ficha"
+             "#recent-movie-play-#{older.id}[href='/movies/#{older.id}?play=1']",
+             "Reproducir"
            )
+
+    assert has_element?(view, "#recent-movie-#{older.id} h3 a[href='/movies/#{older.id}']")
 
     assert has_element?(view, "#movies-list #movie-link-#{newer.id}")
 

@@ -15,6 +15,7 @@ export function createPlayerFrame({el, video, pushEvent}) {
   const feedback = createPlaybackFeedback({el, pushEvent})
   skin.append(feedback.element)
   const disconnectFullscreen = connectFullscreenState(skin)
+  requestFullscreenForPlay(skin)
   const disconnectHotkeys = connectPageHotkeys({frame: el, skin, video})
   // The frame owns the arrows while focused, so a fresh page keeps seeking with them as before.
   if (document.activeElement === document.body) el.focus({preventScroll: true})
@@ -49,4 +50,15 @@ export function createPlayerFrame({el, video, pushEvent}) {
       feedback.destroy()
     },
   }
+}
+
+// The play buttons add `play=1`; the click's user activation is still valid while the frame mounts.
+function requestFullscreenForPlay(skin) {
+  const url = new URL(skin.ownerDocument.location)
+  if (url.searchParams.get("play") !== "1") return
+  const request = skin.requestFullscreen ?? skin.webkitRequestFullscreen
+  // A denied request leaves the player in its window.
+  Promise.resolve(request?.call(skin)).catch(() => {})
+  url.searchParams.delete("play")
+  history.replaceState(history.state, "", url)
 }

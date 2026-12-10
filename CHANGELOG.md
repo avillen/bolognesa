@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The play buttons on episodes, "Start"/"Continue" on a series and the recent movies shelf now open the player in full screen and start playing. Opening a title page does not. The recent movies shelf shows "Play" instead of "View details".
 - The home page now shows one shelf per library with what you played recently, laid out like the library sections, so you can pick up where you left off. A series goes straight to its next episode.
 - Songs, series episodes and movies now show how many times you have played each one. Every playback you watch or listen to is kept with its date; marking as watched by hand does not count, and marking as unwatched keeps the count. Last played dates of songs recorded before this update are reset.
 - In the music player and song lists, the artist and album names now open their page. On a narrow screen, tapping anywhere on the mini player opens the full player, not only the artwork.
