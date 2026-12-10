@@ -606,6 +606,9 @@ defmodule Bolognesa.Playback.NegotiationTest do
 
     assert {:error, :source_changed} =
              Negotiation.select(%{source | revision: 3}, candidates, observations)
+
+    # Nothing was issued for the current source, as before audio selection.
+    assert {:error, :source_changed} = Negotiation.select(source, [], observations)
   end
 
   test "client rejection cannot widen the output envelope to unsupported profiles or rates" do
