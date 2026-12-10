@@ -33,7 +33,15 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
           <% end %>
         </p><p class="music-track-meta">
           <span class="music-track-mobile-duration">{@track.duration}</span>
-          <span class="music-track-last-played">{@track.last_played}</span>
+          <span class="music-track-last-played" title={@track.last_played}>
+            <span class="sr-only">{@track.last_played}</span>
+            <span :if={@track.last_played_date} class="music-stat" aria-hidden="true">
+              <.icon name="hero-clock-micro" class="size-3" />{@track.last_played_date}
+            </span>
+            <span :if={@track.play_count > 0} class="music-stat" aria-hidden="true">
+              <.icon name="hero-play-micro" class="size-3" />{@track.play_count}
+            </span>
+          </span>
           <span class="music-playing-label">{gettext("Sonando")}</span>
           <span class="music-paused-label">{gettext("En pausa")}</span><span class="music-track-state">{@track.state_label}</span>
         </p>

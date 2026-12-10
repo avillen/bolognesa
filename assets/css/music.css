@@ -73,6 +73,9 @@
 .music-group-card-artist { align-items: center; text-align: center; }
 .music-group-card-artist .music-art { width: 86%; }
 
+/* An icon beside its value, shared by song rows and recent albums. */
+.music-stat { display: inline-flex; align-items: center; gap: 3px; }
+
 /* Recently played albums on the music home. */
 #music-last-listened { display: flex; flex-direction: column; gap: 16px; }
 .music-recent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
@@ -120,6 +123,8 @@
 .music-track-copy h2 { font-size: 15px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; transition: color .15s; }
 .music-track-copy > p { color: var(--color-muted); font-size: 13px; overflow-wrap: anywhere; }
 .music-track-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 2px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.music-track-last-played { display: inline-flex; align-items: center; gap: 0 10px; }
+.music-track-last-played:not(:has(.music-stat)) { display: contents; }
 .music-track-row[data-state="ready"] .music-track-state { display: none; }
 .music-track-state { padding: 1px 8px; border-radius: 999px; background: var(--color-raised); color: var(--color-ink); font-size: 11px; font-weight: 600; }
 .music-track-row[data-state="import_failed"] .music-track-state, .music-track-row[data-state="inspection_failed"] .music-track-state { background: #7f1d1d66; color: #fecaca; }
