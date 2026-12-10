@@ -171,7 +171,7 @@ defmodule BolognesaWeb.Player do
         options={audio_options(@attempt.audio_tracks)}
         value={@attempt.plan && @attempt.plan.audio_index}
         phx-hook="AudioTrackSelect"
-        data-frame-id={"#{@prefix}-video-frame"}
+        data-video-id={@video_id}
         data-session-id={@attempt.session.id}
       />
       <Button.button
