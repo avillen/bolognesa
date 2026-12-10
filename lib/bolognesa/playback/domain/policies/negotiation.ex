@@ -22,16 +22,22 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
   @mp3_codec_string "mp4a.40.34"
   @max_output_frame_rate OutputProfile.max_frame_rate()
 
-  @spec candidates(Source.t()) ::
+  @doc """
+  Builds the candidates for one audio track: the requested index when it names an
+  audio track, otherwise the default-flagged track, otherwise the first by index.
+  """
+  @spec candidates(Source.t(), non_neg_integer() | nil) ::
           {:ok, [PlaybackCandidate.t()]} | {:error, :metadata_required | :no_video}
-  def candidates(source) do
-    with {:ok, _video, candidates} <- build(source), do: {:ok, candidates}
+  def candidates(source, audio_index \\ nil) do
+    with {:ok, _video, candidates} <- build(source, audio_index), do: {:ok, candidates}
   end
 
   @spec select(Source.t(), [PlaybackCandidate.t()], CapabilityReport.t()) ::
           {:ok, DeliveryPlan.t()} | {:error, error()}
   def select(source, issued, %CapabilityReport{} = report) do
-    with {:ok, video, current} <- build(source),
+    # Issued candidates share one audio track; rebuilding for it detects source changes.
+    with [%PlaybackCandidate{plan: %DeliveryPlan{audio_index: audio_index}} | _] <- issued,
+         {:ok, video, current} <- build(source, audio_index),
          true <- current == issued do
       supported = Enum.filter(issued, &supported?(&1, report))
 
@@ -54,7 +60,7 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
       do: {:error, :source_changed}
 
   def validate_plan(source, %DeliveryPlan{} = plan) do
-    with {:ok, candidates} <- candidates(source),
+    with {:ok, candidates} <- candidates(source, plan.audio_index),
          true <-
            Enum.any?(
              candidates,
@@ -66,8 +72,9 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
     end
   end
 
-  defp build(%Source{revision: revision} = source) when is_integer(revision) and revision > 0 do
-    with {:ok, video, audio} <- selected_tracks(source.tracks) do
+  defp build(%Source{revision: revision} = source, audio_index)
+       when is_integer(revision) and revision > 0 do
+    with {:ok, video, audio} <- selected_tracks(source.tracks, audio_index) do
       direct = direct_candidate(source, video, audio)
       transformed = transformed_candidates(source, video, audio)
       candidates = Enum.reject([direct | transformed], &is_nil/1)
@@ -75,20 +82,25 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
     end
   end
 
-  defp build(_), do: {:error, :metadata_required}
+  defp build(_source, _audio_index), do: {:error, :metadata_required}
 
-  defp selected_tracks(tracks) do
+  defp selected_tracks(tracks, audio_index) do
     media_tracks = Enum.filter(tracks, &(&1.kind in [:video, :audio]))
 
     if Enum.all?(media_tracks, &valid_index?/1) and unique_indexes?(media_tracks) and
          Enum.all?(media_tracks, &known_picture_disposition?/1) do
       sorted = Enum.sort_by(media_tracks, & &1.index)
       video = Enum.find(sorted, &(&1.kind == :video and &1.attached_picture? == false))
-      audio = Enum.find(sorted, &(&1.kind == :audio))
+      audio = selected_audio(Enum.filter(sorted, &(&1.kind == :audio)), audio_index)
       if video, do: {:ok, video, audio}, else: {:error, :no_video}
     else
       {:error, :metadata_required}
     end
+  end
+
+  defp selected_audio(audios, index) do
+    Enum.find(audios, &(&1.index == index)) || Enum.find(audios, &(&1.default? == true)) ||
+      List.first(audios)
   end
 
   defp known_picture_disposition?(%TechnicalTrack{kind: :video, attached_picture?: value}),

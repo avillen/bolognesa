@@ -1,4 +1,5 @@
 import {browserStorage, maxMs, storedLifetimeMs} from "./checkpoint_storage.mjs"
+import {filePosition} from "./timeline.mjs"
 
 const storageKey = "bolognesa.playback.checkpoint"
 
@@ -19,7 +20,7 @@ export function createPlaybackRecovery(hook, storage = browserStorage()) {
   }
   const save = () => {
     if (!active || pending || complete || !scope || video.ended || video.error) return
-    const positionMs = Math.floor(((video.fileTimeline?.offset || 0) + video.currentTime) * 1000)
+    const positionMs = Math.floor(filePosition(video) * 1000)
     if (!Number.isFinite(positionMs) || positionMs < 0 || positionMs > maxMs) return
     try {
       storage?.setItem(storageKey, JSON.stringify({scope,

@@ -1,4 +1,5 @@
 import {browserStorage, clampMs, storedLifetimeMs} from "./checkpoint_storage.mjs"
+import {filePosition} from "./timeline.mjs"
 
 let tabId
 let pageId
@@ -77,7 +78,7 @@ export function createPlaybackDiagnostics(hook, doc = document, win = globalThis
   const report = (diagnostic, stallDurationMs = 0, extra = {}) => {
     const {video, el} = hook
     if (destroyed || !el.dataset.fileId) return
-    const position = (video.fileTimeline?.offset || 0) + (video.currentTime || 0)
+    const position = filePosition(video, video.currentTime || 0)
     const payload = {
       diagnostic, tab_id: currentTabId(), session_id: el.dataset.sessionId || null,
       page_id: pageId, replayed: false,

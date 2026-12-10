@@ -66,5 +66,6 @@ pointer report hover and keep the desktop layout, though arrow navigation still 
 With focus outside the video player, the arrows no longer seek, and Up/Down on the
 focused frame no longer change the volume. The player's own menus, such as subtitles,
 live in Video.js's shadow root, which arrow navigation does not enter; a remote gets
-play, pause and seeking only. Behaviour on physical TVs has not been verified by
+play, pause, seeking and the audio track select below the player
+([0037](0037-audio-track-selection.md)). Behaviour on physical TVs has not been verified by
 automated tests.

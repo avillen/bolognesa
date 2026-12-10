@@ -8,8 +8,8 @@ defmodule Bolognesa.PlaybackNegotiationFixtures do
   alias Bolognesa.Playback
   alias Bolognesa.Repo
 
-  @spec inspect!(MediaFileSchema.t(), String.t(), String.t()) :: InspectionSchema.t()
-  def inspect!(file, format \\ "mov,mp4,m4a,3gp,3g2,mj2", audio_codec \\ "aac") do
+  @spec inspect!(MediaFileSchema.t(), String.t(), String.t(), [map()]) :: InspectionSchema.t()
+  def inspect!(file, format \\ "mov,mp4,m4a,3gp,3g2,mj2", audio_codec \\ "aac", extra \\ []) do
     inspection = Repo.get_by(InspectionSchema, media_file_id: file.id) || %InspectionSchema{}
 
     Repo.insert_or_update!(
@@ -52,6 +52,7 @@ defmodule Bolognesa.PlaybackNegotiationFixtures do
               "channels" => 2,
               "bit_rate" => 128_000
             }
+            | extra
           ]
         }
       })

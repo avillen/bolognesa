@@ -15,15 +15,16 @@ defmodule Bolognesa.Playback.Application.UseCases.ListVideoCandidates do
           AuthenticatedUser.t() | nil,
           ContentRef.t(),
           integer(),
+          non_neg_integer() | nil,
           PlaybackRepository.adapter(),
           DeliveryExecutor.adapter()
         ) ::
           {:ok, Source.t(), [PlaybackCandidate.t()]}
           | {:error, AuthorizeSource.error() | DeliveryExecutor.error() | Negotiation.error()}
-  def call(actor, content_ref, file_id, repository, executor) do
+  def call(actor, content_ref, file_id, audio_index, repository, executor) do
     with {:ok, source} <-
            ValidateVideoSource.call(actor, content_ref, file_id, repository, executor),
-         {:ok, candidates} <- Negotiation.candidates(source) do
+         {:ok, candidates} <- Negotiation.candidates(source, audio_index) do
       {:ok, source, candidates}
     end
   end

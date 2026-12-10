@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import {fileTimeFeature, fileBufferFeature} from "../js/video/player/timeline.mjs"
+import {fileTimeFeature, fileBufferFeature, filePosition} from "../js/video/player/timeline.mjs"
 
 // The native feature boundary supplies browser time; our adapter must publish file time.
 const nativeTime = {
@@ -78,4 +78,10 @@ test("seeks made while dragging are held back from the server", async () => {
   await feature.state(context).seek(400)
   assert.deepEqual(seeks, [])
   assert.equal(media.scrub.position, 400)
+})
+
+test("the file position adds the HLS session offset to the native time", () => {
+  assert.equal(filePosition({currentTime: 12}), 12)
+  assert.equal(filePosition({currentTime: 12, fileTimeline: {offset: 120}}), 132)
+  assert.equal(filePosition({currentTime: NaN, fileTimeline: {offset: 120}}, 0), 120)
 })

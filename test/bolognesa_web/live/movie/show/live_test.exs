@@ -7,7 +7,7 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
   import Phoenix.LiveViewTest
 
   import Bolognesa.PlaybackNegotiationFixtures,
-    only: [inspect!: 1, inspect!: 3, negotiate: 1, report: 1]
+    only: [inspect!: 1, inspect!: 3, inspect!: 4, negotiate: 1, report: 1]
 
   alias Bolognesa.Accounts
   alias Bolognesa.Infrastructure.LocalSourcePath
@@ -600,7 +600,7 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
       render_hook(ctx.view, "playback_seek", %{
         "session_id" => session.id,
         "position_ms" => "10000",
-        "playing" => "true"
+        "playing" => true
       })
 
       next = preparing_session(ctx.view)
@@ -616,6 +616,56 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
                ctx.view,
                "#movie-video-frame[data-video-id='movie-video-#{next.id}'][data-autoplay='true']"
              )
+    end
+
+    test "the audio menu restarts the stream on another track at the browser's position", ctx do
+      watch_closures()
+
+      english = %{
+        "kind" => "audio",
+        "codec" => "aac",
+        "codec_string" => "mp4a.40.2",
+        "index" => 2,
+        "default?" => false,
+        "language" => "eng",
+        "profile" => "LC",
+        "sample_rate" => 48_000,
+        "channels" => 6,
+        "bit_rate" => 384_000
+      }
+
+      inspect!(ctx.second, "matroska,webm", "ac3", [english])
+      render_click(element(ctx.view, "#movie-play-#{ctx.second.id}"))
+      negotiate(ctx.view)
+      session = preparing_session(ctx.view)
+      assert session.plan.audio_index == 1
+      refute has_element?(ctx.view, "#movie-audio-track")
+      make_ready(ctx.view, session)
+
+      assert has_element?(ctx.view, "#movie-audio-track option[value='1'][selected]", "AC3")
+      assert has_element?(ctx.view, "#movie-audio-track option[value='2']", "ENG · AAC")
+
+      render_hook(ctx.view, "playback_audio", %{
+        "session_id" => session.id,
+        "audio_index" => "2",
+        "position_ms" => "10000",
+        "playing" => false
+      })
+
+      assert_receive {:session_closed, %{session_id: closed_id, reason: :version_selected}}
+      assert closed_id == session.id
+      negotiate(ctx.view)
+      next = preparing_session(ctx.view)
+      assert next.plan.audio_index == 2
+      assert next.offset_ms == 10_000
+      make_ready(ctx.view, next)
+
+      assert has_element?(
+               ctx.view,
+               "#movie-video-frame[data-video-id='movie-video-#{next.id}'][data-autoplay='false']"
+             )
+
+      assert has_element?(ctx.view, "#movie-audio-track option[value='2'][selected]")
     end
 
     test "a checkpoint hint starts one producer at the restored offset and keeps pause", ctx do
@@ -636,7 +686,7 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
       render_hook(ctx.view, "playback_seek", %{
         "session_id" => session.id,
         "position_ms" => "20000",
-        "playing" => "true"
+        "playing" => true
       })
 
       assert_receive {:session_started, %{offset_ms: 20_000}}

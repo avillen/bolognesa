@@ -1,3 +1,7 @@
+/** Whole-file position in seconds: the HLS session offset plus the native time within it. */
+export const filePosition = (video, currentTime = video.currentTime) =>
+  (video.fileTimeline?.offset || 0) + currentTime
+
 // Progress-only updates while playing; seeks, pauses and duration changes pass immediately.
 const progressStep = 0.25
 

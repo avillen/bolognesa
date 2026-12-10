@@ -16,7 +16,7 @@ export function createHlsController({video, config, pushEvent, reportPlaybackErr
       video.fileTimeline.pending = true
       resuming = true
       pushEvent("playback_seek", {session_id: sessionId, position_ms: String(Math.floor(seconds * 1000)),
-        playing: String(!video.paused)})
+        playing: !video.paused})
     },
   }
   const onPause = () => {

@@ -159,6 +159,21 @@ defmodule BolognesaWeb.Player do
           </p>
         </div>
       </div>
+      <.input
+        :if={
+          !@playback_error && @attempt.session && @attempt.phase == :ready &&
+            length(@attempt.audio_tracks) > 1
+        }
+        id={"#{@prefix}-audio-track"}
+        type="select"
+        name="audio_index"
+        label={gettext("Pista de audio")}
+        options={audio_options(@attempt.audio_tracks)}
+        value={@attempt.plan && @attempt.plan.audio_index}
+        phx-hook="AudioTrackSelect"
+        data-video-id={@video_id}
+        data-session-id={@attempt.session.id}
+      />
       <Button.button
         :if={
           !@playback_error && @attempt.compatible_available? &&
@@ -278,6 +293,28 @@ defmodule BolognesaWeb.Player do
 
   defp error_reason({:preparation, _reason}), do: "preparation_failed"
   defp error_reason({:transcode, _stage}), do: "transcode_failed"
+
+  defp audio_options(tracks) do
+    tracks
+    |> Enum.with_index(1)
+    |> Enum.map(fn {track, number} -> {audio_label(track, number), track.index} end)
+  end
+
+  # Codec and channels tell apart tracks that share a language, or have none.
+  defp audio_label(track, number) do
+    name =
+      if track.language in [nil, "und"],
+        do: gettext("Pista %{number}", number: number),
+        else: String.upcase(track.language)
+
+    details = [track.codec && String.upcase(track.codec), channels_label(track.channels)]
+    Enum.join([name | Enum.reject(details, &is_nil/1)], " · ")
+  end
+
+  defp channels_label(nil), do: nil
+  defp channels_label(1), do: gettext("mono")
+  defp channels_label(2), do: gettext("estéreo")
+  defp channels_label(channels), do: gettext("%{count} canales", count: channels)
 
   defp video_id(prefix, %{session: %{id: id}}), do: "#{prefix}-video-#{id}"
   defp video_id(prefix, attempt), do: "#{prefix}-video-#{attempt.file_id}"

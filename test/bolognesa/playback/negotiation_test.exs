@@ -418,7 +418,31 @@ defmodule Bolognesa.Playback.NegotiationTest do
 
     {:ok, candidates} = Negotiation.candidates(source)
     refute Enum.any?(candidates, &(&1.plan.mode == :direct))
-    assert Enum.all?(candidates, &(&1.plan.video_index == 3 and &1.plan.audio_index == 7))
+    assert Enum.all?(candidates, &(&1.plan.video_index == 3 and &1.plan.audio_index == 9))
+  end
+
+  test "the requested audio track replaces the default one through selection and validation" do
+    source = source()
+    [video, audio] = source.tracks
+    dts = %{audio | index: 8, codec: "dts", codec_string: nil, default?: false}
+    source = %{source | tracks: [video, audio, dts]}
+
+    assert {:ok, default} = Negotiation.candidates(source)
+    assert Enum.all?(default, &(&1.plan.audio_index == 7))
+    assert {:ok, ^default} = Negotiation.candidates(source, 4)
+    no_default = [video, %{audio | default?: false}, dts]
+    assert {:ok, ^default} = Negotiation.candidates(%{source | tracks: no_default})
+
+    assert {:ok, issued} = Negotiation.candidates(source, 8)
+    assert Enum.all?(issued, &(&1.plan.audio_index == 8))
+    full = Enum.find(issued, &(&1.plan.mode == :full_conversion))
+    {:ok, observations} = CapabilityReport.new(report(issued, full.id), issued, "generation")
+
+    assert {:ok, %{audio_index: 8, audio_action: :aac} = plan} =
+             Negotiation.select(source, issued, observations)
+
+    assert :ok = Negotiation.validate_plan(source, plan)
+    assert {:error, :unsupported} = Negotiation.validate_plan(source, %{plan | audio_index: 4})
   end
 
   test "HDR can be probed directly but never produces an SDR conversion candidate" do
@@ -582,6 +606,9 @@ defmodule Bolognesa.Playback.NegotiationTest do
 
     assert {:error, :source_changed} =
              Negotiation.select(%{source | revision: 3}, candidates, observations)
+
+    # Nothing was issued for the current source, as before audio selection.
+    assert {:error, :source_changed} = Negotiation.select(source, [], observations)
   end
 
   test "client rejection cannot widen the output envelope to unsupported profiles or rates" do

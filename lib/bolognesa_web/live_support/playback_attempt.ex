@@ -10,6 +10,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
   """
   alias Bolognesa.Playback
   alias Bolognesa.Playback.Domain.ReadModels.Source
+  alias Bolognesa.Playback.Domain.ReadModels.TechnicalTrack
   alias Bolognesa.Playback.Domain.ReadModels.TranscodeSession
   alias Bolognesa.Playback.Domain.ValueObjects.DeliveryPlan
   alias Bolognesa.Playback.Domain.ValueObjects.PlaybackCandidate
@@ -44,7 +45,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
           :requested | {:compatible_check, DeliveryPlan.t()} | {:recovery, non_neg_integer()}
   @typedoc "Work the caller performs; those producing a result are answered through `resolve/4`."
   @type effect ::
-          {:load_candidates, pos_integer()}
+          {:load_candidates, pos_integer(), non_neg_integer() | nil}
           | {:schedule_capability_timeout, String.t(), pos_integer()}
           | {:select_plan, plan_purpose(), pos_integer(), [PlaybackCandidate.t()], raw_report()}
           | {:deliver, pos_integer(), DeliveryPlan.t() | nil, non_neg_integer(),
@@ -75,6 +76,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
           duration_ms: non_neg_integer() | nil,
           probe: probe() | nil,
           candidates: [PlaybackCandidate.t()],
+          audio_tracks: [TechnicalTrack.t()],
           plan: DeliveryPlan.t() | nil,
           report: raw_report() | nil,
           start: PlaybackStartHint.t() | nil,
@@ -95,6 +97,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
             duration_ms: nil,
             probe: nil,
             candidates: [],
+            audio_tracks: [],
             plan: nil,
             report: nil,
             start: nil,
@@ -115,12 +118,34 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
   @spec new() :: t()
   def new, do: %__MODULE__{}
 
-  @doc "Starts a new attempt for an available file, with its single recovery."
+  @doc """
+  Starts a new attempt for an available file, with its single recovery. Retrying
+  the same file keeps its chosen audio track.
+  """
   @spec select(t(), pos_integer()) :: {t(), [effect()]}
-  def select(attempt, file_id) do
-    next = %{direct(new(), file_id) | id: UUID.generate()}
-    {next, stop(attempt, :version_selected) ++ [{:load_candidates, file_id}]}
+  def select(attempt, file_id), do: start_over(attempt, file_id, kept_audio(attempt, file_id))
+
+  @doc """
+  Restarts the displayed stream with another of the file's audio tracks at the
+  browser's position, keeping its play state. Candidates depend on the track's
+  codec, so a new attempt loads and probes them again.
+  """
+  @spec select_audio(t(), map()) :: {t(), [effect()]}
+  def select_audio(
+        %{plan: %{audio_index: current}} = attempt,
+        %{"audio_index" => index} = params
+      ) do
+    with {offset, playing?} <- stream_position(attempt, params),
+         index when is_integer(index) and index != current <- Params.integer(index, 0..65_535),
+         true <- Enum.any?(attempt.audio_tracks, &(&1.index == index)) do
+      {next, effects} = start_over(attempt, attempt.file_id, index)
+      {%{next | start: %{position_ms: offset, paused: not playing?}}, effects}
+    else
+      _ -> {attempt, []}
+    end
   end
+
+  def select_audio(attempt, _params), do: {attempt, []}
 
   @doc """
   Accepts the browser's capability report for the current probe, with its optional
@@ -131,8 +156,9 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
         %{phase: :checking, probe: %{generation: generation}} = attempt,
         %{"generation" => generation} = raw
       ) do
-    {raw, start} = PlaybackStartHint.split(raw, attempt.duration_ms)
-    next = %{attempt | start: start}
+    {raw, hint} = PlaybackStartHint.split(raw, attempt.duration_ms)
+    # An audio switch already set the browser's live position; the stored checkpoint lags it.
+    next = %{attempt | start: attempt.start || hint}
     {next, [select_plan(next, :requested, raw)]}
   end
 
@@ -140,17 +166,12 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
 
   @doc "Redelivers the displayed stream from a new offset, keeping the browser's play state."
   @spec seek(t(), map()) :: {t(), [effect()]}
-  def seek(
-        %{phase: :ready, session: %{id: id} = session} = attempt,
-        %{"session_id" => id, "position_ms" => position} = params
-      ) do
-    case offset(position, session.duration_ms) do
+  def seek(attempt, params) do
+    case stream_position(attempt, params) do
+      {offset, playing?} -> {attempt, [deliver(attempt, offset, :seek, playing?)]}
       nil -> {attempt, []}
-      offset -> {attempt, [deliver(attempt, offset, :seek, params["playing"] == "true")]}
     end
   end
-
-  def seek(attempt, _params), do: {attempt, []}
 
   @doc """
   Handles a browser playback failure of the direct file (`:file`) or the
@@ -277,7 +298,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
 
   @doc "Applies the result of an effect this attempt emitted."
   @spec resolve(t(), effect(), result(), integer()) :: {t(), [effect()]}
-  def resolve(attempt, {:load_candidates, _file_id}, {:ok, source, candidates}, _now_ms) do
+  def resolve(attempt, {:load_candidates, _file_id, _}, {:ok, source, candidates}, _now_ms) do
     generation = UUID.generate()
     probe = %{generation: generation, candidates: Enum.map(candidates, &probe_candidate/1)}
 
@@ -286,11 +307,12 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
        | duration_ms: source.duration_ms,
          phase: :checking,
          candidates: candidates,
+         audio_tracks: Enum.filter(source.tracks, &(&1.kind == :audio)),
          probe: probe
      }, [{:schedule_capability_timeout, generation, @capability_timeout_ms}]}
   end
 
-  def resolve(attempt, {:load_candidates, _file_id}, {:error, reason}, _now_ms),
+  def resolve(attempt, {:load_candidates, _file_id, _}, {:error, reason}, _now_ms),
     do: {preparation_failed(attempt, reason), []}
 
   def resolve(attempt, {:select_plan, :requested, _, _, raw}, {:ok, plan}, _now_ms) do
@@ -391,6 +413,27 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
 
   def resolve(attempt, {:resume_session, _, offset}, _result, _now_ms),
     do: {attempt, [deliver(attempt, offset, :session_replaced)]}
+
+  defp kept_audio(%{file_id: file_id, plan: %{audio_index: index}}, file_id), do: index
+  defp kept_audio(_attempt, _file_id), do: nil
+
+  defp start_over(attempt, file_id, audio_index) do
+    next = %{direct(new(), file_id) | id: UUID.generate()}
+    {next, stop(attempt, :version_selected) ++ [{:load_candidates, file_id, audio_index}]}
+  end
+
+  # A browser position on the displayed stream: its whole-file offset and whether it was playing.
+  defp stream_position(
+         %{phase: :ready, session: %{id: id} = session},
+         %{"session_id" => id, "position_ms" => position} = params
+       ) do
+    case offset(position, session.duration_ms) do
+      nil -> nil
+      offset -> {offset, params["playing"] == true}
+    end
+  end
+
+  defp stream_position(_attempt, _params), do: nil
 
   # Whether a browser event names what is displayed: the stream's session, or the direct file.
   defp displays?(%{session: %{id: id}}, {:session, id}), do: true
