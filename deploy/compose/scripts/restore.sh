@@ -44,9 +44,6 @@ backup_lock_acquire "${DEPLOY_BACKUP_DIR:-$DEPLOY_DIR/backups}"
 trap backup_lock_release 0
 
 compose stop app
-# A changed recipe (new storage for a PostgreSQL major upgrade) starts its own database here; old storage is left alone.
-compose up -d db
-wait_database
 compose exec -T db dropdb -U bolognesa --if-exists bolognesa
 compose exec -T db createdb -U bolognesa -O bolognesa bolognesa
 compose exec -T db pg_restore -U bolognesa -d bolognesa --no-owner < "$backup_file"
