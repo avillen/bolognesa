@@ -460,6 +460,18 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttemptTest do
       assert {:deliver, 3, @plan, 5000, :version_selected, true} in effects
     end
 
+    test "a retry or an analysis of the same file keeps the chosen track" do
+      attempt = %{dubbed() | plan: Map.put(@plan, :audio_index, 2)}
+
+      assert {_, [_stop, {:load_candidates, 3, 2}]} = PlaybackAttempt.select(attempt, 3)
+      assert {_, [_stop, {:load_candidates, 4, nil}]} = PlaybackAttempt.select(attempt, 4)
+
+      {requested, _} = PlaybackAttempt.refresh(%{attempt | session: nil})
+
+      assert {_, [{:load_candidates, 3, 2}]} =
+               PlaybackAttempt.inspection_finished(requested, 3, :succeeded)
+    end
+
     test "ignores the current, unknown or invalid track and other sessions" do
       attempt = dubbed()
 

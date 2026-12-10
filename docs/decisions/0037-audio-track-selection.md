@@ -23,7 +23,7 @@ within what the server has.
 
 ## Consequences
 
-Switching restarts the conversion, with a short wait. The choice lasts only for the
-attempt; a new attempt, a retry or reopening the video uses the default track again.
+Switching restarts the conversion, with a short wait. Retrying or re-analysing the same
+file keeps the chosen track; another version or reopening the video uses the default again.
 Direct file playback, where the browser picks the track, offers no menu. Labels come
 from the track language, codec and channels; track titles are not inspected.

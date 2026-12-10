@@ -118,9 +118,12 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
   @spec new() :: t()
   def new, do: %__MODULE__{}
 
-  @doc "Starts a new attempt for an available file, with its single recovery."
+  @doc """
+  Starts a new attempt for an available file, with its single recovery. Retrying
+  the same file keeps its chosen audio track.
+  """
   @spec select(t(), pos_integer()) :: {t(), [effect()]}
-  def select(attempt, file_id), do: start_over(attempt, file_id, nil)
+  def select(attempt, file_id), do: start_over(attempt, file_id, kept_audio(attempt, file_id))
 
   @doc """
   Restarts the displayed stream with another of the file's audio tracks at the
@@ -410,6 +413,9 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
 
   def resolve(attempt, {:resume_session, _, offset}, _result, _now_ms),
     do: {attempt, [deliver(attempt, offset, :session_replaced)]}
+
+  defp kept_audio(%{file_id: file_id, plan: %{audio_index: index}}, file_id), do: index
+  defp kept_audio(_attempt, _file_id), do: nil
 
   defp start_over(attempt, file_id, audio_index) do
     next = %{direct(new(), file_id) | id: UUID.generate()}
