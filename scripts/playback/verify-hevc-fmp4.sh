@@ -44,12 +44,12 @@ for seek in 0.000 5.000; do
   if ls "$output" | grep -q '\.tmp$'; then echo "Temporary files remain"; exit 1; fi
   for segment in $(grep -v '^#' "$output/index.m3u8"); do test -s "$output/$segment"; done
   # Keyframes are 2 s apart, so seek 5 lands 1 s after one: without the fix the first audio packet is 1 s after the first
-  # video packet. Allow the 0.2 s B-frame reorder delay of the synthetic video; the gap to catch is the 1 s one.
+  # video packet. Allow the B-frame reorder delay plus the dropped leading frames (about 0.3 s here); the gap to catch is the 1 s one.
   first=$(cat "$output/init.mp4" "$output/seg-000000.m4s" > "$output/first.mp4"; \
     ffprobe -v error -show_entries packet=codec_type,pts_time -of csv=p=0 "$output/first.mp4" | sort -t, -k1,1 -k2,2n)
   video_pts=$(echo "$first" | awk -F, '$1=="video"{print $2; exit}')
   audio_pts=$(echo "$first" | awk -F, '$1=="audio"{print $2; exit}')
-  awk -v v="$video_pts" -v a="$audio_pts" 'BEGIN { d = v - a; if (d < 0) d = -d; exit !(d < 0.25) }' \
+  awk -v v="$video_pts" -v a="$audio_pts" 'BEGIN { d = v - a; if (d < 0) d = -d; exit !(d < 0.5) }' \
     || { echo "seek $seek: first video pts $video_pts and audio pts $audio_pts differ"; exit 1; }
   # Open-GOP keyframes (CRA) are followed by leading frames that precede them in presentation order and cannot be decoded
   # after a seek: the first video packet must present first.
