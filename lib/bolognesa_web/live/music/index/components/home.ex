@@ -81,7 +81,7 @@ defmodule BolognesaWeb.Music.Index.Components.Home do
             {gettext("Última canción escuchada:")} <strong>{@album.track_title}</strong>
           </p>
           <p class="music-recent-date">
-            <.icon name="hero-clock-micro" class="size-3 align-[-1px]" aria-hidden="true" />
+            <span aria-hidden="true"><.icon name="hero-clock-micro" class="size-3 align-[-1px]" /></span>
             <span class="sr-only">{gettext("Última reproducción:")}</span>
             <time datetime={DateTime.to_iso8601(@album.last_played_at)}>
               {DateFormat.date(@album.last_played_at)}
