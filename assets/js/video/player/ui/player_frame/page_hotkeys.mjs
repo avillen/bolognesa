@@ -1,5 +1,6 @@
 import {isEditable} from "../../../../shared/dom.mjs"
 import {moveFocus} from "../../../../shared/spatial_navigation.mjs"
+import {filePosition} from "../../timeline.mjs"
 
 // The skin's own hotkeys only listen while the player has focus; these also work from the rest of the page.
 const playerHotkeys = [
@@ -73,7 +74,7 @@ export function connectPageHotkeys({frame, skin, video}) {
       return
     }
     if (event.repeat) return
-    const id = entryLinkId(event.key, (video.fileTimeline?.offset || 0) + video.currentTime)
+    const id = entryLinkId(event.key, filePosition(video))
     const link = id && document.getElementById(id)
     if (!link) return
     event.preventDefault()

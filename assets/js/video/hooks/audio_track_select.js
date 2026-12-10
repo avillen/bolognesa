@@ -1,10 +1,12 @@
+import {filePosition} from "../player/timeline.mjs"
+
 /** Sends the chosen audio track with the live position, so the restarted stream resumes there. */
 const AudioTrackSelect = {
   mounted() {
     this.onChange = () => {
       const video = document.getElementById(this.el.dataset.frameId)?.querySelector("video")
       if (!video) return
-      const positionMs = Math.floor(((video.fileTimeline?.offset || 0) + video.currentTime) * 1000)
+      const positionMs = Math.floor(filePosition(video) * 1000)
       this.pushEvent("playback_audio", {session_id: this.el.dataset.sessionId, audio_index: this.el.value,
         position_ms: String(positionMs), playing: String(!video.paused)})
     }

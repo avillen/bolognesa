@@ -1,3 +1,4 @@
+import {filePosition} from "./timeline.mjs"
 import {createWatchedActivity} from "./watched_activity.mjs"
 
 /** Adapts the stable video element and whole-file HLS timeline to watched observations. */
@@ -9,7 +10,7 @@ export function createWatchedPlayback({video, report, clock = () => performance.
         video.dataset.attemptId !== config.attemptId || video.dataset.fileId !== config.fileId ||
         video.fileTimeline?.pending) { activity.suspend(); return }
     activity.update({
-      position: (video.fileTimeline?.offset || 0) + video.currentTime,
+      position: filePosition(video),
       duration: video.fileTimeline?.duration || video.duration,
       playing: !video.paused && !video.ended && !video.error,
       seeking: video.seeking,
