@@ -144,6 +144,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttemptTest do
 
       for playing <- [true, "true"] do
         params = %{"session_id" => "s1", "position_ms" => "30000", "playing" => playing}
+
         assert {_, [{:deliver, 3, _, 30_000, :seek, autoplay}]} =
                  PlaybackAttempt.seek(attempt, params)
 

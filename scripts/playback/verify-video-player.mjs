@@ -264,7 +264,7 @@ try {
   assert.equal(seeks.length, 1)
   assert.equal(seeks[0][1].session_id, "a")
   assert.ok(Number(seeks[0][1].position_ms) > 120000)
-  assert.equal(seeks[0][1].playing, "true")
+  assert.equal(seeks[0][1].playing, true)
   console.log("HLS: full-file duration/offset and keyboard seek emit one server request.")
 
   // The server replaces the FFmpeg session. The container and fullscreen must survive.
@@ -314,7 +314,7 @@ try {
   seeks = await page.evaluate(() => window.events.filter(([name]) => name === "playback_seek"))
   const lastSeek = seeks[1][1]
   assert.ok(Number(lastSeek.position_ms) > 440000 && Number(lastSeek.position_ms) < 460000)
-  assert.equal(lastSeek.playing, "false")
+  assert.equal(lastSeek.playing, false)
   await page.evaluate(offset => {
     Object.assign(window.context.el.dataset, {videoId: "video-c", transport: "hls_js", sessionId: "c", src: "", offsetMs: offset, autoplay: "false"})
     window.hook.updated.call(window.context)
