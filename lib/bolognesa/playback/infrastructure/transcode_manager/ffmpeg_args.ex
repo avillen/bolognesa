@@ -51,6 +51,10 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegArgs do
       output_args(plan.configuration.container, directory)
   end
 
+  # Leading frames of an open GOP depend on frames before the seek point and browsers fail to decode them: drop any packet
+  # that presents before the first (keyframe) one.
+  @drop_leading_frames ~S"noise=drop=if(eq(n\,0)\,st(0\,pts)*0\,lt(pts\,ld(0)))"
+
   # MSE and hls.js ignore fMP4 edit lists: start both tracks on the same keyframe, with no composition offset.
   defp seek_args(:fmp4), do: ["-noaccurate_seek"]
   defp seek_args(:mpegts), do: []
@@ -59,10 +63,10 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegArgs do
          %DeliveryPlan{video_action: :copy, configuration: %{container: :fmp4}},
          _threads
        ),
-       do: ["-c:v", "copy", "-tag:v", "hvc1"]
+       do: ["-c:v", "copy", "-tag:v", "hvc1", "-bsf:v", @drop_leading_frames]
 
   defp planned_video_args(%DeliveryPlan{video_action: :copy}, _threads),
-    do: ["-c:v", "copy", "-bsf:v", "h264_mp4toannexb"]
+    do: ["-c:v", "copy", "-bsf:v", @drop_leading_frames <> ",h264_mp4toannexb"]
 
   defp planned_video_args(%DeliveryPlan{video_action: :h264, configuration: config}, threads) do
     video = config.video

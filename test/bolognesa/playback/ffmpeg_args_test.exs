@@ -95,7 +95,7 @@ defmodule Bolognesa.Playback.FfmpegArgsTest do
 
     assert ["-c:v", "copy"] in pairs
     assert ["-tag:v", "hvc1"] in pairs
-    refute "-bsf:v" in args
+    assert ["-bsf:v", ~S"noise=drop=if(eq(n\,0)\,st(0\,pts)*0\,lt(pts\,ld(0)))"] in pairs
     assert ["-hls_segment_type", "fmp4"] in pairs
     assert ["-hls_fmp4_init_filename", "init.mp4"] in pairs
     assert ["-hls_segment_filename", "/tmp/session/seg-%06d.m4s"] in pairs
@@ -112,7 +112,7 @@ defmodule Bolognesa.Playback.FfmpegArgsTest do
     pairs = Enum.chunk_every(args, 2, 1, :discard)
     assert ["-hls_segment_type", "mpegts"] in pairs
     assert ["-hls_segment_filename", "/tmp/s/seg-%06d.ts"] in pairs
-    assert ["-bsf:v", "h264_mp4toannexb"] in pairs
+    assert ["-bsf:v", ~S"noise=drop=if(eq(n\,0)\,st(0\,pts)*0\,lt(pts\,ld(0))),h264_mp4toannexb"] in pairs
   end
 
   test "negotiated silent output has no audio map or encoder" do
