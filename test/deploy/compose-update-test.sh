@@ -24,8 +24,12 @@ case "$*" in
   'compose stop app') echo stop >> "$MOCK_TRACE" ;;
   'compose exec -T db'*)
     echo backup >> "$MOCK_TRACE"
-    test "$MOCK_FAIL" != backup && test "$MOCK_FAIL" != stopped-backup || exit 1
+    test "$MOCK_FAIL" != backup && test "$MOCK_FAIL" != stopped-backup && test "$MOCK_FAIL" != hot-backup || exit 1
     echo 'synthetic nonempty dump'
+    ;;
+  'compose run --rm --no-deps app /app/bin/pending_migrations')
+    echo pending >> "$MOCK_TRACE"
+    case "$MOCK_FAIL" in hot*) exit 0 ;; check-fail) exit 1 ;; *) exit 10 ;; esac
     ;;
   'compose run --rm --no-deps app /app/bin/migrate')
     echo migrate >> "$MOCK_TRACE"
@@ -46,14 +50,14 @@ cat > "$test_dir/bin/curl" <<'MOCK'
 #!/bin/sh
 set -eu
 echo http >> "$MOCK_TRACE"
-test "$MOCK_FAIL" != http || exit 22
+test "$MOCK_FAIL" != http && test "$MOCK_FAIL" != hot-http || exit 22
 printf '200'
 MOCK
 chmod +x "$test_dir/bin/docker" "$test_dir/bin/curl"
 export PATH="$test_dir/bin:$PATH" DEPLOY_HTTP_RETRIES=0 MOCK_REPO_DIR="$repo_dir"
 image=ghcr.io/avillen/bolognesa-lan@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 old=ghcr.io/avillen/bolognesa-lan@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-for phase in success backup migration http missing-db config-change config-adopted stopped-backup; do
+for phase in success backup migration http missing-db config-change config-adopted stopped-backup hot hot-backup hot-http check-fail; do
   dir="$test_dir/$phase"
   mkdir -p "$dir/backups"
   python3 - "$dir/backups" "$old" <<'PYSEED'
@@ -72,26 +76,42 @@ PYSEED
   export MOCK_TRACE="$dir/trace" MOCK_FAIL="$phase" MOCK_OLD_IMAGE="$old"
   touch "$MOCK_TRACE"
   if DEPLOY_DIR="$dir" DOCKER_BIN="$test_dir/bin/docker" DEPLOY_HEALTH_URL=http://localhost:4000 sh "$repo_dir/deploy/compose/scripts/operate.sh" update "$image" > "$dir/result" 2>&1; then
-    [[ $phase == success || $phase == config-adopted ]] || { echo "Expected failure: $phase"; exit 1; }
+    [[ $phase =~ ^(success|config-adopted|hot|check-fail)$ ]] || { echo "Expected failure: $phase"; exit 1; }
   else
-    [[ $phase != success && $phase != config-adopted ]] || { cat "$dir/result"; exit 1; }
+    [[ ! $phase =~ ^(success|config-adopted|hot|check-fail)$ ]] || { cat "$dir/result"; exit 1; }
   fi
   python3 - "$MOCK_TRACE" "$phase" "$image" "$old" "$dir" <<'PY'
 import pathlib,sys
 trace,phase,image,old,directory=sys.argv[1:]
 steps=pathlib.Path(trace).read_text().splitlines()
 assert not pathlib.Path(directory,'backups/.bolognesa-backup.lock').exists()
-expected_count=3 if phase in ('success','config-adopted') else (6 if phase in ('migration','http') else 5)
+expected_count=3 if phase in ('success','config-adopted','hot','check-fail') else (6 if phase in ('migration','http','hot-http') else 5)
 assert len(list(pathlib.Path(directory,'backups').glob('*.dump')))==expected_count
 if phase in ('missing-db', 'config-change'):
     assert 'stop' not in steps and 'migrate' not in steps, steps
     assert pathlib.Path(directory,'.env').read_text() == 'BOLOGNESA_IMAGE='+old+'\n'
     sys.exit(0)
+if phase.startswith('hot'):
+    # No pending migrations: the old app keeps serving until the final recreate.
+    assert 'stop' not in steps and 'migrate' not in steps, steps
+    if phase == 'hot':
+        assert steps.index('pending') < steps.index('backup') < steps.index('activate:'+image) < steps.index('http'), steps
+        assert pathlib.Path(directory,'.env').read_text() == 'BOLOGNESA_IMAGE='+image+'\n'
+        assert all(pathlib.Path(str(p)+'.image-ref').read_text() == old+'\n' for p in pathlib.Path(directory,'backups').glob('*.dump') if p.stat().st_size>0)
+    elif phase == 'hot-backup':
+        # The old app was never touched, so nothing is restored.
+        assert steps == ['pending', 'backup'], steps
+    else:
+        assert steps[-1] == 'activate:'+old, steps
+        assert pathlib.Path(directory,'.env').read_text() == 'BOLOGNESA_IMAGE='+old+'\n'
+    sys.exit(0)
 assert steps.index('stop') < steps.index('backup'), steps
+# A stopped app has no downtime to save, so it skips the check.
+assert ('pending' in steps) == (phase != 'stopped-backup') and steps[0] == ('stop' if phase == 'stopped-backup' else 'pending'), steps
 if phase == 'config-adopted':
     # The storage check reads the data mount at the PostgreSQL 18+ image's volume path.
     assert pathlib.Path(directory,'.database-config').read_text() == 'db stable-hash\n'
-if phase in ('success', 'config-adopted'):
+if phase in ('success', 'config-adopted', 'check-fail'):
     assert steps.index('backup') < steps.index('migrate') < steps.index('activate:'+image) < steps.index('http'), steps
     assert pathlib.Path(directory,'.env').read_text() == 'BOLOGNESA_IMAGE='+image+'\n'
     backups=list(pathlib.Path(directory,'backups').glob('*.dump'))

@@ -63,14 +63,31 @@ if [ -n "$old_app" ]; then
   old_image=$("$DOCKER_BIN" inspect --format '{{.Config.Image}}' "$old_app")
   old_running=$("$DOCKER_BIN" inspect --format '{{.State.Running}}' "$old_app")
 fi
+backup_database() {
+  backup=$(DEPLOY_BACKUP_PRUNE=no "$script_dir/backup.sh" "${DEPLOY_BACKUP_DIR:-$DEPLOY_DIR/backups}")
+  # backup.sh runs as a child process, so its umask does not reach this shell.
+  umask 077
+  printf '%s\n' "$old_image" > "$backup.image-ref"
+}
+# Any status but 0 (pending migrations, or a failed check) takes the safe path.
+pending=0
+if [ "$old_running" = true ]; then
+  compose run --rm --no-deps app /app/bin/pending_migrations || pending=$?
+else
+  pending=1
+fi
+if [ "$pending" -eq 0 ]; then
+  echo 'No pending migrations: backing up while the current app keeps running' >&2
+  backup_database
+else
+  echo 'Pending migrations or failed check: stopping the app before backup and migration' >&2
+  app_stopped=1
+  compose stop app
+  backup_database
+  migration_started=1
+  compose run --rm --no-deps app /app/bin/migrate
+fi
 app_stopped=1
-compose stop app
-backup=$(DEPLOY_BACKUP_PRUNE=no "$script_dir/backup.sh" "${DEPLOY_BACKUP_DIR:-$DEPLOY_DIR/backups}")
-# backup.sh runs as a child process, so its umask does not reach this shell.
-umask 077
-printf '%s\n' "$old_image" > "$backup.image-ref"
-migration_started=1
-compose run --rm --no-deps app /app/bin/migrate
 compose up -d --force-recreate app
 verify_http
 env_tmp=".env.image.$$"

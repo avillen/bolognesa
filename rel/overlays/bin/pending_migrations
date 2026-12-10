@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+
+cd -P -- "$(dirname -- "$0")"
+# Exit 10 when migrations are pending, 0 when none are; any other status means the check failed.
+exec ./bolognesa eval 'System.halt(if Bolognesa.Release.pending_migrations?(), do: 10, else: 0)'
