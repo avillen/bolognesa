@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-11
+
+See what you have played, pick audio tracks, and enjoy a tidier music player.
+
 ### Added
 
 - The home page now shows one shelf per library with what you played recently, laid out like the library sections, so you can pick up where you left off. A series goes straight to its next episode.
@@ -46,6 +50,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - 10-bit HEVC movies without color labels now play: they are treated as SDR and converted to 8-bit H.264 instead of asking for technical data that never appears.
 - The arrow keys and TV remote move predictably: Up and Down stay in the sidebar or the page, Left returns to the current section, and Right returns to where you were.
 - `restore` refuses to start while a backup, update or cleanup is running, so it never overlaps one.
+
+### Upgrading
+
+Includes database migrations. Before updating, keep a validated database backup and its matching application image; an older image does not undo migrations. Follow the [backup and recovery guide](deploy/compose/README.md#backup-update-and-recovery).
+
+- **PostgreSQL 17 to 19.** Server installations must move to new database storage: PostgreSQL 19 keeps its data under `/var/lib/postgresql`, now mounted from the new `postgresql` volume (or a new `POSTGRES_DATA_PATH`). Existing PostgreSQL 17 data stays in the old storage and is not migrated automatically, and the deployment scripts do not upgrade PostgreSQL major versions. Until the data is moved, updates stop at the database configuration check. Local Docker data is not migrated. See the [deployment guide](deploy/compose/README.md#backup-update-and-recovery).
+- **Play history.** The migration drops the previous play counts and the last played dates of songs without a backfill, so they restart from zero. Plays from this version on are kept.
+- **Open browser tabs.** Reload tabs opened before the update: an old page can send playback capability data that the server now rejects.
 
 ## [0.5.0] - 2026-12-09
 
@@ -179,7 +191,8 @@ Playback depends on the browser, container, codecs, and hardware. Video recovery
 
 Database compatibility is not guaranteed during 0.x development. Before updating, keep a validated backup and its matching application image. Follow the [backup and recovery guide](deploy/compose/README.md#backup-update-and-recovery).
 
-[Unreleased]: https://github.com/avillen/bolognesa/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/avillen/bolognesa/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/avillen/bolognesa/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/avillen/bolognesa/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/avillen/bolognesa/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/avillen/bolognesa/compare/v0.2.0...v0.3.0
