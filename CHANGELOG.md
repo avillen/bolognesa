@@ -55,9 +55,8 @@ See what you have played, pick audio tracks, and enjoy a tidier music player.
 
 Includes database migrations. Before updating, keep a validated database backup and its matching application image; an older image does not undo migrations. Follow the [backup and recovery guide](deploy/compose/README.md#backup-update-and-recovery).
 
-- **PostgreSQL 17 to 19.** Server installations must move to new database storage: PostgreSQL 19 keeps its data under `/var/lib/postgresql`, now mounted from the new `postgresql` volume (or a new `POSTGRES_DATA_PATH`). Existing PostgreSQL 17 data stays in the old storage and is not migrated automatically, and the deployment scripts do not upgrade PostgreSQL major versions. Until the data is moved, updates stop at the database configuration check. Local Docker data is not migrated. See the [deployment guide](deploy/compose/README.md#backup-update-and-recovery).
+- **PostgreSQL 17 to 19.** The data of PostgreSQL 17 is not migrated automatically; move it before updating, following the [deployment guide](deploy/compose/README.md#backup-update-and-recovery).
 - **Play history.** The migration drops the previous play counts and the last played dates of songs without a backfill, so they restart from zero. Plays from this version on are kept.
-- **Open browser tabs.** Reload tabs opened before the update: an old page can send playback capability data that the server now rejects.
 
 ## [0.5.0] - 2026-12-09
 
