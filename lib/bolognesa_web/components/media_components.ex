@@ -36,17 +36,23 @@ defmodule BolognesaWeb.MediaComponents do
     default: nil,
     doc: "DateTime of the latest viewing, or nil when unwatched"
 
-  attr :play_count, :integer, default: 0
+  attr :play_count, :integer, default: 0, doc: "Observed plays, shown even when unwatched"
   attr :class, :string, default: nil
 
   @spec watched_state(map()) :: Phoenix.LiveView.Rendered.t()
   def watched_state(assigns) do
     ~H"""
-    <p :if={@watched_at} id={@id} class={["text-xs text-muted", @class]}>
-      {gettext("Visto")} ·
-      <time datetime={Date.to_iso8601(@watched_at)}>{DateFormat.date(@watched_at)}</time>
+    <p :if={@watched_at || @play_count > 0} id={@id} class={["text-xs text-muted", @class]}>
+      <span :if={@watched_at}>
+        {gettext("Visto")} ·
+        <time datetime={Date.to_iso8601(@watched_at)}>{DateFormat.date(@watched_at)}</time>
+      </span>
       <span :if={@play_count > 0} id={"#{@id}-play-count"}>
-        · {ngettext("%{count} reproducción", "%{count} reproducciones", @play_count)}
+        {if @watched_at, do: "· "}{ngettext(
+          "%{count} reproducción",
+          "%{count} reproducciones",
+          @play_count
+        )}
       </span>
     </p>
     """

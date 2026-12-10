@@ -78,7 +78,7 @@ for {{artist, album, titles, heard_track}, album_index} <- Enum.with_index(album
         date = DateTime.add(DateTime.utc_now(), -album_index * 86_400, :second)
 
         Repo.query!(
-          "INSERT INTO music_listening_activity (user_id, track_id, last_played_at) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
+          "INSERT INTO music_plays (user_id, track_id, played_at) VALUES ($1, $2, $3)",
           [admin.id, track.id, date], log: false)
       end
     end

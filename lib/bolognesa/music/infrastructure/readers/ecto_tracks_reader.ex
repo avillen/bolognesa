@@ -10,7 +10,6 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoTracksReader do
   alias Bolognesa.Infrastructure.Persistence.MusicAlbumSchema
   alias Bolognesa.Infrastructure.Persistence.MusicArtistSchema
   alias Bolognesa.Infrastructure.Persistence.MusicImportSchema
-  alias Bolognesa.Infrastructure.Persistence.MusicListeningActivitySchema
   alias Bolognesa.Infrastructure.Persistence.MusicTrackSchema
 
   alias Bolognesa.Music.Domain.ReadModels.TrackPage
@@ -19,6 +18,7 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoTracksReader do
   alias Bolognesa.Music.Domain.ValueObjects.FileTags
   alias Bolognesa.Music.Domain.ValueObjects.Observation
   alias Bolognesa.Music.Infrastructure.Readers.QueryFilters
+  alias Bolognesa.Music.Infrastructure.Readers.TrackPlays
   alias Bolognesa.Repo
 
   # Only the columns row/1 and state/4 read; inspection JSON payloads stay unloaded.
@@ -149,14 +149,14 @@ defmodule Bolognesa.Music.Infrastructure.Readers.EctoTracksReader do
         on: album.id == track.album_id,
         left_join: import_state in MusicImportSchema,
         on: import_state.media_file_id == file.id,
-        left_join: activity in MusicListeningActivitySchema,
-        on: activity.track_id == track.id and activity.user_id == ^user_id,
+        left_join: plays in subquery(TrackPlays.query(user_id)),
+        on: plays.track_id == track.id,
         where: library.content_type == :music and file.availability == :available,
         select:
           {struct(file, @file_fields), struct(inspection, @inspection_fields),
            struct(track, @track_fields), artist.name, album.title,
-           struct(import_state, @import_fields), activity.last_played_at,
-           coalesce(activity.play_count, 0)}
+           struct(import_state, @import_fields), plays.last_played_at,
+           coalesce(plays.play_count, 0)}
       )
 
     if library_id, do: where(query, [file], file.library_id == ^library_id), else: query

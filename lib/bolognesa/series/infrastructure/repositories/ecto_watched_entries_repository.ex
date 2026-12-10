@@ -3,50 +3,61 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoWatchedEntriesReposit
   @behaviour Bolognesa.Series.Application.Ports.Repositories.WatchedEntriesRepository
   import Ecto.Query
   alias Bolognesa.Infrastructure.Persistence.Availability
+  alias Bolognesa.Infrastructure.Persistence.SeriesPlaySchema
   alias Bolognesa.Infrastructure.Persistence.SeriesWatchedEntrySchema
   alias Bolognesa.Repo
 
   @impl true
-  def mark(user_id, entries, watched_at), do: upsert(user_id, entries, watched_at, 0)
+  def mark(user_id, entries, watched_at) do
+    Availability.run(fn ->
+      user_id |> rows(entries) |> upsert(watched_at)
+      :ok
+    end)
+  end
 
   @impl true
-  def record(user_id, entries, watched_at), do: upsert(user_id, entries, watched_at, 1)
-
-  # `mark` inserts with 0 and `record` with 1; a conflict adds the inserted count to the stored one.
-  defp upsert(user_id, entries, watched_at, initial_count) do
+  def record(user_id, entries, watched_at) do
     Availability.run(fn ->
-      rows =
-        entries
-        |> Enum.uniq()
-        |> Enum.map(fn entry ->
-          %{
-            user_id: user_id,
-            episode_id: entry.episode_id,
-            part_number: entry.part_number,
-            last_watched_at: watched_at,
-            play_count: initial_count
-          }
-        end)
+      rows = rows(user_id, entries)
 
-      Repo.insert_all(SeriesWatchedEntrySchema, rows,
-        on_conflict: on_conflict(),
-        conflict_target: [:user_id, :episode_id, :part_number],
-        log: false
-      )
+      {:ok, :ok} =
+        Repo.transact(
+          fn ->
+            upsert(rows, watched_at)
+            plays = Enum.map(rows, &Map.put(&1, :played_at, watched_at))
+            Repo.insert_all(SeriesPlaySchema, plays, log: false)
+
+            {:ok, :ok}
+          end,
+          log: false
+        )
 
       :ok
     end)
   end
 
-  defp on_conflict do
-    from watched in SeriesWatchedEntrySchema,
-      update: [
-        set: [
-          last_watched_at:
-            fragment("GREATEST(?, EXCLUDED.last_watched_at)", watched.last_watched_at),
-          play_count: fragment("? + EXCLUDED.play_count", watched.play_count)
-        ]
-      ]
+  defp rows(user_id, entries) do
+    entries
+    |> Enum.uniq()
+    |> Enum.map(&%{user_id: user_id, episode_id: &1.episode_id, part_number: &1.part_number})
+  end
+
+  defp upsert(rows, watched_at) do
+    watched = Enum.map(rows, &Map.put(&1, :last_watched_at, watched_at))
+
+    Repo.insert_all(SeriesWatchedEntrySchema, watched,
+      on_conflict:
+        from(watched in SeriesWatchedEntrySchema,
+          update: [
+            set: [
+              last_watched_at:
+                fragment("GREATEST(?, EXCLUDED.last_watched_at)", watched.last_watched_at)
+            ]
+          ]
+        ),
+      conflict_target: [:user_id, :episode_id, :part_number],
+      log: false
+    )
   end
 
   @impl true

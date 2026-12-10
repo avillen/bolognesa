@@ -39,5 +39,6 @@
 | [0033](0033-member-accounts.md) | Implemented locally | Administrator-created member accounts with a generated initial password handed over in person |
 | [0034](0034-qr-code-device-pairing.md) | Implemented locally | QR code sign-in confirmed from a signed-in device, without server-side pairing state |
 | [0035](0035-tv-remote-navigation.md) | Implemented locally | Arrow-key navigation by zones, a Back key that closes before going back, and a `tv` layout variant |
-| [0036](0036-per-account-play-counts.md) | Implemented locally | One play count per account and song, series entry or movie; only observed playbacks count, manual marks do not |
+| [0036](0036-per-account-play-counts.md) | Superseded by 0038 | One play count per account and song, series entry or movie; only observed playbacks count, manual marks do not |
 | [0037](0037-audio-track-selection.md) | Implemented locally | One audio track per plan, chosen in the player; switching restarts the attempt at the current position, without HLS audio renditions |
+| [0038](0038-per-play-history.md) | Implemented locally | Append-only per-context play history; counts and last played dates derive from it and survive unmarking |

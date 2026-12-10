@@ -4,7 +4,7 @@ defmodule Bolognesa.Movies.Application.Ports.Readers.WatchedMoviesReader do
 
   @type adapter :: module()
 
-  @doc "The account's latest watched date and play count for the movie; `{nil, 0}` when unwatched."
+  @doc "The account's latest watched date, `nil` when unwatched, and its observed play count."
   @callback fetch_watched(user_id :: pos_integer(), Movie.id()) ::
               {:ok, {DateTime.t() | nil, non_neg_integer()}} | {:error, :unavailable}
 

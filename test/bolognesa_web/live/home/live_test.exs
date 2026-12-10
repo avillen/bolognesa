@@ -126,7 +126,7 @@ defmodule BolognesaWeb.Home.LiveTest do
     album_id = fixture.track.album_id
 
     Repo.query!(
-      "INSERT INTO music_listening_activity (user_id, track_id, last_played_at) VALUES ($1, $2, $3)",
+      "INSERT INTO music_plays (user_id, track_id, played_at) VALUES ($1, $2, $3)",
       [actor.id, fixture.track.id, ~U[2026-10-28 14:00:00Z]]
     )
 
