@@ -1,11 +1,11 @@
 services:
   db:
-    image: postgres:17-bookworm
+    image: postgres:19-bookworm
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     volumes:
-      - database:/var/lib/postgresql/data
+      - postgresql:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
@@ -40,6 +40,6 @@ services:
     command: ["sh", "scripts/dev/docker-start.sh"]
 
 volumes:
-  database:
+  postgresql:
   deps:
   build:

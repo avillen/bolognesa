@@ -1,6 +1,6 @@
 # Linux deployment with Docker Compose
 
-Run Bolognesa and PostgreSQL 17 on a private Linux server. **This LAN/HTTP profile must not be exposed directly to the public Internet.** Do not forward its port on your router. HTTP does not encrypt credentials or cookies; Tailscale protects traffic inside its tunnel.
+Run Bolognesa and PostgreSQL 19 on a private Linux server. **This LAN/HTTP profile must not be exposed directly to the public Internet.** Do not forward its port on your router. HTTP does not encrypt credentials or cookies; Tailscale protects traffic inside its tunnel.
 
 For your own development machine, use the [local quick start](../../README.md#try-it-with-docker). It uses development credentials; this server profile generates secrets and provides backup/update safeguards.
 
@@ -70,7 +70,7 @@ Preflight checks a configurable free-space budget (`DEPLOY_MIN_FREE_KIB`, defaul
 
 ## Backup, update, and recovery
 
-**0.x releases do not guarantee database/application compatibility.** Read the target release's migration notes before updating. PostgreSQL 17 is used by Compose and CI; other major versions are unverified. These scripts do not upgrade PostgreSQL major versions. Never reuse an existing data directory with a different major-version image.
+**0.x releases do not guarantee database/application compatibility.** Read the target release's migration notes before updating. PostgreSQL 19 is used by Compose and CI; other major versions are unverified. Each major version gets new storage, filled from a dump as described in [Upgrading PostgreSQL major versions](#upgrading-postgresql-major-versions); never point an image at a volume or data directory written by another major version.
 
 ```sh
 make deploy-backup
@@ -108,7 +108,7 @@ Update obtains the image, stops the app, backs up the database and records the o
 
 If failure occurs before migrations, update attempts to restore the old image. Once migrations start, failure leaves the app stopped. An older image does not undo migrations: inspect the schema and backup before recovery.
 
-Restore asks you to type `RESTORE`, replaces the database, and leaves the app stopped. Select a schema-compatible image before restarting. The direct restore script accepts `--yes` for automation. Never use `down -v` to update or recover a live installation.
+Restore asks you to type `RESTORE`, starts the database the installed recipe describes, replaces its contents, and leaves the app stopped. Select a schema-compatible image before restarting. The direct restore script accepts `--yes` for automation. Never use `down -v` to update or recover a live installation.
 
 Preserve `COMPOSE_PROJECT_NAME`, database storage, and internal library paths. Changed database configuration blocks updates through `.database-config`. After verifying the resolved recipe points to the intended data, explicitly adopt a change:
 
@@ -117,6 +117,29 @@ make deploy-update ALLOW_DATABASE_CONFIG_CHANGE=yes EXPECTED_DATABASE_SOURCE=/pa
 ```
 
 For Docker volumes, use the existing volume name instead of a path. Do not leave this override enabled.
+
+### Upgrading PostgreSQL major versions
+
+The recipe keeps PostgreSQL 19 data in the `postgresql` volume, mounted at `/var/lib/postgresql` (the image uses `19/docker` below it). Installations made with PostgreSQL 17 have their data in the `database` volume or their current `POSTGRES_DATA_PATH`. This procedure copies it to new storage and leaves the old storage untouched. Until it is done, updates to a release with the new recipe stop at the database configuration check, before the app is stopped.
+
+1. Stop the app and take a final backup; note the dump path it prints:
+
+   ```sh
+   make deploy-stop
+   make deploy-backup
+   ```
+
+2. From a checkout of the new release, run `make deploy-upload`. With `storage.bind.yaml`, first create a new empty directory and set `POSTGRES_DATA_PATH` to it in the server `.env`.
+3. Run `make deploy-restore BACKUP_FILE=/path/on/server/backups/file.dump`. Restore validates the dump with the old database, then starts PostgreSQL 19 on the new storage and loads the dump into it.
+4. Adopt the new configuration and start the app. The source is the new volume (`<COMPOSE_PROJECT_NAME>_postgresql`, `bolognesa-server_postgresql` by default) or the new directory:
+
+   ```sh
+   make deploy-update ALLOW_DATABASE_CONFIG_CHANGE=yes EXPECTED_DATABASE_SOURCE=bolognesa-server_postgresql
+   ```
+
+5. Check the app and your libraries; `SELECT version();` in `make deploy-psql` shows the server version.
+
+Until step 4 succeeds, `.database-config` still describes the old recipe. To go back, check out the previous release, restore the old `POSTGRES_DATA_PATH` if you changed it, and run `make deploy-update`: it recreates the PostgreSQL 17 database on the old storage. After step 4, new data exists only in PostgreSQL 19. Remove the old volume or directory when you no longer need it.
 
 ## Images and releases
 

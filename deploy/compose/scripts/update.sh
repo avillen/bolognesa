@@ -17,7 +17,7 @@ if [ "$operation" = update ]; then
       exit 1
     fi
     test -n "${EXPECTED_DATABASE_SOURCE:-}" || { echo 'Missing EXPECTED_DATABASE_SOURCE' >&2; exit 1; }
-    current_source=$("$DOCKER_BIN" inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{if eq .Type "volume"}}{{.Name}}{{else}}{{.Source}}{{end}}{{end}}{{end}}' "$db_id")
+    current_source=$("$DOCKER_BIN" inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql"}}{{if eq .Type "volume"}}{{.Name}}{{else}}{{.Source}}{{end}}{{end}}{{end}}' "$db_id")
     test "$current_source" = "$EXPECTED_DATABASE_SOURCE" || { echo 'Database storage differs from the expected existing source' >&2; exit 1; }
   fi
 else
