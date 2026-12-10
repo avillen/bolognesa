@@ -81,10 +81,13 @@ defmodule BolognesaWeb.Music.Index.Components.Home do
             {gettext("Última canción escuchada:")} <strong>{@album.track_title}</strong>
           </p>
           <p class="music-recent-date">
-            {gettext("Última reproducción:")}
-            <time datetime={DateTime.to_iso8601(@album.last_played_at)}>
-              {DateFormat.date(@album.last_played_at)}
-            </time>
+            <span class="music-stat">
+              <span aria-hidden="true"><.icon name="hero-clock-micro" class="size-3" /></span>
+              <span class="sr-only">{gettext("Última reproducción:")}</span>
+              <time datetime={DateTime.to_iso8601(@album.last_played_at)}>
+                {DateFormat.date(@album.last_played_at)}
+              </time>
+            </span>
           </p>
           <p :if={!@album.track_available?} class="text-sm text-muted">
             {gettext("La última canción ya no está disponible. Abre el álbum para elegir otra.")}

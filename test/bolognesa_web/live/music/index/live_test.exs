@@ -402,6 +402,8 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     render_async(view)
     assert has_element?(view, "#tracks-#{fixture.file.id}", "28 oct 2026")
     assert has_element?(view, "#tracks-#{fixture.file.id}", "3 reproducciones")
+    assert has_element?(view, "#tracks-#{fixture.file.id} .music-stat .hero-clock-micro")
+    assert has_element?(view, "#tracks-#{fixture.file.id} .music-stat .hero-play-micro")
   end
 
   test "updates a played track without hiding the album list", %{conn: conn, token: token} do
