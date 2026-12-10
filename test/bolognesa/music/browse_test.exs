@@ -2,6 +2,8 @@ defmodule Bolognesa.Music.BrowseTest do
   alias Bolognesa.MusicFixtures
   use Bolognesa.DataCase, async: true
   import Bolognesa.MusicFixtures
+  alias Bolognesa.Infrastructure.Persistence.MusicAlbumSchema
+  alias Bolognesa.Infrastructure.Persistence.MusicTrackSchema
   alias Bolognesa.Music
 
   test "album activity is the latest track playback for the authenticated account" do
@@ -159,6 +161,25 @@ defmodule Bolognesa.Music.BrowseTest do
              Music.browse(f.actor, :artists, nil, "", 1, f.library.id)
   end
 
+  test "an artist's albums list the newest year first and undated albums last" do
+    f = refresh_fixture(tags: %{"artist" => "Ensemble", "album" => "Middle", "date" => "2001"})
+    {_, [newer, undated]} = add_tracks(f, 2)
+    move_track_to_album(f, newer.id, "Newer", 2020)
+    move_track_to_album(f, undated.id, "Undated", nil)
+
+    assert {:ok, %{items: items}} =
+             Music.browse(f.actor, :albums, f.track.artist_id, "", 1, nil)
+
+    assert Enum.map(items, &{&1.title, &1.year}) == [
+             {"Newer", 2020},
+             {"Middle", 2001},
+             {"Undated", nil}
+           ]
+
+    assert {:ok, %{items: all}} = Music.browse(f.actor, :albums, nil, "", 1, nil)
+    assert Enum.map(all, & &1.title) == ["Middle", "Newer", "Undated"]
+  end
+
   test "tracks without an album remain browsable by their artist" do
     f = refresh_fixture(tags: %{"artist" => "Solo"})
 
@@ -166,5 +187,25 @@ defmodule Bolognesa.Music.BrowseTest do
              Music.browse(f.actor, :artists, nil, "", 1, f.library.id)
 
     assert artist.title == "Solo"
+  end
+
+  defp move_track_to_album(f, track_id, title, year) do
+    album =
+      Repo.insert!(
+        MusicAlbumSchema.changeset(%MusicAlbumSchema{}, %{
+          library_id: f.library.id,
+          source_parent: title,
+          title: title,
+          normalized_title: String.downcase(title),
+          artist_id: f.track.artist_id,
+          album_artist_key: "ensemble",
+          year: year
+        }),
+        log: false
+      )
+
+    Repo.update_all(from(t in MusicTrackSchema, where: t.id == ^track_id),
+      set: [album_id: album.id]
+    )
   end
 end
