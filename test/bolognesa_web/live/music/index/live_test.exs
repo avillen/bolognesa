@@ -281,6 +281,8 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
       "/music?artist_id=#{fixture.track.artist_id}&library_id=#{fixture.library.id}&view=albums"
     )
 
+    render_async(view)
+
     assert has_element?(
              view,
              "#play-track-#{fixture.track.id}[data-music-action=track][data-track-id='#{fixture.track.id}'][data-file-id='#{fixture.file.id}']"
