@@ -51,8 +51,8 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegArgs do
       output_args(plan.configuration.container, directory)
   end
 
-  # Leading frames of an open GOP depend on frames before the seek point and browsers fail to decode them: drop any packet
-  # that presents before the first (keyframe) one.
+  # Leading frames of an open GOP depend on frames before the seek point and browsers fail to decode them:
+  # drop any packet that presents before the first (keyframe) one.
   @drop_leading_frames ~S"noise=drop=if(eq(n\,0)\,st(0\,pts)*0\,lt(pts\,ld(0)))"
 
   # MSE and hls.js ignore fMP4 edit lists: start both tracks on the same keyframe, with no composition offset.
