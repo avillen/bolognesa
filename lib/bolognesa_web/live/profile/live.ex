@@ -1,9 +1,9 @@
-defmodule BolognesaWeb.Settings.Live do
+defmodule BolognesaWeb.Profile.Live do
   @moduledoc false
   use BolognesaWeb, :live_view
-  alias BolognesaWeb.Settings.Reducer.ChangePassword
-  alias BolognesaWeb.Settings.Reducer.Initialize
-  alias BolognesaWeb.Settings.Reducer.Save
+  alias BolognesaWeb.Profile.Reducer.ChangePassword
+  alias BolognesaWeb.Profile.Reducer.Initialize
+  alias BolognesaWeb.Profile.Reducer.Save
   @impl true
   def mount(_params, session, socket),
     do: {:ok, socket |> put_private(:session_token, session["user_token"]) |> Initialize.call()}

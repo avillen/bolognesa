@@ -75,13 +75,6 @@ msgstr "Acciones"
 msgid "Actual:"
 msgstr "Actual:"
 
-#: lib/bolognesa_web/components/layouts.ex:127
-#: lib/bolognesa_web/live/settings/live.html.heex:11
-#: lib/bolognesa_web/live/settings/reducer/initialize.ex:9
-#, elixir-autogen, elixir-format
-msgid "Ajustes"
-msgstr "Ajustes"
-
 #: lib/bolognesa_web/live/library/index/state/library.ex:131
 #, elixir-autogen, elixir-format
 msgid "Almacenamiento no disponible"
@@ -207,7 +200,7 @@ msgstr "Buscar serie en TMDb"
 msgid "Buscar series"
 msgstr "Buscar series"
 
-#: lib/bolognesa_web/live/settings/live.html.heex
+#: lib/bolognesa_web/live/profile/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Cambiar contraseña"
 msgstr "Cambiar contraseña"
@@ -320,22 +313,22 @@ msgstr "Contiene episodios"
 
 #: lib/bolognesa_web/live/login/live.html.heex:30
 #: lib/bolognesa_web/live/setup/live.html.heex:45
-#: lib/bolognesa_web/live/settings/live.html.heex
+#: lib/bolognesa_web/live/profile/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Contraseña"
 msgstr "Contraseña"
 
-#: lib/bolognesa_web/live/settings/live.html.heex
+#: lib/bolognesa_web/live/profile/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Contraseña actual"
 msgstr "Contraseña actual"
 
-#: lib/bolognesa_web/live/settings/reducer/change_password.ex
+#: lib/bolognesa_web/live/profile/reducer/change_password.ex
 #, elixir-autogen, elixir-format
 msgid "Contraseña cambiada. Se han cerrado tus otras sesiones."
 msgstr "Contraseña cambiada. Se han cerrado tus otras sesiones."
 
-#: lib/bolognesa_web/live/settings/live.html.heex
+#: lib/bolognesa_web/live/profile/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Contraseña nueva"
 msgstr "Contraseña nueva"
@@ -518,13 +511,13 @@ msgstr "Guardando corrección…"
 #: lib/bolognesa_web/live/library/index/components/library_form.ex:109
 #: lib/bolognesa_web/live/movie/review/live.html.heex:138
 #: lib/bolognesa_web/live/series/review/live.html.heex:160
-#: lib/bolognesa_web/live/settings/live.html.heex:37
-#: lib/bolognesa_web/live/settings/live.html.heex
+#: lib/bolognesa_web/live/profile/live.html.heex:37
+#: lib/bolognesa_web/live/profile/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Guardando…"
 msgstr "Guardando…"
 
-#: lib/bolognesa_web/live/settings/live.html.heex:40
+#: lib/bolognesa_web/live/profile/live.html.heex:40
 #, elixir-autogen, elixir-format
 msgid "Guardar"
 msgstr "Guardar"
@@ -577,27 +570,27 @@ msgstr "Identificación manual"
 msgid "Identificación solicitada de nuevo."
 msgstr "Identificación solicitada de nuevo."
 
-#: lib/bolognesa_web/live/settings/live.html.heex:15
+#: lib/bolognesa_web/live/profile/live.html.heex:15
 #, elixir-autogen, elixir-format
 msgid "Idioma"
 msgstr "Idioma"
 
-#: lib/bolognesa_web/live/settings/live.html.heex:30
+#: lib/bolognesa_web/live/profile/live.html.heex:30
 #, elixir-autogen, elixir-format
 msgid "Idioma actual: %{language}"
 msgstr "Idioma actual: %{language}"
 
-#: lib/bolognesa_web/live/settings/live.html.heex:26
+#: lib/bolognesa_web/live/profile/live.html.heex:26
 #, elixir-autogen, elixir-format
 msgid "Idioma de la interfaz"
 msgstr "Idioma de la interfaz"
 
-#: lib/bolognesa_web/live/settings/live.html.heex:27
+#: lib/bolognesa_web/live/profile/live.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Idioma del navegador"
 msgstr "Idioma del navegador"
 
-#: lib/bolognesa_web/live/settings/reducer/save.ex:45
+#: lib/bolognesa_web/live/profile/reducer/save.ex:45
 #, elixir-autogen, elixir-format
 msgid "Idioma guardado."
 msgstr "Idioma guardado."
@@ -751,12 +744,12 @@ msgstr "No se encontró la biblioteca."
 msgid "No se encontró la película."
 msgstr "No se encontró la película."
 
-#: lib/bolognesa_web/live/settings/reducer/change_password.ex
+#: lib/bolognesa_web/live/profile/reducer/change_password.ex
 #, elixir-autogen, elixir-format
 msgid "No se ha podido cambiar la contraseña. Inténtalo de nuevo."
 msgstr "No se ha podido cambiar la contraseña. Inténtalo de nuevo."
 
-#: lib/bolognesa_web/live/settings/reducer/save.ex:34
+#: lib/bolognesa_web/live/profile/reducer/save.ex:34
 #, elixir-autogen, elixir-format
 msgid "No se ha podido guardar el idioma. Vuelve a intentarlo."
 msgstr "No se ha podido guardar el idioma. Vuelve a intentarlo."
@@ -916,7 +909,14 @@ msgstr "Películas"
 msgid "Pendiente de escaneo"
 msgstr "Pendiente de escaneo"
 
-#: lib/bolognesa_web/live/settings/live.html.heex:12
+#: lib/bolognesa_web/components/layouts.ex:147
+#: lib/bolognesa_web/live/profile/live.html.heex:9
+#: lib/bolognesa_web/live/profile/reducer/initialize.ex:10
+#, elixir-autogen, elixir-format
+msgid "Perfil"
+msgstr "Perfil"
+
+#: lib/bolognesa_web/live/profile/live.html.heex:12
 #, elixir-autogen, elixir-format
 msgid "Personaliza tu experiencia en boloñesa."
 msgstr "Personaliza tu experiencia en boloñesa."
@@ -988,7 +988,7 @@ msgstr "Reintentar identificación"
 msgid "Repite la contraseña"
 msgstr "Repite la contraseña"
 
-#: lib/bolognesa_web/live/settings/live.html.heex
+#: lib/bolognesa_web/live/profile/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Repite la contraseña nueva"
 msgstr "Repite la contraseña nueva"
@@ -1234,7 +1234,7 @@ msgstr "Tu biblioteca, en casa"
 msgid "Tu cine, en casa."
 msgstr "Tu cine, en casa."
 
-#: lib/bolognesa_web/live/settings/live.html.heex:17
+#: lib/bolognesa_web/live/profile/live.html.heex:17
 #, elixir-autogen, elixir-format
 msgid "Tu elección se guarda en tu cuenta y se aplica en todos tus dispositivos al abrir o recargar la web."
 msgstr "Tu elección se guarda en tu cuenta y se aplica en todos tus dispositivos al abrir o recargar la web."
@@ -1244,7 +1244,7 @@ msgstr "Tu elección se guarda en tu cuenta y se aplica en todos tus dispositivo
 msgid "Tu navegador no admite la reproducción de vídeo."
 msgstr "Tu navegador no admite la reproducción de vídeo."
 
-#: lib/bolognesa_web/live/settings/live.html.heex
+#: lib/bolognesa_web/live/profile/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Usa al menos 8 caracteres. Al cambiarla se cerrarán tus sesiones en otros navegadores y dispositivos."
 msgstr "Usa al menos 8 caracteres. Al cambiarla se cerrarán tus sesiones en otros navegadores y dispositivos."

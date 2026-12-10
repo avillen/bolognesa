@@ -1,4 +1,4 @@
-defmodule BolognesaWeb.Settings.Forms.Password do
+defmodule BolognesaWeb.Profile.Forms.Password do
   @moduledoc "The password change form. It never carries the typed passwords."
   import Phoenix.Component, only: [to_form: 2]
   use Gettext, backend: BolognesaWeb.Gettext

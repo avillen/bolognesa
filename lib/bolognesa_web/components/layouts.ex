@@ -139,12 +139,12 @@ defmodule BolognesaWeb.Layouts do
                 <.icon name="hero-users" class="size-5" /> <span>{gettext("Usuarios")}</span>
               </.link>
               <.link
-                navigate={~p"/settings"}
-                id="nav-settings"
+                navigate={~p"/profile"}
+                id="nav-profile"
                 class={nav_link_class()}
-                aria-current={@active_section == :settings && "page"}
+                aria-current={@active_section == :profile && "page"}
               >
-                <.icon name="hero-cog-6-tooth" class="size-5" /> <span>{gettext("Ajustes")}</span>
+                <.icon name="hero-user-circle" class="size-5" /> <span>{gettext("Perfil")}</span>
               </.link>
               <.link
                 navigate={~p"/about"}

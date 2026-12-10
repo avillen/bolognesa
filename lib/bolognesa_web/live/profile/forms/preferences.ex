@@ -1,4 +1,4 @@
-defmodule BolognesaWeb.Settings.Forms.Preferences do
+defmodule BolognesaWeb.Profile.Forms.Preferences do
   alias Ecto.Changeset
   @moduledoc false
   import Ecto.Changeset

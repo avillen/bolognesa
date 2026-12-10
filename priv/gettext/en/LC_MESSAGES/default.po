@@ -75,13 +75,6 @@ msgstr "Actions"
 msgid "Actual:"
 msgstr "Current:"
 
-#: lib/bolognesa_web/components/layouts.ex:127
-#: lib/bolognesa_web/live/settings/live.html.heex:11
-#: lib/bolognesa_web/live/settings/reducer/initialize.ex:9
-#, elixir-autogen, elixir-format
-msgid "Ajustes"
-msgstr "Settings"
-
 #: lib/bolognesa_web/live/library/index/state/library.ex:131
 #, elixir-autogen, elixir-format
 msgid "Almacenamiento no disponible"
@@ -207,7 +200,7 @@ msgstr "Search for a series on TMDb"
 msgid "Buscar series"
 msgstr "Search series"
 
-#: lib/bolognesa_web/live/settings/live.html.heex
+#: lib/bolognesa_web/live/profile/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Cambiar contraseña"
 msgstr "Change password"
@@ -320,22 +313,22 @@ msgstr "Contains episodes"
 
 #: lib/bolognesa_web/live/login/live.html.heex:30
 #: lib/bolognesa_web/live/setup/live.html.heex:45
-#: lib/bolognesa_web/live/settings/live.html.heex
+#: lib/bolognesa_web/live/profile/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Contraseña"
 msgstr "Password"
 
-#: lib/bolognesa_web/live/settings/live.html.heex
+#: lib/bolognesa_web/live/profile/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Contraseña actual"
 msgstr "Current password"
 
-#: lib/bolognesa_web/live/settings/reducer/change_password.ex
+#: lib/bolognesa_web/live/profile/reducer/change_password.ex
 #, elixir-autogen, elixir-format
 msgid "Contraseña cambiada. Se han cerrado tus otras sesiones."
 msgstr "Password changed. Your other sessions have been signed out."
 
-#: lib/bolognesa_web/live/settings/live.html.heex
+#: lib/bolognesa_web/live/profile/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Contraseña nueva"
 msgstr "New password"
@@ -518,13 +511,13 @@ msgstr "Saving correction…"
 #: lib/bolognesa_web/live/library/index/components/library_form.ex:109
 #: lib/bolognesa_web/live/movie/review/live.html.heex:138
 #: lib/bolognesa_web/live/series/review/live.html.heex:160
-#: lib/bolognesa_web/live/settings/live.html.heex:37
-#: lib/bolognesa_web/live/settings/live.html.heex
+#: lib/bolognesa_web/live/profile/live.html.heex:37
+#: lib/bolognesa_web/live/profile/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Guardando…"
 msgstr "Saving…"
 
-#: lib/bolognesa_web/live/settings/live.html.heex:40
+#: lib/bolognesa_web/live/profile/live.html.heex:40
 #, elixir-autogen, elixir-format
 msgid "Guardar"
 msgstr "Save"
@@ -577,27 +570,27 @@ msgstr "Manual identification"
 msgid "Identificación solicitada de nuevo."
 msgstr "Identification requested again."
 
-#: lib/bolognesa_web/live/settings/live.html.heex:15
+#: lib/bolognesa_web/live/profile/live.html.heex:15
 #, elixir-autogen, elixir-format
 msgid "Idioma"
 msgstr "Language"
 
-#: lib/bolognesa_web/live/settings/live.html.heex:30
+#: lib/bolognesa_web/live/profile/live.html.heex:30
 #, elixir-autogen, elixir-format
 msgid "Idioma actual: %{language}"
 msgstr "Current language: %{language}"
 
-#: lib/bolognesa_web/live/settings/live.html.heex:26
+#: lib/bolognesa_web/live/profile/live.html.heex:26
 #, elixir-autogen, elixir-format
 msgid "Idioma de la interfaz"
 msgstr "Interface language"
 
-#: lib/bolognesa_web/live/settings/live.html.heex:27
+#: lib/bolognesa_web/live/profile/live.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Idioma del navegador"
 msgstr "Browser language"
 
-#: lib/bolognesa_web/live/settings/reducer/save.ex:45
+#: lib/bolognesa_web/live/profile/reducer/save.ex:45
 #, elixir-autogen, elixir-format
 msgid "Idioma guardado."
 msgstr "Language saved."
@@ -751,12 +744,12 @@ msgstr "Library not found."
 msgid "No se encontró la película."
 msgstr "Movie not found."
 
-#: lib/bolognesa_web/live/settings/reducer/change_password.ex
+#: lib/bolognesa_web/live/profile/reducer/change_password.ex
 #, elixir-autogen, elixir-format
 msgid "No se ha podido cambiar la contraseña. Inténtalo de nuevo."
 msgstr "The password could not be changed. Try again."
 
-#: lib/bolognesa_web/live/settings/reducer/save.ex:34
+#: lib/bolognesa_web/live/profile/reducer/save.ex:34
 #, elixir-autogen, elixir-format
 msgid "No se ha podido guardar el idioma. Vuelve a intentarlo."
 msgstr "The language could not be saved. Try again."
@@ -916,7 +909,14 @@ msgstr "Movies"
 msgid "Pendiente de escaneo"
 msgstr "Waiting for scan"
 
-#: lib/bolognesa_web/live/settings/live.html.heex:12
+#: lib/bolognesa_web/components/layouts.ex:147
+#: lib/bolognesa_web/live/profile/live.html.heex:9
+#: lib/bolognesa_web/live/profile/reducer/initialize.ex:10
+#, elixir-autogen, elixir-format
+msgid "Perfil"
+msgstr "Profile"
+
+#: lib/bolognesa_web/live/profile/live.html.heex:12
 #, elixir-autogen, elixir-format
 msgid "Personaliza tu experiencia en boloñesa."
 msgstr "Customize your boloñesa experience."
@@ -988,7 +988,7 @@ msgstr "Retry identification"
 msgid "Repite la contraseña"
 msgstr "Repeat password"
 
-#: lib/bolognesa_web/live/settings/live.html.heex
+#: lib/bolognesa_web/live/profile/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Repite la contraseña nueva"
 msgstr "Repeat the new password"
@@ -1234,7 +1234,7 @@ msgstr "Your library, at home"
 msgid "Tu cine, en casa."
 msgstr "Your cinema, at home."
 
-#: lib/bolognesa_web/live/settings/live.html.heex:17
+#: lib/bolognesa_web/live/profile/live.html.heex:17
 #, elixir-autogen, elixir-format
 msgid "Tu elección se guarda en tu cuenta y se aplica en todos tus dispositivos al abrir o recargar la web."
 msgstr "Your choice is saved to your account and applies on all your devices when you open or reload the website."
@@ -1244,7 +1244,7 @@ msgstr "Your choice is saved to your account and applies on all your devices whe
 msgid "Tu navegador no admite la reproducción de vídeo."
 msgstr "Your browser does not support video playback."
 
-#: lib/bolognesa_web/live/settings/live.html.heex
+#: lib/bolognesa_web/live/profile/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Usa al menos 8 caracteres. Al cambiarla se cerrarán tus sesiones en otros navegadores y dispositivos."
 msgstr "Use at least 8 characters. Changing it signs you out of other browsers and devices."
