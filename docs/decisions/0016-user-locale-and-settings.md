@@ -12,7 +12,7 @@ Accounts stores a nullable `locale` preference. `nil` follows the browser; expli
 
 Resolve locale in this order: account preference, `Accept-Language`, then Spanish. Normalize regional variants and honor quality, order, and exclusions. Set Gettext per request/process; the HTML document declares the effective language.
 
-The authenticated `/settings` page initially contains the language selector. Saving reloads the full document so HTML and page text use the new locale. Other tabs and devices apply the preference on their next request or mount; there is no live cross-tab synchronization.
+The authenticated `/profile` page initially contains the language selector. Saving reloads the full document so HTML and page text use the new locale. Other tabs and devices apply the preference on their next request or mount; there is no live cross-tab synchronization.
 
 ## Consequences
 

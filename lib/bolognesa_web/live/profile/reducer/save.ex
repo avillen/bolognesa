@@ -1,4 +1,4 @@
-defmodule BolognesaWeb.Settings.Reducer.Save do
+defmodule BolognesaWeb.Profile.Reducer.Save do
   alias Ecto.Changeset
   @moduledoc false
   import Phoenix.Component, only: [assign: 3, to_form: 2]
@@ -7,7 +7,7 @@ defmodule BolognesaWeb.Settings.Reducer.Save do
   alias Bolognesa.Accounts
   alias Bolognesa.Accounts.Domain.Entities.AuthenticatedUser
   alias Bolognesa.Accounts.Domain.ValueObjects.Locale
-  alias BolognesaWeb.Settings.Forms.Preferences
+  alias BolognesaWeb.Profile.Forms.Preferences
 
   @type operation :: (AuthenticatedUser.t(), Locale.t() ->
                         {:ok, AuthenticatedUser.t()}
@@ -44,6 +44,6 @@ defmodule BolognesaWeb.Settings.Reducer.Save do
     |> assign(:current_scope, %{actor: actor})
     |> assign(:locale, locale)
     |> put_flash(:info, gettext("Idioma guardado."))
-    |> redirect(to: "/settings")
+    |> redirect(to: "/profile")
   end
 end

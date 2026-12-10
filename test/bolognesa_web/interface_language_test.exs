@@ -48,8 +48,8 @@ defmodule BolognesaWeb.InterfaceLanguageTest do
     actor: actor,
     token: token
   } do
-    {:ok, english, _} = live(put_req_header(conn, "accept-language", "en"), "/settings")
-    {:ok, spanish, _} = live(put_req_header(conn, "accept-language", "es"), "/settings")
+    {:ok, english, _} = live(put_req_header(conn, "accept-language", "en"), "/profile")
+    {:ok, spanish, _} = live(put_req_header(conn, "accept-language", "es"), "/profile")
     assert has_element?(english, "#save-locale", "Save")
     assert has_element?(spanish, "#save-locale", "Guardar")
     render_submit(english, "save", %{"preferences" => %{"locale" => "fr"}})
@@ -58,21 +58,21 @@ defmodule BolognesaWeb.InterfaceLanguageTest do
     assert has_element?(spanish, "#locale-form", "no es válido")
     assert {:ok, _} = Accounts.update_locale(actor, "en")
     assert has_element?(spanish, "#save-locale", "Guardar")
-    {:ok, reopened, _} = live(init_test_session(build_conn(), user_token: token), "/settings")
+    {:ok, reopened, _} = live(init_test_session(build_conn(), user_token: token), "/profile")
     assert has_element?(reopened, "#save-locale", "Save")
   end
 
   test "LiveView navigation retains the negotiated locale", %{conn: conn} do
     conn = put_req_header(conn, "accept-language", "en")
     library = SeriesFixtures.library(:movie)
-    {:ok, view, _} = live(conn, "/settings")
+    {:ok, view, _} = live(conn, "/profile")
     result = view |> element("#nav-library-#{library.id}") |> render_click()
     {:ok, movies, _} = follow_redirect(result, conn, "/movies?library_id=#{library.id}")
     render_async(movies)
     assert has_element?(movies, "#movies-empty", "No movies")
-    result = movies |> element("#nav-settings") |> render_click()
-    {:ok, settings, _} = follow_redirect(result, conn, "/settings")
-    assert has_element?(settings, "#save-locale", "Save")
+    result = movies |> element("#nav-profile") |> render_click()
+    {:ok, profile, _} = follow_redirect(result, conn, "/profile")
+    assert has_element?(profile, "#save-locale", "Save")
   end
 
   for {kind, path, selector} <- [

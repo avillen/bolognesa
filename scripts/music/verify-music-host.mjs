@@ -26,7 +26,7 @@ try {
     observer.observe(document.body, {childList: true, subtree: true})
     window.hostProbe = {host, audio, removed, observer}
   })
-  for (const path of ['/movies', '/music', '/settings', '/music']) {
+  for (const path of ['/movies', '/music', '/profile', '/music']) {
     await page.locator(`a[href^="${path}"][data-phx-link="redirect"]`).first().click()
     await page.waitForURL(url => url.pathname === path)
     await page.waitForFunction(() => document.querySelector('[data-phx-main]')?.classList.contains('phx-connected'))

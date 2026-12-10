@@ -51,12 +51,12 @@ msgstr "is still associated with this entry"
 msgid "are still associated with this entry"
 msgstr "are still associated with this entry"
 
-#: lib/bolognesa_web/live/settings/forms/password.ex
+#: lib/bolognesa_web/live/profile/forms/password.ex
 #, elixir-autogen, elixir-format
 msgid "no coincide con la contraseña nueva"
 msgstr "does not match the new password"
 
-#: lib/bolognesa_web/live/settings/forms/password.ex
+#: lib/bolognesa_web/live/profile/forms/password.ex
 #, elixir-autogen, elixir-format
 msgid "no es correcta"
 msgstr "is incorrect"
@@ -134,7 +134,7 @@ msgid "Selecciona episodios válidos sin repetir."
 msgstr "Select valid episodes without duplicates."
 
 #: lib/bolognesa_web/live/setup/forms/admin.ex:27
-#: lib/bolognesa_web/live/settings/forms/password.ex
+#: lib/bolognesa_web/live/profile/forms/password.ex
 #, elixir-autogen, elixir-format
 msgid "debe tener entre 8 y 72 bytes y no contener caracteres nulos"
 msgstr "must contain between 8 and 72 bytes and no NUL characters"

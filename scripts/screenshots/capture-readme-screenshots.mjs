@@ -255,7 +255,7 @@ try {
           `
         });
       }
-      if (route === "/settings") {
+      if (route === "/profile") {
         await page.addStyleTag({
           content: `
             select {
@@ -638,7 +638,7 @@ try {
     await page.setViewportSize({width: 1440, height: 1000});
     console.log("Verified mobile movie layouts, library context, playback entry and manual-correction navigation.");
 
-    await capture("settings.png", "/settings");
+    await capture("profile.png", "/profile");
     await capture("about.png", "/about");
     await verifySeriesUI(page, {baseUrl, ids, waitForStablePage});
     }

@@ -64,7 +64,7 @@ try {
   assert.equal(await page.locator("#music-player-host").isHidden(), false)
 
   await navigate(page, "/movies", "/movies")
-  await navigate(page, "/settings", "/settings")
+  await navigate(page, "/profile", "/profile")
   await navigate(page, "/music?", "/music")
   await page.waitForFunction(({source, time}) => {
     const probe = window.persistentMusicProbe
@@ -281,7 +281,7 @@ try {
     assert.equal(await page.locator('#music-player [data-player-action="expand"]').evaluate(node => node === document.activeElement), true)
   }
 
-  await navigate(page, "/settings", "/settings")
+  await navigate(page, "/profile", "/profile")
   await page.locator("#logout-button").click()
   await page.waitForURL(url => url.pathname === "/login")
   assert.equal(await page.locator("#music-player-host").count(), 0)

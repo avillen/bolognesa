@@ -1,10 +1,10 @@
-defmodule BolognesaWeb.Settings.ReducerTest do
+defmodule BolognesaWeb.Profile.ReducerTest do
   alias BolognesaWeb.SocketFixtures
   alias Phoenix.Flash
   use ExUnit.Case, async: true
   alias Bolognesa.Accounts.Domain.Entities.AuthenticatedUser
-  alias BolognesaWeb.Settings.Reducer.Initialize
-  alias BolognesaWeb.Settings.Reducer.Save
+  alias BolognesaWeb.Profile.Reducer.Initialize
+  alias BolognesaWeb.Profile.Reducer.Save
 
   test "failed save preserves selection for retry and never reports success" do
     actor = %AuthenticatedUser{id: 1, name: "Ada", email: "ada@example.com", role: :admin}
@@ -28,7 +28,7 @@ defmodule BolognesaWeb.Settings.ReducerTest do
         {:ok, %{current | locale: locale}}
       end)
 
-    assert {:redirect, %{to: "/settings"}} = socket.redirected
+    assert {:redirect, %{to: "/profile"}} = socket.redirected
     assert Flash.get(socket.assigns.flash, :info) == "Language saved."
   end
 end

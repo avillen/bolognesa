@@ -50,7 +50,7 @@ defmodule BolognesaWeb.AdminAccessTest do
     assert has_element?(view, "#home-libraries-link")
 
     {:ok, member_view, _} = live(log_in_member(conn, token), "/")
-    assert has_element?(member_view, "#nav-settings")
+    assert has_element?(member_view, "#nav-profile")
     refute has_element?(member_view, "a[href='/libraries']")
     refute has_element?(member_view, "#home-libraries-link")
   end

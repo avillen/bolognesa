@@ -15,7 +15,7 @@ Boloñesa is a self-hosted media center for movies, TV series, and local music, 
 - Open the Series library to revisit up to three recently watched series. Each offers its Continue or Replay action, and finished series stay on the shelf. The shelf is hidden when nothing has been watched in the selected library.
 - Browse local tracks, artists, and albums. Play individual songs or an album in order, add tracks or albums to the current queue, and see what comes next in the expanded player.
 - Open Music home to revisit up to three recently heard albums, and use the tabs to browse artists, albums, and songs. Continue starts at the beginning of the latest qualifying track and follows the album queue; Replay starts the album from the beginning. Both play without leaving Music home; click the album card to open its track list. These account-specific actions are inferred from listening dates, not proof of album completion.
-- As the administrator, create accounts for the people in your home from Users. Bolognesa generates each initial password, which you hand over in person; you can reset it or delete the account later. Everyone can change their own password in Settings.
+- As the administrator, create accounts for the people in your home from Users. Bolognesa generates each initial password, which you hand over in person; you can reset it or delete the account later. Everyone can change their own password in Profile.
 
 ## Screenshots
 
@@ -56,7 +56,7 @@ Boloñesa is a self-hosted media center for movies, TV series, and local music, 
 
   | Profile | About |
   | --- | --- |
-  | [<img src="docs/screenshots/settings.png" alt="Profile screen" width="260">](docs/screenshots/settings.png) | [<img src="docs/screenshots/about.png" alt="About screen" width="260">](docs/screenshots/about.png) |
+  | [<img src="docs/screenshots/profile.png" alt="Profile screen" width="260">](docs/screenshots/profile.png) | [<img src="docs/screenshots/about.png" alt="About screen" width="260">](docs/screenshots/about.png) |
 </details>
 
 These captures use synthetic media. A screenshot does not establish playback support on a device.
