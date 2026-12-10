@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Updating no longer stops the app during the database backup when the new version has no pending migrations; it is only restarted at the end, so downtime drops to a few seconds.
+
 ## [0.6.0] - 2026-12-11
 
 See what you have played, pick audio tracks, and enjoy a tidier music player.
