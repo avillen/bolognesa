@@ -1,6 +1,7 @@
 import {isEditable} from "../../../../shared/dom.mjs"
 import {moveFocus} from "../../../../shared/spatial_navigation.mjs"
 import {filePosition} from "../../timeline.mjs"
+import {barControls, focusedBarControl} from "./control_bar.mjs"
 
 // The skin's own hotkeys only listen while the player has focus; these also work from the rest of the page.
 const playerHotkeys = [
@@ -25,16 +26,19 @@ const arrowDirections = {ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", 
 
 /**
  * What a key does on the watch page, by where focus is: "frame" (the focused frame itself),
- * "player" (a control inside the skin) or "page". Returns "toggle" to play or pause, a spatial
- * navigation direction, or null to leave the key to Video.js or the browser.
+ * "control" (a button of the skin's control bar), "player" (anything else inside the skin, such
+ * as an open menu or a slider) or "page". Returns "toggle" to play or pause, "controls" to enter
+ * the control bar, "frame" to return to the frame, "previous" or "next" to step along the bar,
+ * a spatial navigation direction, or null to leave the key to Video.js or the browser.
  */
 export function remoteKey(key, {focus, fullscreen}) {
   // OK on a remote is Enter: on the frame it plays or pauses, on a button it clicks natively.
   if (key === "Enter") return focus === "frame" ? "toggle" : null
   const direction = arrowDirections[key]
   if (!direction || fullscreen || focus === "player") return null
-  // The focused frame keeps Left/Right for seeking; Up/Down leave it, since remotes have volume keys.
-  if (focus === "frame" && (direction === "left" || direction === "right")) return null
+  // The focused frame keeps Left/Right for seeking; Up leaves it, since remotes have volume keys.
+  if (focus === "frame") return {up: "up", down: "controls"}[direction] ?? null
+  if (focus === "control") return {up: "frame", down: "down", left: "previous", right: "next"}[direction]
   return direction
 }
 
@@ -43,7 +47,8 @@ const errorActions = ".bolognesa-video-error button, .bolognesa-playback-feedbac
 
 /**
  * Binds player hotkeys to the whole page and "n"/"p" to the episode navigation links.
- * Arrows move focus outside the player; the focused frame seeks with Left/Right and plays with Enter.
+ * Arrows move focus outside the player and along its control bar; the focused frame seeks with
+ * Left/Right and plays with Enter.
  */
 export function connectPageHotkeys({frame, skin, video}) {
   const document = skin.ownerDocument
@@ -57,8 +62,10 @@ export function connectPageHotkeys({frame, skin, video}) {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
       isEditable(event.target)) return
     const active = document.activeElement
+    const control = active === skin ? focusedBarControl(skin) : null
     // Error actions navigate like the rest of the page, so the arrows can leave them.
-    const focus = active === frame ? "frame" : frame.contains(active) && !active.matches(errorActions) ? "player" : "page"
+    const focus = active === frame ? "frame" : control ? "control"
+      : frame.contains(active) && !active.matches(errorActions) ? "player" : "page"
     const action = remoteKey(event.key, {focus, fullscreen: Boolean(document.fullscreenElement)})
     if (action) {
       // Stopping here keeps the document hotkeys from also seeking or changing the volume.
@@ -69,8 +76,13 @@ export function connectPageHotkeys({frame, skin, video}) {
         const errorAction = frame.querySelector(errorActions)
         if (errorAction) errorAction.focus()
         else video.paused ? video.play().catch(() => {}) : video.pause()
-      // Leaving the frame never lands on the video or a control inside it.
-      } else moveFocus(document.defaultView, action, {exclude: focus === "frame" ? frame : undefined})
+      } else if (action === "controls") barControls(skin)[0]?.focus({preventScroll: true})
+      else if (action === "frame") frame.focus({preventScroll: true})
+      else if (action === "previous" || action === "next") {
+        const controls = barControls(skin)
+        controls[controls.indexOf(control) + (action === "next" ? 1 : -1)]?.focus({preventScroll: true})
+      // Leaving the player never lands on the video or a control inside it.
+      } else moveFocus(document.defaultView, action, {exclude: focus === "page" ? undefined : frame})
       return
     }
     if (event.repeat) return
