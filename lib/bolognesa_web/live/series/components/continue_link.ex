@@ -14,7 +14,7 @@ defmodule BolognesaWeb.Series.Components.ContinueLink do
     <.link
       id={@id}
       navigate={
-        ~p"/episodes/#{@target.entry.episode_id}?#{Navigation.episode_target_params(@series_params, 1, @target.entry)}"
+        ~p"/episodes/#{@target.entry.episode_id}?#{Navigation.episode_play_params(@series_params, 1, @target.entry)}"
       }
       class={@class}
     >

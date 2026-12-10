@@ -10,3 +10,15 @@ export function connectFullscreenState(skin) {
     document.removeEventListener("webkitfullscreenchange", onChange)
   }
 }
+
+/** The play buttons add `play=1`; their click's user activation is still valid while the frame mounts. */
+export function requestFullscreenForPlay(skin) {
+  const {location, defaultView: {history}} = skin.ownerDocument
+  const url = new URL(location.href)
+  if (url.searchParams.get("play") !== "1") return
+  const request = skin.requestFullscreen ?? skin.webkitRequestFullscreen
+  // A denied request leaves the player in its window.
+  Promise.resolve(request?.call(skin)).catch(() => {})
+  url.searchParams.delete("play")
+  history.replaceState(history.state, "", url)
+}

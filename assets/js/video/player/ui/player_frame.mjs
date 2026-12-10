@@ -1,5 +1,5 @@
 import {createPlaybackFeedback} from "./player_frame/playback_feedback.mjs"
-import {connectFullscreenState} from "./player_frame/fullscreen_state.mjs"
+import {connectFullscreenState, requestFullscreenForPlay} from "./player_frame/fullscreen_state.mjs"
 import {connectPageHotkeys} from "./player_frame/page_hotkeys.mjs"
 import {updateServerAudio} from "../audio_switch.mjs"
 
@@ -15,6 +15,7 @@ export function createPlayerFrame({el, video, pushEvent}) {
   const feedback = createPlaybackFeedback({el, pushEvent})
   skin.append(feedback.element)
   const disconnectFullscreen = connectFullscreenState(skin)
+  requestFullscreenForPlay(skin)
   const disconnectHotkeys = connectPageHotkeys({frame: el, skin, video})
   // The frame owns the arrows while focused, so a fresh page keeps seeking with them as before.
   if (document.activeElement === document.body) el.focus({preventScroll: true})

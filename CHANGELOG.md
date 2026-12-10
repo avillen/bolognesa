@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The play buttons on episodes, "Start"/"Continue" on a series and the recent movies shelf now open the player in full screen and start playing. Opening a title page does not. The recent movies shelf shows "Play" instead of "View details".
 - Song rows show the last played date and play count with a clock and a play icon instead of a sentence, so they take less room on a narrow screen.
 - A TV remote now reaches the video player's controls: Down from the video enters the control bar, Left and Right move between its buttons, and OK opens the settings menu.
 - Going back from a movie page returns to the same search and page of the catalog, as series pages already did.

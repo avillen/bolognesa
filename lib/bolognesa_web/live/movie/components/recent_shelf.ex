@@ -31,12 +31,12 @@ defmodule BolognesaWeb.Movie.Components.RecentShelf do
         >
           <:action :let={class}>
             <.link
-              id={"recent-movie-open-#{movie.id}"}
-              navigate={~p"/movies/#{movie.id}?#{@library_params}"}
+              id={"recent-movie-play-#{movie.id}"}
+              navigate={~p"/movies/#{movie.id}?#{Map.put(@library_params, :play, 1)}"}
               class={class}
             >
-              <.icon name="hero-information-circle" class="size-5" />
-              {gettext("Ver ficha")}
+              <.icon name="hero-play-solid" class="size-5" />
+              {gettext("Reproducir")}
             </.link>
           </:action>
         </MediaComponents.shelf_tile>

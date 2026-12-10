@@ -22,6 +22,10 @@ defmodule BolognesaWeb.Series.Navigation do
   def episode_params(series_params, page),
     do: CatalogReturn.put_page(series_params, :season_page, page)
 
+  @spec episode_play_params(map(), pos_integer(), map()) :: map()
+  def episode_play_params(series_params, page, target),
+    do: Map.put(episode_target_params(series_params, page, target), :play, 1)
+
   @spec episode_target_params(map(), pos_integer(), map()) :: map()
   def episode_target_params(series_params, page, target) do
     params = episode_params(series_params, page)
