@@ -45,7 +45,8 @@ The video frame is focusable, marked `data-captures-arrows`, and takes focus whe
 page opens with nothing focused. While the frame itself is focused, OK (Enter) plays or
 pauses (after a playback error it focuses the first error action), Left/Right seek, Up
 moves focus to the nearest element above it, since remotes have their own volume keys,
-and Down enters the skin's control bar on its first button. On a bar button, Left/Right
+and Down enters the skin's control bar on its first button. On a bar button with keyboard
+focus (a clicked one keeps the skin's seek and volume arrows), Left/Right
 step to the previous or next button, Up returns to the frame, Down leaves the player
 downward and OK clicks natively; keyboard focus there keeps the controls from hiding. An
 open Video.js menu, a slider, or fullscreen keeps every arrow for Video.js, whose menus
