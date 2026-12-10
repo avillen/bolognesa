@@ -105,7 +105,9 @@ if phase.startswith('hot'):
         assert steps[-1] == 'activate:'+old, steps
         assert pathlib.Path(directory,'.env').read_text() == 'BOLOGNESA_IMAGE='+old+'\n'
     sys.exit(0)
-assert steps.index('pending') < steps.index('stop') < steps.index('backup'), steps
+assert steps.index('stop') < steps.index('backup'), steps
+# A stopped app has no downtime to save, so it skips the check.
+assert ('pending' in steps) == (phase != 'stopped-backup') and steps[0] == ('stop' if phase == 'stopped-backup' else 'pending'), steps
 if phase == 'config-adopted':
     # The storage check reads the data mount at the PostgreSQL 18+ image's volume path.
     assert pathlib.Path(directory,'.database-config').read_text() == 'db stable-hash\n'
