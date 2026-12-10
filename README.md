@@ -54,7 +54,7 @@ Boloñesa is a self-hosted media center for movies, TV series, and local music, 
 
   **Account**
 
-  | Settings | About |
+  | Profile | About |
   | --- | --- |
   | [<img src="docs/screenshots/settings.png" alt="Profile screen" width="260">](docs/screenshots/settings.png) | [<img src="docs/screenshots/about.png" alt="About screen" width="260">](docs/screenshots/about.png) |
 </details>
