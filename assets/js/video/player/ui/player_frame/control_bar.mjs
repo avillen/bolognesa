@@ -4,7 +4,8 @@ const focusable = 'button, [tabindex]:not([tabindex="-1"])'
 
 const isBarButton = element => element.matches(`${bar} :is(${focusable})`) && !element.matches(":disabled") &&
   // Sliders and the items of menus, tooltips and the volume popover keep their own keys.
-  element.getAttribute("role") !== "slider" && !element.closest(".media-popup") && (element.checkVisibility?.() ?? true)
+  // The slider role sits on the thumb, so match the slider elements themselves too.
+  !element.closest('.media-slider, [role="slider"], .media-popup') && (element.checkVisibility?.() ?? true)
 
 /** The bar's buttons a remote steps through with Left/Right, in reading order. */
 export const barControls = skin => [...skin.shadowRoot.querySelectorAll(`${bar} :is(${focusable})`)].filter(isBarButton)
