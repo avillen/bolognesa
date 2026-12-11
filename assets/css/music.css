@@ -16,7 +16,7 @@
 
 /* Header: library name with the section switcher beside it. */
 .music-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
-.music-title { min-width: 0; font-size: clamp(var(--text-xl), 3.2vw, var(--text-2xl)); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.music-title { min-width: 0; font-size: clamp(var(--text-xl), 3.2vw, var(--text-2xl)); line-height: 1.15; overflow-wrap: anywhere; }
 
 /* Search: one field with an inline submit. */
 .music-search { position: relative; display: flex; align-items: center; max-width: 560px; }
@@ -102,7 +102,7 @@
 .music-back:hover { color: var(--color-ink); background: var(--color-raised); }
 .music-detail-art { grid-column: 1; grid-row: 2 / span 2; box-shadow: var(--shadow-raised); }
 .music-album-copy { grid-column: 2; min-width: 0; }
-.music-album-copy h2 { font-size: clamp(var(--text-2xl), 4.2vw, var(--text-3xl)); font-weight: 750; line-height: 1.04; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.music-album-copy h2 { font-size: clamp(var(--text-2xl), 4.2vw, var(--text-3xl)); line-height: 1.04; overflow-wrap: anywhere; }
 .music-album-artist { margin-top: 12px; color: var(--color-ink); font-size: var(--text-base); font-weight: 550; }
 .music-album-facts { display: flex; flex-wrap: wrap; align-items: center; margin-top: 8px; color: var(--color-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 .music-album-facts span + span::before { content: ""; display: inline-block; width: 3px; height: 3px; margin: 0 8px; border-radius: 50%; background: currentColor; vertical-align: middle; }

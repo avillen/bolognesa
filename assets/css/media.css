@@ -67,7 +67,7 @@
 .media-catalog .media-search-field:focus-within { outline: none; }
 .media-catalog .media-search-form:focus-within { outline: 2px solid var(--color-accent-soft); outline-offset: 3px; }
 .media-index-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title options" "search search"; align-items: center; gap: 20px 12px; }
-.media-index-title { grid-area: title; min-width: 0; overflow-wrap: anywhere; font-size: clamp(var(--text-2xl), 6cqi, var(--text-3xl)); font-weight: 650; line-height: 1.02; letter-spacing: -.035em; color: var(--color-ink); }
+.media-index-title { grid-area: title; min-width: 0; overflow-wrap: anywhere; font-size: clamp(var(--text-2xl), 6cqi, var(--text-3xl)); line-height: 1.02; color: var(--color-ink); }
 .media-index-heading .media-search-form { grid-area: search; max-width: none; }
 .media-index-heading .media-library-options { grid-area: options; }
 @container (min-width: 720px) {
@@ -92,7 +92,7 @@
 .media-shelf-copy h3 { max-width: 100%; font-size: var(--text-base); font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .media-shelf-copy h3 a:hover { color: var(--color-accent-soft); }
 .is-lead .media-shelf-copy { gap: 0; padding: 24px; }
-.is-lead .media-shelf-copy h3 { max-width: 16ch; font-size: clamp(var(--text-2xl), 5cqi, var(--text-3xl)); font-weight: 650; line-height: 1.04; letter-spacing: -.03em; white-space: normal; overflow-wrap: anywhere; }
+.is-lead .media-shelf-copy h3 { max-width: 16ch; font-size: clamp(var(--text-2xl), 5cqi, var(--text-3xl)); line-height: 1.04; white-space: normal; overflow-wrap: anywhere; }
 .media-shelf-overview { display: -webkit-box; max-width: 52ch; margin-top: 12px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--color-muted); font-size: var(--text-sm); line-height: 1.6; }
 .media-shelf-action { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: -4px; color: var(--color-accent-soft); font-size: var(--text-xs); font-weight: 600; font-variant-numeric: tabular-nums; }
 .media-shelf-action:hover { color: var(--color-ink); }

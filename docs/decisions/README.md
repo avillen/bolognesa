@@ -42,3 +42,4 @@
 | [0036](0036-per-account-play-counts.md) | Superseded by 0038 | One play count per account and song, series entry or movie; only observed playbacks count, manual marks do not |
 | [0037](0037-audio-track-selection.md) | Implemented locally | One audio track per plan, chosen in the player; switching restarts the attempt at the current position, without HLS audio renditions |
 | [0038](0038-per-play-history.md) | Implemented locally | Append-only per-context play history; counts and last played dates derive from it and survive unmarking |
+| [0039](0039-manrope-typeface.md) | Implemented locally | Manrope served from the app for titles and text, with fixed weights and letter spacing for titles |

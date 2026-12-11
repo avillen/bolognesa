@@ -34,6 +34,10 @@
   --color-accent-hover: #ef8968;
   --color-accent-soft: #f29a7d;
 
+    --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --tracking-title: -.035em;
+  --tracking-subtitle: -.02em;
+
   /* Closed scales. Sizes are rem so the TV layout's 125% root still enlarges them. */
   --text-*: initial;
   --text-xs: .8125rem;
@@ -86,6 +90,29 @@
   --color-ring: var(--color-accent-soft);
 }
 
+/* Manrope, variable weight, served from priv/static/fonts (decision 0039). */
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/manrope-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/manrope-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Titles of 32px or more: 700 with tight tracking (24px titles use tracking-subtitle). Unlayered, so it wins over utilities. */
+.detail-heading h1, .media-hero-copy h1, .media-index-title, .music-title, .music-album-copy h2, .is-lead .media-shelf-copy h3 {
+  font-weight: 700;
+  letter-spacing: var(--tracking-title);
+}
+
 body {
   background-color: var(--color-canvas);
   color: var(--color-ink);
@@ -120,7 +147,6 @@ input, select, video, audio {
 .app-nav-primary, .app-nav-secondary { flex-direction: column; flex-wrap: nowrap; }
 .app-nav-secondary { flex-shrink: 0; }
 .app-content { min-width: 0; padding: 28px 20px 64px; }
-.app-content h1 { letter-spacing: -.035em; }
 .app-content h2 { letter-spacing: -.02em; }
 .app-content input, .app-content select { border-radius: var(--radius-sm); }
 /* Base layer, so component utilities (Button's radius) override it. Focus stays unlayered. */
