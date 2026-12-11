@@ -18,18 +18,21 @@
     </Alert.alert>
     <div :if={@detail} class="playback-stack">
       <header class="playback-heading">
-        <h1
-          id="movie-title"
-          class="text-xl font-bold text-ink sm:text-2xl tracking-subtitle sm:tracking-title"
-        >
-          {@detail.movie.title}
-        </h1>
-        <p class="text-xs text-muted">{@detail.movie.year || gettext("Año desconocido")}</p>
-        <MediaComponents.watched_state
-          id="movie-watched"
-          watched_at={@watched_at}
-          play_count={@play_count}
-        />
+        <div class="playback-heading-text">
+          <h1
+            id="movie-title"
+            class="text-xl font-bold text-ink sm:text-2xl tracking-subtitle sm:tracking-title"
+          >
+            {@detail.movie.title}
+          </h1>
+          <p class="text-xs text-muted">{@detail.movie.year || gettext("Año desconocido")}</p>
+          <MediaComponents.watched_state
+            id="movie-watched"
+            watched_at={@watched_at}
+            play_count={@play_count}
+          />
+        </div>
+        <MediaComponents.watched_action id="movie-watched-action" watched?={!!@watched_at} />
       </header>
       <Player.player
         prefix="movie"
@@ -45,7 +48,6 @@
         admin?={admin?(@current_scope)}
       />
       <div class="playback-actions">
-        <MediaComponents.watched_action id="movie-watched-action" watched?={!!@watched_at} />
         <Player.playback_compatible prefix="movie" attempt={@playback} />
       </div>
       <section id="movie-synopsis" class="playback-synopsis">

@@ -38,28 +38,35 @@
     </div>
     <div :if={@detail && !@error} class="playback-stack">
       <header class="playback-heading">
-        <h1
-          id="episode-title"
-          class="text-xl font-bold text-ink sm:text-2xl tracking-subtitle sm:tracking-title"
-        >
-          {if @active_part,
-            do:
-              gettext("%{title} (Parte %{number})",
-                title: @detail.episode.title,
-                number: @active_part
-              ),
-            else: @detail.episode.title}
-        </h1>
-        <p class="flex items-center gap-2 text-xs text-muted">
-          <span>{gettext("Episodio %{number}", number: @detail.episode.number)}</span>
-          <span
-            :for={version <- @playback_versions}
-            :if={version.id == @playback.file_id && version.duration_ms}
+        <div class="playback-heading-text">
+          <h1
+            id="episode-title"
+            class="text-xl font-bold text-ink sm:text-2xl tracking-subtitle sm:tracking-title"
           >
-            <span aria-hidden="true">·</span>
-            {gettext("%{minutes} min", minutes: div(version.duration_ms, 60_000))}
-          </span>
-        </p>
+            {if @active_part,
+              do:
+                gettext("%{title} (Parte %{number})",
+                  title: @detail.episode.title,
+                  number: @active_part
+                ),
+              else: @detail.episode.title}
+          </h1>
+          <p class="flex items-center gap-2 text-xs text-muted">
+            <span>{gettext("Episodio %{number}", number: @detail.episode.number)}</span>
+            <span
+              :for={version <- @playback_versions}
+              :if={version.id == @playback.file_id && version.duration_ms}
+            >
+              <span aria-hidden="true">·</span>
+              {gettext("%{minutes} min", minutes: div(version.duration_ms, 60_000))}
+            </span>
+          </p>
+        </div>
+        <MediaComponents.watched_action
+          :if={@active_part || @parts == []}
+          id="episode-watched-action"
+          watched?={Map.has_key?(@watched_at, @active_part)}
+        />
       </header>
       <nav
         :if={@parts != []}
@@ -90,11 +97,6 @@
         admin?={admin?(@current_scope)}
       />
       <div class="playback-actions">
-        <MediaComponents.watched_action
-          :if={@active_part || @parts == []}
-          id="episode-watched-action"
-          watched?={Map.has_key?(@watched_at, @active_part)}
-        />
         <Player.playback_compatible prefix="episode" attempt={@playback} />
       </div>
       <EpisodeNavigation.episode_navigation

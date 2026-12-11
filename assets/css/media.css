@@ -52,10 +52,12 @@
 
 /* Movie and episode playback pages: one column, 16px between blocks and 32px before the playback options. */
 .playback-screen, .playback-stack { display: flex; flex-direction: column; gap: 16px; }
-.playback-heading { display: flex; flex-direction: column; gap: 8px; overflow-wrap: anywhere; }
-.playback-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.playback-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; overflow-wrap: anywhere; }
+.playback-heading-text { display: flex; flex: 1 1 16rem; flex-direction: column; gap: 8px; min-width: 0; }
+.playback-heading > button { flex-shrink: 0; }
+.playback-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; }
 .playback-actions:not(:has(*)) { display: none; }
-.playback-compatible { margin-left: auto; color: var(--color-muted); }
+.playback-compatible { color: var(--color-muted); }
 .playback-compatible:hover, .playback-compatible:focus-visible { background: transparent; color: var(--color-accent-soft); }
 .playback-synopsis .media-expandable-synopsis { margin-bottom: 0; }
 .playback-stack > .playback-options { margin-top: 16px; }
