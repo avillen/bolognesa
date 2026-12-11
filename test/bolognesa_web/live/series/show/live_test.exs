@@ -33,6 +33,11 @@ defmodule BolognesaWeb.Series.Show.LiveTest do
     assert page_title(view) == "Bolognesa"
   end
 
+  test "the only series library is marked on a series without a library in the URL", ctx do
+    assert {:ok, view, _} = live(ctx.conn, "/series/#{ctx.series_id}")
+    assert has_element?(view, "#nav-library-#{ctx.library.id}[aria-current='page']")
+  end
+
   test "rejects anonymous visitors", %{conn: _conn} do
     assert {:error, {:redirect, %{to: "/login"}}} = live(ConnTest.build_conn(), "/series")
   end
