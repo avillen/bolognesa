@@ -588,6 +588,10 @@ try {
       document.querySelector("#episode-title").getBoundingClientRect().top -
       document.querySelector("#episode-breadcrumb").getBoundingClientRect().bottom
     );
+    const watchedBox = await page.locator("#episode-watched-action").boundingBox();
+    if (!watchedBox || Math.round(watchedBox.width) !== 44 || Math.round(watchedBox.height) !== 44) {
+      throw new Error("Episode watched button is not a 44px icon on phones.");
+    }
     if (trailGap >= 120) throw new Error(`Episode title sits ${trailGap}px below its trail.`);
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({width, height: 1000});

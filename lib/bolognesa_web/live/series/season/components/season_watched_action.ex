@@ -14,7 +14,8 @@ defmodule BolognesaWeb.Series.Season.Components.SeasonWatchedAction do
       class="watched-toggle"
       aria-label={gettext("Marcar temporada como vista")}
     >
-      <.icon name="hero-check" class="size-4" /> {gettext("Marcar vista")}
+      <.icon name="hero-check" class="size-4" />
+      <span class="watched-toggle-label">{gettext("Marcar vista")}</span>
     </Button.button>
     """
   end

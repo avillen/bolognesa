@@ -109,7 +109,8 @@ defmodule BolognesaWeb.MediaComponents do
           else: gettext("Marcar como visto")
       }
     >
-      <.icon name="hero-check" class="size-4" /> {gettext("Visto")}
+      <.icon name="hero-check" class="size-4" />
+      <span class="watched-toggle-label">{gettext("Visto")}</span>
     </Button.button>
     """
   end
