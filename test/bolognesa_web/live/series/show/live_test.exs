@@ -26,11 +26,11 @@ defmodule BolognesaWeb.Series.Show.LiveTest do
            )
   end
 
-  test "the tab title is the bare app name while the series is missing", ctx do
+  test "the tab title keeps the section name while the series loads or is missing", ctx do
     assert {:ok, view, _} = live(ctx.conn, "/series/#{ctx.series_id + 1_000_000}")
-    assert page_title(view) == "Bolognesa"
+    assert page_title(view) == "Series · Bolognesa"
     render_async(view)
-    assert page_title(view) == "Bolognesa"
+    assert page_title(view) == "Series · Bolognesa"
   end
 
   test "the only series library is marked on a series without a library in the URL", ctx do

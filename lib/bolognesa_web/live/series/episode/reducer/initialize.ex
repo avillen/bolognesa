@@ -1,11 +1,13 @@
 defmodule BolognesaWeb.Series.Episode.Reducer.Initialize do
   @moduledoc false
+  use Gettext, backend: BolognesaWeb.Gettext
   import Phoenix.Component, only: [assign: 3]
   alias BolognesaWeb.LiveSupport.PlaybackAttempt
 
   @spec call(Phoenix.LiveView.Socket.t(), integer()) :: Phoenix.LiveView.Socket.t()
   def call(socket, id) do
     socket
+    |> assign(:page_title, gettext("Series"))
     |> assign(:content_ref, {:episode, id})
     |> assign(:watched_attempt_id, nil)
     |> assign(:multi_episode?, false)
