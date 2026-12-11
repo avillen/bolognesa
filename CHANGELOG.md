@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Albums stored with one subfolder per disc (such as `CD1`, `Disc 2`) now show up as a single album, with the disc number taken from the folder when the file has none. Albums left empty after a track moves are removed.
 - The browser tab now shows the name of the screen you are on (such as "Movies" or the title of a movie, series or episode) instead of repeating "Bolognesa".
 - The side menu now highlights your library when you open Movies, Series or Music directly, or one of their detail pages, as long as there is only one library of that kind.
 - Artists whose names have punctuation now get proper initials, so "AC/DC" shows "AD" and "Alarma!!" shows "A" instead of look-alike avatars.

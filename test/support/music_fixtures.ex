@@ -11,14 +11,15 @@ defmodule Bolognesa.MusicFixtures do
   @spec music_fixture(keyword()) :: map()
   def music_fixture(opts \\ []) do
     library =
-      Repo.insert!(
-        LibrarySchema.changeset(%LibrarySchema{}, %{
-          name: "Sample music",
-          path: "/sample-music-#{System.unique_integer([:positive])}",
-          content_type: :music
-        }),
-        log: false
-      )
+      opts[:library] ||
+        Repo.insert!(
+          LibrarySchema.changeset(%LibrarySchema{}, %{
+            name: "Sample music",
+            path: "/sample-music-#{System.unique_integer([:positive])}",
+            content_type: :music
+          }),
+          log: false
+        )
 
     file =
       Repo.insert!(
