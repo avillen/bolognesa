@@ -38,7 +38,6 @@
         prefix="movie"
         kind={:movie}
         viewer_id={@current_scope.actor.id}
-        class=""
         poster={MediaComponents.tmdb_image_url(@detail.movie.backdrop_path, "w780")}
         retry_file_id={
           Enum.find_value(@detail.versions, &(&1.availability == :available && &1.id))

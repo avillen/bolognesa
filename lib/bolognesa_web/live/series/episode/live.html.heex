@@ -93,7 +93,6 @@
         kind={:episode}
         viewer_id={@current_scope.actor.id}
         retry_file_id={Enum.find_value(@part_versions, &(&1.availability == :available && &1.id))}
-        class=""
         poster={MediaComponents.tmdb_image_url(@detail.episode.still_path, "w780")}
         attempt={@playback}
         entry_id={elem(@content_ref, 1)}

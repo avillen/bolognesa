@@ -6,7 +6,7 @@ defmodule BolognesaWeb.Player do
   attr :entry_id, :integer, required: true
   attr :viewer_id, :integer, required: true
   attr :attempt, BolognesaWeb.LiveSupport.PlaybackAttempt, required: true
-  attr :class, :string, default: "mt-10 space-y-3"
+  attr :class, :string, default: nil
   attr :poster, :string, default: nil
   attr :retry_file_id, :integer, default: nil
   attr :admin?, :boolean, default: false

@@ -403,8 +403,8 @@ defmodule BolognesaWeb.Series.Episode.LiveTest do
 
     assert has_element?(view, "#episode-air-date [aria-hidden='true'] .hero-calendar-days")
 
-    refute has_element?(view, ".episode-heading time")
-    refute has_element?(view, ".episode-heading", "Serie")
+    refute has_element?(view, ".playback-heading time")
+    refute has_element?(view, ".playback-heading p", "Serie")
   end
 
   test "manual navigation follows same-season order, including unavailable episodes", ctx do
