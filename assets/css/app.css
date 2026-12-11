@@ -128,7 +128,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 @media (min-width: 1024px) {
   .app-shell { display: grid; grid-template-columns: 200px minmax(0, 1fr); }
-  .app-sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 30px 16px; }
+  .app-sidebar { position: sticky; top: 0; height: calc(100vh - var(--music-player-height, 0px)); display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 30px 16px; }
   .app-menu-toggle, .app-menu-heading { display: none; }
   .app-navigation-panel, .app-navigation-panel[open] { display: flex; position: static; flex: 1; min-height: 0; width: 100%; height: auto; padding: 0; margin: 0; border: 0; background: transparent; overflow: visible; }
   .app-brand { margin: 0 8px; }
