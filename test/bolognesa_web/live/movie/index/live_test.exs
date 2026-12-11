@@ -46,6 +46,11 @@ defmodule BolognesaWeb.Movie.Index.LiveTest do
            )
   end
 
+  test "the tab title names the section", %{conn: conn, token: token} do
+    {:ok, view, _} = live(init_test_session(conn, user_token: token), ~p"/movies")
+    assert page_title(view) == "Películas · Bolognesa"
+  end
+
   test "a member sees the catalog without the library options menu", %{
     conn: conn,
     token: token
