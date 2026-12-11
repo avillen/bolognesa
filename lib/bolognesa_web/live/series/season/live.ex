@@ -10,6 +10,7 @@ defmodule BolognesaWeb.Series.Season.Live do
   alias BolognesaWeb.Series.Season.Reducer.Initialize
   alias BolognesaWeb.Series.Season.Reducer.Load
   alias BolognesaWeb.Series.Season.Reducer.MarkSeasonWatchedCoordinator
+  alias BolognesaWeb.Series.SeasonLabel
   @impl true
   def mount(_params, _session, socket), do: {:ok, Initialize.call(socket)}
   @impl true

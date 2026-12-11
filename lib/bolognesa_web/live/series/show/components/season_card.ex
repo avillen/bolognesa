@@ -3,6 +3,7 @@ defmodule BolognesaWeb.Series.Show.Components.SeasonCard do
   use BolognesaWeb, :html
 
   alias BolognesaWeb.MediaComponents
+  alias BolognesaWeb.Series.SeasonLabel
 
   attr :id, :string, required: true
   attr :season, :any, required: true
@@ -31,9 +32,7 @@ defmodule BolognesaWeb.Series.Show.Components.SeasonCard do
         </div>
         <div class="min-w-0 flex-1">
           <h3 class="text-base font-semibold text-ink">
-            {if @season.number == 0,
-              do: gettext("Especiales"),
-              else: gettext("Temporada %{value0}", value0: @season.number)}
+            {SeasonLabel.label(@season.number)}
           </h3>
           <p class="mt-2 text-sm leading-6 text-muted">
             {ngettext(
