@@ -58,9 +58,10 @@ which leaves out the frame and everything inside it when leaving the player.
 The TV layout uses a Tailwind `tv` custom variant,
 `@media (hover: none) and (min-width: 1280px)`: TV browsers driven by a remote report no
 hover, and the width keeps phones and portrait tablets out. Under it the base text is
-25% larger, the shell keeps 5% overscan margins, the focus ring is thicker, and the
-movie, series and music listings become horizontal rows that scroll the focused poster
-into view. Other screens keep their layout.
+25% larger, the shell keeps 5% overscan margins and the focus ring is thicker. The movie,
+series and music listings keep their grids on every device, so focus moves through the
+grid and scrolls the focused poster into view vertically. With a pointer-style remote or a
+mouse, a row without a scrollbar could not be scrolled comfortably, so the rows were dropped.
 
 ## Consequences
 
