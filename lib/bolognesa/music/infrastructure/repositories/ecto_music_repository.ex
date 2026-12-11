@@ -1,6 +1,8 @@
 defmodule Bolognesa.Music.Infrastructure.Repositories.EctoMusicRepository do
   @moduledoc false
   @behaviour Bolognesa.Music.Application.Ports.Repositories.MusicRepository
+  import Ecto.Query, only: [from: 2]
+
   alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.MusicAlbumSchema
   alias Bolognesa.Infrastructure.Persistence.MusicArtistSchema
@@ -45,6 +47,15 @@ defmodule Bolognesa.Music.Infrastructure.Repositories.EctoMusicRepository do
     album_artist_id = artist(observation.library_id, metadata.album_artist)
     album_id = album(observation.library_id, metadata, album_artist_id)
 
+    previous_album_id =
+      Repo.one(
+        from(t in MusicTrackSchema,
+          where: t.media_file_id == ^observation.file_id,
+          select: t.album_id
+        ),
+        log: false
+      )
+
     attrs = %{
       media_file_id: observation.file_id,
       library_id: observation.library_id,
@@ -63,6 +74,8 @@ defmodule Bolognesa.Music.Infrastructure.Repositories.EctoMusicRepository do
       conflict_target: [:media_file_id],
       log: false
     )
+
+    delete_orphan_album(previous_album_id, album_id)
 
     Repo.insert!(
       MusicImportSchema.changeset(%MusicImportSchema{}, %{
@@ -91,6 +104,21 @@ defmodule Bolognesa.Music.Infrastructure.Repositories.EctoMusicRepository do
     {:ok,
      Repo.get_by!(MusicTrackSchema, [media_file_id: observation.file_id], log: false)
      |> MusicMapper.to_track()}
+  end
+
+  defp delete_orphan_album(previous, current) when is_nil(previous) or previous == current,
+    do: :ok
+
+  defp delete_orphan_album(previous, _current) do
+    Repo.delete_all(
+      from(a in MusicAlbumSchema,
+        where:
+          a.id == ^previous and
+            not exists(from(t in MusicTrackSchema, where: t.album_id == ^previous)),
+        select: 1
+      ),
+      log: false
+    )
   end
 
   defp artist(_library_id, nil), do: nil

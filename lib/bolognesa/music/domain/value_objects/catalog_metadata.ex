@@ -33,17 +33,37 @@ defmodule Bolognesa.Music.Domain.ValueObjects.CatalogMetadata do
     tags = observation.music_tags
     parts = :binary.split(observation.relative_path, "/", [:global])
     filename = List.last(parts)
+    {parent, folder_disc} = split_disc_folder(Enum.drop(parts, -1))
 
     %__MODULE__{
       title: tags.title || fallback(filename),
       artist: tags.artist,
       album_artist: tags.album_artist || tags.artist,
       album: tags.album,
-      source_parent: parts |> Enum.drop(-1) |> Enum.join("/"),
-      disc_number: tags.disc_number,
+      source_parent: Enum.join(parent, "/"),
+      disc_number: tags.disc_number || folder_disc,
       track_number: tags.track_number,
       year: tags.year
     }
+  end
+
+  # A disc folder with a grandparent folds into it, so all discs share one album.
+  defp split_disc_folder(dirs) when length(dirs) >= 2 do
+    {parent, [folder]} = Enum.split(dirs, -1)
+
+    with [_ | numbers] <- Regex.run(disc_folder(), folder),
+         [disc] when disc > 0 <- for(n <- numbers, n != "", do: String.to_integer(n)) do
+      {parent, disc}
+    else
+      _ -> {dirs, nil}
+    end
+  end
+
+  defp split_disc_folder(dirs), do: {dirs, nil}
+
+  defp disc_folder do
+    # one alternative per wrapper: [..], (..) or bare
+    ~r/\A(?:\[(?:cd|dis(?:c|k|co))[ _-]?(\d{1,2})\]|\((?:cd|dis(?:c|k|co))[ _-]?(\d{1,2})\)|(?:cd|dis(?:c|k|co))[ _-]?(\d{1,2}))\z/i
   end
 
   defp fallback(filename) do
