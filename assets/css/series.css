@@ -2,24 +2,24 @@
 .series-seasons-body { padding: 20px; }
 .series-seasons-body > h2 { padding-bottom: 16px; border-bottom: 1px solid var(--color-border); }
 .series-season-grid { display: grid; gap: 16px; margin-top: 20px; }
-.series-season-card { display: flex; align-items: center; gap: 16px; height: 100%; padding: 12px; border: 1px solid var(--color-border); border-radius: 9px; background: var(--color-canvas); }
+.series-season-card { display: flex; align-items: center; gap: 16px; height: 100%; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-canvas); }
 .series-season-card:hover { border-color: var(--color-border-strong); background: var(--color-raised); }
-.series-season-art { position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 55px; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 5px; background: var(--color-raised); color: var(--color-accent-soft); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.series-season-art { position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 55px; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--radius-sm); background: var(--color-raised); color: var(--color-accent-soft); font-size: var(--text-xl); font-weight: 600; font-variant-numeric: tabular-nums; }
 .series-season-heading { padding-bottom: 4px; }
 .series-episode-list { display: grid; gap: 12px; }
-.series-episode-card { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 14px; padding: 12px; border: 1px solid var(--color-border); border-radius: 9px; background: var(--color-surface); }
-.series-episode-detail { grid-column: 1 / -1; display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: start; gap: 14px; border-radius: 5px; }
+.series-episode-card { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 16px; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); }
+.series-episode-detail { grid-column: 1 / -1; display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: start; gap: 16px; border-radius: var(--radius-sm); }
 .series-episode-detail:hover h2 { color: var(--color-accent-soft); }
-.series-episode-art { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 5px; background: var(--color-raised); }
-.series-episode-number { position: absolute; bottom: 5px; left: 5px; padding: 1px 5px; border-radius: 4px; background: var(--color-canvas); color: var(--color-ink); font-size: 10px; font-variant-numeric: tabular-nums; }
+.series-episode-art { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-sm); background: var(--color-raised); }
+.series-episode-number { position: absolute; bottom: 4px; left: 4px; padding: 0 4px; border-radius: var(--radius-sm); background: var(--color-canvas); color: var(--color-ink); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .series-episode-copy { min-width: 0; overflow-wrap: anywhere; }
-.series-episode-copy h2 { font-size: 14px; }
-.series-episode-overview { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 5px; color: var(--color-muted); font-size: 13px; line-height: 1.5; }
+.series-episode-copy h2 { font-size: var(--text-sm); }
+.series-episode-overview { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 4px; color: var(--color-muted); font-size: var(--text-xs); line-height: 1.5; }
 .series-episode-play { width: fit-content; max-width: 100%; }
-.series-episode-card > .series-episode-play { grid-column: 2; margin-top: 10px; }
+.series-episode-card > .series-episode-play { grid-column: 2; margin-top: 12px; }
 .series-breadcrumbs { display: none; }
 .series-detail-panel .media-hero-content { min-height: 180px; padding: 60px 20px 24px; }
-.series-detail-panel .media-hero-copy h1 { font-size: 34px; }
+.series-detail-panel .media-hero-copy h1 { font-size: var(--text-2xl); }
 .series-detail-panel .media-hero-copy > p { margin-top: 12px; }
 .series-detail-panel .media-hero-poster { display: none; }
 .series-screen > .media-back-link { margin-bottom: 12px; }
@@ -29,36 +29,36 @@
 .episode-synopsis { margin-top: 16px; margin-bottom: 20px; }
 .episode-synopsis .media-expandable-synopsis { margin-bottom: 0; }
 .playback-options { padding-bottom: 16px; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
-.playback-options > summary { padding: 18px 0; cursor: pointer; font-size: 14px; }
-.episode-version { padding: 14px; }
-.episode-technical { margin: 12px 0; padding: 10px 12px; border-radius: 6px; background: var(--color-canvas); color: var(--color-muted); font-size: 12px; line-height: 1.8; }
+.playback-options > summary { padding: 20px 0; cursor: pointer; font-size: var(--text-sm); }
+.episode-version { padding: 16px; }
+.episode-technical { margin: 12px 0; padding: 12px 12px; border-radius: var(--radius-sm); background: var(--color-canvas); color: var(--color-muted); font-size: var(--text-xs); line-height: 1.8; }
 .episode-technical > summary { min-height: 28px; cursor: pointer; }
-.episode-unavailable { padding: 24px 16px; border: 1px solid var(--color-border); border-radius: 8px; color: var(--color-muted); font-size: 14px; }
+.episode-unavailable { padding: 24px 16px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); color: var(--color-muted); font-size: var(--text-sm); }
 @media (min-width: 640px) {
   .series-seasons-body { padding: 24px 32px 32px; }
   .series-season-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .series-episode-card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 16px; }
   .series-episode-detail { grid-column: 1; grid-template-columns: 160px minmax(0, 1fr); align-items: center; gap: 20px; }
   .series-episode-card > .series-episode-play { grid-column: 2; margin-top: 0; }
-  .series-episode-copy h2 { font-size: 16px; }
-  .series-episode-overview { font-size: 13px; }
+  .series-episode-copy h2 { font-size: var(--text-base); }
+  .series-episode-overview { font-size: var(--text-xs); }
   .series-detail-panel .media-hero-content { min-height: 300px; padding: 40px 32px 28px; }
   .series-detail-panel .media-hero-poster { display: block; width: 140px; }
-  .series-detail-panel .media-hero-copy h1 { font-size: 46px; }
+  .series-detail-panel .media-hero-copy h1 { font-size: var(--text-3xl); }
 }
 @media (min-width: 1024px) {
   .series-screen > .media-back-link { display: none; }
-  .series-breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-bottom: 24px; font-size: 12px; color: var(--color-muted); overflow-wrap: anywhere; }
+  .series-breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 24px; font-size: var(--text-xs); color: var(--color-muted); overflow-wrap: anywhere; }
   .series-breadcrumbs a { color: var(--color-accent-soft); }
   .series-breadcrumbs + * { margin-top: 0; }
 }
 
-.episode-breadcrumb { display: flex; align-items: center; gap: 8px; min-width: 0; margin-bottom: 8px; color: var(--color-muted); font-size: 16px; white-space: nowrap; }
+.episode-breadcrumb { display: flex; align-items: center; gap: 8px; min-width: 0; margin-bottom: 8px; color: var(--color-muted); font-size: var(--text-base); white-space: nowrap; }
 .episode-breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; }
 .episode-breadcrumb a.episode-breadcrumb-series { min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; line-height: 44px; }
 .episode-breadcrumb #episode-back { justify-content: center; width: 44px; flex-shrink: 0; margin-left: -12px; }
 .episode-breadcrumb a:hover, .episode-navigation a:hover { color: var(--color-accent-soft); }
-.episode-navigation { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; font-size: 14px; color: var(--color-muted); }
+.episode-navigation { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; font-size: var(--text-sm); color: var(--color-muted); }
 .episode-navigation a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
 .episode-navigation #episode-next { margin-left: auto; color: var(--color-accent-soft); }
 .episode-navigation a:hover { text-decoration: underline; text-underline-offset: 4px; }

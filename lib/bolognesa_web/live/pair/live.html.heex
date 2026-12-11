@@ -3,8 +3,10 @@
   flash={@flash}
   current_scope={@current_scope}
 >
-  <section id="pair-screen" class="mx-auto max-w-md rounded-xl bg-surface p-6 sm:p-8">
-    <h1 class="text-2xl font-semibold text-ink">{gettext("¿Entrar en otro dispositivo?")}</h1>
+  <section id="pair-screen" class="mx-auto max-w-md rounded-md bg-surface p-6 sm:p-8">
+    <h1 class="text-xl font-bold text-ink tracking-subtitle">
+      {gettext("¿Entrar en otro dispositivo?")}
+    </h1>
     <p
       :if={@approved?}
       id="pair-approved"

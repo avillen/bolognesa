@@ -12,7 +12,7 @@ defmodule BolognesaWeb.Movie.Review.Components.CorrectionPanel do
   def panel(assigns) do
     ~H"""
     <Card.card class="p-5 sm:p-7">
-      <h2 class="text-xl font-semibold text-ink">{gettext("Corrección manual")}</h2>
+      <h2 class="text-lg font-semibold text-ink">{gettext("Corrección manual")}</h2>
       <p :if={is_nil(@selected_file_id)} class="mt-2 text-sm text-muted">
         {gettext("Selecciona un archivo de la lista.")}
       </p>
@@ -43,7 +43,7 @@ defmodule BolognesaWeb.Movie.Review.Components.CorrectionPanel do
           id="correction-query"
           type="search"
           label={gettext("Buscar en TMDb")}
-          class="w-full rounded-xl border border-border-strong bg-raised px-4 py-3 text-ink outline-none focus:border-accent"
+          class="w-full rounded-md border border-border-strong bg-raised px-4 py-3 text-ink outline-none focus:border-accent"
         />
         <Button.button
           id="correction-search"
@@ -71,7 +71,7 @@ defmodule BolognesaWeb.Movie.Review.Components.CorrectionPanel do
           type="number"
           label={gettext("ID de TMDb")}
           min="1"
-          class="w-full rounded-xl border border-border-strong bg-raised px-4 py-3 text-ink outline-none focus:border-accent"
+          class="w-full rounded-md border border-border-strong bg-raised px-4 py-3 text-ink outline-none focus:border-accent"
         />
         <Button.button
           id="correction-submit"

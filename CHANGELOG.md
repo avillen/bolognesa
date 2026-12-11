@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The app now uses the Manrope typeface for titles and text, served by the app itself, so it looks the same on every device and reads better from the sofa. Titles are bold with tighter letter spacing, and text sizes, corner radii and shadows follow a fixed set of steps.
 - Updating no longer stops the app during the database backup when the new version has no pending migrations; it is only restarted at the end, so downtime drops to a few seconds.
 
 ### Fixed

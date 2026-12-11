@@ -6,7 +6,7 @@
 >
   <div class="series-screen mx-auto max-w-6xl space-y-6">
     <div class="media-catalog-heading">
-      <h1 class="text-4xl font-semibold text-ink">{gettext("Revisión de series")}</h1>
+      <h1 class="text-2xl font-bold text-ink tracking-title">{gettext("Revisión de series")}</h1>
       <.link
         navigate={~p"/series"}
         class="media-back-link"
@@ -38,7 +38,7 @@
       path={fn page -> ~p"/series/review?#{%{page: page}}" end}
     />
     <Card.card :if={@selected_item} id="series-file-correction" class="space-y-4 p-5">
-      <h2 class="text-xl font-semibold break-all">
+      <h2 class="text-lg font-semibold break-all">
         {gettext("Corregir")} {@selected_item.filename}
       </h2>
       <p :if={@selected_item.episode_numbers != []}>
@@ -136,7 +136,7 @@
       :if={@feedback}
       id="series-review-feedback"
       role="status"
-      class="rounded-xl border border-accent/30 p-4 text-accent-soft"
+      class="rounded-md border border-accent/30 p-4 text-accent-soft"
     >
       {@feedback}
     </p>

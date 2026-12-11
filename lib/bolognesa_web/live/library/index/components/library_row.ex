@@ -16,7 +16,7 @@ defmodule BolognesaWeb.Library.Index.Components.LibraryRow do
       aria-labelledby={"library-name-#{@library.id}"}
     >
       <div class="library-identity">
-        <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent-soft">
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent-soft">
           <.icon name={@library.icon} class="size-5" />
         </span>
         <div class="min-w-0">

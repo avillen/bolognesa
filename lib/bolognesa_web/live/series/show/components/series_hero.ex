@@ -40,7 +40,7 @@ defmodule BolognesaWeb.Series.Show.Components.SeriesHero do
         </div>
         <div class="media-hero-copy">
           <p class="media-eyebrow">{gettext("Series")}</p>
-          <h1 id="series-title" class="text-4xl font-semibold text-ink">
+          <h1 id="series-title" class="text-2xl font-bold text-ink tracking-title">
             {@series.title}
           </h1>
           <p class="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted">
