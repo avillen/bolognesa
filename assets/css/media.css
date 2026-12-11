@@ -64,6 +64,14 @@
 .playback-compatible:hover, .playback-compatible:focus-visible { background: transparent; color: var(--color-accent-soft); }
 .playback-synopsis .media-expandable-synopsis { margin-bottom: 0; }
 .playback-stack > .playback-options { margin-top: 16px; }
+.playback-synopsis, .playback-options { max-width: 70ch; }
+/* Phones: the video bleeds to the screen edges, cancelling .app-content's 20px side padding. */
+.playback-screen .bolognesa-video-frame { margin-inline: -20px; border-radius: 0; }
+/* From 640px the screen is as wide as the video that fits the viewport height; rem keeps the TV layout's 125% root in the reserve for the trail, header and actions. */
+@media (min-width: 640px) {
+  .playback-screen { --playback-reserve: 16rem; --playback-width: min(100%, max(24rem, calc((100dvh - var(--playback-reserve)) * 16 / 9))); width: var(--playback-width); }
+  .playback-screen .bolognesa-video-frame { margin-inline: 0; border-radius: var(--radius-md); }
+}
 
 .media-expandable-synopsis[data-expandable="false"] summary { cursor: default; }
 .media-expandable-synopsis[data-expandable="false"] .media-read-more,

@@ -593,6 +593,7 @@ try {
         const season = document.querySelector("#episode-season").getBoundingClientRect();
         const frame = document.querySelector("#episode-video-frame").getBoundingClientRect();
         const result = document.documentElement.scrollWidth <= innerWidth &&
+          frame.height <= innerHeight &&
           season.right <= innerWidth && season.left >= 0 &&
           Math.abs(frame.width / frame.height - 16 / 9) < 0.03;
         series.textContent = title;
