@@ -2598,5 +2598,5 @@ msgid "%{count} canales"
 msgstr "%{count} channels"
 
 #, elixir-autogen, elixir-format
-msgid "Temporada vista"
-msgstr "Season watched"
+msgid "Marcar vista"
+msgstr "Mark watched"

@@ -584,6 +584,11 @@ try {
     await page.locator("#episode-description > summary").click();
     // On phones the in-frame error grows past 16:9 by design; measure a playing frame.
     await playDemoOriginal("episode");
+    const trailGap = await page.evaluate(() =>
+      document.querySelector("#episode-title").getBoundingClientRect().top -
+      document.querySelector("#episode-breadcrumb").getBoundingClientRect().bottom
+    );
+    if (trailGap >= 120) throw new Error(`Episode title sits ${trailGap}px below its trail.`);
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({width, height: 1000});
       const fits = await page.evaluate(() => {

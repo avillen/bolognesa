@@ -152,7 +152,7 @@ defmodule BolognesaWeb.Series.Season.LiveTest do
     refute has_element?(view, "#episode-watched-#{ctx.episode_id}")
 
     assert view
-           |> element("#season-watched-action[aria-pressed='false']", "Temporada vista")
+           |> element("#season-watched-action", "Marcar vista")
            |> render_click() =~
              "Temporada marcada como vista."
 
