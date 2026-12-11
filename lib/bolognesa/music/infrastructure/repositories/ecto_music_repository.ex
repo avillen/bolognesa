@@ -1,7 +1,7 @@
 defmodule Bolognesa.Music.Infrastructure.Repositories.EctoMusicRepository do
   @moduledoc false
   @behaviour Bolognesa.Music.Application.Ports.Repositories.MusicRepository
-  import Ecto.Query, only: [from: 2, exists: 1]
+  import Ecto.Query, only: [from: 2]
 
   alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.MusicAlbumSchema
