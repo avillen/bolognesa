@@ -50,7 +50,10 @@
     </div>
     <div :if={@detail && !@error}>
       <header class="episode-heading">
-        <h1 id="episode-title" class="text-xl font-bold text-ink sm:text-2xl tracking-subtitle sm:tracking-title">
+        <h1
+          id="episode-title"
+          class="text-xl font-bold text-ink sm:text-2xl tracking-subtitle sm:tracking-title"
+        >
           {if @active_part,
             do:
               gettext("%{title} (Parte %{number})",

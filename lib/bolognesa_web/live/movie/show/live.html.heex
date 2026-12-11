@@ -18,7 +18,10 @@
     </Alert.alert>
     <div :if={@detail}>
       <header class="movie-heading">
-        <h1 id="movie-title" class="text-xl font-bold text-ink sm:text-2xl tracking-subtitle sm:tracking-title">
+        <h1
+          id="movie-title"
+          class="text-xl font-bold text-ink sm:text-2xl tracking-subtitle sm:tracking-title"
+        >
           {@detail.movie.title}
         </h1>
         <p class="mt-1 text-xs text-muted">{@detail.movie.year || gettext("Año desconocido")}</p>

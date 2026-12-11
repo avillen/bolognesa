@@ -4,7 +4,9 @@
   current_scope={@current_scope}
 >
   <section id="pair-screen" class="mx-auto max-w-md rounded-md bg-surface p-6 sm:p-8">
-    <h1 class="text-xl font-bold text-ink tracking-subtitle">{gettext("¿Entrar en otro dispositivo?")}</h1>
+    <h1 class="text-xl font-bold text-ink tracking-subtitle">
+      {gettext("¿Entrar en otro dispositivo?")}
+    </h1>
     <p
       :if={@approved?}
       id="pair-approved"
