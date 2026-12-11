@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+
+- Updated Phoenix, Phoenix LiveView and ssl_verify_fun to fix three security advisories: excessive memory use when decoding socket messages, cross-site scripting in `dynamic_tag/1`, and certificate hostname matching across label boundaries.
+
 ### Changed
 
 - Updating no longer stops the app during the database backup when the new version has no pending migrations; it is only restarted at the end, so downtime drops to a few seconds.
