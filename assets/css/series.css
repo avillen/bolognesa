@@ -24,10 +24,6 @@
 .series-detail-panel .media-hero-poster { display: none; }
 .series-screen > .media-back-link { margin-bottom: 12px; }
 .series-screen > .media-back-link + * { margin-top: 0; }
-.episode-heading { margin-bottom: 12px; overflow-wrap: anywhere; }
-.episode-player { margin-top: 0; }
-.episode-synopsis { margin-top: 16px; margin-bottom: 20px; }
-.episode-synopsis .media-expandable-synopsis { margin-bottom: 0; }
 .playback-options { padding-bottom: 16px; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
 .playback-options > summary { padding: 20px 0; cursor: pointer; font-size: var(--text-sm); }
 .episode-version { padding: 16px; }

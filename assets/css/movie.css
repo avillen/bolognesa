@@ -11,8 +11,3 @@
   .movie-version-actions { width: auto; }
   .movie-version-actions > * { flex: none; }
 }
-
-.movie-heading { margin-bottom: 12px; overflow-wrap: anywhere; }
-.movie-player { margin-top: 0; }
-.movie-synopsis { margin: 16px 0 20px; }
-.movie-synopsis .media-expandable-synopsis { margin-bottom: 0; }

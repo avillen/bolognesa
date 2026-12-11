@@ -17,7 +17,7 @@
       {@error}
     </Alert.alert>
     <div :if={@detail}>
-      <header class="movie-heading">
+      <header class="playback-heading">
         <h1
           id="movie-title"
           class="text-xl font-bold text-ink sm:text-2xl tracking-subtitle sm:tracking-title"
@@ -36,7 +36,7 @@
         prefix="movie"
         kind={:movie}
         viewer_id={@current_scope.actor.id}
-        class="movie-player space-y-3"
+        class="space-y-3"
         poster={MediaComponents.tmdb_image_url(@detail.movie.backdrop_path, "w780")}
         retry_file_id={
           Enum.find_value(@detail.versions, &(&1.availability == :available && &1.id))
@@ -46,7 +46,7 @@
         admin?={admin?(@current_scope)}
       />
       <MediaComponents.watched_action id="movie-watched-action" watched?={!!@watched_at} />
-      <section id="movie-synopsis" class="movie-synopsis">
+      <section id="movie-synopsis" class="playback-synopsis">
         <h2 class="mb-3 text-base font-semibold text-ink">{gettext("Sinopsis")}</h2>
         <MediaComponents.synopsis
           :if={@detail.movie.overview}

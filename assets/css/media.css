@@ -46,6 +46,11 @@
 .media-read-less, .media-expandable-synopsis[open] .media-read-more { display: none; }
 .media-expandable-synopsis[open] .media-read-less { display: block; }
 
+/* Movie and episode playback pages share heading and synopsis rules. */
+.playback-heading { margin-bottom: 12px; overflow-wrap: anywhere; }
+.playback-synopsis { margin: 16px 0 20px; }
+.playback-synopsis .media-expandable-synopsis { margin-bottom: 0; }
+
 .media-expandable-synopsis[data-expandable="false"] summary { cursor: default; }
 .media-expandable-synopsis[data-expandable="false"] .media-read-more,
 .media-expandable-synopsis[data-expandable="false"] .media-read-less { display: none; }

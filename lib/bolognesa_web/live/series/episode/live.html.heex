@@ -49,7 +49,7 @@
       </Alert.alert>
     </div>
     <div :if={@detail && !@error}>
-      <header class="episode-heading">
+      <header class="playback-heading">
         <h1
           id="episode-title"
           class="text-xl font-bold text-ink sm:text-2xl tracking-subtitle sm:tracking-title"
@@ -95,7 +95,7 @@
         kind={:episode}
         viewer_id={@current_scope.actor.id}
         retry_file_id={Enum.find_value(@part_versions, &(&1.availability == :available && &1.id))}
-        class="episode-player space-y-3"
+        class="space-y-3"
         poster={MediaComponents.tmdb_image_url(@detail.episode.still_path, "w780")}
         attempt={@playback}
         entry_id={elem(@content_ref, 1)}
@@ -126,7 +126,7 @@
           "Los archivos con varios episodios se reproducen desde el principio del archivo completo."
         )}
       </p>
-      <section id="episode-synopsis" class="episode-synopsis">
+      <section id="episode-synopsis" class="playback-synopsis">
         <h2 class="mb-3 text-base font-semibold text-ink">{gettext("Sinopsis")}</h2>
         <MediaComponents.synopsis
           :if={@detail.episode.overview}
