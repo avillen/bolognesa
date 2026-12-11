@@ -42,13 +42,15 @@ defmodule BolognesaWeb.Music.Index.Components.Artwork do
   defp tone(id) when is_integer(id), do: rem(id, @tones)
   defp tone(_id), do: 0
 
-  defp initials(title) when not is_binary(title), do: ""
+  @doc "The first letters of the first two words; punctuation separates words and is never an initial."
+  @spec initials(term()) :: String.t()
+  def initials(title) when not is_binary(title), do: ""
 
-  defp initials(title) do
-    title
-    |> String.split(~r/[\s\-_]+/u, trim: true)
+  def initials(title) do
+    ~r/[\p{L}\p{N}]+/u
+    |> Regex.scan(title)
     |> Enum.take(2)
-    |> Enum.map_join(&String.first/1)
+    |> Enum.map_join(fn [word] -> String.first(word) end)
     |> String.upcase()
   end
 end
