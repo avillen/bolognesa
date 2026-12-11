@@ -69,7 +69,7 @@ defmodule BolognesaWeb.CoreComponents do
       {@rest}
     >
       <div class={[
-        "flex w-80 max-w-full items-start gap-3 rounded-2xl border p-4 text-sm shadow-2xl sm:w-96",
+        "flex w-80 max-w-full items-start gap-3 rounded-md border p-4 text-sm shadow-overlay sm:w-96",
         @kind == :info && "border-accent/30 bg-raised text-ink",
         @kind == :error && "border-red-300/30 bg-red-950 text-red-50"
       ]}>
@@ -219,12 +219,12 @@ defmodule BolognesaWeb.CoreComponents do
   # replaces it, so search fields can stay borderless inside their own wrapper.
   defp input_class,
     do:
-      "w-full min-h-11 rounded-xl border border-input bg-secondary px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-50"
+      "w-full min-h-11 rounded-md border border-input bg-secondary px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-50"
 
   # Helper used by inputs to generate form errors
   defp error(assigns) do
     ~H"""
-    <p class="mt-1.5 flex gap-2 items-center text-sm text-red-300">
+    <p class="mt-2 flex gap-2 items-center text-sm text-red-300">
       <.icon name="hero-exclamation-circle" class="size-5" />
       {render_slot(@inner_block)}
     </p>

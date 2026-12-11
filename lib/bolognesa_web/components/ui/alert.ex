@@ -33,7 +33,7 @@ defmodule BolognesaWeb.Components.UI.Alert do
       role="alert"
       class={
         classes([
-          "relative w-full rounded-lg border border-border bg-background p-4 text-sm [&_p]:leading-relaxed",
+          "relative w-full rounded-sm border border-border bg-background p-4 text-sm [&_p]:leading-relaxed",
           @variant_class,
           @class
         ])

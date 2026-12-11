@@ -26,7 +26,7 @@ defmodule BolognesaWeb.Library.Index.Components.LibraryForm do
         phx-mounted={JS.focus(to: "#library-name")}
       >
         <div class="flex items-center justify-between gap-4">
-          <h2 id="library-create-title" class="text-xl font-semibold text-ink">
+          <h2 id="library-create-title" class="text-lg font-semibold text-ink">
             {gettext("Añadir biblioteca")}
           </h2>
           <Button.button

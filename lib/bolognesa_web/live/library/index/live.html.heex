@@ -10,7 +10,7 @@
         <p class="text-xs font-semibold uppercase tracking-[0.25em] text-accent-soft">
           {gettext("Biblioteca")}
         </p>
-        <h1 class="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+        <h1 class="mt-3 text-2xl font-semibold tracking-tight text-ink sm:text-2xl">
           {gettext("Bibliotecas")}
         </h1>
         <p class="mt-3 max-w-2xl text-sm leading-6 text-muted">
@@ -32,7 +32,7 @@
       :if={@success}
       id="library-success"
       role="status"
-      class="mt-5 rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-sm text-emerald-200"
+      class="mt-5 rounded-md border border-emerald-400/30 bg-emerald-400/10 p-4 text-sm text-emerald-200"
     >
       {@success}
     </p>
@@ -44,7 +44,7 @@
       :if={@scan_feedback}
       id="library-scan-feedback"
       role="status"
-      class="rounded-xl border border-border p-4 text-sm text-ink"
+      class="rounded-md border border-border p-4 text-sm text-ink"
     >
       {@scan_feedback}
     </p>
@@ -52,7 +52,7 @@
       {gettext("No se pudo actualizar el escaneo. Vuelve a intentarlo.")}
     </Alert.alert>
     <LibraryList.render libraries={@streams.libraries} load_error={@load_error} />
-    <aside class="flex gap-3 rounded-xl border border-border p-5 text-sm leading-6 text-muted">
+    <aside class="flex gap-3 rounded-md border border-border p-5 text-sm leading-6 text-muted">
       <.icon name="hero-information-circle" class="mt-1 size-5 shrink-0" />
       <div>
         <h2 class="font-semibold text-ink">{gettext("¿Qué hace cada acción?")}</h2><p>

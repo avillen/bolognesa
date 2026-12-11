@@ -23,7 +23,7 @@ defmodule BolognesaWeb.Components.UI.Badge do
     <span
       class={
         classes([
-          "inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-accent-soft",
+          "inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-accent-soft",
           @class
         ])
       }

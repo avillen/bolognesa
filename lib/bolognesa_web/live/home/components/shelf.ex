@@ -34,7 +34,7 @@ defmodule BolognesaWeb.Home.Components.Shelf do
       <p
         :if={@shelf.status == :empty}
         id={"home-shelf-#{@library.id}-empty"}
-        class="rounded-xl border border-dashed border-border p-4 text-sm text-muted"
+        class="rounded-md border border-dashed border-border p-4 text-sm text-muted"
       >
         {gettext("Todavía no has reproducido nada en esta biblioteca.")}
       </p>

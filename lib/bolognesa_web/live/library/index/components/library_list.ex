@@ -26,7 +26,7 @@ defmodule BolognesaWeb.Library.Index.Components.LibraryList do
         <div
           :if={is_nil(@load_error)}
           id="libraries-empty"
-          class="hidden rounded-xl border border-dashed border-border p-6 text-sm text-muted only:block"
+          class="hidden rounded-md border border-dashed border-border p-6 text-sm text-muted only:block"
         >
           <p>{gettext("Todavía no hay bibliotecas.")}</p>
           <Button.button type="button" phx-click="open_library_form" variant="outline" class="mt-4">

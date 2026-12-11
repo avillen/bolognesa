@@ -40,7 +40,7 @@
     <p
       :if={!@loading? && !@error && @total == 0}
       id="movies-empty"
-      class="rounded-xl border border-dashed border-border p-6 text-muted"
+      class="rounded-md border border-dashed border-border p-6 text-muted"
     >
       <span :if={@query == ""}>{if admin?(@current_scope),
         do:

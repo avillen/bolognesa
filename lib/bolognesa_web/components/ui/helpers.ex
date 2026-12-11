@@ -8,20 +8,19 @@ defmodule BolognesaWeb.Components.UI.Helpers do
   # targets; focus uses the app-wide outline.
   @variants %{
     variant: %{
-      "default" => "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
+      "default" => "bg-primary text-primary-foreground hover:bg-primary/90",
       "play" =>
-        "bg-primary text-primary-foreground shadow-lg shadow-primary/30 hover:bg-accent-hover disabled:shadow-none transition motion-safe:hover:scale-105 motion-reduce:transition-none",
-      "destructive" =>
-        "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90",
+        "bg-primary text-primary-foreground shadow-raised hover:bg-accent-hover disabled:shadow-none transition motion-safe:hover:scale-105 motion-reduce:transition-none",
+      "destructive" => "bg-destructive text-destructive-foreground hover:bg-destructive/90",
       "outline" =>
         "border border-input bg-transparent text-foreground hover:bg-secondary hover:text-secondary-foreground",
-      "secondary" => "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
+      "secondary" => "bg-secondary text-secondary-foreground hover:bg-secondary/80",
       "ghost" => "hover:bg-secondary hover:text-secondary-foreground",
       "subtle" =>
         "border border-border text-muted-foreground hover:bg-secondary hover:text-secondary-foreground",
       # The global focus outline is unlayered, so its offset needs `!` to win.
       "nav" =>
-        "justify-start gap-2.5 whitespace-normal px-3 text-[13px] font-normal text-muted-foreground hover:bg-secondary hover:text-foreground aria-[current=page]:bg-primary/15 aria-[current=page]:text-foreground aria-[current=page]:ring-1 aria-[current=page]:ring-inset aria-[current=page]:ring-primary/30 focus-visible:outline-offset-2! motion-reduce:transition-none",
+        "justify-start gap-3 whitespace-normal px-3 text-xs font-normal text-muted-foreground hover:bg-secondary hover:text-foreground aria-[current=page]:bg-primary/15 aria-[current=page]:text-foreground aria-[current=page]:ring-1 aria-[current=page]:ring-inset aria-[current=page]:ring-primary/30 focus-visible:outline-offset-2! motion-reduce:transition-none",
       "link" => "text-primary underline-offset-4 hover:underline"
     },
     size: %{
@@ -62,7 +61,7 @@ defmodule BolognesaWeb.Components.UI.Helpers do
     variation_classes = Enum.map_join(variants, " ", fn {key, value} -> @variants[key][value] end)
 
     shared_classes =
-      "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50"
+      "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50"
 
     classes([shared_classes, variation_classes, extra])
   end

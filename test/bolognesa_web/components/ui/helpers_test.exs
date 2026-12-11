@@ -22,7 +22,7 @@ defmodule BolognesaWeb.Components.UI.HelpersTest do
     classes = %{variant: "nav"} |> button_variant() |> String.split()
 
     for class <-
-          ~w(justify-start gap-2.5 whitespace-normal px-3 text-[13px] font-normal aria-[current=page]:ring-1 focus-visible:outline-offset-2!) do
+          ~w(justify-start gap-3 whitespace-normal px-3 text-xs font-normal aria-[current=page]:ring-1 focus-visible:outline-offset-2!) do
       assert class in classes
     end
 
@@ -36,7 +36,7 @@ defmodule BolognesaWeb.Components.UI.HelpersTest do
     classes = %{size: "lg", shape: "pill"} |> button_variant() |> String.split()
 
     assert "rounded-full" in classes
-    refute "rounded-lg" in classes
+    refute "rounded-sm" in classes
   end
 
   test "every button size keeps a 44px target" do
