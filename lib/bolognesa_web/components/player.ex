@@ -175,9 +175,7 @@ defmodule BolognesaWeb.Player do
   def playback_compatible(assigns) do
     ~H"""
     <Button.button
-      :if={
-        !@attempt.error && @attempt.compatible_available? && @attempt.phase in [:ready, :error]
-      }
+      :if={!@attempt.error && @attempt.compatible_available? && @attempt.phase in [:ready, :error]}
       id={"#{@prefix}-playback-compatible"}
       type="button"
       phx-click="playback_compatible"

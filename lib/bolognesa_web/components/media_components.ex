@@ -63,7 +63,8 @@ defmodule BolognesaWeb.MediaComponents do
 
   attr :segments, :list,
     required: true,
-    doc: "parent screens, outermost first, as `%{to: path, label: text}` (optional `:id`, `:truncate?`)"
+    doc:
+      "parent screens, outermost first, as `%{to: path, label: text}` (optional `:id`, `:truncate?`)"
 
   @doc "Path to the parent screens of a detail page; the current page is its heading."
   @spec detail_trail(map()) :: Phoenix.LiveView.Rendered.t()
