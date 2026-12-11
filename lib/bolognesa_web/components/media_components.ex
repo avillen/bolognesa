@@ -101,9 +101,15 @@ defmodule BolognesaWeb.MediaComponents do
       type="button"
       phx-click={if @watched?, do: "unmark_watched", else: "mark_watched"}
       variant="outline"
+      class="watched-toggle"
+      aria-pressed={to_string(@watched?)}
+      aria-label={
+        if @watched?,
+          do: gettext("Marcar como no visto"),
+          else: gettext("Marcar como visto")
+      }
     >
-      <.icon name={if @watched?, do: "hero-eye-slash", else: "hero-eye"} class="size-4" />
-      {if @watched?, do: gettext("Marcar como no visto"), else: gettext("Marcar como visto")}
+      <.icon name="hero-check" class="size-4" /> {gettext("Visto")}
     </Button.button>
     """
   end

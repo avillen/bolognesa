@@ -2605,3 +2605,7 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "%{count} canales"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Temporada vista"
+msgstr ""

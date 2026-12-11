@@ -376,7 +376,7 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
       assert [%{movie_id: movie_id, last_watched_at: watched_at}] = Repo.all(MovieWatchedSchema)
       assert movie_id == ctx.movie.id
       assert has_element?(ctx.view, "#movie-watched", "Visto")
-      assert has_element?(ctx.view, "#movie-watched-action", "Marcar como no visto")
+      assert has_element?(ctx.view, "#movie-watched-action[aria-pressed='true']", "Visto")
 
       render_hook(ctx.view, "record_watched_entries", report)
       assert [%{last_watched_at: ^watched_at}] = Repo.all(MovieWatchedSchema)
@@ -413,13 +413,13 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
     end
 
     test "the movie can be marked as watched and unmarked", ctx do
-      assert has_element?(ctx.view, "#movie-watched-action", "Marcar como visto")
+      assert has_element?(ctx.view, "#movie-watched-action[aria-pressed='false']", "Visto")
       refute has_element?(ctx.view, "#movie-watched")
 
       assert ctx.view |> element("#movie-watched-action") |> render_click() =~
                "Marcado como visto."
 
-      assert has_element?(ctx.view, "#movie-watched-action", "Marcar como no visto")
+      assert has_element?(ctx.view, "#movie-watched-action[aria-pressed='true']", "Visto")
       assert has_element?(ctx.view, "#movie-watched", "Visto")
       assert [%{movie_id: movie_id}] = Repo.all(MovieWatchedSchema)
       assert movie_id == ctx.movie.id
@@ -427,7 +427,7 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
       assert ctx.view |> element("#movie-watched-action") |> render_click() =~
                "Marcado como no visto."
 
-      assert has_element?(ctx.view, "#movie-watched-action", "Marcar como visto")
+      assert has_element?(ctx.view, "#movie-watched-action[aria-pressed='false']", "Visto")
       refute has_element?(ctx.view, "#movie-watched")
       assert Repo.all(MovieWatchedSchema) == []
     end

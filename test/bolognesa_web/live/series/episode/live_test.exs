@@ -162,18 +162,18 @@ defmodule BolognesaWeb.Series.Episode.LiveTest do
   test "an entry can be marked as watched and unmarked", ctx do
     {:ok, view, _} = live(ctx.conn, "/episodes/#{ctx.episode_id}")
     render_async(view)
-    assert has_element?(view, "#episode-watched-action", "Marcar como visto")
+    assert has_element?(view, "#episode-watched-action[aria-pressed='false']", "Visto")
     refute has_element?(view, "#episode-watched")
 
     assert view |> element("#episode-watched-action") |> render_click() =~ "Marcado como visto."
-    assert has_element?(view, "#episode-watched-action", "Marcar como no visto")
+    assert has_element?(view, "#episode-watched-action[aria-pressed='true']", "Visto")
     assert has_element?(view, "#episode-watched", "Visto")
     assert {:ok, [_]} = Series.list_watched_entries(ctx.actor, {:episode, ctx.episode_id})
 
     assert view |> element("#episode-watched-action") |> render_click() =~
              "Marcado como no visto."
 
-    assert has_element?(view, "#episode-watched-action", "Marcar como visto")
+    assert has_element?(view, "#episode-watched-action[aria-pressed='false']", "Visto")
     refute has_element?(view, "#episode-watched")
     assert {:ok, []} = Series.list_watched_entries(ctx.actor, {:episode, ctx.episode_id})
   end
@@ -403,8 +403,8 @@ defmodule BolognesaWeb.Series.Episode.LiveTest do
 
     assert has_element?(view, "#episode-air-date [aria-hidden='true'] .hero-calendar-days")
 
-    refute has_element?(view, ".playback-heading time")
-    refute has_element?(view, ".playback-heading p", "Serie")
+    refute has_element?(view, ".detail-heading time")
+    refute has_element?(view, ".detail-heading p", "Serie")
   end
 
   test "manual navigation follows same-season order, including unavailable episodes", ctx do

@@ -2596,3 +2596,7 @@ msgstr "stereo"
 #, elixir-autogen, elixir-format
 msgid "%{count} canales"
 msgstr "%{count} channels"
+
+#, elixir-autogen, elixir-format
+msgid "Temporada vista"
+msgstr "Season watched"

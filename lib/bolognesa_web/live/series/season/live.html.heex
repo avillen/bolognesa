@@ -29,17 +29,19 @@
     <MediaComponents.retry_alert :if={@error} id="episodes-error" retry="retry">
       {@error}
     </MediaComponents.retry_alert>
-    <header :if={@detail} class="series-season-heading">
-      <h1 id="season-title" class="text-2xl font-bold text-ink tracking-title">
-        {SeasonLabel.label(@detail.season.number)}
-      </h1>
-      <p class="mt-3 text-xs leading-6 text-muted">
-        {gettext("Episodios identificados en tu biblioteca. La numeración puede tener saltos.")}
-      </p>
+    <header :if={@detail} class="series-season-heading detail-heading">
+      <div class="detail-heading-text">
+        <h1 id="season-title" class="text-2xl font-bold text-ink tracking-title">
+          {SeasonLabel.label(@detail.season.number)}
+        </h1>
+        <p class="text-xs leading-6 text-muted">
+          {gettext("Episodios identificados en tu biblioteca. La numeración puede tener saltos.")}
+        </p>
+        <p :if={@total == 0} id="episodes-empty" class="text-muted">
+          {gettext("No hay episodios identificados.")}
+        </p>
+      </div>
       <SeasonWatchedAction.season_watched_action :if={@total > 0} />
-      <p :if={@total == 0} id="episodes-empty" class="mt-5 text-muted">
-        {gettext("No hay episodios identificados.")}
-      </p>
     </header>
     <div id="episode-list" phx-update="stream" class="series-episode-list">
       <EpisodeCard.episode_card
