@@ -424,7 +424,7 @@ defmodule BolognesaWeb.Series.Episode.LiveTest do
 
     assert has_element?(
              view,
-             "#episode-player + #episode-navigation #episode-next[href='/episodes/#{last}?season_page=3'][data-phx-link='patch']"
+             "#episode-player + .playback-actions + #episode-navigation #episode-next[href='/episodes/#{last}?season_page=3'][data-phx-link='patch']"
            )
 
     assert has_element?(view, "#episode-next", "Siguiente")
