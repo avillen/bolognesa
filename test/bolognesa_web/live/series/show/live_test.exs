@@ -26,6 +26,13 @@ defmodule BolognesaWeb.Series.Show.LiveTest do
            )
   end
 
+  test "the tab title is the bare app name while the series is missing", ctx do
+    assert {:ok, view, _} = live(ctx.conn, "/series/#{ctx.series_id + 1_000_000}")
+    assert page_title(view) == "Bolognesa"
+    render_async(view)
+    assert page_title(view) == "Bolognesa"
+  end
+
   test "rejects anonymous visitors", %{conn: _conn} do
     assert {:error, {:redirect, %{to: "/login"}}} = live(ConnTest.build_conn(), "/series")
   end
