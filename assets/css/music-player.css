@@ -218,7 +218,7 @@
 #music-player-seek:hover::-webkit-slider-thumb { opacity: 1; }
 #music-player-seek:hover::-moz-range-thumb { opacity: 1; }
 .music-player[data-expanded="true"] { background: radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--color-accent) 16%, var(--color-canvas)), var(--color-canvas) 72%); }
-.music-player[data-expanded="true"] .music-player-art { border-radius: var(--radius-lg); box-shadow: var(--shadow-raised); }
+.music-player[data-expanded="true"] .music-player-art { border-radius: var(--radius-md); box-shadow: var(--shadow-raised); }
 #music-player[data-expanded="true"] .music-player-art img { width: 38cqi; height: 38cqi; filter: drop-shadow(var(--shadow-raised)); }
 .music-player[data-expanded="true"] .music-player-art:hover { transform: none; }
 .music-player[data-expanded="true"] .music-player-title { font-weight: 700; letter-spacing: var(--tracking-title); }
