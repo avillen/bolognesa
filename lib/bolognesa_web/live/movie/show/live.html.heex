@@ -4,39 +4,40 @@
   current_scope={@current_scope}
   active_section={:movies}
 >
-  <section id="movie-detail" class="movie-screen mx-auto max-w-5xl">
-    <.link
-      id="movie-back"
-      navigate={~p"/movies?#{@catalog_params}"}
-      class="media-back-link mb-3"
-    >{gettext("← Todas las películas")}</.link>
+  <section id="movie-detail" class="movie-screen playback-screen mx-auto">
+    <MediaComponents.detail_trail
+      id="movie-trail"
+      back_id="movie-back"
+      segments={[%{to: ~p"/movies?#{@catalog_params}", label: gettext("Películas")}]}
+    />
     <p :if={@loading?} id="movie-loading" role="status" class="text-muted">
       {gettext("Cargando ficha…")}
     </p>
     <Alert.alert :if={@error} id="movie-error" variant="destructive">
       {@error}
     </Alert.alert>
-    <div :if={@detail}>
-      <header class="movie-heading">
-        <h1
-          id="movie-title"
-          class="text-xl font-bold text-ink sm:text-2xl tracking-subtitle sm:tracking-title"
-        >
-          {@detail.movie.title}
-        </h1>
-        <p class="mt-1 text-xs text-muted">{@detail.movie.year || gettext("Año desconocido")}</p>
-        <MediaComponents.watched_state
-          id="movie-watched"
-          watched_at={@watched_at}
-          play_count={@play_count}
-          class="mt-1"
-        />
+    <div :if={@detail} class="playback-stack">
+      <header class="detail-heading">
+        <div class="detail-heading-text">
+          <h1
+            id="movie-title"
+            class="text-xl font-bold text-ink sm:text-2xl tracking-subtitle sm:tracking-title"
+          >
+            {@detail.movie.title}
+          </h1>
+          <p class="text-xs text-muted">{@detail.movie.year || gettext("Año desconocido")}</p>
+          <MediaComponents.watched_state
+            id="movie-watched"
+            watched_at={@watched_at}
+            play_count={@play_count}
+          />
+        </div>
+        <MediaComponents.watched_action id="movie-watched-action" watched?={!!@watched_at} />
       </header>
       <Player.player
         prefix="movie"
         kind={:movie}
         viewer_id={@current_scope.actor.id}
-        class="movie-player space-y-3"
         poster={MediaComponents.tmdb_image_url(@detail.movie.backdrop_path, "w780")}
         retry_file_id={
           Enum.find_value(@detail.versions, &(&1.availability == :available && &1.id))
@@ -45,8 +46,10 @@
         entry_id={elem(@content_ref, 1)}
         admin?={admin?(@current_scope)}
       />
-      <MediaComponents.watched_action id="movie-watched-action" watched?={!!@watched_at} />
-      <section id="movie-synopsis" class="movie-synopsis">
+      <div class="playback-actions">
+        <Player.playback_compatible prefix="movie" attempt={@playback} />
+      </div>
+      <section id="movie-synopsis" class="playback-synopsis">
         <h2 class="mb-3 text-base font-semibold text-ink">{gettext("Sinopsis")}</h2>
         <MediaComponents.synopsis
           :if={@detail.movie.overview}

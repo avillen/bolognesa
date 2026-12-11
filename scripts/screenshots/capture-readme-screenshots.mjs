@@ -584,6 +584,15 @@ try {
     await page.locator("#episode-description > summary").click();
     // On phones the in-frame error grows past 16:9 by design; measure a playing frame.
     await playDemoOriginal("episode");
+    const trailGap = await page.evaluate(() =>
+      document.querySelector("#episode-title").getBoundingClientRect().top -
+      document.querySelector("#episode-breadcrumb").getBoundingClientRect().bottom
+    );
+    const watchedBox = await page.locator("#episode-watched-action").boundingBox();
+    if (!watchedBox || Math.round(watchedBox.width) !== 44 || Math.round(watchedBox.height) !== 44) {
+      throw new Error("Episode watched button is not a 44px icon on phones.");
+    }
+    if (trailGap >= 120) throw new Error(`Episode title sits ${trailGap}px below its trail.`);
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({width, height: 1000});
       const fits = await page.evaluate(() => {
@@ -593,6 +602,7 @@ try {
         const season = document.querySelector("#episode-season").getBoundingClientRect();
         const frame = document.querySelector("#episode-video-frame").getBoundingClientRect();
         const result = document.documentElement.scrollWidth <= innerWidth &&
+          frame.height <= innerHeight &&
           season.right <= innerWidth && season.left >= 0 &&
           Math.abs(frame.width / frame.height - 16 / 9) < 0.03;
         series.textContent = title;

@@ -5,12 +5,13 @@
   active_section={:series}
 >
   <div class="series-screen mx-auto max-w-6xl space-y-6">
+    <MediaComponents.detail_trail
+      id="series-review-trail"
+      back_id="series-review-back"
+      segments={[%{to: ~p"/series", label: gettext("Series")}]}
+    />
     <div class="media-catalog-heading">
       <h1 class="text-2xl font-bold text-ink tracking-title">{gettext("Revisión de series")}</h1>
-      <.link
-        navigate={~p"/series"}
-        class="media-back-link"
-      >{gettext("Volver a series")}</.link>
     </div>
     <p :if={@loading?} role="status">{gettext("Cargando archivos…")}</p>
     <MediaComponents.retry_alert

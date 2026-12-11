@@ -107,7 +107,7 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 /* Titles of 32px or more: 700 with tight tracking (24px titles use tracking-subtitle). Unlayered, so it wins over utilities. */
-.detail-heading h1, .media-hero-copy h1, .media-index-title, .music-title, .music-album-copy h2, .is-lead .media-shelf-copy h3 {
+.media-hero-copy h1, .media-index-title, .music-title, .music-album-copy h2, .is-lead .media-shelf-copy h3 {
   font-weight: 700;
   letter-spacing: var(--tracking-title);
 }
@@ -158,26 +158,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .poster-art { box-shadow: var(--shadow-raised); transition: transform .18s, box-shadow .18s; }
 .poster-card:hover .poster-art { transform: translateY(-4px); box-shadow: var(--shadow-overlay); }
 .poster-card h2 { overflow-wrap: anywhere; }
-.detail-panel { overflow: hidden; border-radius: var(--radius-md); background: var(--color-surface); }
-.detail-hero { position: relative; isolation: isolate; min-height: 300px; background: var(--color-surface); }
-.detail-backdrop { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
-.detail-backdrop img { object-position: center 30%; }
-.detail-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, var(--color-surface) 0%, #101315c9 45%, #10131526 100%); }
-.detail-heading { display: flex; align-items: flex-end; gap: 28px; min-height: 380px; padding: 140px 24px 28px; }
-.detail-copy { min-width: 0; }
-.detail-heading h1 { margin-top: 12px; font-size: clamp(var(--text-xl), 4vw, var(--text-3xl)); line-height: 1.12; }
-.detail-heading p { max-width: 660px; }
-.detail-heading p.text-muted { color: #c3c3c5; }
-.detail-poster { display: none; width: 155px; aspect-ratio: 2 / 3; flex-shrink: 0; object-fit: cover; border-radius: var(--radius-sm); box-shadow: var(--shadow-raised); }
-.detail-body { padding: 0 24px 28px; }
-.detail-body > h2 { padding-bottom: 16px; border-bottom: 1px solid var(--color-border); }
 .welcome-panel { position: relative; overflow: hidden; border-radius: var(--radius-md); background: var(--color-surface); border-top: 3px solid var(--color-accent); }
 @media (min-width: 640px) {
   .app-content { padding: 32px 32px 64px; }
   .poster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 20px; }
-  .detail-poster { display: block; }
-  .detail-heading { padding: 160px 32px 32px; }
-  .detail-body { padding: 0 32px 32px; }
 }
 @media (min-width: 1024px) {
   .app-shell { display: grid; grid-template-columns: 200px minmax(0, 1fr); }

@@ -116,6 +116,8 @@ defmodule BolognesaWeb.Series.Season.LiveTest do
     {:ok, view, _} = live(ctx.conn, "/series/seasons/#{ctx.season_id}")
     render_async(view)
     assert has_element?(view, "#season-back[href='/series/#{ctx.series_id}']")
+    assert has_element?(view, "#season-trail a[href='/series']")
+    assert has_element?(view, "#season-trail a[href='/series/#{ctx.series_id}']")
 
     assert has_element?(
              view,
@@ -150,7 +152,7 @@ defmodule BolognesaWeb.Series.Season.LiveTest do
     refute has_element?(view, "#episode-watched-#{ctx.episode_id}")
 
     assert view
-           |> element("#season-watched-action", "Marcar temporada como vista")
+           |> element("#season-watched-action", "Marcar vista")
            |> render_click() =~
              "Temporada marcada como vista."
 
