@@ -64,5 +64,5 @@ test("the TV media query matches the tv custom variant in the stylesheet", async
   const css = await readFile(new URL("../css/app.css", import.meta.url), "utf8")
   const variant = css.match(/@custom-variant tv \((@media .*)\);/)
   assert.ok(variant, "app.css defines the tv custom variant")
-  assert.equal(variant[1], `@media ${tvQuery}`)
+  assert.equal(variant[1], `@media (${tvQuery}) or ((width: 1280px) and (height: 720px))`)
 })

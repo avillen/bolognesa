@@ -284,6 +284,18 @@ try {
     await page.screenshot({ animations: "disabled", path: screenshotPath("library-create.png") });
     await page.locator('#library-create-cancel').click();
     await page.locator('#library-form').waitFor({state: "detached"});
+    // The TV text size applies at exactly 1280x720 but not at 1280x800 (decision 0035).
+    const originalViewport = page.viewportSize();
+    const fontSizeAt = async (height) => {
+      await page.setViewportSize({width: 1280, height});
+      return page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
+    };
+    const tvFontSize = await fontSizeAt(720);
+    const desktopFontSize = await fontSizeAt(800);
+    await page.setViewportSize(originalViewport);
+    if (tvFontSize !== "20px" || desktopFontSize !== "16px") {
+      throw new Error(`Unexpected root font size: ${tvFontSize} at 1280x720, ${desktopFontSize} at 1280x800.`);
+    }
     // Exercise the library screen with the same synthetic data at each requested width.
     for (const width of [375, 430, 768, 1280]) {
       await page.setViewportSize({width, height: 900});

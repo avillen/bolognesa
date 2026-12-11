@@ -57,7 +57,11 @@ which leaves out the frame and everything inside it when leaving the player.
 
 The TV layout uses a Tailwind `tv` custom variant,
 `@media (hover: none) and (min-width: 1280px)`: TV browsers driven by a remote report no
-hover, and the width keeps phones and portrait tablets out. Under it the base text is
+hover, and the width keeps phones and portrait tablets out. The variant also matches a
+viewport of exactly 1280x720, the size of Full HD TVs drawn at 1.5x that report a pointer,
+such as the VIDAA browser; there it sets only the layout, and Back with Escape or
+Backspace stays limited to `(hover: none)`. A desktop window of exactly 1280x720 gets the
+TV layout too. Under it the base text is
 25% larger, the shell keeps 5% overscan margins and the focus ring is thicker. The movie,
 series and music listings keep their grids on every device, so focus moves through the
 grid and scrolls the focused poster into view vertically. With a pointer-style remote or a

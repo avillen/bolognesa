@@ -4,7 +4,8 @@ import {isEditable, isModal} from "./dom.mjs"
 const backKeys = new Set(["Backspace", "Escape", "BrowserBack", "GoBack"])
 const backKeyCodes = new Set([461, 10009])
 
-// Same query as the `tv` custom variant in assets/css/app.css; keep both in step.
+// The no-pointer part of the `tv` custom variant in assets/css/app.css; keep both in step. Back leaves the page only on these
+// screens, so the 1280x720 part of the variant, which only sets the layout, is left out.
 export const tvQuery = "(hover: none) and (min-width: 1280px)"
 
 /**
