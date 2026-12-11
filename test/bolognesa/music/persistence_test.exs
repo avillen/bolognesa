@@ -7,6 +7,7 @@ defmodule Bolognesa.Music.PersistenceTest do
   alias Bolognesa.Infrastructure.Persistence.MusicArtistSchema
   alias Bolognesa.Infrastructure.Persistence.MusicTrackSchema
   alias Bolognesa.Music
+  alias Ecto.Changeset
 
   test "unique file association and bounded numbers" do
     fixture = music_fixture()
@@ -73,7 +74,7 @@ defmodule Bolognesa.Music.PersistenceTest do
 
   describe "disc folders and album cleanup" do
     defp refresh(fixture, path) do
-      Repo.update!(Ecto.Changeset.change(fixture.file, relative_path: path))
+      Repo.update!(Changeset.change(fixture.file, relative_path: path))
       assert :ok = Music.refresh_track(fixture.file.id, fixture.file.revision)
       Repo.get_by!(MusicTrackSchema, media_file_id: fixture.file.id)
     end
