@@ -1,5 +1,6 @@
 defmodule BolognesaWeb.Login.Reducer.Initialize do
   @moduledoc false
+  use Gettext, backend: BolognesaWeb.Gettext
   import Phoenix.Component, only: [assign: 3, to_form: 1]
   import Phoenix.LiveView, only: [redirect: 2, put_flash: 3]
 
@@ -9,7 +10,10 @@ defmodule BolognesaWeb.Login.Reducer.Initialize do
 
   @spec call(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
   def call(socket) do
-    socket = assign(socket, :current_scope, nil)
+    socket =
+      socket
+      |> assign(:current_scope, nil)
+      |> assign(:page_title, gettext("Entrar"))
 
     case Accounts.setup_status() do
       {:ok, :open} ->

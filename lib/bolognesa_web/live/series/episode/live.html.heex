@@ -32,9 +32,7 @@
         class="shrink-0"
         navigate={~p"/series/seasons/#{@detail.season.id}?#{@season_params}"}
       >
-        {if @detail.season.number == 0,
-          do: gettext("Especiales"),
-          else: gettext("Temporada %{value0}", value0: @detail.season.number)}
+        {SeasonLabel.label(@detail.season.number)}
       </.link>
     </nav>
     <%!-- Keep status changes from moving the fullscreen player ancestor during patches. --%>

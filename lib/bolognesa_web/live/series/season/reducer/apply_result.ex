@@ -4,6 +4,7 @@ defmodule BolognesaWeb.Series.Season.Reducer.ApplyResult do
   import Phoenix.Component, only: [assign: 2]
   import Phoenix.LiveView, only: [stream: 4]
   alias Bolognesa.Series.Application.UseCases.ListEpisodes.Response, as: EpisodePage
+  alias BolognesaWeb.Series.SeasonLabel
 
   @type result ::
           {:ok,
@@ -18,7 +19,13 @@ defmodule BolognesaWeb.Series.Season.Reducer.ApplyResult do
   defp apply_result(socket, {:ok, {:ok, detail}}),
     do:
       socket
-      |> assign(detail: detail, loading?: false, total: detail.total, page_size: detail.page_size)
+      |> assign(
+        detail: detail,
+        page_title: "#{detail.series.title}: #{SeasonLabel.label(detail.season.number)}",
+        loading?: false,
+        total: detail.total,
+        page_size: detail.page_size
+      )
       |> stream(:episodes, detail.items, reset: true)
 
   defp apply_result(socket, _),

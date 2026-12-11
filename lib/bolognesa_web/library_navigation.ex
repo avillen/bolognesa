@@ -54,10 +54,10 @@ defmodule BolognesaWeb.LibraryNavigation do
     select_library(socket, Map.get(params, "library_id"), URI.parse(uri).path)
   end
 
-  defp select_library(socket, nil, _path) do
+  defp select_library(socket, nil, path) do
     {:cont,
      socket
-     |> select(nil)
+     |> select(sole_library_id(socket.assigns.navigation.libraries, path))
      |> assign(:library_name, nil)
      |> assign(:library_params, %{})}
   end
@@ -92,15 +92,34 @@ defmodule BolognesaWeb.LibraryNavigation do
     end
   end
 
+  # Without a library in the URL the page lists every library of its type, so only a
+  # single one can be called "the" library shown. With several, none is marked.
+  defp sole_library_id(libraries, path) do
+    with type when not is_nil(type) <- listed_type(path),
+         [%{id: id}] <- Enum.filter(libraries, &(&1.content_type == type)) do
+      id
+    else
+      _ -> nil
+    end
+  end
+
+  defp listed_type("/movies/review"), do: nil
+  defp listed_type("/series/review"), do: nil
+  defp listed_type("/music"), do: :music
+  defp listed_type("/movies" <> _), do: :movie
+  defp listed_type("/series" <> _), do: :series
+  defp listed_type("/episodes/" <> _), do: :series
+  defp listed_type(_path), do: nil
+
   defp select(socket, library_id),
     do: update(socket, :navigation, &%{&1 | active_library_id: library_id})
 
   defp fallback_path(socket),
     do: if(UserAuth.admin?(socket.assigns.current_scope), do: "/libraries", else: "/")
 
-  defp matching_type?(:music, "/music"), do: true
-  defp matching_type?(:movie, "/movies" <> _), do: true
-  defp matching_type?(:series, "/series" <> _), do: true
-  defp matching_type?(:series, "/episodes/" <> _), do: true
-  defp matching_type?(_type, _path), do: false
+  defp matching_type?(type, path), do: listed_type(path) == type or review_path?(type, path)
+
+  defp review_path?(:movie, "/movies/review"), do: true
+  defp review_path?(:series, "/series/review"), do: true
+  defp review_path?(_type, _path), do: false
 end

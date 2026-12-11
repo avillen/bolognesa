@@ -22,6 +22,7 @@ defmodule BolognesaWeb.Series.Episode.Live do
   alias BolognesaWeb.Series.Episode.Reducer.SelectPart
   alias BolognesaWeb.Series.Episode.Reducer.UnmarkWatched
   alias BolognesaWeb.Series.Navigation
+  alias BolognesaWeb.Series.SeasonLabel
   @impl true
   def mount(%{"id" => id}, _session, socket) do
     id = parse_id(id)

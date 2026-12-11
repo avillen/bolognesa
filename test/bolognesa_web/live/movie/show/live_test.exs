@@ -51,6 +51,7 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
            )
 
     assert has_element?(view, "#movie-title", "Mi pelicula")
+    assert page_title(view) =~ "Mi pelicula"
     refute has_element?(view, "#movie-player")
     refute has_element?(view, "#movie-playback-error")
   end

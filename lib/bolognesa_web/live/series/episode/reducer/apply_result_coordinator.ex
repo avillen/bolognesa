@@ -21,6 +21,7 @@ defmodule BolognesaWeb.Series.Episode.Reducer.ApplyResultCoordinator do
     |> assign(:loading?, false)
     |> assign(:content_ref, {:episode, detail.episode.id})
     |> assign(:detail, detail)
+    |> assign(:page_title, detail.episode.title)
     |> assign(
       :multi_episode?,
       Enum.any?(detail.versions, &(length(&1.episode_numbers) > 1))

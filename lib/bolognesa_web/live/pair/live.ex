@@ -6,7 +6,12 @@ defmodule BolognesaWeb.Pair.Live do
   @impl true
   def mount(%{"code" => code}, _session, socket) do
     if DevicePairing.valid_code?(code),
-      do: {:ok, socket |> assign(:code, code) |> assign(:approved?, false)},
+      do:
+        {:ok,
+         socket
+         |> assign(:page_title, gettext("¿Entrar en otro dispositivo?"))
+         |> assign(:code, code)
+         |> assign(:approved?, false)},
       else: {:ok, redirect(socket, to: ~p"/")}
   end
 

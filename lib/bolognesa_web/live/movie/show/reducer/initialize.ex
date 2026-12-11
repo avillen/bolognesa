@@ -1,5 +1,6 @@
 defmodule BolognesaWeb.Movie.Show.Reducer.Initialize do
   @moduledoc false
+  use Gettext, backend: BolognesaWeb.Gettext
   import Phoenix.Component, only: [assign: 3]
   import Phoenix.LiveView, only: [start_async: 3]
   alias Bolognesa.Movies
@@ -16,6 +17,7 @@ defmodule BolognesaWeb.Movie.Show.Reducer.Initialize do
     request_id = make_ref()
 
     socket
+    |> assign(:page_title, gettext("Películas"))
     |> assign(:content_ref, {:movie, id})
     |> assign(:watched_attempt_id, nil)
     |> assign(:detail, nil)

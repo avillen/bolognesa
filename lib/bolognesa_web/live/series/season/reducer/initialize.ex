@@ -1,5 +1,6 @@
 defmodule BolognesaWeb.Series.Season.Reducer.Initialize do
   @moduledoc false
+  use Gettext, backend: BolognesaWeb.Gettext
   import Phoenix.Component, only: [assign: 2]
   import Phoenix.LiveView, only: [stream: 3, stream_configure: 3]
   @spec call(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
@@ -7,6 +8,7 @@ defmodule BolognesaWeb.Series.Season.Reducer.Initialize do
     do:
       socket
       |> assign(
+        page_title: gettext("Series"),
         detail: nil,
         loading?: true,
         error: nil,

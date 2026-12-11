@@ -46,6 +46,11 @@ defmodule BolognesaWeb.Movie.Index.LiveTest do
            )
   end
 
+  test "the tab title names the section", %{conn: conn, token: token} do
+    {:ok, view, _} = live(init_test_session(conn, user_token: token), ~p"/movies")
+    assert page_title(view) == "Películas · Bolognesa"
+  end
+
   test "a member sees the catalog without the library options menu", %{
     conn: conn,
     token: token
@@ -148,6 +153,31 @@ defmodule BolognesaWeb.Movie.Index.LiveTest do
     assert has_element?(view, "#movie-link-#{watched.id} #movie-watched-#{watched.id}", "Visto")
     assert has_element?(view, "#movie-link-#{unwatched.id}")
     refute has_element?(view, "#movie-watched-#{unwatched.id}")
+  end
+
+  test "the only library of the type is marked without a library in the URL", %{
+    conn: conn,
+    token: token
+  } do
+    movies = SeriesFixtures.library(:movie)
+    series = SeriesFixtures.library(:series)
+    {:ok, view, _} = live(init_test_session(conn, user_token: token), ~p"/movies")
+    assert has_element?(view, "#nav-library-#{movies.id}[aria-current='page']")
+    refute has_element?(view, "#nav-library-#{series.id}[aria-current]")
+
+    {:ok, review, _} = live(init_test_session(conn, user_token: token), ~p"/movies/review")
+    refute has_element?(review, "#nav-library-#{movies.id}[aria-current]")
+  end
+
+  test "no library is marked when several of the type are listed together", %{
+    conn: conn,
+    token: token
+  } do
+    first = SeriesFixtures.library(:movie)
+    second = SeriesFixtures.library(:movie)
+    {:ok, view, _} = live(init_test_session(conn, user_token: token), ~p"/movies")
+    refute has_element?(view, "#nav-library-#{first.id}[aria-current]")
+    refute has_element?(view, "#nav-library-#{second.id}[aria-current]")
   end
 
   test "sidebar uses library names and types, including empty libraries", %{

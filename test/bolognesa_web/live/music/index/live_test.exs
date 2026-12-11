@@ -22,6 +22,15 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     %{token: token}
   end
 
+  test "the only music library is marked without a library in the URL", %{
+    conn: conn,
+    token: token
+  } do
+    fixture = refresh_fixture(tags: %{"album" => "Record", "artist" => "Ensemble"})
+    {:ok, view, _} = live(init_test_session(conn, user_token: token), "/music")
+    assert has_element?(view, "#nav-library-#{fixture.library.id}[aria-current='page']")
+  end
+
   test "last listened entry updates from account activity and opens the scoped album", %{
     conn: conn,
     token: token

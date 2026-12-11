@@ -14,6 +14,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Updating no longer stops the app during the database backup when the new version has no pending migrations; it is only restarted at the end, so downtime drops to a few seconds.
 
+### Fixed
+
+- The browser tab now shows the name of the screen you are on (such as "Movies" or the title of a movie, series or episode) instead of repeating "Bolognesa".
+- The side menu now highlights your library when you open Movies, Series or Music directly, or one of their detail pages, as long as there is only one library of that kind.
+- Artists whose names have punctuation now get proper initials, so "AC/DC" shows "AD" and "Alarma!!" shows "A" instead of look-alike avatars.
+- The "Your cinema, at home" note at the bottom of the side menu is no longer hidden behind the music player.
+
 ## [0.6.0] - 2026-12-11
 
 See what you have played, pick audio tracks, and enjoy a tidier music player.
