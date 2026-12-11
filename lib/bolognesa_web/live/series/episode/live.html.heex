@@ -4,39 +4,27 @@
   current_scope={@current_scope}
   active_section={:series}
 >
-  <section id="episode-detail" class="series-screen episode-screen mx-auto max-w-5xl">
-    <nav
+  <section id="episode-detail" class="series-screen episode-screen playback-screen mx-auto max-w-5xl">
+    <MediaComponents.detail_trail
       :if={@detail}
       id="episode-breadcrumb"
-      class="episode-breadcrumb"
-      aria-label={gettext("Ruta de navegación")}
-    >
-      <.link
-        id="episode-back"
-        navigate={~p"/series/seasons/#{@detail.season.id}?#{@season_params}"}
-        aria-label={
-          if @detail.season.number == 0,
-            do: gettext("← Especiales"),
-            else: gettext("← Temporada %{number}", number: @detail.season.number)
+      back_id="episode-back"
+      segments={[
+        %{
+          id: "episode-series",
+          to: ~p"/series/#{@detail.series.id}?#{@series_params}",
+          label: @detail.series.title,
+          truncate?: true
+        },
+        %{
+          id: "episode-season",
+          to: ~p"/series/seasons/#{@detail.season.id}?#{@season_params}",
+          label: SeasonLabel.label(@detail.season.number)
         }
-      ><span aria-hidden="true">←</span></.link>
-      <.link
-        id="episode-series"
-        class="episode-breadcrumb-series"
-        title={@detail.series.title}
-        navigate={~p"/series/#{@detail.series.id}?#{@series_params}"}
-      >{@detail.series.title}</.link>
-      <span aria-hidden="true">/</span>
-      <.link
-        id="episode-season"
-        class="shrink-0"
-        navigate={~p"/series/seasons/#{@detail.season.id}?#{@season_params}"}
-      >
-        {SeasonLabel.label(@detail.season.number)}
-      </.link>
-    </nav>
+      ]}
+    />
     <%!-- Keep status changes from moving the fullscreen player ancestor during patches. --%>
-    <div id="episode-status">
+    <div id="episode-status" class="contents">
       <p :if={@loading?} id="episode-loading" role="status" class="text-muted">
         {gettext("Cargando ficha…")}
       </p>
@@ -48,7 +36,7 @@
         >{gettext("← Todas las series")}</.link>
       </Alert.alert>
     </div>
-    <div :if={@detail && !@error}>
+    <div :if={@detail && !@error} class="playback-stack">
       <header class="playback-heading">
         <h1
           id="episode-title"
@@ -62,7 +50,7 @@
               ),
             else: @detail.episode.title}
         </h1>
-        <p class="mt-1 flex items-center gap-2 text-xs text-muted">
+        <p class="flex items-center gap-2 text-xs text-muted">
           <span>{gettext("Episodio %{number}", number: @detail.episode.number)}</span>
           <span
             :for={version <- @playback_versions}
@@ -77,7 +65,7 @@
         :if={@parts != []}
         id="episode-parts"
         aria-label={gettext("Partes del episodio")}
-        class="my-3 flex flex-wrap gap-3"
+        class="flex flex-wrap gap-3"
       >
         <.link
           :for={part <- @parts}
@@ -95,23 +83,26 @@
         kind={:episode}
         viewer_id={@current_scope.actor.id}
         retry_file_id={Enum.find_value(@part_versions, &(&1.availability == :available && &1.id))}
-        class="space-y-3"
+        class=""
         poster={MediaComponents.tmdb_image_url(@detail.episode.still_path, "w780")}
         attempt={@playback}
         entry_id={elem(@content_ref, 1)}
         admin?={admin?(@current_scope)}
       />
+      <div class="playback-actions">
+        <MediaComponents.watched_action
+          :if={@active_part || @parts == []}
+          id="episode-watched-action"
+          watched?={Map.has_key?(@watched_at, @active_part)}
+        />
+        <Player.playback_compatible prefix="episode" attempt={@playback} />
+      </div>
       <EpisodeNavigation.episode_navigation
         :if={@previous_target || @next_target}
         previous_target={@previous_target}
         next_target={@next_target}
         series_params={@series_params}
         season_params={@season_params}
-      />
-      <MediaComponents.watched_action
-        :if={@active_part || @parts == []}
-        id="episode-watched-action"
-        watched?={Map.has_key?(@watched_at, @active_part)}
       />
       <p
         :if={!Enum.any?(@part_versions, &(&1.availability == :available))}
@@ -121,7 +112,7 @@
       >
         {gettext("No disponible")} · {gettext("No hay versiones disponibles para este episodio.")}
       </p>
-      <p :if={@multi_episode?} id="multi-episode-notice" class="mt-4 text-xs leading-6 text-muted">
+      <p :if={@multi_episode?} id="multi-episode-notice" class="text-xs leading-6 text-muted">
         {gettext(
           "Los archivos con varios episodios se reproducen desde el principio del archivo completo."
         )}

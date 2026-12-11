@@ -1280,11 +1280,6 @@ msgstr "Versión"
 msgid "Visitar TMDB"
 msgstr "Visitar TMDB"
 
-#: lib/bolognesa_web/live/series/review/live.html.heex:15
-#, elixir-autogen, elixir-format
-msgid "Volver a series"
-msgstr "Volver a series"
-
 #: lib/bolognesa_web/components/layouts.ex:179
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
@@ -1311,16 +1306,6 @@ msgstr "· temporada"
 #, elixir-autogen, elixir-format
 msgid "Último escaneo completo:"
 msgstr "Último escaneo completo:"
-
-#: lib/bolognesa_web/live/movie/review/live.html.heex:14
-#, elixir-autogen, elixir-format
-msgid "← Películas"
-msgstr "← Películas"
-
-#: lib/bolognesa_web/live/movie/show/live.html.heex:13
-#, elixir-autogen, elixir-format
-msgid "← Todas las películas"
-msgstr "← Todas las películas"
 
 #: lib/bolognesa_web/live/series/episode/live.html.heex:57
 #: lib/bolognesa_web/live/series/show/live.html.heex:14
@@ -1690,16 +1675,6 @@ msgstr "Sinopsis"
 #, elixir-autogen, elixir-format
 msgid "← %{title}"
 msgstr "← %{title}"
-
-#: lib/bolognesa_web/live/series/episode/live.html.heex:21
-#, elixir-autogen, elixir-format
-msgid "← Especiales"
-msgstr "← Especiales"
-
-#: lib/bolognesa_web/live/series/episode/live.html.heex:22
-#, elixir-autogen, elixir-format
-msgid "← Temporada %{number}"
-msgstr "← Temporada %{number}"
 
 #: lib/bolognesa_web/live/series/episode/live.html.heex:138
 #: lib/bolognesa_web/live/series/episode/live.html.heex:141

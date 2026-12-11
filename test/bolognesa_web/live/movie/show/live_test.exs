@@ -875,7 +875,7 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
     end
 
     test "explicit compatible playback rechecks source availability", ctx do
-      assert has_element?(ctx.view, "#movie-playback-compatible")
+      assert has_element?(ctx.view, ".playback-actions #movie-playback-compatible")
       mark_unavailable(ctx.first)
       render_click(element(ctx.view, "#movie-playback-compatible"))
       assert has_element?(ctx.view, "#movie-playback-error")

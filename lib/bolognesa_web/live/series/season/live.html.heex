@@ -10,19 +10,19 @@
     data-loading={to_string(@loading?)}
     class="series-screen mx-auto max-w-6xl space-y-6"
   >
-    <.link
+    <MediaComponents.detail_trail
       :if={@detail}
-      id="season-back"
-      navigate={~p"/series/#{@detail.series.id}?#{@series_params}"}
-      class="media-back-link"
-    >{gettext("← %{title}", title: @detail.series.title)}</.link>
-    <nav :if={@detail} class="series-breadcrumbs" aria-label={gettext("Ruta de navegación")}>
-      <.link navigate={~p"/series?#{@catalog_params}"}>{@library_name || gettext("Series")}</.link>
-      <span aria-hidden="true">/</span>
-      <.link navigate={~p"/series/#{@detail.series.id}?#{@series_params}"}>{@detail.series.title}</.link>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{SeasonLabel.label(@detail.season.number)}</span>
-    </nav>
+      id="season-trail"
+      back_id="season-back"
+      segments={[
+        %{to: ~p"/series?#{@catalog_params}", label: @library_name || gettext("Series")},
+        %{
+          to: ~p"/series/#{@detail.series.id}?#{@series_params}",
+          label: @detail.series.title,
+          truncate?: true
+        }
+      ]}
+    />
     <p :if={@loading?} id="episodes-loading" role="status" class="text-muted">
       {gettext("Cargando episodios…")}
     </p>

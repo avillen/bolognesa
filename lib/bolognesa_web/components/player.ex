@@ -163,18 +163,31 @@ defmodule BolognesaWeb.Player do
           </p>
         </div>
       </div>
-      <Button.button
-        :if={
-          !@playback_error && @attempt.compatible_available? &&
-            @attempt.phase in [:ready, :error]
-        }
-        id={"#{@prefix}-playback-compatible"}
-        type="button"
-        phx-click="playback_compatible"
-        variant="link"
-        size="sm"
-      >{gettext("Probar reproducción compatible")}</Button.button>
     </section>
+    """
+  end
+
+  attr :prefix, :string, required: true
+  attr :attempt, BolognesaWeb.LiveSupport.PlaybackAttempt, required: true
+
+  @doc "Quiet control, shown beside the player actions, to retry with compatible playback."
+  @spec playback_compatible(map()) :: Phoenix.LiveView.Rendered.t()
+  def playback_compatible(assigns) do
+    ~H"""
+    <Button.button
+      :if={
+        !@attempt.error && @attempt.compatible_available? && @attempt.phase in [:ready, :error]
+      }
+      id={"#{@prefix}-playback-compatible"}
+      type="button"
+      phx-click="playback_compatible"
+      variant="ghost"
+      size="sm"
+      class="playback-compatible"
+    >
+      <.icon name="hero-arrow-path" class="size-4" />
+      {gettext("Probar reproducción compatible")}
+    </Button.button>
     """
   end
 

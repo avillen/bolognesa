@@ -6,10 +6,11 @@
 >
   <section id="movie-review" class="mx-auto max-w-6xl space-y-8">
     <header>
-      <.link
-        navigate={~p"/movies"}
-        class="inline-flex min-h-11 items-center text-sm font-medium text-accent-soft hover:text-accent-soft"
-      >{gettext("← Películas")}</.link>
+      <MediaComponents.detail_trail
+        id="movie-review-trail"
+        back_id="movie-review-back"
+        segments={[%{to: ~p"/movies", label: gettext("Películas")}]}
+      />
       <h1 class="mt-3 text-2xl font-bold text-ink tracking-title">
         {gettext("Revisar identificaciones")}
       </h1>

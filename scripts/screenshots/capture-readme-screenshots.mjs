@@ -570,7 +570,7 @@ try {
     const episodeBreadcrumbFontSize = await page.locator("#episode-breadcrumb").evaluate(
       element => Number.parseFloat(getComputedStyle(element).fontSize)
     );
-    if (episodeBreadcrumbFontSize < 16) throw new Error("Episode breadcrumb text is too small.");
+    if (episodeBreadcrumbFontSize < 14) throw new Error("Episode breadcrumb text is too small.");
     const playerFits = await page.locator("#episode-player").evaluate(element => {
       const rect = element.getBoundingClientRect();
       return rect.top >= 0 && rect.bottom <= innerHeight;

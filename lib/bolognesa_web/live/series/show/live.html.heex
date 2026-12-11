@@ -5,16 +5,11 @@
   active_section={:series}
 >
   <section class="series-screen mx-auto max-w-6xl space-y-6">
-    <.link
-      id="series-back"
-      navigate={~p"/series?#{@catalog_params}"}
-      class="media-back-link"
-    >{gettext("← Todas las series")}</.link>
-    <nav class="series-breadcrumbs" aria-label={gettext("Ruta de navegación")}>
-      <.link navigate={~p"/series?#{@catalog_params}"}>{@library_name || gettext("Series")}</.link>
-      <span :if={@detail} aria-hidden="true">/</span>
-      <span :if={@detail} aria-current="page">{@detail.series.title}</span>
-    </nav>
+    <MediaComponents.detail_trail
+      id="series-trail"
+      back_id="series-back"
+      segments={[%{to: ~p"/series?#{@catalog_params}", label: @library_name || gettext("Series")}]}
+    />
     <p :if={@loading?} id="series-loading" role="status" class="text-muted">
       {gettext("Cargando serie…")}
     </p>

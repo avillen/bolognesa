@@ -58,6 +58,37 @@ defmodule BolognesaWeb.MediaComponents do
     """
   end
 
+  attr :id, :string, required: true, doc: "id of the navigation"
+  attr :back_id, :string, required: true, doc: "id of the arrow link to the last segment"
+
+  attr :segments, :list,
+    required: true,
+    doc: "parent screens, outermost first, as `%{to: path, label: text}` (optional `:id`, `:truncate?`)"
+
+  @doc "Path to the parent screens of a detail page; the current page is its heading."
+  @spec detail_trail(map()) :: Phoenix.LiveView.Rendered.t()
+  def detail_trail(assigns) do
+    ~H"""
+    <nav id={@id} class="detail-trail" aria-label={gettext("Ruta de navegación")}>
+      <.link
+        id={@back_id}
+        class="detail-trail-back"
+        navigate={List.last(@segments).to}
+        aria-label={gettext("← %{title}", title: List.last(@segments).label)}
+      ><span aria-hidden="true">←</span></.link>
+      <%= for {segment, index} <- Enum.with_index(@segments) do %>
+        <span :if={index > 0} aria-hidden="true">/</span>
+        <.link
+          id={segment[:id]}
+          class={["detail-trail-segment", segment[:truncate?] && "is-truncated"]}
+          title={segment[:truncate?] && segment.label}
+          navigate={segment.to}
+        >{segment.label}</.link>
+      <% end %>
+    </nav>
+    """
+  end
+
   attr :id, :string, required: true
   attr :watched?, :boolean, required: true
 
@@ -69,7 +100,6 @@ defmodule BolognesaWeb.MediaComponents do
       type="button"
       phx-click={if @watched?, do: "unmark_watched", else: "mark_watched"}
       variant="outline"
-      class="mt-4"
     >
       <.icon name={if @watched?, do: "hero-eye-slash", else: "hero-eye"} class="size-4" />
       {if @watched?, do: gettext("Marcar como no visto"), else: gettext("Marcar como visto")}

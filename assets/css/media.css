@@ -19,8 +19,12 @@
 .media-art-fallback span { text-align: center; font-size: var(--text-sm); font-weight: 600; overflow-wrap: anywhere; }
 .media-year { position: absolute; bottom: 12px; left: 12px; max-width: calc(100% - 24px); padding: 4px 8px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-canvas); color: var(--color-ink); font-size: var(--text-xs); }
 .media-watched { position: absolute; top: 12px; right: 12px; padding: 4px 8px; border-radius: var(--radius-sm); background: var(--color-canvas); color: var(--color-accent-soft); font-size: var(--text-xs); font-weight: 600; }
-.media-back-link { display: inline-flex; min-height: 44px; align-items: center; color: var(--color-muted); font-size: var(--text-xs); }
-.media-back-link:hover { color: var(--color-accent-soft); }
+.detail-trail { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--color-muted); font-size: var(--text-sm); white-space: nowrap; }
+.detail-trail a { display: inline-flex; align-items: center; min-height: 44px; }
+.detail-trail a:hover, .detail-trail a:focus-visible { color: var(--color-accent-soft); }
+.detail-trail-back { justify-content: center; width: 44px; flex-shrink: 0; margin-left: -12px; }
+.detail-trail-segment { flex-shrink: 0; }
+.detail-trail-segment.is-truncated { display: block; flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 44px; }
 .media-detail-panel { overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
 .media-hero { position: relative; isolation: isolate; background: var(--color-surface); }
 .media-backdrop { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
@@ -46,10 +50,15 @@
 .media-read-less, .media-expandable-synopsis[open] .media-read-more { display: none; }
 .media-expandable-synopsis[open] .media-read-less { display: block; }
 
-/* Movie and episode playback pages share heading and synopsis rules. */
-.playback-heading { margin-bottom: 12px; overflow-wrap: anywhere; }
-.playback-synopsis { margin: 16px 0 20px; }
+/* Movie and episode playback pages: one column, 16px between blocks and 32px before the playback options. */
+.playback-screen, .playback-stack { display: flex; flex-direction: column; gap: 16px; }
+.playback-heading { display: flex; flex-direction: column; gap: 8px; overflow-wrap: anywhere; }
+.playback-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.playback-actions:not(:has(*)) { display: none; }
+.playback-compatible { margin-left: auto; color: var(--color-muted); }
+.playback-compatible:hover, .playback-compatible:focus-visible { background: transparent; color: var(--color-accent-soft); }
 .playback-synopsis .media-expandable-synopsis { margin-bottom: 0; }
+.playback-stack > .playback-options { margin-top: 16px; }
 
 .media-expandable-synopsis[data-expandable="false"] summary { cursor: default; }
 .media-expandable-synopsis[data-expandable="false"] .media-read-more,
