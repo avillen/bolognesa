@@ -23,7 +23,7 @@ defmodule Bolognesa.Playback.Domain.ReadModels.SubtitleTrack do
   def offered(tracks, extracted) do
     for %TechnicalTrack{kind: :subtitle, index: index} = track <- tracks,
         is_integer(index),
-        supported? = offered_support(track, extracted),
+        supported? <- [offered_support(track, extracted)],
         supported? != nil do
       %__MODULE__{
         index: index,
