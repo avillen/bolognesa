@@ -1,5 +1,5 @@
-defmodule BolognesaWeb.Library.Index.Reducer.PrepareConfirmation do
-  @moduledoc "Remembers the listed library an action waits to be confirmed for."
+defmodule BolognesaWeb.Library.Index.Reducer.PrepareTarget do
+  @moduledoc "Remembers the listed library a pending action targets."
   import Phoenix.Component, only: [assign: 3]
 
   alias BolognesaWeb.Params

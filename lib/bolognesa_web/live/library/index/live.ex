@@ -12,8 +12,8 @@ defmodule BolognesaWeb.Library.Index.Live do
   alias BolognesaWeb.Library.Index.Reducer.ConfirmReinspectCoordinator
   alias BolognesaWeb.Library.Index.Reducer.FetchScanStatuses
   alias BolognesaWeb.Library.Index.Reducer.InitializeCoordinator
-  alias BolognesaWeb.Library.Index.Reducer.PrepareConfirmation
   alias BolognesaWeb.Library.Index.Reducer.PrepareRename
+  alias BolognesaWeb.Library.Index.Reducer.PrepareTarget
   alias BolognesaWeb.Library.Index.Reducer.RenameCoordinator
   alias BolognesaWeb.Library.Index.Reducer.SaveCoordinator
   alias BolognesaWeb.Library.Index.Reducer.StartScan
@@ -40,7 +40,7 @@ defmodule BolognesaWeb.Library.Index.Live do
     do: {:noreply, socket |> StartScan.call(id) |> FetchScanStatuses.call()}
 
   def handle_event("prepare_reinspect", %{"library_id" => id}, socket),
-    do: {:noreply, PrepareConfirmation.call(socket, :reinspect_target, id)}
+    do: {:noreply, PrepareTarget.call(socket, :reinspect_target, id)}
 
   def handle_event("cancel_reinspect", _params, socket),
     do: {:noreply, assign(socket, :reinspect_target, nil)}
@@ -49,7 +49,7 @@ defmodule BolognesaWeb.Library.Index.Live do
     do: {:noreply, ConfirmReinspectCoordinator.call(socket, id)}
 
   def handle_event("prepare_delete", %{"library_id" => id}, socket),
-    do: {:noreply, PrepareConfirmation.call(socket, :delete_target, id)}
+    do: {:noreply, PrepareTarget.call(socket, :delete_target, id)}
 
   def handle_event("cancel_delete", _params, socket),
     do: {:noreply, assign(socket, :delete_target, nil)}
@@ -58,7 +58,7 @@ defmodule BolognesaWeb.Library.Index.Live do
     do: {:noreply, ConfirmDeleteCoordinator.call(socket, id)}
 
   def handle_event("prepare_rename", %{"library_id" => id}, socket),
-    do: {:noreply, socket |> PrepareConfirmation.call(:rename_target, id) |> PrepareRename.call()}
+    do: {:noreply, socket |> PrepareTarget.call(:rename_target, id) |> PrepareRename.call()}
 
   def handle_event("cancel_rename", _params, socket),
     do: {:noreply, assign(socket, :rename_target, nil)}
