@@ -1,37 +1,20 @@
-import {browserStorage, maxMs, storedLifetimeMs} from "./checkpoint_storage.mjs"
+import {maxMs} from "./checkpoint_storage.mjs"
 import {filePosition} from "./timeline.mjs"
 
-const storageKey = "bolognesa.playback.checkpoint"
-
-// One checkpoint per tab. Stored values are hints; the server validates HLS start offsets.
-export function createPlaybackRecovery(hook, storage = browserStorage()) {
+// Keeps the last position in memory so a same-file retry resumes there; the server validates HLS start offsets.
+export function createPlaybackRecovery(hook) {
   const {video, el} = hook
-  let fileId, scope, pending, active = false, complete = false, lastSaved = 0
-  const remove = () => { try { storage?.removeItem(storageKey) } catch {} }
-  const read = () => {
-    try {
-      const point = JSON.parse(storage?.getItem(storageKey) || "null")
-      if (el.dataset.recoveryScope && point?.scope === el.dataset.recoveryScope &&
-          point.fileId === el.dataset.fileId && Number.isInteger(point.positionMs) &&
-          point.positionMs >= 0 && point.positionMs <= maxMs && typeof point.paused === "boolean" &&
-          Number.isFinite(point.savedAt) && Date.now() >= point.savedAt && Date.now() - point.savedAt < storedLifetimeMs) return point
-    } catch {}
-    return null
-  }
+  let fileId, scope, pending, last = null, active = false, complete = false
+  const read = () => last && last.scope === el.dataset.recoveryScope && last.fileId === el.dataset.fileId ? last : null
   const save = () => {
     if (!active || pending || complete || !scope || video.ended || video.error) return
     const positionMs = Math.floor(filePosition(video) * 1000)
     if (!Number.isFinite(positionMs) || positionMs < 0 || positionMs > maxMs) return
-    try {
-      storage?.setItem(storageKey, JSON.stringify({scope,
-        fileId, positionMs, paused: video.paused, savedAt: Date.now()}))
-      lastSaved = Date.now()
-    } catch {}
+    last = {scope, fileId, positionMs, paused: video.paused}
   }
-  const progress = () => { if (Date.now() - lastSaved >= 3000) save() }
-  const ended = () => { complete = true; pending = null; remove() }
+  const ended = () => { complete = true; pending = null; last = null }
   const play = () => { complete = false; save() }
-  const listeners = {timeupdate: progress, seeked: save, pause: save, play, ended}
+  const listeners = {timeupdate: save, seeked: save, pause: save, play, ended}
   for (const [name, handler] of Object.entries(listeners)) video.addEventListener(name, handler)
 
   return {
@@ -52,8 +35,8 @@ export function createPlaybackRecovery(hook, storage = browserStorage()) {
       if (!el.dataset.src) return false
       if (pending && el.dataset.sessionId) {
         const duration = Number(el.dataset.durationMs)
-        if (duration > 0 && pending.positionMs >= duration) { pending = null; remove() }
-        // The server prepared HLS at the checkpoint sent with the capability report; another offset means it refused the hint.
+        if (duration > 0 && pending.positionMs >= duration) { pending = null; last = null }
+        // The server prepared HLS at the hint sent with the capability report; another offset means it refused the hint.
         else if (Math.abs(Number(el.dataset.offsetMs) - pending.positionMs) > 1000) {
           pending = null
           hook.diagnostics?.report("restore_failed")
@@ -68,7 +51,7 @@ export function createPlaybackRecovery(hook, storage = browserStorage()) {
       if (point && !el.dataset.sessionId) {
         if (!Number.isFinite(video.duration) || point.positionMs / 1000 >= video.duration) {
           pending = null
-          remove()
+          last = null
         } else {
           try { video.currentTime = point.positionMs / 1000; restored = true }
           catch { hook.diagnostics?.report("restore_failed") }
@@ -82,7 +65,6 @@ export function createPlaybackRecovery(hook, storage = browserStorage()) {
     },
     save,
     destroy() {
-      save()
       for (const [name, handler] of Object.entries(listeners)) video.removeEventListener(name, handler)
     },
   }

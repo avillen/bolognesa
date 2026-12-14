@@ -360,68 +360,6 @@ try {
     "An aborted download must never qualify for automatic conversion")
   await failurePage.close()
   console.log("Diagnostics: aborted download reports a correlated non-decode error after its diagnostic.")
-  const recoveryPage = await browser.newPage()
-  recoveryPage.on("pageerror", error => errors.push(error.message))
-  const recoveryUrl = `http://127.0.0.1:${server.address().port}/?recovery=direct`
-  await recoveryPage.goto(recoveryUrl)
-  await recoveryPage.waitForFunction(() => document.querySelector("video").currentTime > 0.1)
-  await recoveryPage.evaluate(() => {
-    const video = document.querySelector("video")
-    video.pause()
-    video.currentTime = 8
-  })
-  await recoveryPage.waitForFunction(() => JSON.parse(sessionStorage.getItem("bolognesa.playback.checkpoint"))?.positionMs === 8000)
-  await recoveryPage.reload()
-  await recoveryPage.waitForFunction(() => document.querySelector("video").readyState >= 2 && document.querySelector("video").currentTime >= 8)
-  assert.equal(await recoveryPage.locator("video").evaluate(video => video.paused), true)
-  await recoveryPage.locator("video").evaluate(video => video.play())
-  await recoveryPage.waitForFunction(() => document.querySelector("video").currentTime > 8.2)
-  await recoveryPage.reload()
-  await recoveryPage.waitForFunction(() => document.querySelector("video").currentTime > 8.2 && !document.querySelector("video").paused)
-  await recoveryPage.addInitScript(() => {
-    if (new URLSearchParams(location.search).get("recovery") === "hls") {
-      sessionStorage.setItem("bolognesa.playback.checkpoint", JSON.stringify({scope: "1:movie:1", fileId: "1",
-        positionMs: 360000, paused: new URLSearchParams(location.search).get("playing") !== "true", savedAt: Date.now()}))
-      // Autoplay is rejected once, as browsers do without a user gesture.
-      const play = HTMLMediaElement.prototype.play
-      let rejected = false
-      HTMLMediaElement.prototype.play = function() {
-        if (new URLSearchParams(location.search).get("playing") === "true" && !rejected) {
-          rejected = true
-          return Promise.reject(new DOMException("blocked", "NotAllowedError"))
-        }
-        return play.call(this)
-      }
-    }
-  })
-  const hlsRecovery = recoveryUrl.replace("direct", "hls")
-  await recoveryPage.goto(hlsRecovery)
-  await recoveryPage.waitForFunction(() => document.querySelector("video").readyState >= 2 && window.context.el.dataset.sessionId === "restored")
-  assert.equal(await recoveryPage.locator("video").evaluate(video => video.paused), true)
-  const restored = await recoveryPage.evaluate(() => ({
-    time: document.querySelector("bolognesa-video-player").store.state.currentTime,
-    sessions: window.sessions,
-    hint: window.events.find(([name]) => name === "playback_capabilities")[1].initial,
-    other: window.events.filter(([name]) => !["playback_capabilities", "playback_diagnostic"].includes(name)).map(([name]) => name),
-  }))
-  assert.ok(Math.abs(restored.time - 360) < 1)
-  assert.equal(restored.sessions, 1)
-  assert.deepEqual(restored.hint, {position_ms: 360000, paused: true})
-  assert.deepEqual(restored.other, [], "Paused restore issues no seek, resume or restore request")
-  // A later seek requests its own position, never the checkpoint.
-  await recoveryPage.evaluate(() => document.querySelector("video").fileTimeline.seek(400))
-  const seek = await recoveryPage.evaluate(() => window.events.find(([name]) => name === "playback_seek")[1])
-  assert.equal(seek.position_ms, "400000")
-  await recoveryPage.goto(`${hlsRecovery}&playing=true`)
-  await recoveryPage.waitForFunction(() => window.events?.some(([name, data]) => name === "playback_diagnostic" && data.diagnostic === "autoplay_blocked"))
-  assert.equal(await recoveryPage.evaluate(() => window.sessions), 1)
-  assert.equal(await recoveryPage.locator("video").evaluate(video => video.paused), true)
-  await recoveryPage.locator("video").evaluate(video => video.play())
-  await recoveryPage.waitForFunction(() => window.events.some(([name]) => name === "playback_resume"))
-  const resume = await recoveryPage.evaluate(() => window.events.find(([name]) => name === "playback_resume")[1])
-  assert.ok(Number(resume.position_ms) >= 360000)
-  await recoveryPage.close()
-  console.log("Recovery: reload restores direct position/play/pause; HLS starts one session at the checkpoint, keeps pause and survives rejected autoplay.")
   for (const delivery of ["direct", "hls"]) {
     const partsPage = await browser.newPage()
     partsPage.on("pageerror", error => errors.push(error.message))

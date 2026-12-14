@@ -1,6 +1,6 @@
 // Largest position or duration, in milliseconds, that the server accepts as a 32-bit integer.
 export const maxMs = 2147483647
-// A stored checkpoint or diagnostic history is only a hint for this long.
+// Stored diagnostic history is only a hint for this long.
 export const storedLifetimeMs = 12 * 60 * 60 * 1000
 
 export function browserStorage() {
