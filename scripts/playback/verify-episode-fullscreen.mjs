@@ -40,7 +40,7 @@ try {
       observer.observe(document.body, {childList: true, subtree: true})
       window.fullscreenRegression = {video, skin, removed, observer}
     })
-    await page.locator("media-fullscreen-button").click()
+    await page.locator("media-fullscreen-button[role=button]").click()
     await page.waitForFunction(() => !!document.fullscreenElement)
     if (navigation === "terminal media error") {
       // An unclassified native error remains terminal; it cannot justify conversion.

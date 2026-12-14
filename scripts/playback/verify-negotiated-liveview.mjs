@@ -126,7 +126,7 @@ try {
   await select(ids.fixtures["direct.mp4"])
   await ready("movie")
   await page.locator("video").hover()
-  await page.locator("media-fullscreen-button").click()
+  await page.locator("media-fullscreen-button[role=button]").click()
   await page.waitForFunction(() => !!document.fullscreenElement)
   await page.locator("video").evaluate(video => {
     Object.defineProperty(video, "error", {configurable: true, value: {code: 4}})
@@ -179,7 +179,7 @@ try {
     window.continuation = {video, skin}
   })
   await page.locator("video").hover()
-  await page.locator("media-fullscreen-button").click()
+  await page.locator("media-fullscreen-button[role=button]").click()
   await page.waitForFunction(() => !!document.fullscreenElement)
   for (const next of ["part", "episode"]) {
     await page.locator("video").evaluate(video => {video.currentTime = video.duration - 0.3; return video.play()})
