@@ -13,6 +13,19 @@ end
 
 config :bolognesa, :tmdb_read_token, System.get_env("TMDB_READ_TOKEN")
 
+if config_env() != :test do
+  schedule = System.get_env("BOLOGNESA_LIBRARY_SCAN_SCHEDULE", "0 3 * * *")
+
+  case Bolognesa.Libraries.Infrastructure.Jobs.ScanSchedule.parse(schedule) do
+    # The top-level `:cron` key adds Oban's cron plugin without replacing `:plugins`.
+    {:ok, cron} ->
+      config :bolognesa, Oban, cron: cron
+
+    {:error, reason} ->
+      raise "BOLOGNESA_LIBRARY_SCAN_SCHEDULE must be a cron expression or empty: #{reason}"
+  end
+end
+
 default_library_roots =
   if config_env() == :prod,
     do: "/media/movies",

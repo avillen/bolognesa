@@ -44,6 +44,7 @@ This copies the recipe and scripts and creates private runtime `.env` secrets on
 | `MEDIA_PATH` | An existing, readable host media folder. |
 | `BOLOGNESA_IMAGE` | The image/tag/digest to install. |
 | `TMDB_READ_TOKEN` | Needed for movie/series identification; optional for startup and music. |
+| `BOLOGNESA_LIBRARY_SCAN_SCHEDULE` | Cron time (UTC) to scan all libraries, default `0 3 * * *`; empty disables. |
 
 Keep configuration private. If generating secrets yourself, use `openssl rand -hex 64` for `SECRET_KEY_BASE` and `openssl rand -hex 32` for `POSTGRES_PASSWORD`.
 
@@ -251,7 +252,7 @@ File paths are relative to `deploy/compose/` unless `DEPLOY_SOURCE_DIR` changes 
 
 ## Optional services and budgets
 
-[Monitoring](monitoring.md) and [Sonarr/Radarr/Prowlarr/Lidarr/slskd](media-automation.md) are opt-in, with their own setup instructions. The base installation needs neither. Media automation uses separate commands and does not change Bolognesa's manual rescan behavior.
+[Monitoring](monitoring.md) and [Sonarr/Radarr/Prowlarr/Lidarr/slskd](media-automation.md) are opt-in, with their own setup instructions. The base installation needs neither. Media automation uses separate commands and does not trigger rescans; new files appear after the next scheduled or manual scan.
 
 Runtime budgets are configurable in the server `.env`: app `1024m`/2 CPUs, database `256m`/1 CPU, transcode tmpfs `512m` for one concurrent conversion (`TRANSCODE_MAX_SESSIONS`; allow 512 MiB per conversion), and connection pool `10`. These are defaults, not measured minimum requirements. Watch memory, restarts, and actual workload. `ERL_FLAGS` can constrain the VM; `LOG_MAX_SIZE`/`LOG_MAX_FILES` default to `10m`/3. HTTP health checks default to 20 retries at two-second intervals (`DEPLOY_HTTP_RETRIES`, `DEPLOY_WAIT_INTERVAL`), with a three-minute deadline.
 

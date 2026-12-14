@@ -49,6 +49,8 @@ services:
       PORT: "4000"
       PUBLIC_PORT: ${PUBLIC_PORT:-4000}
       BOLOGNESA_LIBRARY_ROOTS: ${BOLOGNESA_LIBRARY_ROOTS:-/media}
+      # `-` rather than `:-`: an empty value must reach the app, where it disables the schedule.
+      BOLOGNESA_LIBRARY_SCAN_SCHEDULE: ${BOLOGNESA_LIBRARY_SCAN_SCHEDULE-0 3 * * *}
       BOLOGNESA_TRANSCODE_ROOT: /transcode
       BOLOGNESA_TRANSCODE_THREADS: ${TRANSCODE_THREADS:-2}
       BOLOGNESA_TRANSCODE_MAX_SESSIONS: ${TRANSCODE_MAX_SESSIONS:-1}
