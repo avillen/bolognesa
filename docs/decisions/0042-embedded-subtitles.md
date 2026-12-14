@@ -14,7 +14,7 @@ DVB) could only be shown by burning them into a transcode.
 Libraries, which owns technical inspection, owns extraction. When the inspection of a movie
 or series file with text subtitle tracks (SubRip, ASS/SSA, MP4 timed text, WebVTT) succeeds,
 the same transaction drops the subtitles of earlier revisions and the failures of this one,
-and enqueues one job for the revision on its own queue at concurrency 1. The job converts
+and enqueues one job for the revision on the inspection queue at the lowest priority. The job converts
 every text track not stored yet to WebVTT in a single read of the file and rechecks the file
 afterwards, like the probe. Each track's WebVTT, or its failure after the job's attempts, is
 stored per file, revision and stream index; a stored track is not extracted again for that
@@ -35,7 +35,8 @@ remote. Unsupported tracks cannot be chosen. Subtitles never change the delivery
 
 ## Consequences
 
-Subtitles of a newly added file appear some minutes after its analysis, behind the jobs before
-it in the queue. If ffmpeg cannot convert one track, the whole revision's extraction fails
-until the next inspection. A new HLS session reloads the chosen track's cues. ASS styling and
-positioning are lost in WebVTT.
+Subtitles of a newly added file appear some minutes after its analysis, once no inspection or
+earlier extraction is waiting. One media tool reads the disk at a time, so an inspection that
+arrives during an extraction waits for it to finish. If ffmpeg cannot convert one track, the
+whole revision's extraction fails until the next inspection. A new HLS session reloads the
+chosen track's cues. ASS styling and positioning are lost in WebVTT.

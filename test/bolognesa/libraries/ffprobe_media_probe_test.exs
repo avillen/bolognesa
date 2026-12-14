@@ -223,6 +223,14 @@ defmodule Bolognesa.Libraries.FfprobeMediaProbeTest do
              BoundedCommand.run(Path.join(root, "absent"), [], 100, 100)
   end
 
+  test "runs tools at the lowest CPU and IO priority", %{root: root} do
+    assert {:ok, "19\n"} = BoundedCommand.run(fake(root, "exec nice"), [], 5_000, 100)
+
+    if System.find_executable("ionice") do
+      assert {:ok, "idle\n"} = BoundedCommand.run(fake(root, "ionice -p $$"), [], 5_000, 100)
+    end
+  end
+
   test "retains a bounded ffprobe failure stage while keeping the public probe quiet", %{
     root: root
   } do

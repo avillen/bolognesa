@@ -1,20 +1,35 @@
 defmodule Bolognesa.Libraries.Infrastructure.Services.BoundedCommand do
-  @moduledoc "Runs an executable without a shell, bounding wall time and captured output."
+  @moduledoc """
+  Runs a background tool at the lowest CPU and IO priority, bounding wall time and captured
+  output. No shell interprets the tool's arguments.
+  """
+
+  # The shell lowers its own priority and then becomes the tool, so the port's OS process is the
+  # tool itself. The tool's arguments must not go through `nice`: the uutils one rejects paths
+  # that are not valid UTF-8. A missing `ionice` (macOS) or a refused class changes nothing.
+  @low_priority ~S(renice -n 19 -p $$ >/dev/null 2>&1; ionice -t -c 3 -p $$ >/dev/null 2>&1; exec "$@")
 
   @spec run(binary(), [binary()], pos_integer(), pos_integer()) ::
           {:ok, binary()} | {:error, :timeout | :too_large | :tool_unavailable | :failed}
   def run(executable, args, timeout_ms, max_bytes)
       when is_binary(executable) and is_list(args) and timeout_ms > 0 and max_bytes > 0 do
-    port =
-      Port.open({:spawn_executable, executable}, [
-        :binary,
-        :exit_status,
-        :stderr_to_stdout,
-        args: args
-      ])
+    # Looked up here because the shell would report a missing tool as a failed run.
+    case System.find_executable(executable) do
+      nil ->
+        {:error, :tool_unavailable}
 
-    deadline = System.monotonic_time(:millisecond) + timeout_ms
-    collect(port, deadline, max_bytes, [], 0)
+      tool ->
+        port =
+          Port.open({:spawn_executable, "/bin/sh"}, [
+            :binary,
+            :exit_status,
+            :stderr_to_stdout,
+            args: ["-c", @low_priority, "sh", tool | args]
+          ])
+
+        deadline = System.monotonic_time(:millisecond) + timeout_ms
+        collect(port, deadline, max_bytes, [], 0)
+    end
   rescue
     ArgumentError -> {:error, :tool_unavailable}
     ErlangError -> {:error, :tool_unavailable}
