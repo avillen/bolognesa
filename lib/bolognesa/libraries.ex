@@ -9,6 +9,7 @@ defmodule Bolognesa.Libraries do
   alias Bolognesa.Libraries.Application.UseCases.ListLibraryStatuses
   alias Bolognesa.Libraries.Application.UseCases.RequestInspectionRefresh
   alias Bolognesa.Libraries.Application.UseCases.StartScan
+  alias Bolognesa.Libraries.Application.UseCases.StartScheduledScans
 
   alias Bolognesa.Libraries.Domain.Entities.Library
   alias Bolognesa.Libraries.Domain.Entities.MediaFile
@@ -77,6 +78,16 @@ defmodule Bolognesa.Libraries do
           {:ok, Scan.t()} | {:error, :forbidden | :not_found | :scan_in_progress | :unavailable}
   def start_scan(actor, library_id, opts \\ []),
     do: StartScan.call(actor, library_id, EctoScanRepository, LibraryStatusNotifications, opts)
+
+  @doc "Requests a scan of every library without an actor. For the scheduler only."
+  @spec start_scheduled_scans() :: :ok | {:error, :unavailable}
+  def start_scheduled_scans,
+    do:
+      StartScheduledScans.call(
+        EctoLibraryRepository,
+        EctoScanRepository,
+        LibraryStatusNotifications
+      )
 
   @doc "Every library with its scan status and inspection counts, read in a fixed number of queries."
   @spec list_library_statuses(AuthenticatedUser.t() | nil) ::

@@ -13,7 +13,8 @@ defmodule Bolognesa.Infrastructure.Observability.Events do
       :failed,
       :retryable,
       :stale,
-      :rejected
+      :rejected,
+      :skipped
     ],
     {:libraries, :inspection} => [:started, :completed, :failed, :retryable, :stale],
     {:libraries, :subtitles} => [:started, :completed, :failed, :retryable, :stale],
@@ -228,6 +229,7 @@ defmodule Bolognesa.Infrastructure.Observability.Events do
           | :retryable
           | :stale
           | :rejected
+          | :skipped
           | :recovered
           | :degraded
 
