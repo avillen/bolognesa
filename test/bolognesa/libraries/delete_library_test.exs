@@ -85,6 +85,7 @@ defmodule Bolognesa.Libraries.DeleteLibraryTest do
     refute Repo.exists?(from(row in MovieWatchedSchema, where: row.movie_id == ^orphan.id))
     assert Repo.get(MovieSchema, shared.id)
     assert Repo.get_by(MovieWatchedSchema, user_id: user.id, movie_id: shared.id)
+
     assert Repo.get_by!(MovieIdentificationSchema, media_file_id: elsewhere.id).movie_id ==
              shared.id
   end
