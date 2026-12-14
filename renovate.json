@@ -59,6 +59,18 @@
       "packageNameTemplate": "{{{elixir}}}-erlang-",
       "versioningTemplate": "regex:^(?<compatibility>\\d+\\.\\d+\\.\\d+-erlang)-(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?(?:\\.(?<build>\\d+))?-debian-{{{replace '-.*$' '' debian}}}-(?<revision>\\d{8})-slim$",
       "autoReplaceStringTemplate": "ARG ELIXIR_VERSION={{{elixir}}}\nARG OTP_VERSION={{{replace '^.*-erlang-(.*)-debian-.*$' '$1' newValue}}}\nARG DEBIAN_VERSION={{{replace '^.*-debian-' '' newValue}}}"
+    },
+    {
+      "description": "Playwright browser image in the README screenshot script; it must match the playwright npm package",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)scripts/screenshots/run-readme-screenshots\\.sh$/"
+      ],
+      "matchStrings": [
+        "browser_image=\"(?<depName>mcr\\.microsoft\\.com/playwright):(?<currentValue>v[^@\"]+)@(?<currentDigest>sha256:[a-f0-9]+)\""
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<compatibility>.+)$"
     }
   ],
   "packageRules": [
@@ -90,6 +102,16 @@
       "matchUpdateTypes": [
         "minor",
         "patch"
+      ],
+      "groupName": "npm dependencies"
+    },
+    {
+      "description": "The Playwright browser image moves with the playwright npm package, or the README screenshot check cannot connect",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchDepNames": [
+        "mcr.microsoft.com/playwright"
       ],
       "groupName": "npm dependencies"
     },

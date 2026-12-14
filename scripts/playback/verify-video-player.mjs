@@ -169,7 +169,7 @@ try {
   await legacyPage.waitForFunction(() => document.querySelector("video").currentTime > 0.1)
   assert.deepEqual(legacyErrors, [], "Timeline must work with delayed unit NumberFormat TypeErrors")
   await legacyPage.locator("video").hover()
-  await legacyPage.locator("media-play-button:not(.video-controls-center-play)").click()
+  await legacyPage.locator("media-play-button[role=button]:not(.video-controls-center-play)").click()
   await legacyPage.waitForFunction(() => document.querySelector("video").paused)
   const legacySlider = legacyPage.locator("media-time-slider")
   const legacyTrack = await legacySlider.locator("media-slider-track").boundingBox()
@@ -228,7 +228,7 @@ try {
   assert.equal(await page.locator("media-time-slider").count(), 1)
   assert.equal(await page.locator("video").evaluate(video => video.controls), false)
   await page.locator("video").hover()
-  await page.locator("media-play-button:not(.video-controls-center-play)").click()
+  await page.locator("media-play-button[role=button]:not(.video-controls-center-play)").click()
   await page.waitForFunction(() => document.querySelector("video").paused)
   const slider = page.locator("media-time-slider")
   assert.equal(await slider.locator("media-slider-track").count(), 1)
@@ -270,7 +270,7 @@ try {
 
   // The server replaces the FFmpeg session. The container and fullscreen must survive.
   await page.locator("video").hover()
-  await page.locator("media-fullscreen-button").click()
+  await page.locator("media-fullscreen-button[role=button]").click()
   await page.waitForFunction(() => document.fullscreenElement)
   await page.evaluate(() => {
     window.originalPlayer = document.querySelector("bolognesa-video-player")
@@ -281,14 +281,14 @@ try {
   assert.equal(await page.evaluate(() => window.originalPlayer === document.querySelector("bolognesa-video-player") && !!document.fullscreenElement), true)
   assert.ok((await readTime()).currentTime >= 400)
   await page.locator("video").hover()
-  await page.locator("media-play-button:not(.video-controls-center-play)").click()
+  await page.locator("media-play-button[role=button]:not(.video-controls-center-play)").click()
   await page.waitForFunction(() => window.events.some(([name, data]) => name === "playback_pause" && data.session_id === "b"))
   await page.evaluate(() => {
     window.context.el.dataset.pausedServer = "true"
     window.hook.updated.call(window.context)
   })
   await page.locator("video").hover()
-  await page.locator("media-play-button:not(.video-controls-center-play)").click()
+  await page.locator("media-play-button[role=button]:not(.video-controls-center-play)").click()
   await page.waitForFunction(() => window.events.some(([name, data]) => name === "playback_resume" && data.session_id === "b"))
   events = await page.evaluate(() => window.events)
   assert.ok(Number(events.find(([name]) => name === "playback_resume")[1].position_ms) >= 400000)
@@ -299,7 +299,7 @@ try {
     window.hook.updated.call(window.context)
   })
   await page.locator("video").hover()
-  await page.locator("media-play-button:not(.video-controls-center-play)").click()
+  await page.locator("media-play-button[role=button]:not(.video-controls-center-play)").click()
   await page.waitForFunction(() => document.querySelector("video").paused)
   await page.evaluate(() => {
     window.context.el.dataset.pausedServer = "true"
@@ -332,7 +332,7 @@ try {
   assert.ok(Math.abs((await readTime()).currentTime - Number(lastSeek.position_ms) / 1000) < 1)
   console.log("HLS: dragging commits once outside the generated fragment and preserves pause.")
   await page.locator("media-i18n").evaluate(element => { element.lang = "es" })
-  await page.waitForFunction(() => document.querySelector("video-skin").shadowRoot.querySelector("media-play-button").getAttribute("aria-label") === "Reproducir")
+  await page.waitForFunction(() => document.querySelector("video-skin").shadowRoot.querySelector("media-play-button[role=button]").getAttribute("aria-label") === "Reproducir")
   // A newly selected file gets its own opening, including time spent preparing HLS.
   await page.evaluate(() => {
     Object.assign(window.context.el.dataset, {fileId: "2", videoId: "video-2", src: ""})
@@ -421,7 +421,7 @@ try {
     await partsPage.goto(`http://127.0.0.1:${server.address().port}/?parts=${delivery}`)
     await partsPage.waitForFunction(() => document.querySelector("video").readyState >= 2)
     await partsPage.locator("video").hover()
-    await partsPage.locator("media-fullscreen-button").click()
+    await partsPage.locator("media-fullscreen-button[role=button]").click()
     await partsPage.waitForFunction(() => !!document.fullscreenElement)
     for (const file of [1, 2, 3]) {
       if (file > 1) {
@@ -457,7 +457,7 @@ try {
   await errorPage.goto(`http://127.0.0.1:${server.address().port}/?recovery=direct`)
   await errorPage.waitForFunction(() => document.querySelector("video").readyState >= 2)
   await errorPage.locator("video").hover()
-  await errorPage.locator("media-fullscreen-button").click()
+  await errorPage.locator("media-fullscreen-button[role=button]").click()
   await errorPage.waitForFunction(() => !!document.fullscreenElement)
   await errorPage.locator("video").evaluate(video => { video.currentTime = 5 })
   await errorPage.waitForFunction(() => document.querySelector("video").currentTime >= 5 && !document.querySelector("video").paused)
@@ -490,7 +490,7 @@ try {
   })
   await transitionPage.waitForFunction(() => document.querySelector("video").currentTime > 0.1 && !!document.querySelector("video").fileTimeline)
   await transitionPage.locator("video").hover()
-  await transitionPage.locator("media-fullscreen-button").click()
+  await transitionPage.locator("media-fullscreen-button[role=button]").click()
   await transitionPage.waitForFunction(() => !!document.fullscreenElement)
   await transitionPage.evaluate(() => {
     window.originalFullscreen = document.fullscreenElement

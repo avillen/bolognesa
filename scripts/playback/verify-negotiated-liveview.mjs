@@ -60,7 +60,7 @@ try {
     await page.locator("video").evaluate(video => {video.muted = true})
     if (await page.locator("video").evaluate(video => video.paused)) {
       await page.locator("video").hover()
-      await page.locator(`#${prefix}-video-frame media-play-button:not(.video-controls-center-play)`).click()
+      await page.locator(`#${prefix}-video-frame media-play-button[role=button]:not(.video-controls-center-play)`).click()
     }
     await page.waitForFunction(prefix => {
       const frame = document.querySelector(`#${prefix}-video-frame`)
@@ -100,11 +100,11 @@ try {
       full_conversion: "Transcodificación de vídeo y audio"}
     assert.ok((await page.locator("#playback-mode").textContent()).includes(expectedLabels[mode]))
     await page.locator("video").hover()
-    await page.locator("#movie-video-frame media-play-button:not(.video-controls-center-play)").click()
+    await page.locator("#movie-video-frame media-play-button[role=button]:not(.video-controls-center-play)").click()
     await page.waitForFunction(() => document.querySelector("video").paused)
     if (session) await page.waitForFunction(() => document.querySelector("#movie-video-frame").dataset.pausedServer === "true")
     await page.locator("video").hover()
-    await page.locator("#movie-video-frame media-play-button:not(.video-controls-center-play)").click()
+    await page.locator("#movie-video-frame media-play-button[role=button]:not(.video-controls-center-play)").click()
     await page.waitForFunction(() => !document.querySelector("video").paused)
     // Commit a seek through the real player control, including HLS session replacement.
     const previous = session
@@ -126,7 +126,7 @@ try {
   await select(ids.fixtures["direct.mp4"])
   await ready("movie")
   await page.locator("video").hover()
-  await page.locator("media-fullscreen-button").click()
+  await page.locator("media-fullscreen-button[role=button]").click()
   await page.waitForFunction(() => !!document.fullscreenElement)
   await page.locator("video").evaluate(video => {
     Object.defineProperty(video, "error", {configurable: true, value: {code: 4}})
@@ -179,7 +179,7 @@ try {
     window.continuation = {video, skin}
   })
   await page.locator("video").hover()
-  await page.locator("media-fullscreen-button").click()
+  await page.locator("media-fullscreen-button[role=button]").click()
   await page.waitForFunction(() => !!document.fullscreenElement)
   for (const next of ["part", "episode"]) {
     await page.locator("video").evaluate(video => {video.currentTime = video.duration - 0.3; return video.play()})
