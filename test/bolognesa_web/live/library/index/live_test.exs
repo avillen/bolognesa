@@ -501,7 +501,7 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
     render(view)
     await_status_updates(view)
     assert has_element?(view, "#library-scan-error-#{library.id}")
-    assert has_element?(view, "#library-scan-#{library.id}", "Reintentar")
+    assert has_element?(view, "#library-scan-#{library.id}[aria-label='Reintentar']")
     File.mkdir_p!(path)
     view |> element("#library-scan-#{library.id}") |> render_click()
 

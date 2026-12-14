@@ -291,7 +291,7 @@ try {
         throw new Error(`Libraries overflow at ${width}px.`);
       }
       const row = page.locator(`[data-library-name="Movies"]`);
-      const scan = row.locator('button[id^="library-scan-"]').filter({hasText: "Scan"});
+      const scan = row.locator('button[id^="library-scan-"][aria-label="Scan"]');
       await scan.waitFor({state: "visible"});
       if (!await scan.isEnabled()) throw new Error("Initial scan action is unavailable.");
       await row.locator('summary').click();

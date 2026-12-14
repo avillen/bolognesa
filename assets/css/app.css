@@ -256,7 +256,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .library-status { grid-column: 2; grid-row: 1; max-width: 9rem; align-self: center; }
 .library-path { grid-column: 1 / -1; min-width: 0; }
 .library-files { align-self: center; }
-.library-actions { justify-self: end; display: flex; flex-direction: column; gap: 8px; }
+.library-actions { justify-self: end; display: flex; gap: 8px; }
 .library-details, .library-row > [role="alert"] { grid-column: 1 / -1; min-width: 0; }
 .library-details { border-top: 1px solid var(--color-border); }
 .library-scan-details { display: flex; flex-direction: column; gap: 16px; margin: 4px 0 16px; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-raised); }
