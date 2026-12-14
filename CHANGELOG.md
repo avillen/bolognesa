@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Turn on the subtitles embedded in a movie or episode from the player's Captions menu or with the `c` key, also in fullscreen and on the TV. Text subtitles become available a while after a file is analysed; image subtitles (such as Blu-ray PGS) are listed as unsupported.
 - Stop a movie or episode and continue it later in another tab or on another device: opening it offers "Continue from 42:10" or "Start over". Each version keeps its own position, and watching to the end clears it. A reload now asks too, instead of resuming silently in the same tab.
 
 ### Security

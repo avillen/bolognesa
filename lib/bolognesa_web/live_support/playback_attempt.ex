@@ -10,6 +10,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
   """
   alias Bolognesa.Playback
   alias Bolognesa.Playback.Domain.ReadModels.Source
+  alias Bolognesa.Playback.Domain.ReadModels.SubtitleTrack
   alias Bolognesa.Playback.Domain.ReadModels.TechnicalTrack
   alias Bolognesa.Playback.Domain.ReadModels.TranscodeSession
   alias Bolognesa.Playback.Domain.ValueObjects.DeliveryPlan
@@ -77,6 +78,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
           probe: probe() | nil,
           candidates: [PlaybackCandidate.t()],
           audio_tracks: [TechnicalTrack.t()],
+          subtitle_tracks: [SubtitleTrack.t()],
           plan: DeliveryPlan.t() | nil,
           report: raw_report() | nil,
           start: PlaybackStartHint.t() | nil,
@@ -98,6 +100,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
             probe: nil,
             candidates: [],
             audio_tracks: [],
+            subtitle_tracks: [],
             plan: nil,
             report: nil,
             start: nil,
@@ -313,6 +316,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
          phase: :checking,
          candidates: candidates,
          audio_tracks: Enum.filter(source.tracks, &(&1.kind == :audio)),
+         subtitle_tracks: source.subtitles,
          probe: probe
      }, [{:schedule_capability_timeout, generation, @capability_timeout_ms}]}
   end

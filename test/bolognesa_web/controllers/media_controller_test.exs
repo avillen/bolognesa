@@ -8,6 +8,8 @@ defmodule BolognesaWeb.MediaControllerTest do
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
   alias Bolognesa.Infrastructure.Persistence.MovieSchema
+  alias Bolognesa.Infrastructure.Persistence.SubtitleTrackSchema
+  alias Bolognesa.PlaybackNegotiationFixtures
   alias Bolognesa.Repo
 
   setup do
@@ -179,6 +181,52 @@ defmodule BolognesaWeb.MediaControllerTest do
     result = conn |> init_test_session(user_token: token) |> get(path)
     assert result.status in [404, 409]
     refute response(result, result.status) =~ "different content"
+  end
+
+  test "serves extracted subtitles with the video's authorization, in session time", %{
+    conn: conn,
+    token: token,
+    movie: movie,
+    media_file: file
+  } do
+    PlaybackNegotiationFixtures.inspect!(file, "matroska", "aac", [
+      %{"kind" => "subtitle", "codec" => "subrip", "index" => 2, "language" => "spa"},
+      %{"kind" => "subtitle", "codec" => "hdmv_pgs_subtitle", "index" => 3},
+      %{"kind" => "subtitle", "codec" => "ass", "index" => 4}
+    ])
+
+    Repo.insert!(%SubtitleTrackSchema{
+      media_file_id: file.id,
+      observed_revision: 1,
+      stream_index: 2,
+      webvtt: "WEBVTT\n\n00:01:00.000 --> 00:01:02.000\nHola\n",
+      inserted_at: DateTime.utc_now()
+    })
+
+    path = ~p"/movies/#{movie.id}/media/#{file.id}/subtitles/2"
+    assert conn |> get(path) |> response(401) == ""
+    authenticated = init_test_session(conn, user_token: token)
+
+    served = get(authenticated, path)
+    assert response(served, 200) == "WEBVTT\n\n00:01:00.000 --> 00:01:02.000\nHola\n"
+    assert get_resp_header(served, "content-type") == ["text/vtt; charset=utf-8"]
+    assert get_resp_header(served, "cache-control") == ["private, no-store"]
+
+    shifted = get(authenticated, path <> "?offset_ms=30000")
+    assert response(shifted, 200) == "WEBVTT\n\n00:00:30.000 --> 00:00:32.000\nHola\n"
+
+    other = Repo.insert!(movie_changeset(%{provider: :tmdb, provider_id: 804, title: "Other"}))
+
+    # Image tracks, tracks not extracted yet, invalid input and another movie read as absent.
+    for missing <- [
+          ~p"/movies/#{movie.id}/media/#{file.id}/subtitles/3",
+          ~p"/movies/#{movie.id}/media/#{file.id}/subtitles/4",
+          ~p"/movies/#{movie.id}/media/#{file.id}/subtitles/x",
+          path <> "?offset_ms=-1",
+          ~p"/movies/#{other.id}/media/#{file.id}/subtitles/2"
+        ] do
+      assert authenticated |> get(missing) |> response(404) == ""
+    end
   end
 
   defp movie_changeset(attrs),

@@ -6,6 +6,9 @@ defmodule BolognesaWeb.MediaController do
   alias BolognesaWeb.MediaMime
   alias BolognesaWeb.Params
 
+  # A week of playback, far beyond any file.
+  @max_offset_ms 604_800_000
+
   @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def show(conn, %{"movie_id" => entry_text, "file_id" => file_text}),
     do: serve_entry(conn, :movie, entry_text, file_text)
@@ -13,6 +16,16 @@ defmodule BolognesaWeb.MediaController do
   @spec episode(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def episode(conn, %{"episode_id" => entry_text, "file_id" => file_text}),
     do: serve_entry(conn, :episode, entry_text, file_text)
+
+  @doc "Serves an extracted subtitle track of a movie file as WebVTT."
+  @spec subtitles(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def subtitles(conn, %{"movie_id" => entry_text} = params),
+    do: serve_subtitles(conn, :movie, entry_text, params)
+
+  @doc "Serves an extracted subtitle track of an episode file as WebVTT."
+  @spec episode_subtitles(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def episode_subtitles(conn, %{"episode_id" => entry_text} = params),
+    do: serve_subtitles(conn, :episode, entry_text, params)
 
   @spec track(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def track(conn, %{"track_id" => entry_text, "file_id" => file_text}),
@@ -29,6 +42,34 @@ defmodule BolognesaWeb.MediaController do
       MediaDelivery.serve(conn, source, mime_type)
     else
       {:error, reason} -> MediaDelivery.error_response(conn, reason)
+    end
+  end
+
+  # `offset_ms` is the start of the converted session the cues are timed for.
+  defp serve_subtitles(conn, kind, entry_text, params) do
+    file_text = params["file_id"]
+    conn = MediaDelivery.with_resource(conn, kind, file_text)
+    actor = conn.assigns.current_scope.actor
+
+    with {:ok, entry_id} <- Params.fetch_positive(entry_text),
+         {:ok, file_id} <- Params.fetch_positive(file_text),
+         {:ok, index} <- fetch_integer(params["stream_index"], 0..65_535),
+         {:ok, offset_ms} <- fetch_integer(Map.get(params, "offset_ms", "0"), 0..@max_offset_ms),
+         {:ok, webvtt} <-
+           Playback.fetch_subtitle(actor, {kind, entry_id}, file_id, index, offset_ms) do
+      conn
+      |> put_resp_header("cache-control", "private, no-store")
+      |> put_resp_content_type("text/vtt")
+      |> send_resp(200, webvtt)
+    else
+      {:error, reason} -> MediaDelivery.error_response(conn, reason)
+    end
+  end
+
+  defp fetch_integer(value, range) do
+    case Params.integer(value, range) do
+      nil -> {:error, :not_found}
+      integer -> {:ok, integer}
     end
   end
 

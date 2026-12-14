@@ -249,6 +249,7 @@ defmodule Bolognesa.Libraries.ScanRecoveryTest do
     assert oban[:queues] == [
              library_scans: 1,
              media_inspections: 1,
+             subtitle_extractions: 1,
              identifications: 1,
              music_imports: 1
            ]

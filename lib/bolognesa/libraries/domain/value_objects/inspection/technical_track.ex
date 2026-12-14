@@ -19,6 +19,7 @@ defmodule Bolognesa.Libraries.Domain.ValueObjects.Inspection.TechnicalTrack do
           bit_rate: pos_integer() | nil,
           sample_rate: pos_integer() | nil,
           default?: boolean() | nil,
+          forced?: boolean() | nil,
           attached_picture?: boolean() | nil,
           color_transfer: String.t() | nil,
           color_primaries: String.t() | nil,
@@ -42,6 +43,7 @@ defmodule Bolognesa.Libraries.Domain.ValueObjects.Inspection.TechnicalTrack do
     :bit_rate,
     :sample_rate,
     :default?,
+    :forced?,
     :attached_picture?,
     :color_transfer,
     :color_primaries,
@@ -75,6 +77,13 @@ defmodule Bolognesa.Libraries.Domain.ValueObjects.Inspection.TechnicalTrack do
 
   def new(_), do: {:error, :invalid_data}
 
+  @doc "Whether the track is an embedded text subtitle that can be converted to WebVTT."
+  @spec text_subtitle?(t()) :: boolean()
+  def text_subtitle?(%__MODULE__{kind: :subtitle, index: index, codec: codec}),
+    do: is_integer(index) and codec in ["subrip", "ass", "ssa", "mov_text", "webvtt"]
+
+  def text_subtitle?(_track), do: false
+
   defp negotiation_facts(attrs) do
     texts =
       for field <- [
@@ -107,7 +116,7 @@ defmodule Bolognesa.Libraries.Domain.ValueObjects.Inspection.TechnicalTrack do
       end
 
     flags =
-      for field <- [:default?, :attached_picture?], into: %{} do
+      for field <- [:default?, :forced?, :attached_picture?], into: %{} do
         value = Map.get(attrs, field)
         {field, if(is_boolean(value), do: value)}
       end

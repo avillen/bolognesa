@@ -2685,3 +2685,18 @@ msgstr "Continue from %{time}"
 #, elixir-autogen, elixir-format
 msgid "Empezar desde el principio"
 msgstr "Start over"
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "Subtítulos %{number}"
+msgstr "Subtitles %{number}"
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "forzados"
+msgstr "forced"
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "no compatible"
+msgstr "unsupported"

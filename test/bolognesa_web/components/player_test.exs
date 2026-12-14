@@ -1,4 +1,5 @@
 defmodule BolognesaWeb.PlayerTest do
+  alias Bolognesa.Playback.Domain.ReadModels.SubtitleTrack
   alias BolognesaWeb.LiveSupport.PlaybackAttempt
   alias BolognesaWeb.Player, as: BolognesaWebPlayer
   alias Phoenix.LiveViewTest
@@ -110,5 +111,55 @@ defmodule BolognesaWeb.PlayerTest do
     end
 
     assert render.(:no_video, false) =~ "no contiene una pista de vídeo"
+  end
+
+  test "a ready video lists its subtitle tracks with sources only for supported ones" do
+    Gettext.put_locale(BolognesaWeb.Gettext, "en")
+
+    render = fn tracks ->
+      render_component(&BolognesaWebPlayer.player/1,
+        prefix: "episode",
+        kind: :episode,
+        entry_id: 1,
+        viewer_id: 1,
+        attempt: %PlaybackAttempt{file_id: 2, phase: :ready, subtitle_tracks: tracks}
+      )
+    end
+
+    html =
+      render.([
+        %SubtitleTrack{index: 3, language: "spa", supported?: true},
+        %SubtitleTrack{index: 4, language: "und", forced?: true, supported?: true},
+        %SubtitleTrack{index: 5, language: "eng", supported?: false}
+      ])
+
+    [encoded] =
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("[data-subtitle-tracks]")
+      |> LazyHTML.attribute("data-subtitle-tracks")
+
+    assert Jason.decode!(encoded) == [
+             %{
+               "id" => "bolognesa-subtitles-3",
+               "label" => "SPA",
+               "language" => "spa",
+               "src" => "/episodes/1/media/2/subtitles/3"
+             },
+             %{
+               "id" => "bolognesa-subtitles-4",
+               "label" => "Subtitles 2 · forced",
+               "language" => nil,
+               "src" => "/episodes/1/media/2/subtitles/4"
+             },
+             %{
+               "id" => "bolognesa-subtitles-5-unsupported",
+               "label" => "ENG · unsupported",
+               "language" => "eng",
+               "src" => nil
+             }
+           ]
+
+    refute render.([]) =~ "data-subtitle-tracks"
   end
 end

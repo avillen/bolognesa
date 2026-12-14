@@ -18,7 +18,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
     "-show_format",
     "-show_streams",
     "-show_entries",
-    "format=format_name,duration:stream=index,codec_type,codec_name,codec_tag_string,extradata,width,height,channels,profile,level,pix_fmt,bits_per_raw_sample,r_frame_rate,bit_rate,sample_rate,color_transfer,color_primaries,color_space:stream_disposition=attached_pic,default:stream_tags=language",
+    "format=format_name,duration:stream=index,codec_type,codec_name,codec_tag_string,extradata,width,height,channels,profile,level,pix_fmt,bits_per_raw_sample,r_frame_rate,bit_rate,sample_rate,color_transfer,color_primaries,color_space:stream_disposition=attached_pic,default,forced:stream_tags=language",
     "-of",
     "json"
   ]
