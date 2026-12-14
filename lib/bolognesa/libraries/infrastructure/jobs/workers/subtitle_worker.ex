@@ -5,7 +5,10 @@ defmodule Bolognesa.Libraries.Infrastructure.Jobs.Workers.SubtitleWorker do
 
   # A pending job for the same revision already covers a repeated inspection.
   use Oban.Worker,
-    queue: :subtitle_extractions,
+    # Shares the inspection queue so one tool reads the disk at a time; 9 is Oban's lowest
+    # priority, so every waiting inspection (priority 0) goes first.
+    queue: :media_inspections,
+    priority: 9,
     max_attempts: SubtitlePolicy.max_attempts(),
     unique: [period: :infinity, states: :incomplete]
 

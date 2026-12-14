@@ -9,6 +9,7 @@ defmodule Bolognesa.Libraries.ExtractSubtitlesTest do
   alias Bolognesa.Libraries.Domain.ValueObjects.Files.NewMediaFile
   alias Bolognesa.Libraries.Domain.ValueObjects.Inspection.TechnicalMedia
   alias Bolognesa.Libraries.Infrastructure.Jobs.Policies.SubtitlePolicy
+  alias Bolognesa.Libraries.Infrastructure.Jobs.Workers.InspectionWorker
   alias Bolognesa.Libraries.Infrastructure.Jobs.Workers.SubtitleWorker
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionRepository
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository
@@ -68,7 +69,14 @@ defmodule Bolognesa.Libraries.ExtractSubtitlesTest do
 
   test "a video inspection enqueues one extraction for its revision", %{file_id: id} do
     assert [%{args: %{"media_file_id" => ^id, "revision" => 1}}] =
-             all_enqueued(queue: "subtitle_extractions")
+             all_enqueued(worker: SubtitleWorker)
+  end
+
+  test "extraction waits on the inspection queue behind inspections" do
+    assert [%{queue: queue, priority: priority}] = all_enqueued(worker: SubtitleWorker)
+    inspection = InspectionWorker.new(%{}).changes
+    assert queue == inspection.queue
+    assert priority > Map.get(inspection, :priority, 0)
   end
 
   test "the text tracks are extracted together, once per revision", %{file_id: id} do
@@ -112,11 +120,11 @@ defmodule Bolognesa.Libraries.ExtractSubtitlesTest do
     assert :ok = perform(id, 1)
     Repo.delete_all(Oban.Job)
     reinspect(id, media)
-    assert all_enqueued(queue: "subtitle_extractions") == []
+    assert all_enqueued(worker: SubtitleWorker) == []
   end
 
   test "the job budget stays within the extraction and Lifeline limits" do
-    assert [%{max_attempts: max_attempts}] = all_enqueued(queue: "subtitle_extractions")
+    assert [%{max_attempts: max_attempts}] = all_enqueued(worker: SubtitleWorker)
     assert max_attempts == SubtitlePolicy.max_attempts()
     assert SubtitleWorker.timeout(%Oban.Job{}) == SubtitlePolicy.timeout_ms()
     assert SubtitlePolicy.timeout_ms() > 600_000 and SubtitlePolicy.timeout_ms() < 900_000

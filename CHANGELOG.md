@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The server stays more responsive while a library is analysed: media analysis and subtitle extraction now run one at a time, analysis first, at the lowest CPU and disk priority.
+
 ### Added
 
 - Turn on the subtitles embedded in a movie or episode from the player's Captions menu or with the `c` key, also in fullscreen and on the TV. Text subtitles become available a while after a file is analysed; image subtitles (such as Blu-ray PGS) are listed as unsupported.
