@@ -163,13 +163,13 @@ defmodule BolognesaWeb.LiveSupport.PlaybackEvents do
   defp answer_offer(socket, _continue?), do: socket
 
   # Saves are best effort: only the ready attempt's file, never after it counted as watched.
+  # The browser sends the position as a JSON number; the use case checks its range.
   defp save_position(socket, %{"attempt_id" => id, "file_id" => file, "position_ms" => position})
-       when is_binary(id) do
+       when is_binary(id) and is_integer(position) do
     with false <- socket.assigns[:loading?],
          %{id: ^id, phase: :ready, error: nil, file_id: file_id} <- socket.assigns.playback,
          ^file_id <- Params.positive_integer(file),
          false <- socket.assigns[:watched_attempt_id] == id,
-         position when is_integer(position) <- Params.integer(position, 0..2_147_483_647),
          do: Playback.save_position(actor(socket), content_ref(socket), file_id, position)
   end
 
