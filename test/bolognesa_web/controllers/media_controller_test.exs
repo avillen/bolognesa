@@ -10,8 +10,8 @@ defmodule BolognesaWeb.MediaControllerTest do
   alias Bolognesa.Infrastructure.Persistence.MovieSchema
   alias Bolognesa.Infrastructure.Persistence.SubtitleTrackSchema
   alias Bolognesa.PlaybackNegotiationFixtures
-  alias Bolognesa.SeriesFixtures
   alias Bolognesa.Repo
+  alias Bolognesa.SeriesFixtures
 
   setup do
     {:ok, _} =
