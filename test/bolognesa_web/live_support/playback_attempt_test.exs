@@ -541,6 +541,23 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttemptTest do
                PlaybackAttempt.resolve(accepted, check, {:error, :unsupported}, @now)
     end
 
+    test "a chosen start outranks the browser's hint and is dropped past the file's end" do
+      source = {:ok, %{duration_ms: 60_000, tracks: []}, [@candidate]}
+      plan = %{mode: :direct, transport: :file}
+
+      for {position, delivered} <- [{45_000, 45_000}, {60_000, 10_000}] do
+        start = %{position_ms: position, paused: false}
+        {attempt, [effect]} = PlaybackAttempt.select(PlaybackAttempt.new(), 3, start)
+        {attempt, _} = PlaybackAttempt.resolve(attempt, effect, source, @now)
+        hint = %{"position_ms" => 10_000, "paused" => true}
+        report = %{"generation" => attempt.probe.generation, "initial" => hint}
+        {attempt, [effect]} = PlaybackAttempt.report(attempt, report)
+
+        assert {_, [_check, {:deliver, 3, ^plan, ^delivered, :version_selected, _}]} =
+                 PlaybackAttempt.resolve(attempt, effect, {:ok, plan}, @now)
+      end
+    end
+
     test "an invalid report is ignored and a negotiation error fails the attempt" do
       attempt = checking()
       {_, [effect]} = PlaybackAttempt.report(attempt, %{"generation" => attempt.probe.generation})

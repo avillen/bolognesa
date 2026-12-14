@@ -135,3 +135,55 @@ test("checking suspends saving so clearing the element cannot record startup zer
   assert.deepEqual(f.recovery.initial(), {position_ms: 400000, paused: true})
   f.recovery.destroy()
 })
+
+test("the saved position the viewer continues from starts direct playback there and HLS at the prepared offset", () => {
+  const direct = setup({startMs: "400000"})
+  direct.recovery.source(); direct.recovery.ready()
+  assert.equal(direct.video.currentTime, 400)
+  assert.equal(direct.video.paused, false)
+  assert.deepEqual(direct.reports, ["restored"])
+  direct.recovery.destroy()
+  const hls = setup({startMs: "400000", sessionId: "s", offsetMs: "400000", durationMs: "1000000"})
+  hls.recovery.source(); hls.recovery.ready()
+  assert.equal(hls.video.currentTime, 0)
+  assert.equal(hls.video.paused, false)
+  assert.deepEqual(hls.reports, ["restored"])
+  hls.recovery.destroy()
+})
+
+test("positions reach the server every 15 s while playing and at once on pause, seek and teardown, never under 30 s", () => {
+  const realNow = Date.now
+  let now = 1_000_000
+  Date.now = () => now
+  try {
+    const f = setup({attemptId: "a1"})
+    const saves = () => f.events.filter(([name]) => name === "save_playback_position").map(([, data]) => data.position_ms)
+    f.recovery.source(); f.recovery.ready()
+    f.video.currentTime = 20
+    f.video.dispatchEvent(new Event("pause"))
+    assert.deepEqual(saves(), [])
+    f.video.currentTime = 40
+    f.video.dispatchEvent(new Event("timeupdate"))
+    now += 5000
+    f.video.currentTime = 45
+    f.video.dispatchEvent(new Event("timeupdate"))
+    now += 15000
+    f.video.currentTime = 60
+    f.video.dispatchEvent(new Event("timeupdate"))
+    f.video.currentTime = 61
+    f.video.dispatchEvent(new Event("seeked"))
+    f.recovery.destroy()
+    assert.deepEqual(saves(), [40000, 60000, 61000, 61000])
+    assert.deepEqual(f.events[0], ["save_playback_position", {attempt_id: "a1", file_id: "3", position_ms: 40000}])
+  } finally { Date.now = realNow }
+})
+
+test("a failing save never interrupts playback", () => {
+  const f = setup()
+  const recovery = createPlaybackRecovery({el: f.el, video: f.video, pushEvent() { throw Error("disconnected") }})
+  recovery.source(); recovery.ready()
+  f.video.currentTime = 400
+  f.video.dispatchEvent(new Event("pause"))
+  assert.deepEqual(recovery.initial(), {position_ms: 400000, paused: false})
+  recovery.destroy(); f.recovery.destroy()
+})

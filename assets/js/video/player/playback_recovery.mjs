@@ -1,35 +1,54 @@
 import {maxMs} from "./checkpoint_storage.mjs"
 import {filePosition} from "./timeline.mjs"
 
-// Keeps the last position in memory so a same-file retry resumes there; the server validates HLS start offsets.
+// Saves while playing are throttled; pause, seek, page hide and teardown save at once.
+const saveIntervalMs = 15000
+// The server does not keep positions this early, so they are not sent.
+const minimumSavedMs = 30000
+
+// Keeps the last position in memory so a same-file retry resumes there, and saves it to the
+// server for other tabs and devices. The server validates start offsets and every save.
 export function createPlaybackRecovery(hook) {
   const {video, el} = hook
-  let fileId, scope, pending, last = null, active = false, complete = false
-  const read = () => last && last.scope === el.dataset.recoveryScope && last.fileId === el.dataset.fileId ? last : null
-  const save = () => {
+  let fileId, scope, attemptId, pending, last = null, active = false, complete = false, lastSent = 0
+  const remembered = () =>
+    last && last.scope === el.dataset.recoveryScope && last.fileId === el.dataset.fileId ? last : null
+  // The saved position the viewer chose to continue from, rendered by the server with the attempt.
+  const chosenStart = () => {
+    const startMs = Number(el.dataset.startMs)
+    return el.dataset.startMs && Number.isInteger(startMs) && startMs > 0 ?
+      {positionMs: startMs, paused: el.dataset.autoplay !== "true"} : null
+  }
+  const send = positionMs => {
+    lastSent = Date.now()
+    try { hook.pushEvent("save_playback_position", {attempt_id: attemptId, file_id: fileId, position_ms: positionMs}) } catch {}
+  }
+  const save = (immediate = true) => {
     if (!active || pending || complete || !scope || video.ended || video.error) return
     const positionMs = Math.floor(filePosition(video) * 1000)
     if (!Number.isFinite(positionMs) || positionMs < 0 || positionMs > maxMs) return
     last = {scope, fileId, positionMs, paused: video.paused}
+    if (positionMs >= minimumSavedMs && (immediate || Date.now() - lastSent >= saveIntervalMs)) send(positionMs)
   }
   const ended = () => { complete = true; pending = null; last = null }
-  const play = () => { complete = false; save() }
-  const listeners = {timeupdate: save, seeked: save, pause: save, play, ended}
+  const play = () => { complete = false; save(false) }
+  const listeners = {timeupdate: () => save(false), seeked: save, pause: save, play, ended}
   for (const [name, handler] of Object.entries(listeners)) video.addEventListener(name, handler)
 
   return {
     /** Optional start hint sent with the capability report; the server validates it. */
     initial() {
-      const point = read()
+      const point = remembered()
       return point && {position_ms: point.positionMs, paused: point.paused}
     },
     suspend() { active = false },
     beforeSourceChange() { save(); active = false },
     source({retry = false} = {}) {
+      attemptId = el.dataset.attemptId
       if (retry || fileId !== el.dataset.fileId || scope !== el.dataset.recoveryScope) {
         scope = el.dataset.recoveryScope
         fileId = el.dataset.fileId
-        pending = read()
+        pending = remembered() || chosenStart()
         complete = false
       }
       if (!el.dataset.src) return false
@@ -65,6 +84,7 @@ export function createPlaybackRecovery(hook) {
     },
     save,
     destroy() {
+      save()
       for (const [name, handler] of Object.entries(listeners)) video.removeEventListener(name, handler)
     },
   }

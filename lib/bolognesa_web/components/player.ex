@@ -46,6 +46,7 @@ defmodule BolognesaWeb.Player do
         }
         data-video-id={@video_id}
         data-file-id={@attempt.file_id}
+        data-start-ms={@attempt.start && @attempt.start.position_ms}
         data-recovery-scope={"#{@viewer_id}:#{@kind}:#{@entry_id}"}
         data-session-id={@attempt.session && @attempt.session.id}
         data-audio-tracks={
@@ -166,6 +167,54 @@ defmodule BolognesaWeb.Player do
     </section>
     """
   end
+
+  attr :prefix, :string, required: true
+  attr :offer, :map, default: nil, doc: "the `:resume_offer` assign: `%{file_id, position_ms}`"
+
+  @doc "Asks whether to continue from the saved position; Continue takes focus for the TV remote."
+  @spec resume_prompt(map()) :: Phoenix.LiveView.Rendered.t()
+  def resume_prompt(assigns) do
+    ~H"""
+    <section
+      :if={@offer}
+      id={"#{@prefix}-resume"}
+      aria-label={gettext("Reanudar reproducción")}
+      class="grid aspect-video w-full place-content-center justify-items-center gap-4 rounded-lg bg-black p-6 text-center"
+    >
+      <div class="flex flex-wrap justify-center gap-3">
+        <Button.button
+          id={"#{@prefix}-resume-continue"}
+          type="button"
+          phx-click="resume_playback"
+          phx-mounted={JS.focus()}
+        >
+          {gettext("Continuar desde %{time}", time: clock(@offer.position_ms))}
+        </Button.button>
+        <Button.button
+          id={"#{@prefix}-resume-restart"}
+          type="button"
+          phx-click="restart_playback"
+          variant="outline"
+        >
+          {gettext("Empezar desde el principio")}
+        </Button.button>
+      </div>
+    </section>
+    """
+  end
+
+  # 42:10, or 1:02:03 past the hour.
+  defp clock(ms) do
+    total = div(ms, 1000)
+    minutes = "#{div(rem(total, 3600), 60)}:#{two_digits(rem(total, 60))}"
+
+    case div(total, 3600) do
+      0 -> minutes
+      hours -> "#{hours}:#{String.pad_leading(minutes, 5, "0")}"
+    end
+  end
+
+  defp two_digits(number), do: number |> Integer.to_string() |> String.pad_leading(2, "0")
 
   attr :prefix, :string, required: true
   attr :attempt, BolognesaWeb.LiveSupport.PlaybackAttempt, required: true

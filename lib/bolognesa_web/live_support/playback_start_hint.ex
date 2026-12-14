@@ -1,6 +1,6 @@
 defmodule BolognesaWeb.LiveSupport.PlaybackStartHint do
   @moduledoc """
-  Separates the browser's optional checkpoint hint from its capability report.
+  Separates the browser's optional start hint from its capability report.
 
   The hint is an untrusted `initial: %{position_ms, paused}` key beside the closed
   version-one report. It never names a file or attempt: those come from server state.

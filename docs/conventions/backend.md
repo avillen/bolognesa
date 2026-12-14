@@ -49,7 +49,7 @@ Organize domain modules by concept type where useful: `entities/`, `value_object
 | Libraries | Read-only sources, inventory, recoverable scans, and technical inspection | [Scans](../decisions/0003-recoverable-library-scans.md), [inspection](../decisions/0004-technical-media-inspection.md) |
 | Movies and Series | Independent identities, metadata, matching, manual corrections, file associations, and recovery | [Content boundaries](../decisions/0019-content-context-boundaries.md), [episode parts](../decisions/0025-consecutive-episode-parts.md) |
 | Music | Library-local tracks, artists, albums, imports, listening activity, and musical read models | [Local music](../decisions/0018-local-music-catalog.md), listening rules below |
-| Playback | Authorized source selection, delivery plans, and temporary video sessions | [Direct delivery](../decisions/0006-authorized-direct-playback.md), [FFmpeg/HLS](../decisions/0011-live-transcoding.md) |
+| Playback | Authorized source selection, delivery plans, temporary video sessions, and saved video positions | [Direct delivery](../decisions/0006-authorized-direct-playback.md), [FFmpeg/HLS](../decisions/0011-live-transcoding.md), [positions](../decisions/0040-account-playback-position.md) |
 
 Protected operations receive an `Accounts.Domain.Entities.AuthenticatedUser` established by trusted authentication. Constructing it from a `User` copies data; it does not authenticate a caller. Playback uses explicit `{:movie, id}` or `{:episode, id}` references and separate track endpoints so overlapping numeric IDs cannot select another content type.
 
@@ -63,7 +63,8 @@ numbered part, plus an append-only history of observed plays. See
 and qualifying playback observation, and [decision 0038](../decisions/0038-per-play-history.md)
 for play history: only observed playbacks append plays, unmarking keeps them, and counts are
 aggregated in the query that loads the rows.
-Keep these durable dates separate from Playback's temporary same-tab position recovery.
+Keep these dates separate from Playback's saved position, which recording a watched entry
+clears for the played file in the same transaction.
 
 ### Music listening contracts
 

@@ -1,6 +1,7 @@
 # 0024. Same-tab video playback recovery
 
-Status: Implemented and deployed; target-device verification pending.
+Status: Implemented and deployed; target-device verification pending. The checkpoint half is
+superseded by [0040](0040-account-playback-position.md); the diagnostics half stays.
 
 ## Context
 

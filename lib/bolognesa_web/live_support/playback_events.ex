@@ -3,7 +3,8 @@ defmodule BolognesaWeb.LiveSupport.PlaybackEvents do
   Shared LiveView lifecycle for authorized direct and HLS playback.
 
   Decodes browser events into `PlaybackAttempt` transitions held in the
-  `:playback` assign and performs the effects they return.
+  `:playback` assign and performs the effects they return. A saved position
+  waits in the `:resume_offer` assign until the viewer continues or starts over.
   """
   alias Bolognesa.Infrastructure.Observability
   alias Bolognesa.Infrastructure.Observability.PlaybackEvents
@@ -29,6 +30,17 @@ defmodule BolognesaWeb.LiveSupport.PlaybackEvents do
   end
 
   def handle_event("play", _params, socket), do: {:noreply, socket}
+
+  def handle_event("resume_playback", _params, socket),
+    do: {:noreply, answer_offer(socket, true)}
+
+  def handle_event("restart_playback", _params, socket),
+    do: {:noreply, answer_offer(socket, false)}
+
+  def handle_event("save_playback_position", params, socket) do
+    save_position(socket, params)
+    {:noreply, socket}
+  end
 
   def handle_event("playback_capabilities", params, socket) when is_map(params),
     do: {:noreply, unless_loading(socket, &PlaybackAttempt.report(&1, params))}
@@ -99,13 +111,34 @@ defmodule BolognesaWeb.LiveSupport.PlaybackEvents do
     :ok
   end
 
+  @doc """
+  Opens a loaded version: offers to continue from the account's saved position in it,
+  or starts it when there is none or it cannot be read.
+  """
+  @spec open_version(Phoenix.LiveView.Socket.t(), pos_integer()) :: Phoenix.LiveView.Socket.t()
+  def open_version(socket, file_id) do
+    case Playback.fetch_position(actor(socket), file_id) do
+      {:ok, position_ms} when is_integer(position_ms) ->
+        Component.assign(socket, :resume_offer, %{file_id: file_id, position_ms: position_ms})
+
+      _ ->
+        select_version(socket, file_id)
+    end
+  end
+
   @doc "Starts a new attempt for one of the loaded detail's available versions."
-  @spec select_version(Phoenix.LiveView.Socket.t(), pos_integer()) :: Phoenix.LiveView.Socket.t()
-  def select_version(socket, file_id) do
+  @spec select_version(
+          Phoenix.LiveView.Socket.t(),
+          pos_integer(),
+          BolognesaWeb.LiveSupport.PlaybackStartHint.t() | nil
+        ) :: Phoenix.LiveView.Socket.t()
+  def select_version(socket, file_id, start \\ nil) do
+    socket = Component.assign(socket, :resume_offer, nil)
+
     with %{versions: versions} <- socket.assigns.detail,
          true <- file_id > 0,
          %{availability: :available} <- Enum.find(versions, &(&1.id == file_id)) do
-      transition(socket, &PlaybackAttempt.select(&1, file_id))
+      transition(socket, &PlaybackAttempt.select(&1, file_id, start))
     else
       _ -> socket
     end
@@ -113,12 +146,34 @@ defmodule BolognesaWeb.LiveSupport.PlaybackEvents do
 
   @doc "Stops any displayed session and starts over with no selected file."
   @spec reset(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
-  def reset(socket), do: transition(socket, &PlaybackAttempt.reset/1)
+  def reset(socket),
+    do: socket |> Component.assign(:resume_offer, nil) |> transition(&PlaybackAttempt.reset/1)
 
   @doc "Ends the displayed stream once the browser reports it finished."
   @spec ended(Phoenix.LiveView.Socket.t(), String.t()) :: Phoenix.LiveView.Socket.t()
   def ended(socket, session_id),
     do: transition(socket, &PlaybackAttempt.ended(&1, %{"session_id" => session_id}))
+
+  defp answer_offer(%{assigns: %{resume_offer: %{} = offer}} = socket, true),
+    do: select_version(socket, offer.file_id, %{position_ms: offer.position_ms, paused: false})
+
+  defp answer_offer(%{assigns: %{resume_offer: %{} = offer}} = socket, false),
+    do: select_version(socket, offer.file_id)
+
+  defp answer_offer(socket, _continue?), do: socket
+
+  # Saves are best effort: only the ready attempt's file, never after it counted as watched.
+  defp save_position(socket, %{"attempt_id" => id, "file_id" => file, "position_ms" => position})
+       when is_binary(id) do
+    with false <- socket.assigns[:loading?],
+         %{id: ^id, phase: :ready, error: nil, file_id: file_id} <- socket.assigns.playback,
+         ^file_id <- Params.positive_integer(file),
+         false <- socket.assigns[:watched_attempt_id] == id,
+         position when is_integer(position) <- Params.integer(position, 0..2_147_483_647),
+         do: Playback.save_position(actor(socket), content_ref(socket), file_id, position)
+  end
+
+  defp save_position(_socket, _params), do: :ok
 
   # The screen's loading flag is not part of the attempt.
   defp unless_loading(socket, fun),

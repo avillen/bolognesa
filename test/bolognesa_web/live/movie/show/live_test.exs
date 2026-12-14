@@ -17,6 +17,7 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
   alias Bolognesa.Infrastructure.Persistence.MoviePlaySchema
   alias Bolognesa.Infrastructure.Persistence.MovieSchema
   alias Bolognesa.Infrastructure.Persistence.MovieWatchedSchema
+  alias Bolognesa.Infrastructure.Persistence.PlaybackPositionSchema
   alias Bolognesa.Playback.Infrastructure.TranscodeManager
   alias Bolognesa.Repo
 
@@ -380,6 +381,65 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
 
       render_hook(ctx.view, "record_watched_entries", report)
       assert [%{last_watched_at: ^watched_at}] = Repo.all(MovieWatchedSchema)
+    end
+
+    test "saves the current attempt's position and offers it when the movie opens again", ctx do
+      save = %{
+        "attempt_id" => playback_attempt(ctx.view),
+        "file_id" => to_string(ctx.first.id),
+        "position_ms" => 45_000
+      }
+
+      render_hook(ctx.view, "save_playback_position", %{save | "attempt_id" => "stale"})
+      render_hook(ctx.view, "save_playback_position", %{save | "file_id" => "#{ctx.second.id}"})
+      render_hook(ctx.view, "save_playback_position", %{save | "position_ms" => 20_000})
+      assert Repo.all(PlaybackPositionSchema) == []
+
+      render_hook(ctx.view, "save_playback_position", save)
+      assert [%{position_ms: 45_000}] = Repo.all(PlaybackPositionSchema)
+
+      {:ok, view, _} = live(ctx.conn, ~p"/movies/#{ctx.movie.id}")
+      render_async(view)
+      assert has_element?(view, "#movie-resume-continue", "Continuar desde 0:45")
+      assert has_element?(view, "#movie-resume-restart", "Empezar desde el principio")
+      refute has_element?(view, "#movie-video-frame")
+
+      render_click(element(view, "#movie-resume-continue"))
+      refute has_element?(view, "#movie-resume")
+      negotiate(view)
+
+      assert has_element?(
+               view,
+               "#movie-video-frame[data-start-ms='45000'][data-src='/movies/#{ctx.movie.id}/media/#{ctx.first.id}']"
+             )
+
+      {:ok, again, _} = live(ctx.conn, ~p"/movies/#{ctx.movie.id}")
+      render_async(again)
+      render_click(element(again, "#movie-resume-restart"))
+      negotiate(again)
+
+      assert has_element?(
+               again,
+               "#movie-video-frame[data-src='/movies/#{ctx.movie.id}/media/#{ctx.first.id}']"
+             )
+
+      refute has_element?(again, "#movie-video-frame[data-start-ms]")
+    end
+
+    test "a watched attempt clears the position and saves no more", ctx do
+      attempt = playback_attempt(ctx.view)
+      file_id = to_string(ctx.first.id)
+      save = %{"attempt_id" => attempt, "file_id" => file_id, "position_ms" => 45_000}
+
+      render_hook(ctx.view, "save_playback_position", save)
+      assert [_position] = Repo.all(PlaybackPositionSchema)
+
+      watched = %{"attempt_id" => attempt, "file_id" => file_id}
+      render_hook(ctx.view, "record_watched_entries", watched)
+      assert Repo.all(PlaybackPositionSchema) == []
+
+      render_hook(ctx.view, "save_playback_position", %{save | "position_ms" => 55_000})
+      assert Repo.all(PlaybackPositionSchema) == []
     end
 
     test "shows the play count once a playback is recorded and keeps it when unmarked", ctx do

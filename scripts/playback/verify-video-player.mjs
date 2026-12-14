@@ -19,16 +19,15 @@ await build({stdin: {contents: `import hook from './assets/js/video/hooks/video_
 window.events = [];
 window.context = {el: document.querySelector('#frame'), pushEvent: (...event) => {
   window.events.push(event);
-  // Emulates the server: one prepared session at the accepted hint, or offset zero without one.
+  // Emulates the server: one session prepared at the saved position the viewer continues from.
   if (new URLSearchParams(location.search).get('recovery') === 'hls' && event[0] === 'playback_capabilities') {
-    const initial = event[1].initial;
     window.sessions = (window.sessions || 0) + 1;
     setTimeout(() => {
       const data = window.context.el.dataset;
       delete data.playbackProbe;
       Object.assign(data, {playbackPhase: "ready", transport: "hls_js", sessionId: 'restored', videoId: 'restored',
-        offsetMs: String(initial?.position_ms ?? 0), durationMs: "600000", src: '/index.m3u8?restored',
-        autoplay: String(initial ? !initial.paused : true), pausedServer: "true"});
+        offsetMs: data.startMs ?? "0", durationMs: "600000", src: '/index.m3u8?restored',
+        autoplay: String(new URLSearchParams(location.search).get('playing') === 'true'), pausedServer: "true"});
       hook.updated.call(window.context);
     }, 0);
   }
@@ -53,6 +52,8 @@ const server = createServer(async (request, response) => {
     let document = html
     const recovery = new URL(request.url, "http://localhost").searchParams.get("recovery")
     if (recovery) document = document.replace('data-file-id="1"', 'data-file-id="1" data-recovery-scope="1:movie:1"')
+    const start = new URL(request.url, "http://localhost").searchParams.get("start")
+    if (start) document = document.replace('data-file-id="1"', `data-file-id="1" data-start-ms="${Number(start)}"`)
     if (recovery === "hls") document = document.replace('data-src="/sample.mp4" data-autoplay="true"',
       `data-playback-phase="checking" data-autoplay="false" data-playback-probe="${JSON.stringify({generation: "restore",
         candidates: [{id: "c0", transports: ["hls_js"], configuration: {mime: "video/mp4", video: {codec_string: "avc1.42C029"},
@@ -360,6 +361,60 @@ try {
     "An aborted download must never qualify for automatic conversion")
   await failurePage.close()
   console.log("Diagnostics: aborted download reports a correlated non-decode error after its diagnostic.")
+  const recoveryPage = await browser.newPage()
+  recoveryPage.on("pageerror", error => errors.push(error.message))
+  const recoveryUrl = `http://127.0.0.1:${server.address().port}/?recovery=direct&start=8000`
+  await recoveryPage.goto(recoveryUrl)
+  await recoveryPage.waitForFunction(() => document.querySelector("video").currentTime >= 8 && !document.querySelector("video").paused)
+  await recoveryPage.locator("video").evaluate(video => video.pause())
+  assert.deepEqual(await recoveryPage.evaluate(() => window.events.filter(([name]) => name === "save_playback_position")), [],
+    "Positions under 30 seconds are not saved")
+  await recoveryPage.addInitScript(() => {
+    // Autoplay is rejected once, as browsers do without a user gesture.
+    const play = HTMLMediaElement.prototype.play
+    let rejected = false
+    HTMLMediaElement.prototype.play = function() {
+      if (new URLSearchParams(location.search).get("playing") === "true" && !rejected) {
+        rejected = true
+        return Promise.reject(new DOMException("blocked", "NotAllowedError"))
+      }
+      return play.call(this)
+    }
+  })
+  const hlsRecovery = `http://127.0.0.1:${server.address().port}/?recovery=hls&start=360000`
+  await recoveryPage.goto(hlsRecovery)
+  await recoveryPage.waitForFunction(() => document.querySelector("video").readyState >= 2 && window.context.el.dataset.sessionId === "restored")
+  assert.equal(await recoveryPage.locator("video").evaluate(video => video.paused), true)
+  const restored = await recoveryPage.evaluate(() => ({
+    time: document.querySelector("bolognesa-video-player").store.state.currentTime,
+    sessions: window.sessions,
+    hint: window.events.find(([name]) => name === "playback_capabilities")[1].initial,
+    other: window.events.filter(([name]) => !["playback_capabilities", "playback_diagnostic", "save_playback_position"].includes(name))
+      .map(([name]) => name),
+  }))
+  assert.ok(Math.abs(restored.time - 360) < 1)
+  assert.equal(restored.sessions, 1)
+  assert.equal(restored.hint, undefined, "The server already holds the saved position")
+  assert.deepEqual(restored.other, [], "Paused restore issues no seek, resume or restore request")
+  // A later seek requests its own position, never the saved one, and saves it.
+  await recoveryPage.evaluate(() => document.querySelector("video").fileTimeline.seek(400))
+  const seek = await recoveryPage.evaluate(() => window.events.find(([name]) => name === "playback_seek")[1])
+  assert.equal(seek.position_ms, "400000")
+  await recoveryPage.goto(`${hlsRecovery}&playing=true`)
+  await recoveryPage.waitForFunction(() => window.events?.some(([name, data]) => name === "playback_diagnostic" && data.diagnostic === "autoplay_blocked"))
+  assert.equal(await recoveryPage.evaluate(() => window.sessions), 1)
+  assert.equal(await recoveryPage.locator("video").evaluate(video => video.paused), true)
+  await recoveryPage.locator("video").evaluate(video => video.play())
+  await recoveryPage.waitForFunction(() => window.events.some(([name]) => name === "playback_resume"))
+  const resume = await recoveryPage.evaluate(() => window.events.find(([name]) => name === "playback_resume")[1])
+  assert.ok(Number(resume.position_ms) >= 360000)
+  await recoveryPage.locator("video").evaluate(video => video.pause())
+  await recoveryPage.waitForFunction(() => window.events.some(([name]) => name === "save_playback_position"))
+  const saved = await recoveryPage.evaluate(() => window.events.find(([name]) => name === "save_playback_position")[1])
+  assert.equal(saved.file_id, "1")
+  assert.ok(saved.position_ms >= 360000, "Pausing saves the whole-file position")
+  await recoveryPage.close()
+  console.log("Saved position: direct seeks after metadata; HLS starts one session there, keeps pause, survives rejected autoplay and saves on pause.")
   for (const delivery of ["direct", "hls"]) {
     const partsPage = await browser.newPage()
     partsPage.on("pageerror", error => errors.push(error.message))

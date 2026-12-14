@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Stop a movie or episode and continue it later in another tab or on another device: opening it offers "Continue from 42:10" or "Start over". Each version keeps its own position, and watching to the end clears it. A reload now asks too, instead of resuming silently in the same tab.
+
 ### Security
 
 - Updated Phoenix, Phoenix LiveView and ssl_verify_fun to fix three security advisories: excessive memory use when decoding socket messages, cross-site scripting in `dynamic_tag/1`, and certificate hostname matching across label boundaries.

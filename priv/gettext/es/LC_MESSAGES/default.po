@@ -2670,3 +2670,18 @@ msgstr "No se puede borrar mientras se reproduce un archivo de esta biblioteca. 
 #, elixir-autogen, elixir-format
 msgid "No se pudo borrar la biblioteca. Vuelve a intentarlo."
 msgstr "No se pudo borrar la biblioteca. Vuelve a intentarlo."
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "Reanudar reproducción"
+msgstr "Reanudar reproducción"
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "Continuar desde %{time}"
+msgstr "Continuar desde %{time}"
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "Empezar desde el principio"
+msgstr "Empezar desde el principio"

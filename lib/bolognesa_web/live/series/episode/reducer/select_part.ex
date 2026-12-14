@@ -19,7 +19,7 @@ defmodule BolognesaWeb.Series.Episode.Reducer.SelectPart do
 
       case Enum.find(socket.assigns.part_versions, &(&1.availability == :available)) do
         nil -> socket
-        version -> PlaybackEvents.select_version(socket, version.id)
+        version -> PlaybackEvents.open_version(socket, version.id)
       end
     end
   end
