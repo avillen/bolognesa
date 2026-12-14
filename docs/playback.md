@@ -25,7 +25,7 @@ A mobile-sized desktop viewport is not an iPhone test. Keep physical-device resu
 
 ## Resuming
 
-The account's position in each video file is saved every 15 seconds while it plays, and when it is paused, seeked, hidden or closed; positions under 30 seconds are not saved. Opening the movie or episode again, in any tab or device, offers to continue from that position or start over. Continuing prepares HLS once at that position, and direct playback seeks there after the file's metadata loads. Each version keeps its own position, a reload can lose up to 15 seconds, and reaching the watched threshold clears it. See [decision 0040](decisions/0040-account-playback-position.md).
+The account's position in each video file is saved every 15 seconds while it plays, and when it is paused, seeked, hidden or closed; positions under 30 seconds are not saved. Opening the movie or episode again, in any tab or device, offers to continue from that position or start over. Continuing prepares HLS once at that position, and direct playback seeks there after the file's metadata loads. Each version keeps its own position, a reload can lose up to 15 seconds, and reaching the watched threshold clears it. See [decision 0041](decisions/0041-account-playback-position.md).
 
 ## When playback stops before starting
 

@@ -1,4 +1,4 @@
-# 0040. Account playback position
+# 0041. Account playback position
 
 Status: Implemented locally. Supersedes the checkpoint half of [0024](0024-tab-playback-recovery.md);
 its diagnostics half stays.

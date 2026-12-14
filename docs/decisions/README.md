@@ -27,7 +27,7 @@
 | [0021](0021-optional-prometheus-metrics.md) | Implemented and deployed; dashboard publication superseded by 0026 | Opt-in PromEx export and Alloy remote write without a required external service |
 | [0022](0022-optional-loki-logs.md) | Implemented and activated | Opt-in application-only Loki forwarding through an isolated Alloy service |
 | [0023](0023-project-overview-monitoring.md) | Dashboard layout and publication superseded by 0026 | Context overview with sparse-traffic timings, bounded LiveView/Playback metrics and optional Docker resources |
-| [0024](0024-tab-playback-recovery.md) | Checkpoints superseded by 0040; diagnostics implemented and deployed, target-device checks pending | Same-tab video checkpoints and bounded page/transport diagnostics |
+| [0024](0024-tab-playback-recovery.md) | Checkpoints superseded by 0041; diagnostics implemented and deployed, target-device checks pending | Same-tab video checkpoints and bounded page/transport diagnostics |
 | [0025](0025-consecutive-episode-parts.md) | Implemented locally | Ordered physical parts sharing one provider episode, part entries and continuation |
 | [0026](0026-dashboard-as-code-publication.md) | Implemented and published | Minimal overview generated from a declarative spec and published explicitly by API |
 | [0027](0027-persistent-music-player.md) | Implemented locally; target-device checks pending | Document-owned playback session and authenticated cross-screen music continuity |
@@ -44,4 +44,4 @@
 | [0038](0038-per-play-history.md) | Implemented locally | Append-only per-context play history; counts and last played dates derive from it and survive unmarking |
 | [0039](0039-manrope-typeface.md) | Implemented locally | Manrope served from the app for titles and text, with fixed weights and letter spacing for titles |
 | [0040](0040-library-deletion.md) | Implemented locally | Hard library deletion in one locked transaction, refused while work or playback is active; only orphaned movies and series go with it |
-| [0040](0040-account-playback-position.md) | Implemented locally | One saved video position per account and file, offered as Continue or Start over and cleared once watched |
+| [0041](0041-account-playback-position.md) | Implemented locally | One saved video position per account and file, offered as Continue or Start over and cleared once watched |
