@@ -141,7 +141,7 @@ msgstr ""
 msgid "Biblioteca"
 msgstr ""
 
-#: lib/bolognesa_web/live/library/index/reducers/save.ex:34
+#: lib/bolognesa_web/live/library/index/save_errors.ex
 #, elixir-autogen, elixir-format
 msgid "Biblioteca guardada. La carpeta todavía no se ha escaneado."
 msgstr ""
@@ -616,7 +616,7 @@ msgstr ""
 msgid "Inicio"
 msgstr ""
 
-#: lib/bolognesa_web/live/library/index/reducers/save.ex:78
+#: lib/bolognesa_web/live/library/index/save_errors.ex
 #, elixir-autogen, elixir-format
 msgid "Introduce un nombre válido."
 msgstr ""
@@ -1763,32 +1763,32 @@ msgstr ""
 msgid "Ayuda con las carpetas del servidor (abre en otra pestaña)"
 msgstr ""
 
-#: lib/bolognesa_web/live/library/index/reducers/save.ex:62
+#: lib/bolognesa_web/live/library/index/save_errors.ex
 #, elixir-autogen, elixir-format
 msgid "Esta carpeta ya está registrada. Usa la biblioteca existente o elige otra carpeta."
 msgstr ""
 
-#: lib/bolognesa_web/live/library/index/reducers/save.ex:83
+#: lib/bolognesa_web/live/library/index/save_errors.ex
 #, elixir-autogen, elixir-format
 msgid "Introduce una ruta absoluta válida. Comprueba cómo está escrita; en Docker, usa la ruta dentro del contenedor."
 msgstr ""
 
-#: lib/bolognesa_web/live/library/index/reducers/save.ex:74
+#: lib/bolognesa_web/live/library/index/save_errors.ex
 #, elixir-autogen, elixir-format
 msgid "La carpeta está fuera de las ubicaciones permitidas. Elige una carpeta dentro de BOLOGNESA_LIBRARY_ROOTS o pide al administrador que revise esa configuración. En Docker, debe coincidir con la ruta de destino del montaje dentro del contenedor."
 msgstr ""
 
-#: lib/bolognesa_web/live/library/index/reducers/save.ex:89
+#: lib/bolognesa_web/live/library/index/save_errors.ex
 #, elixir-autogen, elixir-format
 msgid "No se ha podido guardar la biblioteca por un error inesperado. Si persiste, informa de la versión de Bolognesa, la hora del fallo y los pasos para reproducirlo. Omite credenciales, rutas privadas y nombres de archivos."
 msgstr ""
 
-#: lib/bolognesa_web/live/library/index/reducers/save.ex:68
+#: lib/bolognesa_web/live/library/index/save_errors.ex
 #, elixir-autogen, elixir-format
 msgid "No se puede leer la carpeta. Comprueba que la ruta sea absoluta, esté bien escrita y que la carpeta exista y tenga permisos de lectura para Bolognesa. En Docker, usa la ruta de destino del montaje dentro del contenedor."
 msgstr ""
 
-#: lib/bolognesa_web/live/library/index/reducers/save.ex:79
+#: lib/bolognesa_web/live/library/index/save_errors.ex
 #, elixir-autogen, elixir-format
 msgid "Selecciona películas, series o música."
 msgstr ""

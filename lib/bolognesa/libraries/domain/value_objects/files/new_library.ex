@@ -1,6 +1,7 @@
 defmodule Bolognesa.Libraries.Domain.ValueObjects.Files.NewLibrary do
   @moduledoc "Validated library details before storage."
   alias Bolognesa.Libraries.Domain.Entities.Library
+  alias Bolognesa.Libraries.Domain.ValueObjects.Files.LibraryName
 
   @type attrs :: %{
           optional(:name) => String.t(),
@@ -18,7 +19,7 @@ defmodule Bolognesa.Libraries.Domain.ValueObjects.Files.NewLibrary do
 
   @spec new(attrs()) :: {:ok, t()} | {:error, error()}
   def new(attrs) when is_map(attrs) do
-    with {:ok, name} <- validate_name(Map.get(attrs, :name)),
+    with {:ok, name} <- LibraryName.new(Map.get(attrs, :name)),
          {:ok, path} <- validate_path(Map.get(attrs, :path)),
          {:ok, content_type} <- validate_content_type(Map.get(attrs, :content_type)) do
       {:ok, %__MODULE__{name: name, path: path, content_type: content_type}}
@@ -29,17 +30,6 @@ defmodule Bolognesa.Libraries.Domain.ValueObjects.Files.NewLibrary do
 
   defp validate_content_type(type) when type in [:movie, :series, :music], do: {:ok, type}
   defp validate_content_type(_), do: {:error, :invalid_content_type}
-
-  defp validate_name(name) when is_binary(name) do
-    if String.valid?(name), do: trimmed_name(name), else: {:error, :invalid_name}
-  end
-
-  defp validate_name(_), do: {:error, :invalid_name}
-
-  defp trimmed_name(name) do
-    name = String.trim(name)
-    if byte_size(name) in 1..120, do: {:ok, name}, else: {:error, :invalid_name}
-  end
 
   defp validate_path(path) when is_binary(path) do
     if String.valid?(path), do: trimmed_path(path), else: {:error, :invalid_path}
