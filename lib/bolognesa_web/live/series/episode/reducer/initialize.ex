@@ -24,5 +24,6 @@ defmodule BolognesaWeb.Series.Episode.Reducer.Initialize do
     |> assign(:loading?, true)
     |> assign(:error, nil)
     |> assign(:playback, PlaybackAttempt.new())
+    |> assign(:resume_offer, nil)
   end
 end

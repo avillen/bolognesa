@@ -5,6 +5,7 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoWatchedEntriesReposit
   alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.SeriesPlaySchema
   alias Bolognesa.Infrastructure.Persistence.SeriesWatchedEntrySchema
+  alias Bolognesa.Playback
   alias Bolognesa.Repo
 
   @impl true
@@ -16,7 +17,7 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoWatchedEntriesReposit
   end
 
   @impl true
-  def record(user_id, entries, watched_at) do
+  def record(user_id, entries, file_id, watched_at) do
     Availability.run(fn ->
       rows = rows(user_id, entries)
 
@@ -26,6 +27,7 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoWatchedEntriesReposit
             upsert(rows, watched_at)
             plays = Enum.map(rows, &Map.put(&1, :played_at, watched_at))
             Repo.insert_all(SeriesPlaySchema, plays, log: false)
+            Playback.clear_position_in_transaction!(Repo, user_id, file_id)
 
             {:ok, :ok}
           end,

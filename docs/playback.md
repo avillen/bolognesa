@@ -23,6 +23,10 @@ One shared conversion/remux session is available. Preparation, storage, authoriz
 
 A mobile-sized desktop viewport is not an iPhone test. Keep physical-device results separate from synthetic fixtures and capability predictions. See [issue #10](https://github.com/avillen/bolognesa/issues/10) for ongoing acceptance evidence and [the playback verification guide](playback-testing.md) for runnable checks.
 
+## Resuming
+
+The account's position in each video file is saved every 15 seconds while it plays, and when it is paused, seeked, hidden or closed; positions under 30 seconds are not saved. Opening the movie or episode again, in any tab or device, offers to continue from that position or start over. Continuing prepares HLS once at that position, and direct playback seeks there after the file's metadata loads. Each version keeps its own position, a reload can lose up to 15 seconds, and reaching the watched threshold clears it. See [decision 0041](decisions/0041-account-playback-position.md).
+
 ## When playback stops before starting
 
 An inspection refresh helps when stored decoding facts are missing or stale. It cannot invent color declarations absent from the original file, and is unnecessary when a correction only changes capability handling. The technical-data warning can also appear after all eligible candidates fail browser negotiation; it is not proof that reanalysis will help. After the administrator requests a refresh, the player shows that it is analyzing, retries playback by itself when the analysis finishes, and reports a failed or refused request instead of the original error.

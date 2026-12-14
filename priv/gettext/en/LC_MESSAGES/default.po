@@ -2670,3 +2670,18 @@ msgstr "It cannot be deleted while a file in this library is playing. Wait for i
 #, elixir-autogen, elixir-format
 msgid "No se pudo borrar la biblioteca. Vuelve a intentarlo."
 msgstr "The library could not be deleted. Try again."
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "Reanudar reproducción"
+msgstr "Resume playback"
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "Continuar desde %{time}"
+msgstr "Continue from %{time}"
+
+#: lib/bolognesa_web/components/player.ex
+#, elixir-autogen, elixir-format
+msgid "Empezar desde el principio"
+msgstr "Start over"

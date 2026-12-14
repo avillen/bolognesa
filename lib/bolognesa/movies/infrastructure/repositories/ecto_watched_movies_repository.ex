@@ -5,6 +5,7 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.EctoWatchedMoviesReposito
   alias Bolognesa.Infrastructure.Persistence.Availability
   alias Bolognesa.Infrastructure.Persistence.MoviePlaySchema
   alias Bolognesa.Infrastructure.Persistence.MovieWatchedSchema
+  alias Bolognesa.Playback
   alias Bolognesa.Repo
 
   @impl true
@@ -16,7 +17,7 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.EctoWatchedMoviesReposito
   end
 
   @impl true
-  def record(user_id, movie_id, watched_at) do
+  def record(user_id, movie_id, file_id, watched_at) do
     Availability.run(fn ->
       {:ok, :ok} =
         Repo.transact(
@@ -29,6 +30,7 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.EctoWatchedMoviesReposito
               log: false
             )
 
+            Playback.clear_position_in_transaction!(Repo, user_id, file_id)
             {:ok, :ok}
           end,
           log: false

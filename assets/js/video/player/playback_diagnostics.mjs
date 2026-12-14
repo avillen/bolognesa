@@ -31,7 +31,7 @@ function readHistory(storage, scope, fileId) {
   try {
     const saved = JSON.parse(storage?.getItem("bolognesa.playback.diagnostics") || "null")
     if (!scope || !saved) return []
-    // History belongs to one viewer/content/file, just like the recovery checkpoint.
+    // History belongs to one viewer/content/file.
     if (saved.scope !== scope || saved.fileId !== fileId) return []
     const age = Date.now() - saved.savedAt
     if (!Number.isFinite(age) || age < 0 || age >= storedLifetimeMs) return []

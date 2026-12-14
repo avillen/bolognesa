@@ -19,7 +19,7 @@ defmodule Bolognesa.Movies.WatchedMoviesTest do
     @impl true
     def mark(_, _, _), do: {:error, :unavailable}
     @impl true
-    def record(_, _, _), do: {:error, :unavailable}
+    def record(_, _, _, _), do: {:error, :unavailable}
     @impl true
     def delete(_, _), do: {:error, :unavailable}
   end
@@ -91,8 +91,8 @@ defmodule Bolognesa.Movies.WatchedMoviesTest do
 
   test "recording appends a play at the watched timestamp", ctx do
     at = ~U[2026-01-02 00:00:00.000000Z]
-    assert :ok = Repository.record(ctx.actor.id, ctx.movie.id, at)
-    assert :ok = Repository.record(ctx.actor.id, ctx.movie.id, at)
+    assert :ok = Repository.record(ctx.actor.id, ctx.movie.id, ctx.media_file.id, at)
+    assert :ok = Repository.record(ctx.actor.id, ctx.movie.id, ctx.media_file.id, at)
 
     assert [%{played_at: ^at}, %{played_at: ^at}] = Repo.all(MoviePlaySchema)
     assert {:ok, {^at, 2}} = Reader.fetch_watched(ctx.actor.id, ctx.movie.id)

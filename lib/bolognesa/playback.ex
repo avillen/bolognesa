@@ -5,8 +5,10 @@ defmodule Bolognesa.Playback do
   alias Bolognesa.Playback.Application.Ports.Services.DeliveryExecutor
   alias Bolognesa.Playback.Application.UseCases.AuthorizeSource
   alias Bolognesa.Playback.Application.UseCases.AuthorizeTranscodeSession
+  alias Bolognesa.Playback.Application.UseCases.FetchPlaybackPosition
   alias Bolognesa.Playback.Application.UseCases.ListVideoCandidates
   alias Bolognesa.Playback.Application.UseCases.PrepareVideoDelivery
+  alias Bolognesa.Playback.Application.UseCases.SavePlaybackPosition
   alias Bolognesa.Playback.Application.UseCases.SelectVideoPlan
   alias Bolognesa.Playback.Application.UseCases.StartTrackPlayback
   alias Bolognesa.Playback.Application.UseCases.StartVideoPlayback
@@ -20,12 +22,14 @@ defmodule Bolognesa.Playback do
   alias Bolognesa.Playback.Infrastructure.LocalDeliveryExecutor
   alias Bolognesa.Playback.Infrastructure.LocalMediaFile
   alias Bolognesa.Playback.Infrastructure.Repositories.EctoPlaybackRepository
+  alias Bolognesa.Playback.Infrastructure.Repositories.EctoPositionRepository
   alias Bolognesa.Playback.Infrastructure.TranscodeManager
 
   @type reason :: AuthorizeSource.error()
   @type negotiation_reason ::
           reason() | DeliveryExecutor.error() | Negotiation.error() | :invalid_report
   @type transcode_reason :: reason() | DeliveryExecutor.error() | :invalid_offset
+  @type transaction_repository :: atom()
 
   @doc """
   Authorize and resolve a currently linked, available video source.
@@ -35,6 +39,35 @@ defmodule Bolognesa.Playback do
           {:ok, Source.t()} | {:error, reason()}
   def start_video(actor, content_ref, file_id),
     do: StartVideoPlayback.call(actor, content_ref, file_id, EctoPlaybackRepository)
+
+  @doc "Read the account's saved position in a video file, `nil` when there is none."
+  @spec fetch_position(AuthenticatedUser.t() | nil, pos_integer()) ::
+          {:ok, non_neg_integer() | nil} | {:error, :forbidden | :unavailable}
+  def fetch_position(actor, file_id),
+    do: FetchPlaybackPosition.call(actor, file_id, EctoPositionRepository)
+
+  @doc """
+  Save the account's whole-file position in a video it can play, replacing the earlier one.
+  Positions in the first 30 seconds are not kept.
+  """
+  @spec save_position(AuthenticatedUser.t() | nil, ContentRef.t(), integer(), integer()) ::
+          SavePlaybackPosition.result()
+  def save_position(actor, content_ref, file_id, position_ms),
+    do:
+      SavePlaybackPosition.call(
+        actor,
+        content_ref,
+        file_id,
+        position_ms,
+        EctoPlaybackRepository,
+        EctoPositionRepository
+      )
+
+  @doc "Clears the account's saved position in the file inside the caller's database transaction."
+  @spec clear_position_in_transaction!(transaction_repository(), pos_integer(), pos_integer()) ::
+          :ok
+  def clear_position_in_transaction!(repo, user_id, file_id),
+    do: EctoPositionRepository.delete_in_transaction!(repo, user_id, file_id)
 
   @spec start_track(AuthenticatedUser.t() | nil, integer(), integer()) ::
           {:ok, Source.t()} | {:error, reason()}

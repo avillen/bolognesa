@@ -120,10 +120,14 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
 
   @doc """
   Starts a new attempt for an available file, with its single recovery. Retrying
-  the same file keeps its chosen audio track.
+  the same file keeps its chosen audio track. A `start`, such as the account's saved
+  position, takes precedence over the browser's hint and is dropped past the file's end.
   """
-  @spec select(t(), pos_integer()) :: {t(), [effect()]}
-  def select(attempt, file_id), do: start_over(attempt, file_id, kept_audio(attempt, file_id))
+  @spec select(t(), pos_integer(), PlaybackStartHint.t() | nil) :: {t(), [effect()]}
+  def select(attempt, file_id, start \\ nil) do
+    {next, effects} = start_over(attempt, file_id, kept_audio(attempt, file_id))
+    {%{next | start: start}, effects}
+  end
 
   @doc """
   Restarts the displayed stream with another of the file's audio tracks at the
@@ -149,7 +153,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
 
   @doc """
   Accepts the browser's capability report for the current probe, with its optional
-  checkpoint hint for where and whether to start playing.
+  hint for where and whether to start playing.
   """
   @spec report(t(), map()) :: {t(), [effect()]}
   def report(
@@ -157,7 +161,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
         %{"generation" => generation} = raw
       ) do
     {raw, hint} = PlaybackStartHint.split(raw, attempt.duration_ms)
-    # An audio switch already set the browser's live position; the stored checkpoint lags it.
+    # A saved position or an audio switch already chose the start; the browser's hint lags it.
     next = %{attempt | start: attempt.start || hint}
     {next, [select_plan(next, :requested, raw)]}
   end
@@ -305,6 +309,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
     {%{
        attempt
        | duration_ms: source.duration_ms,
+         start: within(attempt.start, source.duration_ms),
          phase: :checking,
          candidates: candidates,
          audio_tracks: Enum.filter(source.tracks, &(&1.kind == :audio)),
@@ -414,6 +419,12 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
   def resolve(attempt, {:resume_session, _, offset}, _result, _now_ms),
     do: {attempt, [deliver(attempt, offset, :session_replaced)]}
 
+  defp within(%{position_ms: position}, duration_ms)
+       when is_integer(duration_ms) and position >= duration_ms,
+       do: nil
+
+  defp within(start, _duration_ms), do: start
+
   defp kept_audio(%{file_id: file_id, plan: %{audio_index: index}}, file_id), do: index
   defp kept_audio(_attempt, _file_id), do: nil
 
@@ -456,7 +467,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttempt do
   defp select_plan(attempt, purpose, raw),
     do: {:select_plan, purpose, attempt.file_id, attempt.candidates, raw}
 
-  # Preparing once at the checkpoint avoids a throwaway producer at offset zero.
+  # Preparing once at the start position avoids a throwaway producer at offset zero.
   defp initial_delivery(%{start: nil} = attempt), do: deliver(attempt, 0, :version_selected)
 
   defp initial_delivery(%{start: start} = attempt),

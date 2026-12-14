@@ -100,7 +100,7 @@ Missing inspection data or uncertain browser support can stop automatic playback
 
 Music listening dates follow a track's library and relative path. Rescanning, changing metadata, or restoring a missing file at the same path preserves them. Replacing a file at that path also retains the previous dates; moving or renaming it creates a new track without those dates.
 
-Video position and pause state can recover in the same tab for up to 12 hours, on a best-effort basis; progress is not saved across tabs or devices. Music plays without conversion and continues during authenticated navigation and temporary LiveView disconnection in the same tab. A full document reload, language change, or logout ends playback. Music queues stay in memory for that tab. Starting video pauses music and starting music pauses video; neither resumes automatically.
+Each account's position in a video file is saved while it plays, so opening it again in any tab or device offers to continue from there or start over; positions under 30 seconds are not saved, a reload can lose up to 15 seconds, and watching it through clears it. Music plays without conversion and continues during authenticated navigation and temporary LiveView disconnection in the same tab. A full document reload, language change, or logout ends playback. Music queues stay in memory for that tab. Starting video pauses music and starting music pauses video; neither resumes automatically.
 
 The video player stays mounted when changing episodes or parts and when retrying playback errors, preserving element fullscreen in supported browsers. A full page reload or browser crash exits fullscreen; entering it again requires a user action. Native mobile fullscreen behavior needs separate device verification.
 

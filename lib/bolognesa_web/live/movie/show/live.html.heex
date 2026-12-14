@@ -34,6 +34,7 @@
         </div>
         <MediaComponents.watched_action id="movie-watched-action" watched?={!!@watched_at} />
       </header>
+      <Player.resume_prompt prefix="movie" offer={@resume_offer} />
       <Player.player
         prefix="movie"
         kind={:movie}

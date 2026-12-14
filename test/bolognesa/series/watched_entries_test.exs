@@ -6,6 +6,7 @@ defmodule Bolognesa.Series.WatchedEntriesTest do
   alias Bolognesa.Infrastructure.Persistence.UserSchema
   alias Bolognesa.Libraries.Domain.ValueObjects.Files.NewMediaFile
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository
+  alias Bolognesa.Playback
   alias Bolognesa.Series
   alias Bolognesa.Series.Application.UseCases.RecordWatchedEntries
   alias Bolognesa.Series.Domain.ValueObjects.Entry
@@ -19,7 +20,7 @@ defmodule Bolognesa.Series.WatchedEntriesTest do
     @impl true
     def mark(_, _, _), do: {:error, :unavailable}
     @impl true
-    def record(_, _, _), do: {:error, :unavailable}
+    def record(_, _, _, _), do: {:error, :unavailable}
     @impl true
     def delete(_, _), do: {:error, :unavailable}
   end
@@ -135,12 +136,20 @@ defmodule Bolognesa.Series.WatchedEntriesTest do
     assert status.().play_count == 3
   end
 
+  test "recording the episode as watched clears the position in the played file", ctx do
+    ref = {:episode, ctx.episode_id}
+    :ok = Playback.save_position(ctx.actor, ref, ctx.media_file.id, 600_000)
+
+    assert :ok = Series.record_watched_entries(ctx.actor, ctx.episode_id, ctx.media_file.id)
+    assert {:ok, nil} = Playback.fetch_position(ctx.actor, ctx.media_file.id)
+  end
+
   test "recording several entries at once appends a play for every one", ctx do
     parts = for part <- [1, 2], do: %{ctx.entry | part_number: part}
     now = DateTime.utc_now()
 
-    assert :ok = Repository.record(ctx.actor.id, parts ++ parts, now)
-    assert :ok = Repository.record(ctx.actor.id, parts, now)
+    assert :ok = Repository.record(ctx.actor.id, parts ++ parts, ctx.media_file.id, now)
+    assert :ok = Repository.record(ctx.actor.id, parts, ctx.media_file.id, now)
     assert :ok = Repository.mark(ctx.actor.id, parts, now)
 
     plays = SeriesPlaySchema |> Repo.all() |> Enum.frequencies_by(& &1.part_number)
