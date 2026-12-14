@@ -19,7 +19,7 @@ defmodule Bolognesa.Movies.Application.UseCases.RecordWatchedMovie do
     result =
       with :ok <- Accounts.authorize(actor, :browse),
            :ok <- reader.fetch_played_movie(movie_id, file_id) do
-        repository.record(actor.id, movie_id, DateTime.utc_now())
+        repository.record(actor.id, movie_id, file_id, DateTime.utc_now())
       else
         :not_found -> {:error, :not_found}
         error -> error

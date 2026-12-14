@@ -74,8 +74,8 @@ defmodule BolognesaWeb.Series.Season.LiveTest do
     first_entry = %Entry{episode_id: first, part_number: nil}
     second_entry = %Entry{episode_id: second, part_number: nil}
     :ok = EctoWatchedEntriesRepository.mark(ctx.actor.id, [first_entry], at)
-    :ok = EctoWatchedEntriesRepository.record(ctx.actor.id, [second_entry], at)
-    :ok = EctoWatchedEntriesRepository.record(ctx.actor.id, [second_entry], at)
+    :ok = EctoWatchedEntriesRepository.record(ctx.actor.id, [second_entry], 1, at)
+    :ok = EctoWatchedEntriesRepository.record(ctx.actor.id, [second_entry], 1, at)
 
     {:ok, view, _} = live(ctx.conn, "/series/seasons/#{ctx.season_id}")
     render_async(view)
