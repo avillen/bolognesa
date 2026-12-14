@@ -2,12 +2,12 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
   @moduledoc "Probes a validated physical file and rechecks it after the command."
   @behaviour Bolognesa.Libraries.Application.Ports.Services.MediaProbe
 
-  alias Bolognesa.Infrastructure.LocalSourcePath
   alias Bolognesa.Libraries.Application.Ports.Services.MediaProbe
   alias Bolognesa.Libraries.Domain.Entities.Library
   alias Bolognesa.Libraries.Domain.Entities.MediaFile
   alias Bolognesa.Libraries.Infrastructure.Services.BoundedCommand
   alias Bolognesa.Libraries.Infrastructure.Services.FfprobeJson
+  alias Bolognesa.Libraries.Infrastructure.Services.UnchangedMediaFile
 
   @timeout_ms 30_000
   @max_bytes 262_144
@@ -33,17 +33,10 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
           keyword()
         ) :: MediaProbe.result()
   def inspect(library, file, opts) do
-    with {:ok, root, source_identity} <- source(library.path),
-         {:ok, path, before_identity} <- physical_file(root, file),
-         {:ok, media} <- probe(path, library.content_type, opts),
-         {:ok, after_root, after_source_identity} <- source(library.path),
-         :ok <- same?(root, after_root),
-         :ok <- same?(source_identity, after_source_identity),
-         {:ok, after_path, after_identity} <- physical_file(after_root, file),
-         :ok <- same?(path, after_path),
-         :ok <- same?(before_identity, after_identity) do
-      {:ok, media}
-    else
+    case UnchangedMediaFile.run(library, file, &probe(&1, library.content_type, opts)) do
+      {:ok, media} ->
+        {:ok, media}
+
       {:error, :failed} ->
         {:error, :unreadable, :ffprobe}
 
@@ -125,73 +118,4 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
   end
 
   defp args(_type), do: @args
-
-  defp source(path) do
-    with {:ok, root} <- LocalSourcePath.canonical_directory(path),
-         :ok <- same?(root, path),
-         :ok <- source_ancestors(root),
-         {:ok, stat} <- File.stat(root, time: :posix) do
-      {:ok, root, LocalSourcePath.identity(stat)}
-    else
-      {:error, :source_changed} = error -> error
-      _ -> {:error, :source_inaccessible}
-    end
-  end
-
-  defp source_ancestors(root) do
-    case physical_ancestors("", Enum.reject(Path.split(root), &(&1 == "/"))) do
-      :ok -> :ok
-      _ -> {:error, :source_inaccessible}
-    end
-  end
-
-  defp physical_file(root, file) do
-    parts = :binary.split(file.relative_path, "/", [:global])
-
-    if Enum.any?(parts, &(&1 in ["", ".", ".."])) do
-      {:error, :unsafe_entry}
-    else
-      validated_physical_file(root, file, parts)
-    end
-  end
-
-  defp validated_physical_file(root, file, parts) do
-    with :ok <- physical_ancestors(root, Enum.drop(parts, -1)),
-         path = root <> "/" <> file.relative_path,
-         {:ok, %{type: :regular, access: access} = stat} <- File.lstat(path, time: :posix),
-         true <- access in [:read, :read_write],
-         {:ok, modified_at} <- DateTime.from_unix(stat.mtime),
-         :ok <- same?(file.size_bytes, stat.size),
-         :ok <- same?(file.modified_at, modified_at) do
-      {:ok, path, LocalSourcePath.identity(stat)}
-    else
-      {:ok, _} -> {:error, :unsafe_entry}
-      false -> {:error, :unreadable}
-      {:error, :source_changed} = error -> error
-      {:error, :unsafe_entry} = error -> error
-      _ -> {:error, :unreadable}
-    end
-  end
-
-  defp physical_ancestors(root, parts) do
-    parts
-    |> Enum.scan(root, &(&2 <> "/" <> &1))
-    |> Enum.reduce_while(:ok, fn path, :ok ->
-      case LocalSourcePath.directory_status(path) do
-        :readable -> {:cont, :ok}
-        # A directory without read permission has always been reported as unsafe here.
-        status when status in [:unreadable, :not_directory] -> {:halt, {:error, :unsafe_entry}}
-        :inaccessible -> {:halt, {:error, :unreadable}}
-      end
-    end)
-  end
-
-  defp same?(%DateTime{} = stored, %DateTime{} = observed) do
-    if DateTime.compare(stored, observed) == :eq,
-      do: :ok,
-      else: {:error, :source_changed}
-  end
-
-  defp same?(value, value), do: :ok
-  defp same?(_, _), do: {:error, :source_changed}
 end
