@@ -206,7 +206,7 @@ msgid "Cambiar contraseña"
 msgstr "Cambiar contraseña"
 
 #: lib/bolognesa_web/live/library/index/components/library_form.ex:105
-#: lib/bolognesa_web/live/library/index/components/reinspect_confirmation.ex:44
+#: lib/bolognesa_web/live/library/index/components/confirmation.ex:44
 #, elixir-autogen, elixir-format
 msgid "Cancelar"
 msgstr "Cancelar"
@@ -286,12 +286,12 @@ msgstr "Configura una carpeta de películas o series para empezar a construir tu
 msgid "Configurar bibliotecas"
 msgstr "Configurar bibliotecas"
 
-#: lib/bolognesa_web/live/library/index/components/reinspect_confirmation.ex:38
+#: lib/bolognesa_web/live/library/index/components/confirmation.ex:38
 #, elixir-autogen, elixir-format
 msgid "Confirmar"
 msgstr "Confirmar"
 
-#: lib/bolognesa_web/live/library/index/components/reinspect_confirmation.ex:19
+#: lib/bolognesa_web/live/library/index/components/confirmation.ex:19
 #, elixir-autogen, elixir-format
 msgid "Confirmar nuevo análisis"
 msgstr "Confirmar nuevo análisis"
@@ -1051,7 +1051,7 @@ msgstr "Se agotaron los reintentos"
 msgid "Se agotó el tiempo de análisis"
 msgstr "Se agotó el tiempo de análisis"
 
-#: lib/bolognesa_web/live/library/index/components/reinspect_confirmation.ex:27
+#: lib/bolognesa_web/live/library/index/components/confirmation.ex:27
 #, elixir-autogen, elixir-format
 msgid "Se volverán a leer los archivos de esta biblioteca. El análisis puede tardar y utilizar recursos del servidor."
 msgstr "Se volverán a leer los archivos de esta biblioteca. El análisis puede tardar y utilizar recursos del servidor."

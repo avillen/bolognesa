@@ -62,7 +62,19 @@
         </p>
       </div>
     </aside>
-    <ReinspectConfirmation.render :if={@reinspect_target} target={@reinspect_target} />
+    <Confirmation.render
+      :if={@reinspect_target}
+      action="reinspect"
+      target={@reinspect_target}
+      label={gettext("Confirmar nuevo análisis")}
+      return_focus={"#library-details-#{@reinspect_target.id} > summary"}
+    >
+      <p>
+        {gettext(
+          "Se volverán a leer los archivos de esta biblioteca. El análisis puede tardar y utilizar recursos del servidor."
+        )}
+      </p>
+    </Confirmation.render>
     <LibraryForm.render :if={@show_library_form?} form={@form} error={@form_error} />
   </section>
 </Layouts.app>

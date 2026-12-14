@@ -3,9 +3,9 @@ defmodule BolognesaWeb.Library.Index.Live do
   use BolognesaWeb, :live_view
   on_mount {BolognesaWeb.UserAuth, :ensure_admin}
 
+  alias BolognesaWeb.Library.Index.Components.Confirmation
   alias BolognesaWeb.Library.Index.Components.LibraryForm
   alias BolognesaWeb.Library.Index.Components.LibraryList
-  alias BolognesaWeb.Library.Index.Components.ReinspectConfirmation
   alias BolognesaWeb.Library.Index.Reducer.ApplyScanStatusesCoordinator
   alias BolognesaWeb.Library.Index.Reducer.ConfirmReinspectCoordinator
   alias BolognesaWeb.Library.Index.Reducer.FetchScanStatuses

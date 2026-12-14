@@ -206,7 +206,7 @@ msgid "Cambiar contraseña"
 msgstr "Change password"
 
 #: lib/bolognesa_web/live/library/index/components/library_form.ex:105
-#: lib/bolognesa_web/live/library/index/components/reinspect_confirmation.ex:44
+#: lib/bolognesa_web/live/library/index/components/confirmation.ex:44
 #, elixir-autogen, elixir-format
 msgid "Cancelar"
 msgstr "Cancel"
@@ -286,12 +286,12 @@ msgstr "Set up a movie or series folder to start building your library."
 msgid "Configurar bibliotecas"
 msgstr "Set up libraries"
 
-#: lib/bolognesa_web/live/library/index/components/reinspect_confirmation.ex:38
+#: lib/bolognesa_web/live/library/index/components/confirmation.ex:38
 #, elixir-autogen, elixir-format
 msgid "Confirmar"
 msgstr "Confirm"
 
-#: lib/bolognesa_web/live/library/index/components/reinspect_confirmation.ex:19
+#: lib/bolognesa_web/live/library/index/components/confirmation.ex:19
 #, elixir-autogen, elixir-format
 msgid "Confirmar nuevo análisis"
 msgstr "Confirm new inspection"
@@ -1051,7 +1051,7 @@ msgstr "Retries exhausted"
 msgid "Se agotó el tiempo de análisis"
 msgstr "Inspection timed out"
 
-#: lib/bolognesa_web/live/library/index/components/reinspect_confirmation.ex:27
+#: lib/bolognesa_web/live/library/index/components/confirmation.ex:27
 #, elixir-autogen, elixir-format
 msgid "Se volverán a leer los archivos de esta biblioteca. El análisis puede tardar y utilizar recursos del servidor."
 msgstr "Files in this library will be read again. Inspection may take time and use server resources."
