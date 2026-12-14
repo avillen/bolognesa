@@ -3,7 +3,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Jobs.Workers.SubtitleWorker do
 
   alias Bolognesa.Libraries.Application.UseCases.ExtractSubtitles
 
-  # A pending job for the same revision already covers a repeated inspection or backfill.
+  # A pending job for the same revision already covers a repeated inspection.
   use Oban.Worker,
     queue: :subtitle_extractions,
     max_attempts: ExtractSubtitles.max_attempts(),
