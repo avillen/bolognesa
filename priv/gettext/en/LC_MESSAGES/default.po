@@ -206,7 +206,7 @@ msgid "Cambiar contraseña"
 msgstr "Change password"
 
 #: lib/bolognesa_web/live/library/index/components/library_form.ex:105
-#: lib/bolognesa_web/live/library/index/components/reinspect_confirmation.ex:44
+#: lib/bolognesa_web/live/library/index/components/confirmation.ex:44
 #, elixir-autogen, elixir-format
 msgid "Cancelar"
 msgstr "Cancel"
@@ -286,12 +286,12 @@ msgstr "Set up a movie or series folder to start building your library."
 msgid "Configurar bibliotecas"
 msgstr "Set up libraries"
 
-#: lib/bolognesa_web/live/library/index/components/reinspect_confirmation.ex:38
+#: lib/bolognesa_web/live/library/index/components/confirmation.ex:38
 #, elixir-autogen, elixir-format
 msgid "Confirmar"
 msgstr "Confirm"
 
-#: lib/bolognesa_web/live/library/index/components/reinspect_confirmation.ex:19
+#: lib/bolognesa_web/live/library/index/components/confirmation.ex:19
 #, elixir-autogen, elixir-format
 msgid "Confirmar nuevo análisis"
 msgstr "Confirm new inspection"
@@ -1051,7 +1051,7 @@ msgstr "Retries exhausted"
 msgid "Se agotó el tiempo de análisis"
 msgstr "Inspection timed out"
 
-#: lib/bolognesa_web/live/library/index/components/reinspect_confirmation.ex:27
+#: lib/bolognesa_web/live/library/index/components/confirmation.ex:27
 #, elixir-autogen, elixir-format
 msgid "Se volverán a leer los archivos de esta biblioteca. El análisis puede tardar y utilizar recursos del servidor."
 msgstr "Files in this library will be read again. Inspection may take time and use server resources."
@@ -2600,3 +2600,73 @@ msgstr "%{count} channels"
 #, elixir-autogen, elixir-format
 msgid "Marcar vista"
 msgstr "Mark watched"
+
+#: lib/bolognesa_web/live/library/index/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Confirmar borrado de la biblioteca"
+msgstr "Confirm library deletion"
+
+#: lib/bolognesa_web/live/library/index/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Se borrarán de Bolognesa esta biblioteca, sus escaneos y la lista de sus archivos. Los archivos originales de la carpeta no se tocan."
+msgstr "This library, its scans and its file list will be deleted from Bolognesa. The original files in the folder are not touched."
+
+#: lib/bolognesa_web/live/library/index/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "También se borrarán sus artistas, álbumes y pistas, con el historial de escucha de todas las cuentas."
+msgstr "Its artists, albums and tracks will also be deleted, with the listening history of every account."
+
+#: lib/bolognesa_web/live/library/index/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "También se borrarán las películas que no estén en otra biblioteca, con el historial de visto de todas las cuentas."
+msgstr "Movies that are not in another library will also be deleted, with the watched history of every account."
+
+#: lib/bolognesa_web/live/library/index/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "También se borrarán las series que no estén en otra biblioteca, con el historial de visto de todas las cuentas."
+msgstr "Series that are not in another library will also be deleted, with the watched history of every account."
+
+#: lib/bolognesa_web/live/library/index/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "No se puede deshacer."
+msgstr "This cannot be undone."
+
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#, elixir-autogen, elixir-format
+msgid "Biblioteca «%{name}» borrada."
+msgstr "Library “%{name}” deleted."
+
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#, elixir-autogen, elixir-format
+msgid "No tienes permiso para borrar esta biblioteca."
+msgstr "You do not have permission to delete this library."
+
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#, elixir-autogen, elixir-format
+msgid "No se puede borrar mientras hay un escaneo en curso. Espera a que termine."
+msgstr "It cannot be deleted while a scan is running. Wait for it to finish."
+
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#, elixir-autogen, elixir-format
+msgid "No se puede borrar mientras se analizan archivos de esta biblioteca. Espera a que termine."
+msgstr "It cannot be deleted while files in this library are being inspected. Wait for it to finish."
+
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#, elixir-autogen, elixir-format
+msgid "No se puede borrar mientras se identifican archivos de esta biblioteca. Espera a que termine."
+msgstr "It cannot be deleted while files in this library are being identified. Wait for it to finish."
+
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#, elixir-autogen, elixir-format
+msgid "No se puede borrar mientras se actualiza la música de esta biblioteca. Espera a que termine."
+msgstr "It cannot be deleted while the music in this library is being refreshed. Wait for it to finish."
+
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#, elixir-autogen, elixir-format
+msgid "No se puede borrar mientras se reproduce un archivo de esta biblioteca. Espera a que termine."
+msgstr "It cannot be deleted while a file in this library is playing. Wait for it to finish."
+
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#, elixir-autogen, elixir-format
+msgid "No se pudo borrar la biblioteca. Vuelve a intentarlo."
+msgstr "The library could not be deleted. Try again."

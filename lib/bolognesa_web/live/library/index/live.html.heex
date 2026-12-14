@@ -62,7 +62,49 @@
         </p>
       </div>
     </aside>
-    <ReinspectConfirmation.render :if={@reinspect_target} target={@reinspect_target} />
+    <Confirmation.render
+      :if={@reinspect_target}
+      action="reinspect"
+      target={@reinspect_target}
+      label={gettext("Confirmar nuevo análisis")}
+      return_focus={"#library-details-#{@reinspect_target.id} > summary"}
+    >
+      <p>
+        {gettext(
+          "Se volverán a leer los archivos de esta biblioteca. El análisis puede tardar y utilizar recursos del servidor."
+        )}
+      </p>
+    </Confirmation.render>
+    <Confirmation.render
+      :if={@delete_target}
+      action="delete"
+      target={@delete_target}
+      label={gettext("Confirmar borrado de la biblioteca")}
+      return_focus={"#library-delete-#{@delete_target.id}"}
+      variant="destructive"
+    >
+      <p>
+        {gettext(
+          "Se borrarán de Bolognesa esta biblioteca, sus escaneos y la lista de sus archivos. Los archivos originales de la carpeta no se tocan."
+        )}
+      </p>
+      <p :if={@delete_target.content_type == :music}>
+        {gettext(
+          "También se borrarán sus artistas, álbumes y pistas, con el historial de escucha de todas las cuentas."
+        )}
+      </p>
+      <p :if={@delete_target.content_type == :movie}>
+        {gettext(
+          "También se borrarán las películas que no estén en otra biblioteca, con el historial de visto de todas las cuentas."
+        )}
+      </p>
+      <p :if={@delete_target.content_type == :series}>
+        {gettext(
+          "También se borrarán las series que no estén en otra biblioteca, con el historial de visto de todas las cuentas."
+        )}
+      </p>
+      <p class="font-semibold">{gettext("No se puede deshacer.")}</p>
+    </Confirmation.render>
     <LibraryForm.render :if={@show_library_form?} form={@form} error={@form_error} />
   </section>
 </Layouts.app>

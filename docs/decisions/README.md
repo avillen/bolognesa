@@ -43,3 +43,4 @@
 | [0037](0037-audio-track-selection.md) | Implemented locally | One audio track per plan, chosen in the player; switching restarts the attempt at the current position, without HLS audio renditions |
 | [0038](0038-per-play-history.md) | Implemented locally | Append-only per-context play history; counts and last played dates derive from it and survive unmarking |
 | [0039](0039-manrope-typeface.md) | Implemented locally | Manrope served from the app for titles and text, with fixed weights and letter spacing for titles |
+| [0040](0040-library-deletion.md) | Implemented locally | Hard library deletion in one locked transaction, refused while work or playback is active; only orphaned movies and series go with it |

@@ -2,7 +2,9 @@ defmodule Bolognesa.Libraries do
   @moduledoc "Configure and read media libraries."
   alias Bolognesa.Accounts
   alias Bolognesa.Libraries.Application.Ports.Repositories.InspectionRepository
+  alias Bolognesa.Libraries.Application.Ports.Repositories.LibraryRepository
   alias Bolognesa.Libraries.Application.UseCases.CreateLibrary
+  alias Bolognesa.Libraries.Application.UseCases.DeleteLibrary
   alias Bolognesa.Libraries.Application.UseCases.ListLibraries
   alias Bolognesa.Libraries.Application.UseCases.ListLibraryStatuses
   alias Bolognesa.Libraries.Application.UseCases.RequestInspectionRefresh
@@ -56,6 +58,16 @@ defmodule Bolognesa.Libraries do
              | :unavailable}
   def create_library(actor, attrs),
     do: CreateLibrary.call(actor, attrs, EctoLibraryRepository, LocalFileSource)
+
+  @doc """
+  Deletes a library, its scans and files, its music, and the movies and series no other
+  library's file is linked to. Refuses while work or playback is active. Files on disk stay.
+  """
+  @spec delete_library(AuthenticatedUser.t() | nil, Library.id()) ::
+          :ok
+          | {:error, :forbidden | :not_found | LibraryRepository.active_work() | :unavailable}
+  def delete_library(actor, library_id),
+    do: DeleteLibrary.call(actor, library_id, EctoLibraryRepository, LibraryStatusNotifications)
 
   @spec list_libraries(AuthenticatedUser.t() | nil) ::
           {:ok, [Library.t()]} | {:error, :forbidden | :unavailable}

@@ -70,10 +70,26 @@ defmodule BolognesaWeb.Library.Index.Components.LibraryRow do
           phx-click="scan"
           phx-value-library_id={@library.id}
           disabled={@library.active?}
-          phx-disable-with={gettext("Solicitando…")}
           variant="outline"
+          size="icon"
+          aria-label={@library.button_label}
+          title={@library.button_label}
         >
-          <.icon name="hero-arrow-path" class="size-4" />{@library.button_label}
+          <.icon name="hero-arrow-path" class="size-4" />
+        </Button.button>
+        <Button.button
+          id={"library-delete-#{@library.id}"}
+          type="button"
+          phx-click="prepare_delete"
+          phx-value-library_id={@library.id}
+          disabled={@library.active?}
+          variant="ghost"
+          size="icon"
+          aria-label={gettext("Borrar")}
+          title={gettext("Borrar")}
+          aria-haspopup="dialog"
+        >
+          <.icon name="hero-trash" class="size-4" />
         </Button.button>
       </div>
       <.scan_details library={@library} />

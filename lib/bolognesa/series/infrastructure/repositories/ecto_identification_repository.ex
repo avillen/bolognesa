@@ -7,8 +7,11 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoIdentificationReposit
 
   alias Bolognesa.Infrastructure.Jobs.IdentificationRecovery
   alias Bolognesa.Infrastructure.Persistence.Availability
+  alias Bolognesa.Infrastructure.Persistence.EpisodeSchema
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
+  alias Bolognesa.Infrastructure.Persistence.SeasonSchema
+  alias Bolognesa.Infrastructure.Persistence.SeriesIdentificationEpisodeSchema
   alias Bolognesa.Infrastructure.Persistence.SeriesIdentificationSchema
   alias Bolognesa.Repo
   alias Bolognesa.Series.Domain.Entities.Identification
@@ -24,6 +27,35 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.EctoIdentificationReposit
         ]) ::
           non_neg_integer()
   def request_batch!(repo, entries), do: RequestWriter.request_batch!(repo, entries)
+
+  @spec delete_library!(Bolognesa.Series.transaction_repository(), pos_integer()) :: :ok
+  def delete_library!(repo, library_id) do
+    files = from(file in MediaFileSchema, where: file.library_id == ^library_id, select: file.id)
+
+    decisions =
+      from(row in SeriesIdentificationSchema, where: row.media_file_id in subquery(files))
+
+    if repo.exists?(where(decisions, [row], row.state == :pending)),
+      do: repo.rollback(:identification_in_progress)
+
+    series_ids =
+      repo.all(
+        from(link in SeriesIdentificationEpisodeSchema,
+          join: episode in EpisodeSchema,
+          on: episode.id == link.episode_id,
+          join: season in SeasonSchema,
+          on: season.id == episode.season_id,
+          where: link.identification_id in subquery(select(decisions, [row], row.id)),
+          distinct: true,
+          select: season.series_id
+        ),
+        log: false
+      )
+
+    # Deleting the decisions also deletes their episode links.
+    repo.delete_all(decisions, log: false)
+    IdentifiedSeriesWriter.delete_orphaned_series!(series_ids)
+  end
 
   @impl true
   def fetch_file(id) do

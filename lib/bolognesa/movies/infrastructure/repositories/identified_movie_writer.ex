@@ -23,20 +23,27 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.IdentifiedMovieWriter do
 
   @spec delete_orphaned!([pos_integer()]) :: :ok
   def delete_orphaned!(ids) do
-    Enum.each(Enum.sort(ids), fn id ->
-      Repo.get(lock(MovieSchema, "FOR UPDATE"), id, log: false)
+    # Locks in id order, so concurrent cleanups cannot deadlock, before checking references.
+    Repo.all(
+      from(row in MovieSchema,
+        where: row.id in ^ids,
+        order_by: row.id,
+        lock: "FOR UPDATE",
+        select: row.id
+      ),
+      log: false
+    )
 
-      referenced =
-        from(row in MovieIdentificationSchema,
-          where: not is_nil(row.movie_id),
-          select: row.movie_id
-        )
-
-      Repo.delete_all(
-        from(row in MovieSchema, where: row.id == ^id and row.id not in subquery(referenced)),
-        log: false
+    referenced =
+      from(row in MovieIdentificationSchema,
+        where: not is_nil(row.movie_id),
+        select: row.movie_id
       )
-    end)
+
+    Repo.delete_all(
+      from(row in MovieSchema, where: row.id in ^ids and row.id not in subquery(referenced)),
+      log: false
+    )
 
     :ok
   end
