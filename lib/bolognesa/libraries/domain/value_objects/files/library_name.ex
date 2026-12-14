@@ -1,7 +1,10 @@
 defmodule Bolognesa.Libraries.Domain.ValueObjects.Files.LibraryName do
   @moduledoc "A library name: valid UTF-8, trimmed, 1 to 120 bytes."
 
-  @spec new(term()) :: {:ok, String.t()} | {:error, :invalid_name}
+  @typedoc "A validated, trimmed name."
+  @type t :: String.t()
+
+  @spec new(String.t() | nil) :: {:ok, t()} | {:error, :invalid_name}
   def new(name) when is_binary(name) do
     if String.valid?(name), do: trimmed(name), else: {:error, :invalid_name}
   end

@@ -15,6 +15,7 @@ defmodule Bolognesa.Libraries do
   alias Bolognesa.Libraries.Domain.Entities.Library
   alias Bolognesa.Libraries.Domain.Entities.MediaFile
   alias Bolognesa.Libraries.Domain.Entities.Scan
+  alias Bolognesa.Libraries.Domain.ValueObjects.Files.LibraryName
   alias Bolognesa.Libraries.Domain.ValueObjects.Files.NewLibrary
 
   alias Bolognesa.Libraries.Infrastructure.Services.LocalFileSource
@@ -62,7 +63,7 @@ defmodule Bolognesa.Libraries do
     do: CreateLibrary.call(actor, attrs, EctoLibraryRepository, LocalFileSource)
 
   @doc "Changes only the library's name, trimmed, with the same rules as on creation."
-  @spec rename_library(AuthenticatedUser.t() | nil, Library.id(), String.t()) ::
+  @spec rename_library(AuthenticatedUser.t() | nil, Library.id(), LibraryName.t()) ::
           {:ok, Library.t()}
           | {:error, :forbidden | :invalid_name | :not_found | :unavailable}
   def rename_library(actor, library_id, name),

@@ -10,7 +10,7 @@ defmodule Bolognesa.Libraries.Application.UseCases.RenameLibrary do
   @spec call(
           AuthenticatedUser.t() | nil,
           Library.id(),
-          String.t(),
+          LibraryName.t(),
           LibraryRepository.adapter(),
           LibraryStatusNotifier.adapter()
         ) ::
