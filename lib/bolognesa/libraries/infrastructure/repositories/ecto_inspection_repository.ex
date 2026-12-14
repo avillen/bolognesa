@@ -221,5 +221,13 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
   end
 
   @impl true
-  def reconcile_jobs(now), do: ObanJobRecovery.reconcile(now)
+  def reconcile_jobs(now) do
+    result = ObanJobRecovery.reconcile(now)
+
+    # Also enqueues subtitle extraction for inspections that never had one, such as earlier ones.
+    case EctoSubtitleRepository.request_missing() do
+      :ok -> result
+      {:error, :unavailable} -> %{result | error: :unavailable}
+    end
+  end
 end

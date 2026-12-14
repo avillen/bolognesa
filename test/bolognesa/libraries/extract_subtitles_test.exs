@@ -1,4 +1,4 @@
-defmodule Bolognesa.Libraries.ExtractSubtitleTest do
+defmodule Bolognesa.Libraries.ExtractSubtitlesTest do
   use Bolognesa.DataCase, async: false
   use Oban.Testing, repo: Bolognesa.Repo
 
@@ -17,10 +17,13 @@ defmodule Bolognesa.Libraries.ExtractSubtitleTest do
     @moduledoc false
     @behaviour Bolognesa.Libraries.Application.Ports.Services.SubtitleExtractor
 
+    @webvtt "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHola\n"
+
     @impl true
-    def extract(_library, _file, stream_index) do
-      send(self(), {:extracted, stream_index})
-      Process.get(:extraction, {:ok, "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHola\n"})
+    def extract(_library, _file, stream_indexes) do
+      send(self(), {:extracted, stream_indexes})
+      default = fn indexes -> {:ok, Map.new(indexes, &{&1, {:ok, @webvtt}})} end
+      Process.get(:extraction, default).(stream_indexes)
     end
   end
 
@@ -62,58 +65,61 @@ defmodule Bolognesa.Libraries.ExtractSubtitleTest do
     %{file_id: file_id, media: media}
   end
 
-  test "a video inspection enqueues one extraction per text subtitle track", %{file_id: id} do
-    jobs = all_enqueued(queue: "subtitle_extractions")
-    assert Enum.all?(jobs, &match?(%{"media_file_id" => ^id, "revision" => 1}, &1.args))
-    assert jobs |> Enum.map(& &1.args["stream_index"]) |> Enum.sort() == [2, 4]
+  test "a video inspection enqueues one extraction for its revision", %{file_id: id} do
+    assert [%{args: %{"media_file_id" => ^id, "revision" => 1}}] =
+             all_enqueued(queue: "subtitle_extractions")
   end
 
-  test "a track is extracted once per revision", %{file_id: id} do
-    assert :ok = perform(id, 1, 2)
-    assert_received {:extracted, 2}
+  test "the text tracks are extracted together, once per revision", %{file_id: id} do
+    assert :ok = perform(id, 1)
+    assert_received {:extracted, [2, 4]}
+    assert [%{webvtt: "WEBVTT" <> _}, %{webvtt: "WEBVTT" <> _}] = stored()
 
-    assert %{webvtt: "WEBVTT" <> _, failure_reason: nil} =
-             Repo.get_by!(SubtitleTrackSchema, media_file_id: id, stream_index: 2)
-
-    assert :ok = perform(id, 1, 2)
+    assert :ok = perform(id, 1)
     refute_received {:extracted, _}
   end
 
-  test "transient failures retry and the last attempt stores the failure", %{file_id: id} do
-    Process.put(:extraction, {:error, :timeout})
-    assert {:error, :timeout} = perform(id, 1, 4)
-    assert Repo.all(SubtitleTrackSchema) == []
+  test "a new inspection retries stored failures but keeps extracted tracks", %{
+    file_id: id,
+    media: media
+  } do
+    webvtt = "WEBVTT\n"
+    Process.put(:extraction, fn _ -> {:error, :timeout} end)
+    assert {:error, :timeout} = perform(id, 1)
+    assert stored() == []
+    assert {:error, :timeout} = perform(id, 1, 3)
+    assert [%{failure_reason: :timeout}, %{failure_reason: :timeout}] = stored()
 
-    assert {:error, :timeout} = perform(id, 1, 4, 3)
-    assert %{webvtt: nil, failure_reason: :timeout} = Repo.one!(SubtitleTrackSchema)
+    reinspect(id, media)
+    outcomes = %{2 => {:ok, webvtt}, 4 => {:error, :invalid_output}}
+    Process.put(:extraction, fn _ -> {:ok, outcomes} end)
+    assert :ok = perform(id, 1)
+    assert [%{stream_index: 2, webvtt: ^webvtt}, %{failure_reason: :invalid_output}] = stored()
 
-    assert_received {:extracted, 4}
-    assert_received {:extracted, 4}
-    assert :ok = perform(id, 1, 4)
-    refute_received {:extracted, _}
+    reinspect(id, media)
+    assert :ok = perform(id, 1)
+    assert_received {:extracted, [4]}
+    assert [%{stream_index: 2, webvtt: ^webvtt}, %{stream_index: 4}] = stored()
   end
 
-  test "unreadable tracks fail at once and changed files store nothing", %{file_id: id} do
-    Process.put(:extraction, {:error, :source_changed})
-    assert :ok = perform(id, 1, 2)
-    assert Repo.all(SubtitleTrackSchema) == []
+  test "unreadable files fail at once and changed files store nothing", %{file_id: id} do
+    Process.put(:extraction, fn _ -> {:error, :source_changed} end)
+    assert :ok = perform(id, 1)
+    assert stored() == []
 
-    Process.put(:extraction, {:error, :unreadable})
-    assert :ok = perform(id, 1, 2)
-    assert %{failure_reason: :unreadable} = Repo.one!(SubtitleTrackSchema)
+    Process.put(:extraction, fn _ -> {:error, :unreadable} end)
+    assert :ok = perform(id, 1)
+    assert [%{failure_reason: :unreadable}, %{failure_reason: :unreadable}] = stored()
   end
 
-  test "other revisions, image tracks and unknown indexes are never extracted", %{file_id: id} do
-    for {revision, index} <- [{2, 2}, {1, 3}, {1, 9}] do
-      assert :ok = perform(id, revision, index)
-    end
-
+  test "other revisions are never extracted", %{file_id: id} do
+    assert :ok = perform(id, 2)
     refute_received {:extracted, _}
     assert {:cancel, :unexpected_failure} = SubtitleWorker.perform(%Oban.Job{args: %{}}, nil, nil)
   end
 
   test "a new revision drops the tracks of earlier ones", %{file_id: id, media: media} do
-    assert :ok = perform(id, 1, 2)
+    assert :ok = perform(id, 1)
     file = Repo.get!(MediaFileSchema, id)
 
     {:ok, :ok} =
@@ -121,14 +127,42 @@ defmodule Bolognesa.Libraries.ExtractSubtitleTest do
         EctoSubtitleRepository.request_in_transaction!(%{file | revision: 2}, media)
       end)
 
-    assert Repo.all(SubtitleTrackSchema) == []
+    assert stored() == []
   end
 
-  defp perform(id, revision, index, attempt \\ 1) do
+  test "reconciliation enqueues revisions that never had an extraction, once", %{file_id: id} do
+    # As for files inspected before extraction existed.
+    Repo.delete_all(Oban.Job)
+    assert %{error: nil} = EctoInspectionRepository.reconcile_jobs(DateTime.utc_now())
+
+    assert [%{args: %{"media_file_id" => ^id, "revision" => 1}}] =
+             all_enqueued(queue: "subtitle_extractions")
+
+    assert %{error: nil} = EctoInspectionRepository.reconcile_jobs(DateTime.utc_now())
+    assert length(all_enqueued(queue: "subtitle_extractions")) == 1
+
+    # Stored failures are not retried, even once the job is gone.
+    Process.put(:extraction, fn _ -> {:error, :unreadable} end)
+    assert :ok = perform(id, 1)
+    Repo.delete_all(Oban.Job)
+    assert %{error: nil} = EctoInspectionRepository.reconcile_jobs(DateTime.utc_now())
+    assert all_enqueued(queue: "subtitle_extractions") == []
+  end
+
+  defp reinspect(id, media) do
+    file = Repo.get!(MediaFileSchema, id)
+
+    {:ok, :ok} =
+      Repo.transaction(fn -> EctoSubtitleRepository.request_in_transaction!(file, media) end)
+  end
+
+  defp stored, do: Repo.all(from(row in SubtitleTrackSchema, order_by: row.stream_index))
+
+  defp perform(id, revision, attempt \\ 1) do
     job = %Oban.Job{
       id: 1,
       attempt: attempt,
-      args: %{"media_file_id" => id, "revision" => revision, "stream_index" => index}
+      args: %{"media_file_id" => id, "revision" => revision}
     }
 
     SubtitleWorker.perform(job, EctoSubtitleRepository, Extractor)

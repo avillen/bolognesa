@@ -1,12 +1,12 @@
 defmodule Bolognesa.Libraries.Infrastructure.Jobs.Workers.SubtitleWorker do
-  @moduledoc "Oban boundary that extracts one subtitle track and exposes only safe failure reasons."
+  @moduledoc "Oban boundary that extracts a file revision's subtitles and exposes only safe reasons."
 
-  alias Bolognesa.Libraries.Application.UseCases.ExtractSubtitle
+  alias Bolognesa.Libraries.Application.UseCases.ExtractSubtitles
 
-  # A pending job for the same track already covers a repeated inspection of the revision.
+  # A pending job for the same revision already covers a repeated inspection or backfill.
   use Oban.Worker,
     queue: :subtitle_extractions,
-    max_attempts: ExtractSubtitle.max_attempts(),
+    max_attempts: ExtractSubtitles.max_attempts(),
     unique: [period: :infinity, states: :incomplete]
 
   alias Bolognesa.Infrastructure.Observability.Events
@@ -19,22 +19,19 @@ defmodule Bolognesa.Libraries.Infrastructure.Jobs.Workers.SubtitleWorker do
   def perform(job), do: perform(job, EctoSubtitleRepository, FfmpegSubtitleExtractor)
 
   @spec perform(Oban.Job.t(), SubtitleRepository.adapter(), SubtitleExtractor.adapter()) ::
-          ExtractSubtitle.result()
+          ExtractSubtitles.result()
           | {:error, :unexpected_failure}
           | {:cancel, :unexpected_failure}
   def perform(
-        %Oban.Job{
-          args: %{"media_file_id" => id, "revision" => revision, "stream_index" => index}
-        } = job,
+        %Oban.Job{args: %{"media_file_id" => id, "revision" => revision}} = job,
         repository,
         extractor
       )
-      when is_integer(id) and id > 0 and is_integer(revision) and revision > 0 and
-             is_integer(index) and index >= 0 do
+      when is_integer(id) and id > 0 and is_integer(revision) and revision > 0 do
     started = Events.started_at()
 
     try do
-      ExtractSubtitle.call(id, revision, index, job.attempt, repository, extractor, job.id)
+      ExtractSubtitles.call(id, revision, job.attempt, repository, extractor, job.id)
     catch
       _kind, _value -> unexpected_failure(job, started)
     end

@@ -23,35 +23,49 @@ defmodule Bolognesa.Libraries.FfmpegSubtitleExtractorTest do
     %{root: canonical_root, path: path}
   end
 
-  test "maps the absolute stream index and returns the WebVTT", %{root: root, path: path} do
+  test "converts every track in one run, each from its own output", %{root: root, path: path} do
+    # Writes the output after each "-map 0:<index>"; track 5 gets something that is not WebVTT.
+    # Runs are logged outside the library, whose directory must not change meanwhile.
+    runs = Path.join(System.tmp_dir!(), "ffmpeg-runs-#{System.unique_integer([:positive])}")
+    on_exit(fn -> File.rm(runs) end)
+
     executable =
       fake(root, """
-      [ "$5" = "#{path}" ] && [ "$7" = "0:4" ] && [ "$3" = quiet ] || exit 3
-      printf 'WEBVTT\\n\\n00:00:01.000 --> 00:00:02.000\\nHola\\n'
+      [ "$3" = quiet ] && [ "$5" = "#{path}" ] || exit 3
+      printf '%s\\n' "$*" >> "#{runs}"
+      map=
+      for arg in "$@"; do
+        case "$prev" in -map) map="${arg#0:}" ;; esac
+        case "$arg" in *.vtt) if [ "$map" = 5 ]; then printf x > "$arg"; else printf 'WEBVTT\\n\\n%s\\n' "$map" > "$arg"; fi ;; esac
+        prev="$arg"
+      done
       """)
 
-    assert {:ok, "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHola\n"} =
-             extract(root, path, executable: executable)
+    assert {:ok, tracks} = extract(root, path, [2, 4, 5], executable: executable)
+
+    assert tracks == %{
+             2 => {:ok, "WEBVTT\n\n2\n"},
+             4 => {:ok, "WEBVTT\n\n4\n"},
+             5 => {:error, :invalid_output}
+           }
+
+    assert length(String.split(File.read!(runs), "\n", trim: true)) == 1
+
+    assert {:ok, %{2 => {:error, :invalid_output}}} =
+             extract(root, path, [2], executable: executable, max_track_bytes: 3)
   end
 
-  test "reports failures, invalid output and files that changed meanwhile", %{
-    root: root,
-    path: path
-  } do
-    assert {:error, :unreadable} = extract(root, path, executable: fake(root, "exit 1"))
-    assert {:error, :invalid_output} = extract(root, path, executable: fake(root, "printf x"))
-
-    assert {:error, :invalid_output} =
-             extract(root, path, executable: fake(root, "printf WEBVTT"), max_bytes: 3)
+  test "reports failures and files that changed meanwhile", %{root: root, path: path} do
+    assert {:error, :unreadable} = extract(root, path, [2], executable: fake(root, "exit 1"))
 
     assert {:error, :timeout} =
-             extract(root, path, executable: fake(root, "sleep 5"), timeout_ms: 50)
+             extract(root, path, [2], executable: fake(root, "sleep 5"), timeout_ms: 50)
 
-    changing = fake(root, "printf changed >> \"$5\"\nprintf WEBVTT")
-    assert {:error, :source_changed} = extract(root, path, executable: changing)
+    changing = fake(root, "printf changed >> \"$5\"")
+    assert {:error, :source_changed} = extract(root, path, [2], executable: changing)
   end
 
-  defp extract(root, path, opts) do
+  defp extract(root, path, stream_indexes, opts) do
     {:ok, stat} = File.stat(path, time: :posix)
     {:ok, modified_at} = DateTime.from_unix(stat.mtime)
     library = %Library{id: 1, name: "Test", path: root, content_type: :movie}
@@ -62,7 +76,7 @@ defmodule Bolognesa.Libraries.FfmpegSubtitleExtractorTest do
       modified_at: modified_at
     }
 
-    FfmpegSubtitleExtractor.extract(library, file, 4, opts)
+    FfmpegSubtitleExtractor.extract(library, file, stream_indexes, opts)
   end
 
   defp fake(root, body) do

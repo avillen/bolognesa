@@ -1,5 +1,8 @@
-defmodule Bolognesa.Libraries.Application.UseCases.ExtractSubtitle do
-  @moduledoc "Extracts one embedded text subtitle track of a file revision, at most once."
+defmodule Bolognesa.Libraries.Application.UseCases.ExtractSubtitles do
+  @moduledoc """
+  Extracts the pending embedded text subtitle tracks of a file revision in one pass, storing
+  each track's outcome so it is never extracted again for that revision.
+  """
 
   alias Bolognesa.Infrastructure.Observability.Events
   alias Bolognesa.Libraries.Application.Ports.Repositories.SubtitleRepository
@@ -20,34 +23,35 @@ defmodule Bolognesa.Libraries.Application.UseCases.ExtractSubtitle do
   @spec call(
           MediaFile.id(),
           SubtitleRepository.revision(),
-          SubtitleRepository.stream_index(),
           pos_integer(),
           SubtitleRepository.adapter(),
           SubtitleExtractor.adapter(),
           integer() | nil
         ) :: result()
-  def call(file_id, revision, stream_index, attempt, repository, extractor, job_id \\ nil) do
+  def call(file_id, revision, attempt, repository, extractor, job_id \\ nil) do
     metadata = %{file_id: file_id, revision: revision, job_id: job_id, attempt: attempt}
     started = Events.started_at()
 
-    case repository.begin_extraction(file_id, revision, stream_index) do
+    case repository.begin_extraction(file_id, revision) do
       {:ok, :stale} ->
         observe(:stale, metadata, started, :stale_attempt)
         :ok
 
-      {:ok, file, library} ->
+      {:ok, file, library, indexes} ->
         metadata = Map.put(metadata, :library_id, library.id)
         Events.emit(:libraries, :subtitles, :started, metadata)
 
         context = %{
-          key: {file_id, revision, stream_index},
+          file_id: file_id,
+          revision: revision,
+          indexes: indexes,
           attempt: attempt,
           repository: repository,
           metadata: metadata,
           started: started
         }
 
-        finish(context, extractor.extract(library, file, stream_index))
+        finish(context, extractor.extract(library, file, indexes))
 
       {:error, :unavailable} ->
         observe(:retryable, metadata, started, :storage_unavailable)
@@ -55,14 +59,14 @@ defmodule Bolognesa.Libraries.Application.UseCases.ExtractSubtitle do
     end
   end
 
-  defp finish(context, {:ok, webvtt}), do: store(context, {:ok, webvtt}, :completed, nil, :ok)
+  defp finish(context, {:ok, outcomes}), do: store(context, outcomes, :completed, nil, :ok)
 
   defp finish(context, {:error, reason}) when reason in @permanent,
-    do: store(context, {:error, reason}, :failed, reason, :ok)
+    do: store(context, failed(context, reason), :failed, reason, :ok)
 
   defp finish(context, {:error, reason}) when reason in @transient do
     if context.attempt >= @max_attempts do
-      store(context, {:error, reason}, :failed, reason, {:error, reason})
+      store(context, failed(context, reason), :failed, reason, {:error, reason})
     else
       observe(:retryable, context.metadata, context.started, reason)
       {:error, reason}
@@ -74,10 +78,10 @@ defmodule Bolognesa.Libraries.Application.UseCases.ExtractSubtitle do
     :ok
   end
 
-  defp store(context, outcome, event, reason, result) do
-    {file_id, revision, stream_index} = context.key
+  defp failed(context, reason), do: Map.new(context.indexes, &{&1, {:error, reason}})
 
-    case context.repository.store_extraction(file_id, revision, stream_index, outcome) do
+  defp store(context, outcomes, event, reason, result) do
+    case context.repository.store_extraction(context.file_id, context.revision, outcomes) do
       :ok ->
         observe(event, context.metadata, context.started, reason)
         result

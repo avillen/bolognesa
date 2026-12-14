@@ -12,13 +12,19 @@ VobSub, DVB) could only be shown by burning them into a transcode.
 ## Decision
 
 Libraries, which owns technical inspection, owns extraction. When an inspection of a movie
-or series file succeeds, the same transaction drops the subtitles of earlier revisions of the
-file and enqueues one job per text track (`subrip`, `ass`/`ssa`, `mov_text`, `webvtt`) on the
-`subtitle_extractions` queue at concurrency 1. A job runs `ffmpeg -map 0:<index> -f webvtt`
-through the bounded command, with a 10-minute timeout and a 2 MiB output cap, and rechecks
-the file afterwards like the probe. It stores the WebVTT text, or the failure after its
-attempts, in `subtitle_tracks`, keyed by file, revision and stream index. A stored row makes
-later jobs for that track and revision stale, so an unchanged file is never extracted again.
+or series file with text tracks (`subrip`, `ass`/`ssa`, `mov_text`, `webvtt`) succeeds, the
+same transaction drops the subtitles of earlier revisions and the stored failures of this one,
+and enqueues one job for the revision on the `subtitle_extractions` queue at concurrency 1.
+The job converts every text track without a stored row in a single ffmpeg read of the file,
+one `-map 0:<index> -f webvtt` output per track in a private temporary directory, through
+the bounded command with a 10-minute timeout; it rechecks the file afterwards like the probe.
+Each track's WebVTT (at most 2 MiB), or its failure after the job's attempts, is stored in
+`subtitle_tracks`, keyed by file, revision and stream index. A stored track is not extracted
+again for that revision; only a new inspection retries its failure.
+
+The inspection reconciliation also enqueues, at most 100 files a run, the revisions whose text
+tracks have nothing stored and that never had an extraction job, so files inspected before
+extraction existed, or whose job was lost, get their subtitles without a manual step.
 
 The text lives in PostgreSQL: a few kilobytes per track, deleted with its file. `/transcode`
 is a small tmpfs that does not survive a restart.
@@ -38,7 +44,8 @@ menu item is disabled. Subtitles never change negotiation or the delivery plan.
 ## Consequences
 
 Subtitles of a newly added file appear some minutes after its analysis, and only after the
-jobs before them in the queue. Each track reads the whole file once. A new HLS session
+jobs before them in the queue. Each extraction reads the whole file once; one track that ffmpeg
+cannot convert fails the whole pass for that revision. A new HLS session
 reloads the chosen track's cues. ASS styling and positioning are lost in WebVTT. Sidecar
 `.srt`/`.vtt` files and remembering the chosen language per account are left for later
 increments of #156.

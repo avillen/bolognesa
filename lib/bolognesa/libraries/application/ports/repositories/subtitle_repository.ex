@@ -1,7 +1,7 @@
 defmodule Bolognesa.Libraries.Application.Ports.Repositories.SubtitleRepository do
   @moduledoc """
   Extracted subtitle tracks of the current file revision. A track is extracted at most once
-  per revision: its WebVTT text or its failure is stored and later attempts are stale.
+  per revision: its WebVTT text or its failure is stored and later attempts skip it.
   """
 
   alias Bolognesa.Libraries.Application.Ports.Services.SubtitleExtractor
@@ -10,16 +10,18 @@ defmodule Bolognesa.Libraries.Application.Ports.Repositories.SubtitleRepository 
 
   @type adapter :: module()
   @type revision :: pos_integer()
-  @type stream_index :: non_neg_integer()
+  @type stream_index :: SubtitleExtractor.stream_index()
   @type outcome :: {:ok, webvtt :: String.t()} | {:error, SubtitleExtractor.failure()}
 
   @doc """
-  Returns the file and its library while the revision is current, its inspection lists the
-  index as a text subtitle track, and nothing is stored for it yet; `{:ok, :stale}` otherwise.
+  Returns the file, its library and the indexes of its text subtitle tracks with nothing
+  stored yet while the revision is current; `{:ok, :stale}` when there are none.
   """
-  @callback begin_extraction(MediaFile.id(), revision(), stream_index()) ::
-              {:ok, MediaFile.t(), Library.t()} | {:ok, :stale} | {:error, :unavailable}
-  @doc "Stores the outcome unless the revision is no longer current."
-  @callback store_extraction(MediaFile.id(), revision(), stream_index(), outcome()) ::
+  @callback begin_extraction(MediaFile.id(), revision()) ::
+              {:ok, MediaFile.t(), Library.t(), [stream_index(), ...]}
+              | {:ok, :stale}
+              | {:error, :unavailable}
+  @doc "Stores one outcome per track unless the revision is no longer current."
+  @callback store_extraction(MediaFile.id(), revision(), %{stream_index() => outcome()}) ::
               :ok | {:ok, :stale} | {:error, :unavailable}
 end
