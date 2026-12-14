@@ -20,7 +20,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoSubtitleRepository
   @doc """
   Within the caller's transaction, after a video file's inspection succeeds: drops the tracks
   of earlier revisions and the failures of this one, so a new inspection retries them, and
-  enqueues the revision's extraction when it has text subtitle tracks.
+  enqueues the revision's extraction when some text subtitle track has nothing stored.
   """
   @spec request_in_transaction!(MediaFileSchema.t(), TechnicalMedia.t()) :: :ok
   def request_in_transaction!(file, media) do
@@ -32,7 +32,9 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoSubtitleRepository
       log: false
     )
 
-    if Enum.any?(media.tracks, &TechnicalTrack.text_subtitle?/1),
+    text = for track <- media.tracks, TechnicalTrack.text_subtitle?(track), do: track.index
+
+    if text -- stored_indexes(file.id, file.revision) != [],
       do: ObanSubtitleJob.insert!(file.id, file.revision)
 
     :ok
@@ -121,12 +123,10 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoSubtitleRepository
 
   defp text_indexes(%{"items" => items}) when is_list(items) do
     for %{"kind" => "subtitle", "index" => index, "codec" => codec} <- items,
-        text_track?(index, codec),
-        do: index
+        {:ok, track} <- [TechnicalTrack.new(%{kind: :subtitle, index: index, codec: codec})],
+        TechnicalTrack.text_subtitle?(track),
+        do: track.index
   end
 
   defp text_indexes(_tracks), do: []
-
-  defp text_track?(index, codec),
-    do: is_integer(index) and codec in TechnicalTrack.text_subtitle_codecs()
 end

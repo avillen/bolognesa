@@ -1,19 +1,23 @@
 defmodule Bolognesa.Libraries.Infrastructure.Jobs.Workers.SubtitleWorker do
   @moduledoc "Oban boundary that extracts a file revision's subtitles and exposes only safe reasons."
 
-  alias Bolognesa.Libraries.Application.UseCases.ExtractSubtitles
+  alias Bolognesa.Libraries.Infrastructure.Jobs.Policies.SubtitlePolicy
 
   # A pending job for the same revision already covers a repeated inspection.
   use Oban.Worker,
     queue: :subtitle_extractions,
-    max_attempts: ExtractSubtitles.max_attempts(),
+    max_attempts: SubtitlePolicy.max_attempts(),
     unique: [period: :infinity, states: :incomplete]
 
   alias Bolognesa.Infrastructure.Observability.Events
   alias Bolognesa.Libraries.Application.Ports.Repositories.SubtitleRepository
   alias Bolognesa.Libraries.Application.Ports.Services.SubtitleExtractor
+  alias Bolognesa.Libraries.Application.UseCases.ExtractSubtitles
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoSubtitleRepository
   alias Bolognesa.Libraries.Infrastructure.Services.FfmpegSubtitleExtractor
+
+  @impl Oban.Worker
+  def timeout(_job), do: SubtitlePolicy.timeout_ms()
 
   @impl Oban.Worker
   def perform(job), do: perform(job, EctoSubtitleRepository, FfmpegSubtitleExtractor)

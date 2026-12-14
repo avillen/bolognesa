@@ -8,17 +8,14 @@ defmodule Bolognesa.Libraries.Application.UseCases.ExtractSubtitles do
   alias Bolognesa.Libraries.Application.Ports.Repositories.SubtitleRepository
   alias Bolognesa.Libraries.Application.Ports.Services.SubtitleExtractor
   alias Bolognesa.Libraries.Domain.Entities.MediaFile
+  alias Bolognesa.Libraries.Domain.Policies.SubtitleExtraction
 
   @permanent [:unreadable, :invalid_output]
   @transient [:timeout, :tool_unavailable, :source_inaccessible]
   # A rescan records the changed file as a new revision, which is extracted again.
   @changed [:source_changed, :unsafe_entry]
-  @max_attempts 3
 
   @type result :: :ok | {:error, SubtitleExtractor.failure() | :storage_unavailable}
-
-  @spec max_attempts() :: pos_integer()
-  def max_attempts, do: @max_attempts
 
   @spec call(
           MediaFile.id(),
@@ -65,7 +62,7 @@ defmodule Bolognesa.Libraries.Application.UseCases.ExtractSubtitles do
     do: store(context, failed(context, reason), :failed, reason, :ok)
 
   defp finish(context, {:error, reason}) when reason in @transient do
-    if context.attempt >= @max_attempts do
+    if context.attempt >= SubtitleExtraction.max_attempts() do
       store(context, failed(context, reason), :failed, reason, {:error, reason})
     else
       observe(:retryable, context.metadata, context.started, reason)

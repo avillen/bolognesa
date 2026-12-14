@@ -8,6 +8,7 @@ defmodule Bolognesa.Libraries.ExtractSubtitlesTest do
   alias Bolognesa.Infrastructure.Persistence.SubtitleTrackSchema
   alias Bolognesa.Libraries.Domain.ValueObjects.Files.NewMediaFile
   alias Bolognesa.Libraries.Domain.ValueObjects.Inspection.TechnicalMedia
+  alias Bolognesa.Libraries.Infrastructure.Jobs.Policies.SubtitlePolicy
   alias Bolognesa.Libraries.Infrastructure.Jobs.Workers.SubtitleWorker
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionRepository
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository
@@ -102,6 +103,23 @@ defmodule Bolognesa.Libraries.ExtractSubtitlesTest do
     assert :ok = perform(id, 1)
     assert_received {:extracted, [4]}
     assert [%{stream_index: 2, webvtt: ^webvtt}, %{stream_index: 4}] = stored()
+  end
+
+  test "a new inspection enqueues nothing once every text track is stored", %{
+    file_id: id,
+    media: media
+  } do
+    assert :ok = perform(id, 1)
+    Repo.delete_all(Oban.Job)
+    reinspect(id, media)
+    assert all_enqueued(queue: "subtitle_extractions") == []
+  end
+
+  test "the job budget stays within the extraction and Lifeline limits" do
+    assert [%{max_attempts: max_attempts}] = all_enqueued(queue: "subtitle_extractions")
+    assert max_attempts == SubtitlePolicy.max_attempts()
+    assert SubtitleWorker.timeout(%Oban.Job{}) == SubtitlePolicy.timeout_ms()
+    assert SubtitlePolicy.timeout_ms() > 600_000 and SubtitlePolicy.timeout_ms() < 900_000
   end
 
   test "unreadable files fail at once and changed files store nothing", %{file_id: id} do

@@ -77,14 +77,10 @@ defmodule Bolognesa.Libraries.Domain.ValueObjects.Inspection.TechnicalTrack do
 
   def new(_), do: {:error, :invalid_data}
 
-  @doc "Codecs of embedded text subtitles that can be converted to WebVTT."
-  @spec text_subtitle_codecs() :: [String.t()]
-  def text_subtitle_codecs, do: ["subrip", "ass", "ssa", "mov_text", "webvtt"]
-
   @doc "Whether the track is an embedded text subtitle that can be converted to WebVTT."
   @spec text_subtitle?(t()) :: boolean()
   def text_subtitle?(%__MODULE__{kind: :subtitle, index: index, codec: codec}),
-    do: is_integer(index) and codec in text_subtitle_codecs()
+    do: is_integer(index) and codec in ["subrip", "ass", "ssa", "mov_text", "webvtt"]
 
   def text_subtitle?(_track), do: false
 
