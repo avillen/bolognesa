@@ -37,6 +37,6 @@ remote. Unsupported tracks cannot be chosen. Subtitles never change the delivery
 
 Subtitles of a newly added file appear some minutes after its analysis, once no inspection or
 earlier extraction is waiting. One media tool reads the disk at a time, so an inspection that
-arrives during an extraction waits for it to finish. If ffmpeg cannot convert one track, the whole revision's extraction fails
-until the next inspection. A new HLS session reloads the chosen track's cues. ASS styling and
-positioning are lost in WebVTT.
+arrives during an extraction waits for it to finish. If ffmpeg cannot convert one track, the
+whole revision's extraction fails until the next inspection. A new HLS session reloads the
+chosen track's cues. ASS styling and positioning are lost in WebVTT.
