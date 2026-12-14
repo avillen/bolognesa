@@ -27,6 +27,10 @@ defmodule BolognesaWeb.Library.Index.Forms.Library do
     end)
   end
 
+  @doc "Input to rename a library: the name only."
+  @spec rename_changeset(map()) :: Changeset.t()
+  def rename_changeset(params), do: %__MODULE__{} |> cast(params, [:name]) |> validate_name()
+
   defp validate_name(changeset) do
     changeset
     |> validate_required([:name])

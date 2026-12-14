@@ -13,6 +13,8 @@ defmodule Bolognesa.Libraries.Application.Ports.Repositories.LibraryRepository d
   @callback insert(NewLibrary.t()) ::
               {:ok, Library.t()} | {:error, :duplicate_source | :unavailable}
   @callback list_libraries() :: {:ok, [Library.t()]} | {:error, :unavailable}
+  @callback rename(Library.id(), String.t()) ::
+              {:ok, Library.t()} | {:error, :not_found | :unavailable}
   @doc "Deletes the library and everything it owns in one transaction, unless work is active."
   @callback delete(Library.id()) ::
               :ok | {:error, :not_found | active_work() | :unavailable}

@@ -207,6 +207,7 @@ msgstr "Change password"
 
 #: lib/bolognesa_web/live/library/index/components/library_form.ex:105
 #: lib/bolognesa_web/live/library/index/components/confirmation.ex:44
+#: lib/bolognesa_web/live/library/index/components/rename_form.ex
 #, elixir-autogen, elixir-format
 msgid "Cancelar"
 msgstr "Cancel"
@@ -513,11 +514,13 @@ msgstr "Saving correction…"
 #: lib/bolognesa_web/live/series/review/live.html.heex:160
 #: lib/bolognesa_web/live/profile/live.html.heex:37
 #: lib/bolognesa_web/live/profile/live.html.heex
+#: lib/bolognesa_web/live/library/index/components/rename_form.ex
 #, elixir-autogen, elixir-format
 msgid "Guardando…"
 msgstr "Saving…"
 
 #: lib/bolognesa_web/live/profile/live.html.heex:40
+#: lib/bolognesa_web/live/library/index/components/rename_form.ex
 #, elixir-autogen, elixir-format
 msgid "Guardar"
 msgstr "Save"
@@ -735,6 +738,7 @@ msgid "No se encontró el episodio."
 msgstr "Episode not found."
 
 #: lib/bolognesa_web/live/library/index/reducers/start_scan.ex:56
+#: lib/bolognesa_web/live/library/index/save_errors.ex
 #, elixir-autogen, elixir-format
 msgid "No se encontró la biblioteca."
 msgstr "Library not found."
@@ -882,6 +886,7 @@ msgstr "You do not have permission to scan this library."
 
 #: lib/bolognesa_web/live/library/index/components/library_form.ex:60
 #: lib/bolognesa_web/live/setup/live.html.heex:27
+#: lib/bolognesa_web/live/library/index/components/rename_form.ex
 #, elixir-autogen, elixir-format
 msgid "Nombre"
 msgstr "Name"
@@ -2700,3 +2705,18 @@ msgstr "forced"
 #, elixir-autogen, elixir-format
 msgid "no compatible"
 msgstr "unsupported"
+
+#: lib/bolognesa_web/live/library/index/components/rename_form.ex
+#, elixir-autogen, elixir-format
+msgid "Renombrar biblioteca"
+msgstr "Rename library"
+
+#: lib/bolognesa_web/live/library/index/components/library_row.ex
+#, elixir-autogen, elixir-format
+msgid "Renombrar"
+msgstr "Rename"
+
+#: lib/bolognesa_web/live/library/index/reducer/rename_coordinator.ex
+#, elixir-autogen, elixir-format
+msgid "Biblioteca renombrada a «%{name}»."
+msgstr "Library renamed to “%{name}”."

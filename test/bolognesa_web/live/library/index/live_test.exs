@@ -330,6 +330,33 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
     assert has_element?(reopened, "#library-reinspect-#{library.id}[disabled]")
   end
 
+  test "renames a library and updates its row and navigation", %{
+    conn: conn,
+    token: token,
+    path: path,
+    actor: actor
+  } do
+    {:ok, library} =
+      Libraries.create_library(actor, %{name: "Old name", path: path, content_type: :movie})
+
+    {:ok, view, _} = live(init_test_session(conn, user_token: token), ~p"/libraries")
+    await_status_updates(view)
+
+    view |> element("#library-rename-#{library.id}") |> render_click()
+    assert has_element?(view, "#library-rename-name[value='Old name']")
+
+    view |> form("#library-rename-form", rename: %{name: ""}) |> render_change()
+    assert has_element?(view, "#library-rename-form", "no puede estar vacío")
+
+    view |> form("#library-rename-form", rename: %{name: "New name"}) |> render_submit()
+    await_status_updates(view)
+
+    refute has_element?(view, "#library-rename-form")
+    assert has_element?(view, "#library-list [data-library-name='New name']")
+    assert has_element?(view, "#nav-library-#{library.id}", "New name")
+    assert has_element?(view, "#library-success", "New name")
+  end
+
   test "deletes a library after confirmation and removes it from the list and navigation", %{
     conn: conn,
     token: token,

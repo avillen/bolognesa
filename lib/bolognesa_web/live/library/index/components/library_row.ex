@@ -78,6 +78,19 @@ defmodule BolognesaWeb.Library.Index.Components.LibraryRow do
           <.icon name="hero-arrow-path" class="size-4" />
         </Button.button>
         <Button.button
+          id={"library-rename-#{@library.id}"}
+          type="button"
+          phx-click="prepare_rename"
+          phx-value-library_id={@library.id}
+          variant="ghost"
+          size="icon"
+          aria-label={gettext("Renombrar")}
+          title={gettext("Renombrar")}
+          aria-haspopup="dialog"
+        >
+          <.icon name="hero-pencil-square" class="size-4" />
+        </Button.button>
+        <Button.button
           id={"library-delete-#{@library.id}"}
           type="button"
           phx-click="prepare_delete"

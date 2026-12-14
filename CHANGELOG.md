@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Turn on the subtitles embedded in a movie or episode from the player's Captions menu or with the `c` key, also in fullscreen and on the TV. Text subtitles become available a while after a file is analysed; image subtitles (such as Blu-ray PGS) are listed as unsupported.
 - Every library is now scanned once a day, at 03:00 UTC by default, so new, changed and removed files show up without pressing Scan. Set `BOLOGNESA_LIBRARY_SCAN_SCHEDULE` to another cron expression, or leave it empty to turn this off.
+- Administrators can rename a library from the Libraries screen. Its folder, content type, scans and catalog stay as they are.
 - Stop a movie or episode and continue it later in another tab or on another device: opening it offers "Continue from 42:10" or "Start over". Each version keeps its own position, and watching to the end clears it. A reload now asks too, instead of resuming silently in the same tab.
 
 ### Security

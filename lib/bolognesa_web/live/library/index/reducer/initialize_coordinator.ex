@@ -28,6 +28,7 @@ defmodule BolognesaWeb.Library.Index.Reducer.InitializeCoordinator do
       |> assign(:scan_feedback, nil)
       |> assign(:reinspect_target, nil)
       |> assign(:delete_target, nil)
+      |> assign(:rename_target, nil)
       |> subscribe_status_updates()
 
     case Libraries.list_libraries(socket.assigns.current_scope.actor) do

@@ -24,6 +24,8 @@ defmodule BolognesaWeb.Library.Index.SaveErrors do
   def message(:invalid_name), do: gettext("Introduce un nombre válido.")
   def message(:invalid_content_type), do: gettext("Selecciona películas, series o música.")
 
+  def message(:not_found), do: gettext("No se encontró la biblioteca.")
+
   def message(:invalid_path),
     do:
       gettext(
