@@ -15,6 +15,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionRepository.InspectionRequestWriter
 
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionRepository.ObanJobRecovery
+  alias Bolognesa.Libraries.Infrastructure.Repositories.EctoSubtitleRepository
   alias Bolognesa.Libraries.Infrastructure.Repositories.LibraryMapper
   alias Bolognesa.Libraries.Infrastructure.Repositories.MediaFileMapper
   alias Bolognesa.Libraries.Infrastructure.Repositories.Transaction
@@ -144,7 +145,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
           })
           |> Repo.update!(log: false)
 
-          refresh_music(file, inspection)
+          request_follow_up(file, inspection, media)
           :ok
 
         _ ->
@@ -188,13 +189,15 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoInspectionReposito
        else: :stale
   end
 
-  defp refresh_music(file, inspection) do
+  defp request_follow_up(file, inspection, media) do
     if Repo.get!(LibrarySchema, file.library_id).content_type == :music do
       Music.request_import_in_transaction!(Repo, %{
         file_id: file.id,
         revision: file.revision,
         inspection_token: inspection.token
       })
+    else
+      EctoSubtitleRepository.request_in_transaction!(file, media)
     end
   end
 

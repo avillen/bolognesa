@@ -29,11 +29,18 @@ defmodule Bolognesa.Libraries.FfprobeJsonTest do
             "codec_name" => "aac",
             "sample_rate" => "48000",
             "channels" => 2
+          },
+          %{
+            "index" => 9,
+            "codec_type" => "subtitle",
+            "codec_name" => "subrip",
+            "tags" => %{"language" => "spa"},
+            "disposition" => %{"default" => 0, "forced" => 1}
           }
         ]
       })
 
-    assert {:ok, %{tracks: [video, audio]}} = FfprobeJson.parse(json)
+    assert {:ok, %{tracks: [video, audio, subtitle]}} = FfprobeJson.parse(json)
     assert Map.get(video, :index) == 3
     assert Map.get(video, :profile) == "High"
     assert Map.get(video, :level) == 41
@@ -48,6 +55,9 @@ defmodule Bolognesa.Libraries.FfprobeJsonTest do
     assert Map.get(video, :attached_picture?) == false
     assert Map.get(audio, :index) == 7
     assert Map.get(audio, :sample_rate) == 48_000
+    assert Map.get(video, :forced?) == nil
+    assert Map.get(subtitle, :index) == 9
+    assert Map.get(subtitle, :forced?) == true
   end
 
   test "uses exact pixel format depth when ffprobe omits raw sample depth" do

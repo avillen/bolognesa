@@ -18,7 +18,13 @@ config :bolognesa,
 
 config :bolognesa, Oban,
   repo: Bolognesa.Repo,
-  queues: [library_scans: 1, media_inspections: 1, identifications: 1, music_imports: 1],
+  queues: [
+    library_scans: 1,
+    media_inspections: 1,
+    subtitle_extractions: 1,
+    identifications: 1,
+    music_imports: 1
+  ],
   plugins: [{Oban.Plugins.Lifeline, rescue_after: 900_000, interval: 60_000}]
 
 config :bolognesa, :scan_reconciler, true

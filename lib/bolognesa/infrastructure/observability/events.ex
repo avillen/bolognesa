@@ -17,6 +17,7 @@ defmodule Bolognesa.Infrastructure.Observability.Events do
       :skipped
     ],
     {:libraries, :inspection} => [:started, :completed, :failed, :retryable, :stale],
+    {:libraries, :subtitles} => [:started, :completed, :failed, :retryable, :stale],
     {:libraries, :reconciliation} => [:recovered, :failed, :retryable],
     {:libraries, :notification} => [:degraded],
     {:movies, :identification} => [
@@ -60,6 +61,7 @@ defmodule Bolognesa.Infrastructure.Observability.Events do
     member: [:user_id, :reason, :operation],
     scan: [:library_id, :scan_id, :job_id, :attempt, :reason, :failure_stage, :operation, :result],
     inspection: [:library_id, :file_id, :job_id, :attempt, :revision, :reason, :failure_stage],
+    subtitles: [:library_id, :file_id, :job_id, :attempt, :revision, :reason, :failure_stage],
     identification: [
       :user_id,
       :file_id,
@@ -209,6 +211,7 @@ defmodule Bolognesa.Infrastructure.Observability.Events do
           | :member
           | :scan
           | :inspection
+          | :subtitles
           | :identification
           | :correction
           | :provider

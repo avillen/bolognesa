@@ -14,7 +14,9 @@ defmodule Bolognesa.Playback.Infrastructure.Repositories.EctoPlaybackRepository 
   alias Bolognesa.Infrastructure.Persistence.SeriesIdentificationEpisodeSchema
   alias Bolognesa.Infrastructure.Persistence.SeriesIdentificationSchema
   alias Bolognesa.Playback.Domain.ReadModels.Source
+  alias Bolognesa.Playback.Domain.ReadModels.SubtitleTrack
   alias Bolognesa.Playback.Domain.ReadModels.TechnicalTrack
+  alias Bolognesa.Playback.Infrastructure.Readers.EctoSubtitleReader
   alias Bolognesa.Repo
 
   @impl true
@@ -66,10 +68,25 @@ defmodule Bolognesa.Playback.Infrastructure.Repositories.EctoPlaybackRepository 
 
   defp video_result({file, path, nil}), do: {:ok, source(file, path, nil, nil, [])}
 
-  defp video_result({file, path, inspection}),
-    do:
-      {:ok,
-       source(file, path, inspection.format, inspection.duration_ms, tracks(inspection.tracks))}
+  defp video_result({file, path, inspection}) do
+    tracks = tracks(inspection.tracks)
+    source = source(file, path, inspection.format, inspection.duration_ms, tracks)
+    {:ok, %{source | subtitles: SubtitleTrack.offered(tracks, extracted_subtitles(file, tracks))}}
+  end
+
+  # Only files with subtitle tracks pay for the lookup, which runs on every media request.
+  defp extracted_subtitles(file, tracks) do
+    if Enum.any?(tracks, &(&1.kind == :subtitle)) do
+      Repo.all(
+        from(subtitle in EctoSubtitleReader.extracted(file.id, file.revision),
+          select: subtitle.stream_index
+        ),
+        log: false
+      )
+    else
+      []
+    end
+  end
 
   @impl true
   def fetch_track_source(track_id, file_id) do
@@ -153,6 +170,7 @@ defmodule Bolognesa.Playback.Infrastructure.Repositories.EctoPlaybackRepository 
               bit_rate: row["bit_rate"],
               sample_rate: row["sample_rate"],
               default?: row["default?"],
+              forced?: row["forced?"],
               attached_picture?: row["attached_picture?"],
               color_transfer: row["color_transfer"],
               color_primaries: row["color_primaries"],

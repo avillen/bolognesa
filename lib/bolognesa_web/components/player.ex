@@ -53,6 +53,10 @@ defmodule BolognesaWeb.Player do
           !@playback_error && @attempt.session && @attempt.phase == :ready &&
             Jason.encode!(audio_tracks(@attempt))
         }
+        data-subtitle-tracks={
+          !@playback_error && @attempt.phase == :ready && @attempt.subtitle_tracks != [] &&
+            Jason.encode!(subtitle_tracks(@kind, @entry_id, @attempt))
+        }
         data-paused-server={to_string(@attempt.stream_paused?)}
         data-autoplay={
           to_string(@attempt.phase == :ready && (!@attempt.session || @attempt.stream_autoplay?))
@@ -361,10 +365,7 @@ defmodule BolognesaWeb.Player do
 
   # Codec and channels tell apart tracks that share a language, or have none.
   defp audio_label(track, number) do
-    name =
-      if track.language in [nil, "und"],
-        do: gettext("Pista %{number}", number: number),
-        else: String.upcase(track.language)
+    name = track_name(track, gettext("Pista %{number}", number: number))
 
     details = [track.codec && String.upcase(track.codec), channels_label(track.channels)]
     Enum.join([name | Enum.reject(details, &is_nil/1)], " · ")
@@ -374,6 +375,38 @@ defmodule BolognesaWeb.Player do
   defp channels_label(1), do: gettext("mono")
   defp channels_label(2), do: gettext("estéreo")
   defp channels_label(channels), do: gettext("%{count} canales", count: channels)
+
+  # `<track>` elements for the skin's Captions menu. Unsupported tracks have no source; the
+  # browser disables the items whose id ends in "-unsupported".
+  defp subtitle_tracks(kind, entry, attempt) do
+    attempt.subtitle_tracks
+    |> Enum.with_index(1)
+    |> Enum.map(fn {track, number} ->
+      %{
+        id: "bolognesa-subtitles-#{track.index}#{if !track.supported?, do: "-unsupported"}",
+        label: subtitle_label(track, number),
+        language: if(track.language not in [nil, "und"], do: track.language),
+        src: if(track.supported?, do: subtitles_url(kind, entry, attempt.file_id, track.index))
+      }
+    end)
+  end
+
+  defp subtitle_label(track, number) do
+    name = track_name(track, gettext("Subtítulos %{number}", number: number))
+    forced = track.forced? && gettext("forzados")
+    unsupported = !track.supported? && gettext("no compatible")
+    Enum.join([name | Enum.filter([forced, unsupported], & &1)], " · ")
+  end
+
+  # The language when known, otherwise the numbered fallback.
+  defp track_name(%{language: language}, fallback) when language in [nil, "und"], do: fallback
+  defp track_name(%{language: language}, _fallback), do: String.upcase(language)
+
+  defp subtitles_url(:movie, id, file, index),
+    do: ~p"/movies/#{id}/media/#{file}/subtitles/#{index}"
+
+  defp subtitles_url(:episode, id, file, index),
+    do: ~p"/episodes/#{id}/media/#{file}/subtitles/#{index}"
 
   defp video_id(prefix, %{session: %{id: id}}), do: "#{prefix}-video-#{id}"
   defp video_id(prefix, attempt), do: "#{prefix}-video-#{attempt.file_id}"

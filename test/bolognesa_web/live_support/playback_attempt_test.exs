@@ -12,7 +12,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttemptTest do
   defp checking(file_id \\ 3) do
     {attempt, [effect]} = PlaybackAttempt.select(PlaybackAttempt.new(), file_id)
 
-    source = %{duration_ms: 60_000, tracks: []}
+    source = %{duration_ms: 60_000, tracks: [], subtitles: []}
     {attempt, _} = PlaybackAttempt.resolve(attempt, effect, {:ok, source, [@candidate]}, @now)
 
     attempt
@@ -38,7 +38,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttemptTest do
                PlaybackAttempt.resolve(
                  attempt,
                  effect,
-                 {:ok, %{duration_ms: 60_000, tracks: []}, [@candidate]},
+                 {:ok, %{duration_ms: 60_000, tracks: [], subtitles: []}, [@candidate]},
                  @now
                )
 
@@ -456,7 +456,8 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttemptTest do
       assert next.id != attempt.id
       assert next.start == %{position_ms: 5000, paused: false}
 
-      source = %{duration_ms: 60_000, tracks: [%{kind: :video, index: 0} | @tracks]}
+      tracks = [%{kind: :video, index: 0} | @tracks]
+      source = %{duration_ms: 60_000, tracks: tracks, subtitles: []}
       {checking, _} = PlaybackAttempt.resolve(next, load, {:ok, source, [@candidate]}, @now)
       assert checking.audio_tracks == @tracks
 
@@ -542,7 +543,7 @@ defmodule BolognesaWeb.LiveSupport.PlaybackAttemptTest do
     end
 
     test "a chosen start outranks the browser's hint and is dropped past the file's end" do
-      source = {:ok, %{duration_ms: 60_000, tracks: []}, [@candidate]}
+      source = {:ok, %{duration_ms: 60_000, tracks: [], subtitles: []}, [@candidate]}
       plan = %{mode: :direct, transport: :file}
 
       for {position, delivered} <- [{45_000, 45_000}, {60_000, 10_000}] do

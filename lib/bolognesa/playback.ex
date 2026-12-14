@@ -6,6 +6,7 @@ defmodule Bolognesa.Playback do
   alias Bolognesa.Playback.Application.UseCases.AuthorizeSource
   alias Bolognesa.Playback.Application.UseCases.AuthorizeTranscodeSession
   alias Bolognesa.Playback.Application.UseCases.FetchPlaybackPosition
+  alias Bolognesa.Playback.Application.UseCases.FetchSubtitle
   alias Bolognesa.Playback.Application.UseCases.ListVideoCandidates
   alias Bolognesa.Playback.Application.UseCases.PrepareVideoDelivery
   alias Bolognesa.Playback.Application.UseCases.SavePlaybackPosition
@@ -21,6 +22,7 @@ defmodule Bolognesa.Playback do
   alias Bolognesa.Playback.Domain.ValueObjects.PlaybackCandidate
   alias Bolognesa.Playback.Infrastructure.LocalDeliveryExecutor
   alias Bolognesa.Playback.Infrastructure.LocalMediaFile
+  alias Bolognesa.Playback.Infrastructure.Readers.EctoSubtitleReader
   alias Bolognesa.Playback.Infrastructure.Repositories.EctoPlaybackRepository
   alias Bolognesa.Playback.Infrastructure.Repositories.EctoPositionRepository
   alias Bolognesa.Playback.Infrastructure.TranscodeManager
@@ -39,6 +41,29 @@ defmodule Bolognesa.Playback do
           {:ok, Source.t()} | {:error, reason()}
   def start_video(actor, content_ref, file_id),
     do: StartVideoPlayback.call(actor, content_ref, file_id, EctoPlaybackRepository)
+
+  @doc """
+  Read the WebVTT text of an extracted subtitle track of a video the actor can play. With an
+  `offset_ms`, its cues are moved to the time of a converted session starting there.
+  """
+  @spec fetch_subtitle(
+          AuthenticatedUser.t() | nil,
+          ContentRef.t(),
+          integer(),
+          non_neg_integer(),
+          non_neg_integer()
+        ) :: {:ok, String.t()} | {:error, reason()}
+  def fetch_subtitle(actor, content_ref, file_id, stream_index, offset_ms \\ 0),
+    do:
+      FetchSubtitle.call(
+        actor,
+        content_ref,
+        file_id,
+        stream_index,
+        offset_ms,
+        EctoPlaybackRepository,
+        EctoSubtitleReader
+      )
 
   @doc "Read the account's saved position in a video file, `nil` when there is none."
   @spec fetch_position(AuthenticatedUser.t() | nil, pos_integer()) ::

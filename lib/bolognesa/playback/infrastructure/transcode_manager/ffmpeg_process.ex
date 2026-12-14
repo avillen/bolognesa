@@ -6,14 +6,6 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegProcess do
 
   @type action :: :suspend | :resume
 
-  @spec executable() :: {:ok, Path.t()} | {:error, :tool_unavailable}
-  def executable do
-    case System.find_executable(Application.get_env(:bolognesa, :ffmpeg_executable) || "ffmpeg") do
-      nil -> {:error, :tool_unavailable}
-      executable -> {:ok, executable}
-    end
-  end
-
   @spec open(Path.t(), [String.t()]) :: {:ok, port()} | {:error, :tool_unavailable}
   def open(executable, args) do
     {:ok,

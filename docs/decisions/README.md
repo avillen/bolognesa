@@ -45,3 +45,4 @@
 | [0039](0039-manrope-typeface.md) | Implemented locally | Manrope served from the app for titles and text, with fixed weights and letter spacing for titles |
 | [0040](0040-library-deletion.md) | Implemented locally | Hard library deletion in one locked transaction, refused while work or playback is active; only orphaned movies and series go with it |
 | [0041](0041-account-playback-position.md) | Implemented locally | One saved video position per account and file, offered as Continue or Start over and cleared once watched |
+| [0042](0042-embedded-subtitles.md) | Implemented locally | Embedded text subtitles extracted once per file revision in the background, stored as WebVTT and served with the video's authorization |

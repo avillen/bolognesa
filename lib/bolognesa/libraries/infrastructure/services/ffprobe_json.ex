@@ -108,6 +108,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeJson do
          bit_rate: integer_field(stream["bit_rate"]),
          sample_rate: integer_field(stream["sample_rate"]),
          default?: disposition(stream, "default"),
+         forced?: disposition(stream, "forced"),
          attached_picture?: disposition(stream, "attached_pic"),
          color_transfer: stream["color_transfer"],
          color_primaries: stream["color_primaries"],
