@@ -2,6 +2,7 @@ defmodule Bolognesa.Libraries.ObservabilityTest do
   use ExUnit.Case, async: false
 
   alias Bolognesa.Libraries.Application.UseCases.DiscoverFiles
+  alias Bolognesa.Libraries.Application.UseCases.ExtractSubtitles
   alias Bolognesa.Libraries.Application.UseCases.InspectMediaFile
   alias Bolognesa.Libraries.Application.UseCases.ReconcileLibraryJobs
 
@@ -17,6 +18,15 @@ defmodule Bolognesa.Libraries.ObservabilityTest do
     def fail_inspection(_, _, _), do: Process.get(:completion, :ok)
     def reconcile_jobs(_), do: Process.get(:recovery, %ReconciliationResult{})
     def begin_attempt(_, _), do: Process.get(:admission, {:ok, :terminal})
+
+    def begin_extraction(_, _),
+      do: Process.get(:admission, {:ok, %{id: 11}, %{id: 17}, [2, 4]})
+
+    def store_extraction(_, _, _), do: Process.get(:completion, :ok)
+  end
+
+  defmodule Extractor do
+    def extract(_, _, _), do: Process.get(:extraction, {:ok, %{2 => {:ok, "WEBVTT"}}})
   end
 
   defmodule Probe do
@@ -33,7 +43,7 @@ defmodule Bolognesa.Libraries.ObservabilityTest do
     handler = {__MODULE__, make_ref()}
 
     events =
-      for resource <- [:scan, :inspection, :reconciliation],
+      for resource <- [:scan, :inspection, :subtitles, :reconciliation],
           outcome <- [:started, :completed, :stale, :failed, :retryable, :recovered],
           do: [:bolognesa, :libraries, resource, outcome]
 
@@ -62,6 +72,35 @@ defmodule Bolognesa.Libraries.ObservabilityTest do
     assert duration >= 0
     assert metadata.file_id == 11
     refute inspect(metadata) =~ "private-token"
+  end
+
+  test "subtitle extraction outcomes carry the file revision and only safe reasons" do
+    assert :ok = ExtractSubtitles.call(11, 2, 1, Repository, Extractor, 23)
+
+    assert_receive {:event, [:bolognesa, :libraries, :subtitles, :started], _,
+                    %{file_id: 11, library_id: 17, revision: 2, job_id: 23, attempt: 1}}
+
+    assert_receive {:event, [:bolognesa, :libraries, :subtitles, :completed],
+                    %{duration_ms: duration}, %{file_id: 11, revision: 2}}
+
+    assert duration >= 0
+
+    Process.put(:extraction, {:error, :timeout})
+    assert {:error, :timeout} = ExtractSubtitles.call(11, 2, 1, Repository, Extractor, 23)
+
+    assert_receive {:event, [:bolognesa, :libraries, :subtitles, :retryable], _,
+                    %{reason: :timeout}}
+
+    assert {:error, :timeout} = ExtractSubtitles.call(11, 2, 3, Repository, Extractor, 23)
+
+    assert_receive {:event, [:bolognesa, :libraries, :subtitles, :failed], _,
+                    %{reason: :timeout, attempt: 3}}
+
+    Process.put(:admission, {:ok, :stale})
+    assert :ok = ExtractSubtitles.call(11, 2, 1, Repository, Extractor, 23)
+
+    assert_receive {:event, [:bolognesa, :libraries, :subtitles, :stale], _,
+                    %{reason: :stale_attempt}}
   end
 
   test "stale completion does not announce success" do

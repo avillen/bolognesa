@@ -71,8 +71,10 @@ defmodule Bolognesa.Libraries.ExtractSubtitlesTest do
   end
 
   test "the text tracks are extracted together, once per revision", %{file_id: id} do
+    observe([:completed])
     assert :ok = perform(id, 1)
     assert_received {:extracted, [2, 4]}
+    assert_received {:event, :completed, %{file_id: ^id, revision: 1, attempt: 1}}
     assert [%{webvtt: "WEBVTT" <> _}, %{webvtt: "WEBVTT" <> _}] = stored()
 
     assert :ok = perform(id, 1)
@@ -107,9 +109,11 @@ defmodule Bolognesa.Libraries.ExtractSubtitlesTest do
     assert :ok = perform(id, 1)
     assert stored() == []
 
+    observe([:failed])
     Process.put(:extraction, fn _ -> {:error, :unreadable} end)
     assert :ok = perform(id, 1)
     assert [%{failure_reason: :unreadable}, %{failure_reason: :unreadable}] = stored()
+    assert_received {:event, :failed, %{file_id: ^id, revision: 1, reason: :unreadable}}
   end
 
   test "other revisions are never extracted", %{file_id: id} do
@@ -130,23 +134,20 @@ defmodule Bolognesa.Libraries.ExtractSubtitlesTest do
     assert stored() == []
   end
 
-  test "reconciliation enqueues revisions that never had an extraction, once", %{file_id: id} do
-    # As for files inspected before extraction existed.
-    Repo.delete_all(Oban.Job)
-    assert %{error: nil} = EctoInspectionRepository.reconcile_jobs(DateTime.utc_now())
+  defp observe(outcomes) do
+    owner = self()
+    handler = {__MODULE__, make_ref()}
+    events = Enum.map(outcomes, &[:bolognesa, :libraries, :subtitles, &1])
 
-    assert [%{args: %{"media_file_id" => ^id, "revision" => 1}}] =
-             all_enqueued(queue: "subtitle_extractions")
+    :ok =
+      :telemetry.attach_many(
+        handler,
+        events,
+        fn [_, _, _, outcome], _, metadata, _ -> send(owner, {:event, outcome, metadata}) end,
+        nil
+      )
 
-    assert %{error: nil} = EctoInspectionRepository.reconcile_jobs(DateTime.utc_now())
-    assert length(all_enqueued(queue: "subtitle_extractions")) == 1
-
-    # Stored failures are not retried, even once the job is gone.
-    Process.put(:extraction, fn _ -> {:error, :unreadable} end)
-    assert :ok = perform(id, 1)
-    Repo.delete_all(Oban.Job)
-    assert %{error: nil} = EctoInspectionRepository.reconcile_jobs(DateTime.utc_now())
-    assert all_enqueued(queue: "subtitle_extractions") == []
+    on_exit(fn -> :telemetry.detach(handler) end)
   end
 
   defp reinspect(id, media) do

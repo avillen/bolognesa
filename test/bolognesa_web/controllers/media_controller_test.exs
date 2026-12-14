@@ -10,6 +10,7 @@ defmodule BolognesaWeb.MediaControllerTest do
   alias Bolognesa.Infrastructure.Persistence.MovieSchema
   alias Bolognesa.Infrastructure.Persistence.SubtitleTrackSchema
   alias Bolognesa.PlaybackNegotiationFixtures
+  alias Bolognesa.SeriesFixtures
   alias Bolognesa.Repo
 
   setup do
@@ -227,6 +228,55 @@ defmodule BolognesaWeb.MediaControllerTest do
         ] do
       assert authenticated |> get(missing) |> response(404) == ""
     end
+  end
+
+  test "serves an episode's subtitles only for the episode its file belongs to", %{
+    conn: conn,
+    token: token
+  } do
+    library =
+      Repo.insert!(%LibrarySchema{
+        name: "Series",
+        path: "/series-subtitles-#{System.unique_integer([:positive])}",
+        content_type: :series
+      })
+
+    [first, second] =
+      for {name, number} <- [{"Show S01E01.mkv", 1}, {"Show S01E02.mkv", 2}] do
+        file =
+          Repo.insert!(%MediaFileSchema{
+            library_id: library.id,
+            relative_path: name,
+            size_bytes: 8,
+            modified_at: ~U[2026-10-03 00:00:00.000000Z],
+            availability: :available,
+            revision: 1,
+            last_seen_generation: UUID.generate()
+          })
+
+        %{episode_ids: [episode_id]} = SeriesFixtures.identify(file, 1, [number])
+        %{file: file, episode_id: episode_id}
+      end
+
+    PlaybackNegotiationFixtures.inspect!(first.file, "matroska", "aac", [
+      %{"kind" => "subtitle", "codec" => "subrip", "index" => 2}
+    ])
+
+    Repo.insert!(%SubtitleTrackSchema{
+      media_file_id: first.file.id,
+      observed_revision: 1,
+      stream_index: 2,
+      webvtt: "WEBVTT\n",
+      inserted_at: DateTime.utc_now()
+    })
+
+    authenticated = init_test_session(conn, user_token: token)
+    path = ~p"/episodes/#{first.episode_id}/media/#{first.file.id}/subtitles/2"
+    assert authenticated |> get(path) |> response(200) == "WEBVTT\n"
+    assert conn |> get(path) |> response(401) == ""
+
+    other = ~p"/episodes/#{second.episode_id}/media/#{first.file.id}/subtitles/2"
+    assert authenticated |> get(other) |> response(404) == ""
   end
 
   defp movie_changeset(attrs),

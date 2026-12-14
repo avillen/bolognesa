@@ -13,10 +13,10 @@ defmodule Bolognesa.Playback.Infrastructure.Repositories.EctoPlaybackRepository 
   alias Bolognesa.Infrastructure.Persistence.MusicTrackSchema
   alias Bolognesa.Infrastructure.Persistence.SeriesIdentificationEpisodeSchema
   alias Bolognesa.Infrastructure.Persistence.SeriesIdentificationSchema
-  alias Bolognesa.Infrastructure.Persistence.SubtitleTrackSchema
   alias Bolognesa.Playback.Domain.ReadModels.Source
   alias Bolognesa.Playback.Domain.ReadModels.SubtitleTrack
   alias Bolognesa.Playback.Domain.ReadModels.TechnicalTrack
+  alias Bolognesa.Playback.Infrastructure.Readers.EctoSubtitleReader
   alias Bolognesa.Repo
 
   @impl true
@@ -78,10 +78,7 @@ defmodule Bolognesa.Playback.Infrastructure.Repositories.EctoPlaybackRepository 
   defp extracted_subtitles(file, tracks) do
     if Enum.any?(tracks, &(&1.kind == :subtitle)) do
       Repo.all(
-        from(subtitle in SubtitleTrackSchema,
-          where:
-            subtitle.media_file_id == ^file.id and
-              subtitle.observed_revision == ^file.revision and not is_nil(subtitle.webvtt),
+        from(subtitle in EctoSubtitleReader.extracted(file.id, file.revision),
           select: subtitle.stream_index
         ),
         log: false

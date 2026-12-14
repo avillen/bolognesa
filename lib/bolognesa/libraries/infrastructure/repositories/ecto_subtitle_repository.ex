@@ -12,13 +12,10 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoSubtitleRepository
   alias Bolognesa.Libraries.Domain.ValueObjects.Inspection.TechnicalMedia
   alias Bolognesa.Libraries.Domain.ValueObjects.Inspection.TechnicalTrack
   alias Bolognesa.Libraries.Infrastructure.Jobs.Oban.ObanSubtitleJob
-  alias Bolognesa.Libraries.Infrastructure.Jobs.Workers.SubtitleWorker
   alias Bolognesa.Libraries.Infrastructure.Repositories.LibraryMapper
   alias Bolognesa.Libraries.Infrastructure.Repositories.MediaFileMapper
   alias Bolognesa.Libraries.Infrastructure.Repositories.Transaction
   alias Bolognesa.Repo
-
-  @backfill_batch 100
 
   @doc """
   Within the caller's transaction, after a video file's inspection succeeds: drops the tracks
@@ -39,65 +36,6 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoSubtitleRepository
       do: ObanSubtitleJob.insert!(file.id, file.revision)
 
     :ok
-  end
-
-  @doc """
-  Enqueues the extraction of up to #{@backfill_batch} inspected video files whose text
-  subtitle tracks have nothing stored and whose revision never had an extraction job, such
-  as files inspected before extraction existed or whose job was lost. Stored failures and
-  revisions already attempted are left alone, so nothing is retried in a loop.
-  """
-  @spec request_missing() :: :ok | {:error, :unavailable}
-  def request_missing do
-    Transaction.run(
-      fn ->
-        for {file_id, revision} <- Repo.all(missing_query(), log: false),
-            do: ObanSubtitleJob.insert!(file_id, revision)
-
-        :ok
-      end,
-      :unavailable
-    )
-  end
-
-  # Raw SQL: Ecto cannot expand the stored track list or read job arguments as columns.
-  defp missing_query do
-    any_job =
-      from job in Oban.Job,
-        where: job.worker == ^inspect(SubtitleWorker),
-        where:
-          fragment("(?->>'media_file_id')::bigint", job.args) == parent_as(:file).id and
-            fragment("(?->>'revision')::integer", job.args) == parent_as(:file).revision,
-        select: 1
-
-    from file in MediaFileSchema,
-      as: :file,
-      join: library in LibrarySchema,
-      on: library.id == file.library_id,
-      join: inspection in InspectionSchema,
-      on:
-        inspection.media_file_id == file.id and inspection.observed_revision == file.revision and
-          inspection.state == :succeeded,
-      where: file.availability == :available and library.content_type != :music,
-      where:
-        fragment(
-          """
-          EXISTS (SELECT 1 FROM jsonb_array_elements(?->'items') AS track
-            WHERE track->>'kind' = 'subtitle' AND track->>'codec' = ANY(?)
-              AND jsonb_typeof(track->'index') = 'number'
-              AND NOT EXISTS (SELECT 1 FROM subtitle_tracks AS stored
-                WHERE stored.media_file_id = ? AND stored.observed_revision = ?
-                  AND stored.stream_index = (track->>'index')::integer))
-          """,
-          inspection.tracks,
-          type(^TechnicalTrack.text_subtitle_codecs(), {:array, :string}),
-          file.id,
-          file.revision
-        ),
-      where: not exists(any_job),
-      order_by: file.id,
-      limit: @backfill_batch,
-      select: {file.id, file.revision}
   end
 
   @impl true
@@ -189,7 +127,6 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoSubtitleRepository
 
   defp text_indexes(_tracks), do: []
 
-  defp text_track?(index, codec) do
-    TechnicalTrack.text_subtitle?(%TechnicalTrack{kind: :subtitle, index: index, codec: codec})
-  end
+  defp text_track?(index, codec),
+    do: is_integer(index) and codec in TechnicalTrack.text_subtitle_codecs()
 end
