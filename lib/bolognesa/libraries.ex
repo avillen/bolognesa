@@ -7,6 +7,7 @@ defmodule Bolognesa.Libraries do
   alias Bolognesa.Libraries.Application.UseCases.DeleteLibrary
   alias Bolognesa.Libraries.Application.UseCases.ListLibraries
   alias Bolognesa.Libraries.Application.UseCases.ListLibraryStatuses
+  alias Bolognesa.Libraries.Application.UseCases.RenameLibrary
   alias Bolognesa.Libraries.Application.UseCases.RequestInspectionRefresh
   alias Bolognesa.Libraries.Application.UseCases.StartScan
   alias Bolognesa.Libraries.Application.UseCases.StartScheduledScans
@@ -59,6 +60,20 @@ defmodule Bolognesa.Libraries do
              | :unavailable}
   def create_library(actor, attrs),
     do: CreateLibrary.call(actor, attrs, EctoLibraryRepository, LocalFileSource)
+
+  @doc "Changes only the library's name, trimmed, with the same rules as on creation."
+  @spec rename_library(AuthenticatedUser.t() | nil, Library.id(), String.t()) ::
+          {:ok, Library.t()}
+          | {:error, :forbidden | :invalid_name | :not_found | :unavailable}
+  def rename_library(actor, library_id, name),
+    do:
+      RenameLibrary.call(
+        actor,
+        library_id,
+        name,
+        EctoLibraryRepository,
+        LibraryStatusNotifications
+      )
 
   @doc """
   Deletes a library, its scans and files, its music, and the movies and series no other

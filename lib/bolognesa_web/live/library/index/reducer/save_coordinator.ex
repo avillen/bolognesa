@@ -8,6 +8,7 @@ defmodule BolognesaWeb.Library.Index.Reducer.SaveCoordinator do
   alias BolognesaWeb.Library.Index.Forms.Library
   alias BolognesaWeb.Library.Index.LibraryRows
   alias BolognesaWeb.Library.Index.Reducer.FetchScanStatuses
+  alias BolognesaWeb.Library.Index.SaveErrors
   alias BolognesaWeb.Library.Index.ScanStatuses
   alias BolognesaWeb.Library.Index.State.Library, as: LibraryState
   alias BolognesaWeb.LibraryNavigation
@@ -39,7 +40,7 @@ defmodule BolognesaWeb.Library.Index.Reducer.SaveCoordinator do
 
       {:error, reason} ->
         socket
-        |> assign(:form_error, message(reason))
+        |> assign(:form_error, SaveErrors.message(reason))
         |> assign(:success, nil)
         |> assign(:form, to_form(%{changeset | action: :insert}))
     end
@@ -57,37 +58,4 @@ defmodule BolognesaWeb.Library.Index.Reducer.SaveCoordinator do
     |> assign(:success, nil)
     |> assign(:form, to_form(%{changeset | action: :insert}))
   end
-
-  defp message(:duplicate_source),
-    do:
-      gettext(
-        "Esta carpeta ya está registrada. Usa la biblioteca existente o elige otra carpeta."
-      )
-
-  defp message(:source_inaccessible),
-    do:
-      gettext(
-        "No se puede leer la carpeta. Comprueba que la ruta sea absoluta, esté bien escrita y que la carpeta exista y tenga permisos de lectura para Bolognesa. En Docker, usa la ruta de destino del montaje dentro del contenedor."
-      )
-
-  defp message(:source_outside_roots),
-    do:
-      gettext(
-        "La carpeta está fuera de las ubicaciones permitidas. Elige una carpeta dentro de BOLOGNESA_LIBRARY_ROOTS o pide al administrador que revise esa configuración. En Docker, debe coincidir con la ruta de destino del montaje dentro del contenedor."
-      )
-
-  defp message(:invalid_name), do: gettext("Introduce un nombre válido.")
-  defp message(:invalid_content_type), do: gettext("Selecciona películas, series o música.")
-
-  defp message(:invalid_path),
-    do:
-      gettext(
-        "Introduce una ruta absoluta válida. Comprueba cómo está escrita; en Docker, usa la ruta dentro del contenedor."
-      )
-
-  defp message(_),
-    do:
-      gettext(
-        "No se ha podido guardar la biblioteca por un error inesperado. Si persiste, informa de la versión de Bolognesa, la hora del fallo y los pasos para reproducirlo. Omite credenciales, rutas privadas y nombres de archivos."
-      )
 end

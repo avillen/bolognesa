@@ -43,6 +43,19 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoLibraryRepository 
   end
 
   @impl true
+  def rename(library_id, name) do
+    Availability.run(fn ->
+      query = from(row in LibrarySchema, where: row.id == ^library_id, select: row)
+      changes = [name: name, updated_at: DateTime.utc_now()]
+
+      case Repo.update_all(query, [set: changes], log: false) do
+        {1, [stored]} -> {:ok, LibraryMapper.to_library(stored)}
+        {0, _} -> {:error, :not_found}
+      end
+    end)
+  end
+
+  @impl true
   def delete(library_id) do
     Transaction.run(fn ->
       # The lock waits for, and then blocks, a scan request inserted for this library.

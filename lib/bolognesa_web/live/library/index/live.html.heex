@@ -105,6 +105,12 @@
       </p>
       <p class="font-semibold">{gettext("No se puede deshacer.")}</p>
     </Confirmation.render>
+    <RenameForm.render
+      :if={@rename_target}
+      form={@rename_form}
+      target={@rename_target}
+      error={@rename_error}
+    />
     <LibraryForm.render :if={@show_library_form?} form={@form} error={@form_error} />
   </section>
 </Layouts.app>

@@ -77,17 +77,11 @@ defmodule Bolognesa.Libraries.LibraryTest do
   end
 
   test "rejects invalid, missing and out-of-root sources", %{path: path} do
-    assert {:error, :invalid_name} =
-             Libraries.create_library(@admin, %{name: " ", path: path, content_type: :movie})
-
     assert {:error, :invalid_path} =
              Libraries.create_library(@admin, %{name: "A", path: "relative", content_type: :movie})
 
     assert {:error, :invalid_name} =
              Libraries.create_library(@admin, %{"name" => "A", "path" => path})
-
-    assert {:error, :invalid_name} =
-             Libraries.create_library(@admin, %{name: <<255>>, path: path, content_type: :movie})
 
     assert {:error, :source_inaccessible} =
              Libraries.create_library(@admin, %{

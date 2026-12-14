@@ -9,7 +9,7 @@ msgstr ""
 msgid " · Revisar"
 msgstr " · Review"
 
-#: lib/bolognesa_web/live/library/index/components/library_row.ex:172
+#: lib/bolognesa_web/live/library/index/components/library_row.ex:121
 #, elixir-autogen, elixir-format
 msgid "%{count} archivo registrado antes del fallo. El escaneo no ha terminado de recorrer la carpeta."
 msgid_plural "%{count} archivos registrados antes del fallo. El escaneo no ha terminado de recorrer la carpeta."
@@ -52,7 +52,7 @@ msgid_plural "%{count} versiones"
 msgstr[0] "%{count} version"
 msgstr[1] "%{count} versions"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:106
+#: lib/bolognesa_web/live/library/index/state/library.ex:119
 #, elixir-autogen, elixir-format
 msgid ", %{count} sin analizar"
 msgid_plural ", %{count} sin analizar"
@@ -75,7 +75,7 @@ msgstr "Actions"
 msgid "Actual:"
 msgstr "Current:"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:131
+#: lib/bolognesa_web/live/library/index/state/library.ex:143
 #, elixir-autogen, elixir-format
 msgid "Almacenamiento no disponible"
 msgstr "Storage unavailable"
@@ -127,25 +127,25 @@ msgstr "Missing"
 msgid "Año desconocido"
 msgstr "Unknown year"
 
-#: lib/bolognesa_web/live/library/index/live.html.heex:13
-#: lib/bolognesa_web/live/library/index/live.html.heex:74
+#: lib/bolognesa_web/live/library/index/components/library_list.ex:21
+#: lib/bolognesa_web/live/library/index/live.html.heex:11
 #, elixir-autogen, elixir-format
 msgid "Biblioteca"
 msgstr "Library"
 
-#: lib/bolognesa_web/live/library/index/reducers/save.ex:34
+#: lib/bolognesa_web/live/library/index/reducer/save_coordinator.ex:36
 #, elixir-autogen, elixir-format
 msgid "Biblioteca guardada. La carpeta todavía no se ha escaneado."
 msgstr "Library saved. The folder has not been scanned yet."
 
 #: lib/bolognesa_web/components/layouts.ex:119
-#: lib/bolognesa_web/live/library/index/live.html.heex:16
-#: lib/bolognesa_web/live/library/index/reducers/initialize.ex:19
+#: lib/bolognesa_web/live/library/index/live.html.heex:14
+#: lib/bolognesa_web/live/library/index/reducer/initialize_coordinator.ex:18
 #, elixir-autogen, elixir-format
 msgid "Bibliotecas"
 msgstr "Libraries"
 
-#: lib/bolognesa_web/live/library/index/live.html.heex:71
+#: lib/bolognesa_web/live/library/index/components/library_list.ex:18
 #, elixir-autogen, elixir-format
 msgid "Bibliotecas registradas"
 msgstr "Registered libraries"
@@ -205,8 +205,9 @@ msgstr "Search series"
 msgid "Cambiar contraseña"
 msgstr "Change password"
 
-#: lib/bolognesa_web/live/library/index/components/library_form.ex:105
-#: lib/bolognesa_web/live/library/index/components/confirmation.ex:44
+#: lib/bolognesa_web/live/library/index/components/confirmation.ex:45
+#: lib/bolognesa_web/live/library/index/components/library_form.ex:96
+#: lib/bolognesa_web/live/library/index/components/rename_form.ex:53
 #, elixir-autogen, elixir-format
 msgid "Cancelar"
 msgstr "Cancel"
@@ -258,8 +259,8 @@ msgstr "Loading season…"
 msgid "Cargar episodios"
 msgstr "Load episodes"
 
-#: lib/bolognesa_web/live/library/index/components/library_form.ex:84
-#: lib/bolognesa_web/live/library/index/live.html.heex:74
+#: lib/bolognesa_web/live/library/index/components/library_form.ex:77
+#: lib/bolognesa_web/live/library/index/components/library_list.ex:21
 #, elixir-autogen, elixir-format
 msgid "Carpeta de origen"
 msgstr "Source folder"
@@ -286,12 +287,12 @@ msgstr "Set up a movie or series folder to start building your library."
 msgid "Configurar bibliotecas"
 msgstr "Set up libraries"
 
-#: lib/bolognesa_web/live/library/index/components/confirmation.ex:38
+#: lib/bolognesa_web/live/library/index/components/confirmation.ex:39
 #, elixir-autogen, elixir-format
 msgid "Confirmar"
 msgstr "Confirm"
 
-#: lib/bolognesa_web/live/library/index/components/confirmation.ex:19
+#: lib/bolognesa_web/live/library/index/live.html.heex:69
 #, elixir-autogen, elixir-format
 msgid "Confirmar nuevo análisis"
 msgstr "Confirm new inspection"
@@ -301,7 +302,7 @@ msgstr "Confirm new inspection"
 msgid "Confirmar película"
 msgstr "Confirm movie"
 
-#: lib/bolognesa_web/live/library/index/components/library_form.ex:69
+#: lib/bolognesa_web/live/library/index/components/library_form.ex:66
 #, elixir-autogen, elixir-format
 msgid "Contenido"
 msgstr "Content"
@@ -400,22 +401,22 @@ msgstr "Available"
 msgid "Duración:"
 msgstr "Duration:"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:169
+#: lib/bolognesa_web/live/library/index/state/library.ex:181
 #, elixir-autogen, elixir-format
 msgid "El almacenamiento está temporalmente indisponible."
 msgstr "Storage is temporarily unavailable."
 
-#: lib/bolognesa_web/live/library/index/components/library_row.ex:179
+#: lib/bolognesa_web/live/library/index/components/library_row.ex:128
 #, elixir-autogen, elixir-format
 msgid "El análisis de los archivos ya registrados continúa. Puedes salir de esta pantalla mientras termina."
 msgstr "Inspection of the recorded files continues. You can leave this page while it finishes."
 
-#: lib/bolognesa_web/live/library/index/components/library_row.ex:145
+#: lib/bolognesa_web/live/library/index/components/library_row.ex:194
 #, elixir-autogen, elixir-format
 msgid "El análisis técnico no terminó para esos archivos. Esto no confirma un problema de reproducción."
 msgstr "Technical inspection did not finish for those files. This does not confirm a playback problem."
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:117
+#: lib/bolognesa_web/live/library/index/state/library.ex:129
 #, elixir-autogen, elixir-format
 msgid "El archivo cambió desde el escaneo"
 msgstr "The file changed since the scan"
@@ -430,7 +431,7 @@ msgstr "The file has changed. Reload before correcting it."
 msgid "El archivo ya no está disponible. Revisa la biblioteca y vuelve a escanear."
 msgstr "The file is no longer available. Check the library and scan again."
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:171
+#: lib/bolognesa_web/live/library/index/state/library.ex:183
 #, elixir-autogen, elixir-format
 msgid "El escaneo superó el tiempo disponible."
 msgstr "The scan timed out."
@@ -440,7 +441,7 @@ msgstr "The scan timed out."
 msgid "Elige otra película, marca el archivo sin identificar o vuelve a solicitar la búsqueda automática."
 msgstr "Choose another movie, mark the file as unidentified or request automatic identification again."
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:142
+#: lib/bolognesa_web/live/library/index/state/library.ex:154
 #, elixir-autogen, elixir-format
 msgid "En cola"
 msgstr "Queued"
@@ -455,27 +456,27 @@ msgstr "Sign in with your account to continue."
 msgid "Entrar"
 msgstr "Sign in"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:135
+#: lib/bolognesa_web/live/library/index/state/library.ex:147
 #, elixir-autogen, elixir-format
 msgid "Error inesperado durante el análisis"
 msgstr "Unexpected error during inspection"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:143
+#: lib/bolognesa_web/live/library/index/state/library.ex:155
 #, elixir-autogen, elixir-format
 msgid "Escaneando"
 msgstr "Scanning"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:79
+#: lib/bolognesa_web/live/library/index/state/library.ex:88
 #, elixir-autogen, elixir-format
 msgid "Escanear"
 msgstr "Scan"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:145
+#: lib/bolognesa_web/live/library/index/state/library.ex:157
 #, elixir-autogen, elixir-format
 msgid "Escaneo completado"
 msgstr "Scan completed"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:146
+#: lib/bolognesa_web/live/library/index/state/library.ex:158
 #, elixir-autogen, elixir-format
 msgid "Escaneo interrumpido"
 msgstr "Scan interrupted"
@@ -488,17 +489,17 @@ msgstr "Scan interrupted"
 msgid "Especiales"
 msgstr "Specials"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:144
+#: lib/bolognesa_web/live/library/index/state/library.ex:156
 #, elixir-autogen, elixir-format
 msgid "Esperando reintento"
 msgstr "Waiting to retry"
 
-#: lib/bolognesa_web/live/library/index/reducers/start_scan.ex:58
+#: lib/bolognesa_web/live/library/index/reducer/start_scan.ex:24
 #, elixir-autogen, elixir-format
 msgid "Esta biblioteca ya tiene un escaneo activo."
 msgstr "This library already has an active scan."
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:124
+#: lib/bolognesa_web/live/library/index/state/library.ex:136
 #, elixir-autogen, elixir-format
 msgid "Formato no admitido"
 msgstr "Unsupported format"
@@ -508,21 +509,23 @@ msgstr "Unsupported format"
 msgid "Guardando corrección…"
 msgstr "Saving correction…"
 
-#: lib/bolognesa_web/live/library/index/components/library_form.ex:109
+#: lib/bolognesa_web/live/library/index/components/library_form.ex:100
+#: lib/bolognesa_web/live/library/index/components/rename_form.ex:57
 #: lib/bolognesa_web/live/movie/review/live.html.heex:138
-#: lib/bolognesa_web/live/series/review/live.html.heex:160
-#: lib/bolognesa_web/live/profile/live.html.heex:37
 #: lib/bolognesa_web/live/profile/live.html.heex
+#: lib/bolognesa_web/live/profile/live.html.heex:37
+#: lib/bolognesa_web/live/series/review/live.html.heex:160
 #, elixir-autogen, elixir-format
 msgid "Guardando…"
 msgstr "Saving…"
 
+#: lib/bolognesa_web/live/library/index/components/rename_form.ex:58
 #: lib/bolognesa_web/live/profile/live.html.heex:40
 #, elixir-autogen, elixir-format
 msgid "Guardar"
 msgstr "Save"
 
-#: lib/bolognesa_web/live/library/index/components/library_form.ex:111
+#: lib/bolognesa_web/live/library/index/components/library_form.ex:101
 #, elixir-autogen, elixir-format
 msgid "Guardar biblioteca"
 msgstr "Save library"
@@ -532,7 +535,7 @@ msgstr "Save library"
 msgid "Guardar selección completa"
 msgstr "Save full selection"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:126
+#: lib/bolognesa_web/live/library/index/state/library.ex:138
 #, elixir-autogen, elixir-format
 msgid "Herramienta de análisis no disponible"
 msgstr "Inspection tool unavailable"
@@ -608,27 +611,27 @@ msgstr "Image for %{value0}"
 msgid "Inicio"
 msgstr "Home"
 
-#: lib/bolognesa_web/live/library/index/reducers/save.ex:78
+#: lib/bolognesa_web/live/library/index/save_errors.ex:24
 #, elixir-autogen, elixir-format
 msgid "Introduce un nombre válido."
 msgstr "Enter a valid name."
 
-#: lib/bolognesa_web/live/library/index/components/library_row.ex:168
+#: lib/bolognesa_web/live/library/index/components/library_row.ex:117
 #, elixir-autogen, elixir-format
 msgid "Inventario incompleto"
 msgstr "Incomplete inventory"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:157
+#: lib/bolognesa_web/live/library/index/state/library.ex:169
 #, elixir-autogen, elixir-format
 msgid "La carpeta cambió durante el escaneo. Vuelve a intentarlo."
 msgstr "The folder changed during the scan. Try again."
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:166
+#: lib/bolognesa_web/live/library/index/state/library.ex:178
 #, elixir-autogen, elixir-format
 msgid "La carpeta contiene un enlace o una entrada que no se puede escanear."
 msgstr "The folder contains a link or entry that cannot be scanned."
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:154
+#: lib/bolognesa_web/live/library/index/state/library.ex:166
 #, elixir-autogen, elixir-format
 msgid "La carpeta está fuera de las ubicaciones permitidas."
 msgstr "The folder is outside the allowed locations."
@@ -638,7 +641,7 @@ msgstr "The folder is outside the allowed locations."
 msgid "La reproducción se ha interrumpido. Vuelve a intentarlo."
 msgstr "Playback was interrupted. Try again."
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:121
+#: lib/bolognesa_web/live/library/index/state/library.ex:133
 #, elixir-autogen, elixir-format
 msgid "La entrada no se puede analizar de forma segura"
 msgstr "The entry cannot be inspected safely"
@@ -734,7 +737,9 @@ msgstr "No series found."
 msgid "No se encontró el episodio."
 msgstr "Episode not found."
 
-#: lib/bolognesa_web/live/library/index/reducers/start_scan.ex:56
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex:38
+#: lib/bolognesa_web/live/library/index/reducer/start_scan.ex:22
+#: lib/bolognesa_web/live/library/index/save_errors.ex:27
 #, elixir-autogen, elixir-format
 msgid "No se encontró la biblioteca."
 msgstr "Library not found."
@@ -755,23 +760,22 @@ msgid "No se ha podido guardar el idioma. Vuelve a intentarlo."
 msgstr "The language could not be saved. Try again."
 
 #: lib/bolognesa_web/library_navigation.ex:35
-#: lib/bolognesa_web/live/library/index/reducers/initialize.ex:45
-#: lib/bolognesa_web/live/library/index/reducers/initialize.ex:64
+#: lib/bolognesa_web/live/library/index/reducer/initialize_coordinator.ex:46
 #, elixir-autogen, elixir-format
 msgid "No se pudieron cargar las bibliotecas. Recarga para reintentar."
 msgstr "Libraries could not be loaded. Reload to try again."
 
-#: lib/bolognesa_web/live/library/index/reducer/initialize_coordinator.ex:64
+#: lib/bolognesa_web/live/library/index/reducer/initialize_coordinator.ex:65
 #, elixir-autogen, elixir-format
 msgid "No se pueden recibir actualizaciones en vivo. Recarga para reintentar."
 msgstr "Live updates are unavailable. Reload to try again."
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:129
+#: lib/bolognesa_web/live/library/index/state/library.ex:141
 #, elixir-autogen, elixir-format
 msgid "No se pudieron interpretar los datos técnicos"
 msgstr "Technical data could not be interpreted"
 
-#: lib/bolognesa_web/live/library/index/live.html.heex:64
+#: lib/bolognesa_web/live/library/index/live.html.heex:52
 #, elixir-autogen, elixir-format
 msgid "No se pudo actualizar el escaneo. Vuelve a intentarlo."
 msgstr "The scan could not be updated. Try again."
@@ -813,12 +817,12 @@ msgstr "The review could not be loaded. Check the file and try again."
 msgid "No se pudo cargar la temporada. Vuelve a intentarlo."
 msgstr "The season could not be loaded. Try again."
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:137
+#: lib/bolognesa_web/live/library/index/state/library.ex:149
 #, elixir-autogen, elixir-format
 msgid "No se pudo completar el análisis"
 msgstr "Inspection could not be completed"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:176
+#: lib/bolognesa_web/live/library/index/state/library.ex:188
 #, elixir-autogen, elixir-format
 msgid "No se pudo completar el escaneo. Puedes reintentar."
 msgstr "The scan could not be completed. You can try again."
@@ -838,12 +842,12 @@ msgstr "The full selection could not be saved. Try again."
 msgid "No se pudo identificar"
 msgstr "Identification failed"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:123
+#: lib/bolognesa_web/live/library/index/state/library.ex:135
 #, elixir-autogen, elixir-format
 msgid "No se pudo leer el archivo"
 msgstr "The file could not be read"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:161
+#: lib/bolognesa_web/live/library/index/state/library.ex:173
 #, elixir-autogen, elixir-format
 msgid "No se pudo leer todo el contenido de la carpeta. Comprueba los permisos de lectura y pulsa Reintentar."
 msgstr "Not all folder contents could be read. Check read permissions and select Retry."
@@ -860,27 +864,28 @@ msgstr "This version could not be prepared. Try again."
 msgid "No se pudo reintentar."
 msgstr "Retry failed."
 
-#: lib/bolognesa_web/live/library/index/reducers/start_scan.ex:59
+#: lib/bolognesa_web/live/library/index/reducer/start_scan.ex:25
 #, elixir-autogen, elixir-format
 msgid "No se pudo solicitar el escaneo. Vuelve a intentarlo."
 msgstr "The scan could not be requested. Try again."
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:118
+#: lib/bolognesa_web/live/library/index/state/library.ex:130
 #, elixir-autogen, elixir-format
 msgid "No se puede acceder al archivo"
 msgstr "The file cannot be accessed"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:151
+#: lib/bolognesa_web/live/library/index/state/library.ex:163
 #, elixir-autogen, elixir-format
 msgid "No se puede leer la carpeta de origen."
 msgstr "The source folder cannot be read."
 
-#: lib/bolognesa_web/live/library/index/reducers/start_scan.ex:57
+#: lib/bolognesa_web/live/library/index/reducer/start_scan.ex:23
 #, elixir-autogen, elixir-format
 msgid "No tienes permiso para escanear esta biblioteca."
 msgstr "You do not have permission to scan this library."
 
-#: lib/bolognesa_web/live/library/index/components/library_form.ex:60
+#: lib/bolognesa_web/live/library/index/components/library_form.ex:59
+#: lib/bolognesa_web/live/library/index/components/rename_form.ex:44
 #: lib/bolognesa_web/live/setup/live.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Nombre"
@@ -897,14 +902,13 @@ msgstr "Filename could not be interpreted"
 msgid "Paginación"
 msgstr "Pagination"
 
-#: lib/bolognesa_web/live/library/index/components/library_form.ex:71
-#: lib/bolognesa_web/live/library/index/state/library.ex:83
+#: lib/bolognesa_web/live/library/index/state/library.ex:96
 #: lib/bolognesa_web/live/movie/index/live.html.heex:14
 #, elixir-autogen, elixir-format
 msgid "Películas"
 msgstr "Movies"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:141
+#: lib/bolognesa_web/live/library/index/state/library.ex:153
 #, elixir-autogen, elixir-format
 msgid "Pendiente de escaneo"
 msgstr "Waiting for scan"
@@ -959,14 +963,13 @@ msgstr "Series pages"
 msgid "Páginas del catálogo"
 msgstr "Catalog pages"
 
-#: lib/bolognesa_web/live/library/index/components/library_row.ex:157
+#: lib/bolognesa_web/live/library/index/components/library_row.ex:206
 #, elixir-autogen, elixir-format
 msgid "Reanalizar"
 msgstr "Inspect again"
 
 #: lib/bolognesa_web/components/music_player.ex:75
-#: lib/bolognesa_web/components/music_player.ex:75
-#: lib/bolognesa_web/live/library/index/state/library.ex:79
+#: lib/bolognesa_web/live/library/index/state/library.ex:88
 #: lib/bolognesa_web/live/movie/review/live.html.heex:82
 #: lib/bolognesa_web/live/music/index/components/home.ex:34
 #: lib/bolognesa_web/live/music/index/live.html.heex:137
@@ -1035,23 +1038,23 @@ msgstr "Review"
 msgid "Revisión de series"
 msgstr "Series review"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:174
+#: lib/bolognesa_web/live/library/index/state/library.ex:186
 #, elixir-autogen, elixir-format
 msgid "Se agotaron los intentos automáticos. Puedes reintentar."
 msgstr "Automatic attempts were exhausted. You can retry."
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:132
+#: lib/bolognesa_web/live/library/index/state/library.ex:144
 #: lib/bolognesa_web/live/movie/review/live.ex:150
 #, elixir-autogen, elixir-format
 msgid "Se agotaron los reintentos"
 msgstr "Retries exhausted"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:125
+#: lib/bolognesa_web/live/library/index/state/library.ex:137
 #, elixir-autogen, elixir-format
 msgid "Se agotó el tiempo de análisis"
 msgstr "Inspection timed out"
 
-#: lib/bolognesa_web/live/library/index/components/confirmation.ex:27
+#: lib/bolognesa_web/live/library/index/live.html.heex:73
 #, elixir-autogen, elixir-format
 msgid "Se volverán a leer los archivos de esta biblioteca. El análisis puede tardar y utilizar recursos del servidor."
 msgstr "Files in this library will be read again. Inspection may take time and use server resources."
@@ -1092,8 +1095,7 @@ msgstr "Select a series."
 msgid "Serie seleccionada:"
 msgstr "Selected series:"
 
-#: lib/bolognesa_web/live/library/index/components/library_form.ex:72
-#: lib/bolognesa_web/live/library/index/state/library.ex:84
+#: lib/bolognesa_web/live/library/index/state/library.ex:97
 #: lib/bolognesa_web/live/series/index/live.html.heex:18
 #: lib/bolognesa_web/live/series/season/live.html.heex:22
 #: lib/bolognesa_web/live/series/show/live.html.heex:16
@@ -1204,7 +1206,7 @@ msgstr "Seasons in your library"
 msgid "This product uses the TMDB API but is not endorsed or certified by TMDB."
 msgstr "This product uses the TMDB API but is not endorsed or certified by TMDB."
 
-#: lib/bolognesa_web/live/library/index/live.html.heex:84
+#: lib/bolognesa_web/live/library/index/components/library_list.ex:31
 #, elixir-autogen, elixir-format
 msgid "Todavía no hay bibliotecas."
 msgstr "No libraries yet."
@@ -1250,7 +1252,7 @@ msgstr "Your browser does not support video playback."
 msgid "Usa al menos 8 caracteres. Al cambiarla se cerrarán tus sesiones en otros navegadores y dispositivos."
 msgstr "Use at least 8 characters. Changing it signs you out of other browsers and devices."
 
-#: lib/bolognesa_web/live/library/index/components/library_form.ex:39
+#: lib/bolognesa_web/live/library/index/components/library_form.ex:43
 #, elixir-autogen, elixir-format
 msgid "Usa la ruta visible para Bolognesa dentro del servidor."
 msgstr "Use the path visible to Bolognesa on the server."
@@ -1302,7 +1304,7 @@ msgstr "· episodes"
 msgid "· temporada"
 msgstr "· season"
 
-#: lib/bolognesa_web/live/library/index/components/library_row.ex:111
+#: lib/bolognesa_web/live/library/index/components/library_row.ex:160
 #, elixir-autogen, elixir-format
 msgid "Último escaneo completo:"
 msgstr "Last complete scan:"
@@ -1323,36 +1325,36 @@ msgstr "Internal Server Error"
 msgid "Página no encontrada"
 msgstr "Not Found"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:94
+#: lib/bolognesa_web/live/library/index/state/library.ex:107
 #, elixir-autogen, elixir-format
 msgid "%{count} análisis técnico con error"
 msgid_plural "%{count} análisis técnicos con error"
 msgstr[0] "%{count} technical inspection failed"
 msgstr[1] "%{count} technical inspections failed"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:92
+#: lib/bolognesa_web/live/library/index/state/library.ex:105
 #, elixir-autogen, elixir-format
 msgid "%{count} correcto"
 msgid_plural "%{count} correctos"
 msgstr[0] "%{count} successful"
 msgstr[1] "%{count} successful"
 
-#: lib/bolognesa_web/live/library/index/components/library_row.ex:68
-#: lib/bolognesa_web/live/library/index/state/library.ex:91
+#: lib/bolognesa_web/live/library/index/components/library_row.ex:59
+#: lib/bolognesa_web/live/library/index/state/library.ex:104
 #, elixir-autogen, elixir-format
 msgid "%{count} en curso"
 msgid_plural "%{count} en curso"
 msgstr[0] "%{count} running"
 msgstr[1] "%{count} running"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:90
+#: lib/bolognesa_web/live/library/index/state/library.ex:103
 #, elixir-autogen, elixir-format
 msgid "%{count} pendiente"
 msgid_plural "%{count} pendientes"
 msgstr[0] "%{count} pending"
 msgstr[1] "%{count} pending"
 
-#: lib/bolognesa_web/live/library/index/state/library.ex:88
+#: lib/bolognesa_web/live/library/index/state/library.ex:101
 #, elixir-autogen, elixir-format
 msgid "Análisis: %{pending}, %{running}, %{succeeded}, %{failed}"
 msgstr "Inspection: %{pending}, %{running}, %{succeeded}, %{failed}"
@@ -1403,8 +1405,7 @@ msgstr "Audio inspection failed"
 msgid "Importación de audio en cola."
 msgstr "Audio import queued."
 
-#: lib/bolognesa_web/live/library/index/components/library_form.ex:73
-#: lib/bolognesa_web/live/library/index/state/library.ex:85
+#: lib/bolognesa_web/live/library/index/state/library.ex:98
 #: lib/bolognesa_web/live/music/index/live.html.heex:24
 #, elixir-autogen, elixir-format
 msgid "Música"
@@ -1750,68 +1751,68 @@ msgstr "Part %{number}"
 msgid "Partes del episodio"
 msgstr "Episode parts"
 
-#: lib/bolognesa_web/live/library/index/components/library_form.ex:97
+#: lib/bolognesa_web/live/library/index/components/library_form.ex:88
 #, elixir-autogen, elixir-format
 msgid "Ayuda con las carpetas del servidor (abre en otra pestaña)"
 msgstr "Help with server folders (opens in a new tab)"
 
-#: lib/bolognesa_web/live/library/index/reducers/save.ex:62
+#: lib/bolognesa_web/live/library/index/save_errors.ex:8
 #, elixir-autogen, elixir-format
 msgid "Esta carpeta ya está registrada. Usa la biblioteca existente o elige otra carpeta."
 msgstr "This folder is already registered. Use the existing library or choose another folder."
 
-#: lib/bolognesa_web/live/library/index/reducers/save.ex:83
+#: lib/bolognesa_web/live/library/index/save_errors.ex:31
 #, elixir-autogen, elixir-format
 msgid "Introduce una ruta absoluta válida. Comprueba cómo está escrita; en Docker, usa la ruta dentro del contenedor."
 msgstr "Enter a valid absolute path. Check its spelling; in Docker, use the path inside the container."
 
-#: lib/bolognesa_web/live/library/index/reducers/save.ex:74
+#: lib/bolognesa_web/live/library/index/save_errors.ex:20
 #, elixir-autogen, elixir-format
 msgid "La carpeta está fuera de las ubicaciones permitidas. Elige una carpeta dentro de BOLOGNESA_LIBRARY_ROOTS o pide al administrador que revise esa configuración. En Docker, debe coincidir con la ruta de destino del montaje dentro del contenedor."
 msgstr "The folder is outside the allowed locations. Choose a folder within BOLOGNESA_LIBRARY_ROOTS or ask the administrator to review that configuration. In Docker, it must match the mount target path inside the container."
 
-#: lib/bolognesa_web/live/library/index/reducers/save.ex:89
+#: lib/bolognesa_web/live/library/index/save_errors.ex:37
 #, elixir-autogen, elixir-format
 msgid "No se ha podido guardar la biblioteca por un error inesperado. Si persiste, informa de la versión de Bolognesa, la hora del fallo y los pasos para reproducirlo. Omite credenciales, rutas privadas y nombres de archivos."
 msgstr "The library could not be saved because of an unexpected error. If it persists, report the Bolognesa version, the time of the failure, and steps to reproduce it. Omit credentials, private paths, and filenames."
 
-#: lib/bolognesa_web/live/library/index/reducers/save.ex:68
+#: lib/bolognesa_web/live/library/index/save_errors.ex:14
 #, elixir-autogen, elixir-format
 msgid "No se puede leer la carpeta. Comprueba que la ruta sea absoluta, esté bien escrita y que la carpeta exista y tenga permisos de lectura para Bolognesa. En Docker, usa la ruta de destino del montaje dentro del contenedor."
 msgstr "The folder cannot be read. Check that the path is absolute and spelled correctly, and that the folder exists and is readable by Bolognesa. In Docker, use the mount target path inside the container."
 
-#: lib/bolognesa_web/live/library/index/reducers/save.ex:79
+#: lib/bolognesa_web/live/library/index/save_errors.ex:25
 #, elixir-autogen, elixir-format
 msgid "Selecciona películas, series o música."
 msgstr "Select movies, series, or music."
 
-#: lib/bolognesa_web/live/library/index/components/library_row.ex:44
+#: lib/bolognesa_web/live/library/index/components/library_row.ex:35
 #, elixir-autogen, elixir-format
 msgid "%{count} archivo"
 msgid_plural "%{count} archivos"
 msgstr[0] "%{count} file"
 msgstr[1] "%{count} files"
 
-#: lib/bolognesa_web/live/library/index/components/library_row.ex:72
+#: lib/bolognesa_web/live/library/index/components/library_row.ex:59
 #, elixir-autogen, elixir-format
 msgid "%{count} con error"
 msgid_plural "%{count} con error"
 msgstr[0] "%{count} failed"
 msgstr[1] "%{count} failed"
 
-#: lib/bolognesa_web/live/library/index/live.html.heex:76
+#: lib/bolognesa_web/live/library/index/components/library_list.ex:23
 #, elixir-autogen, elixir-format
 msgid "Acciones"
 msgstr "Actions"
 
-#: lib/bolognesa_web/live/library/index/live.html.heex:74
+#: lib/bolognesa_web/live/library/index/components/library_list.ex:21
 #, elixir-autogen, elixir-format
 msgid "Archivos"
 msgstr "Files"
 
-#: lib/bolognesa_web/live/library/index/components/library_form.ex:28
-#: lib/bolognesa_web/live/library/index/live.html.heex:30
-#: lib/bolognesa_web/live/library/index/live.html.heex:85
+#: lib/bolognesa_web/live/library/index/components/library_form.ex:30
+#: lib/bolognesa_web/live/library/index/components/library_list.ex:33
+#: lib/bolognesa_web/live/library/index/live.html.heex:28
 #, elixir-autogen, elixir-format
 msgid "Añadir biblioteca"
 msgstr "Add library"
@@ -1820,37 +1821,37 @@ msgstr "Add library"
 #: lib/bolognesa_web/components/music_player.ex:82
 #: lib/bolognesa_web/components/music_player.ex:89
 #: lib/bolognesa_web/components/music_player.ex:90
-#: lib/bolognesa_web/live/library/index/components/library_form.ex:34
+#: lib/bolognesa_web/live/library/index/components/library_form.ex:36
 #, elixir-autogen, elixir-format
 msgid "Cerrar"
 msgstr "Close"
 
-#: lib/bolognesa_web/live/library/index/components/library_row.ex:98
+#: lib/bolognesa_web/live/library/index/components/library_row.ex:147
 #, elixir-autogen, elixir-format
 msgid "Detalles del escaneo"
 msgstr "Scan details"
 
-#: lib/bolognesa_web/live/library/index/live.html.heex:96
+#: lib/bolognesa_web/live/library/index/live.html.heex:59
 #, elixir-autogen, elixir-format
 msgid "Escanear busca cambios en la carpeta y analiza archivos nuevos o modificados. En «Detalles del escaneo» encontrarás Reanalizar, que repite el escaneo y fuerza el análisis técnico de los archivos. Puedes salir de esta pantalla mientras continúa."
 msgstr "Scan looks for folder changes and inspects new or modified files. In “Scan details” you’ll find Reanalyse, which repeats the scan and forces technical inspection of the files. You can leave this page while it continues."
 
-#: lib/bolognesa_web/live/library/index/live.html.heex:76
+#: lib/bolognesa_web/live/library/index/components/library_list.ex:23
 #, elixir-autogen, elixir-format
 msgid "Estado"
 msgstr "Status"
 
-#: lib/bolognesa_web/live/library/index/live.html.heex:19
+#: lib/bolognesa_web/live/library/index/live.html.heex:17
 #, elixir-autogen, elixir-format
 msgid "Gestiona tus fuentes multimedia y sus escaneos."
 msgstr "Manage your media sources and scans."
 
-#: lib/bolognesa_web/live/library/index/components/library_row.ex:114
+#: lib/bolognesa_web/live/library/index/components/library_row.ex:163
 #, elixir-autogen, elixir-format
 msgid "Intento %{attempt}"
 msgstr "Attempt %{attempt}"
 
-#: lib/bolognesa_web/live/library/index/live.html.heex:95
+#: lib/bolognesa_web/live/library/index/live.html.heex:58
 #, elixir-autogen, elixir-format
 msgid "¿Qué hace cada acción?"
 msgstr "What does each action do?"
@@ -2317,6 +2318,8 @@ msgstr "Administrator"
 msgid "¿Borrar a %{name}? Se perderán sus sesiones y lo que ha visto y escuchado."
 msgstr "Delete %{name}? Their sessions and what they have watched and listened to will be lost."
 
+#: lib/bolognesa_web/live/library/index/components/library_row.ex:101
+#: lib/bolognesa_web/live/library/index/components/library_row.ex:102
 #: lib/bolognesa_web/live/users/live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Borrar"
@@ -2601,72 +2604,72 @@ msgstr "%{count} channels"
 msgid "Marcar vista"
 msgstr "Mark watched"
 
-#: lib/bolognesa_web/live/library/index/live.html.heex
+#: lib/bolognesa_web/live/library/index/live.html.heex:82
 #, elixir-autogen, elixir-format
 msgid "Confirmar borrado de la biblioteca"
 msgstr "Confirm library deletion"
 
-#: lib/bolognesa_web/live/library/index/live.html.heex
+#: lib/bolognesa_web/live/library/index/live.html.heex:87
 #, elixir-autogen, elixir-format
 msgid "Se borrarán de Bolognesa esta biblioteca, sus escaneos y la lista de sus archivos. Los archivos originales de la carpeta no se tocan."
 msgstr "This library, its scans and its file list will be deleted from Bolognesa. The original files in the folder are not touched."
 
-#: lib/bolognesa_web/live/library/index/live.html.heex
+#: lib/bolognesa_web/live/library/index/live.html.heex:92
 #, elixir-autogen, elixir-format
 msgid "También se borrarán sus artistas, álbumes y pistas, con el historial de escucha de todas las cuentas."
 msgstr "Its artists, albums and tracks will also be deleted, with the listening history of every account."
 
-#: lib/bolognesa_web/live/library/index/live.html.heex
+#: lib/bolognesa_web/live/library/index/live.html.heex:97
 #, elixir-autogen, elixir-format
 msgid "También se borrarán las películas que no estén en otra biblioteca, con el historial de visto de todas las cuentas."
 msgstr "Movies that are not in another library will also be deleted, with the watched history of every account."
 
-#: lib/bolognesa_web/live/library/index/live.html.heex
+#: lib/bolognesa_web/live/library/index/live.html.heex:102
 #, elixir-autogen, elixir-format
 msgid "También se borrarán las series que no estén en otra biblioteca, con el historial de visto de todas las cuentas."
 msgstr "Series that are not in another library will also be deleted, with the watched history of every account."
 
-#: lib/bolognesa_web/live/library/index/live.html.heex
+#: lib/bolognesa_web/live/library/index/live.html.heex:106
 #, elixir-autogen, elixir-format
 msgid "No se puede deshacer."
 msgstr "This cannot be undone."
 
-#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex:29
 #, elixir-autogen, elixir-format
 msgid "Biblioteca «%{name}» borrada."
 msgstr "Library “%{name}” deleted."
 
-#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex:39
 #, elixir-autogen, elixir-format
 msgid "No tienes permiso para borrar esta biblioteca."
 msgstr "You do not have permission to delete this library."
 
-#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex:42
 #, elixir-autogen, elixir-format
 msgid "No se puede borrar mientras hay un escaneo en curso. Espera a que termine."
 msgstr "It cannot be deleted while a scan is running. Wait for it to finish."
 
-#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex:46
 #, elixir-autogen, elixir-format
 msgid "No se puede borrar mientras se analizan archivos de esta biblioteca. Espera a que termine."
 msgstr "It cannot be deleted while files in this library are being inspected. Wait for it to finish."
 
-#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex:52
 #, elixir-autogen, elixir-format
 msgid "No se puede borrar mientras se identifican archivos de esta biblioteca. Espera a que termine."
 msgstr "It cannot be deleted while files in this library are being identified. Wait for it to finish."
 
-#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex:58
 #, elixir-autogen, elixir-format
 msgid "No se puede borrar mientras se actualiza la música de esta biblioteca. Espera a que termine."
 msgstr "It cannot be deleted while the music in this library is being refreshed. Wait for it to finish."
 
-#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex:64
 #, elixir-autogen, elixir-format
 msgid "No se puede borrar mientras se reproduce un archivo de esta biblioteca. Espera a que termine."
 msgstr "It cannot be deleted while a file in this library is playing. Wait for it to finish."
 
-#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex:68
 #, elixir-autogen, elixir-format
 msgid "No se pudo borrar la biblioteca. Vuelve a intentarlo."
 msgstr "The library could not be deleted. Try again."
@@ -2700,3 +2703,19 @@ msgstr "forced"
 #, elixir-autogen, elixir-format
 msgid "no compatible"
 msgstr "unsupported"
+
+#: lib/bolognesa_web/live/library/index/components/rename_form.ex:28
+#, elixir-autogen, elixir-format
+msgid "Renombrar biblioteca"
+msgstr "Rename library"
+
+#: lib/bolognesa_web/live/library/index/components/library_row.ex:87
+#: lib/bolognesa_web/live/library/index/components/library_row.ex:88
+#, elixir-autogen, elixir-format
+msgid "Renombrar"
+msgstr "Rename"
+
+#: lib/bolognesa_web/live/library/index/reducer/rename_coordinator.ex:30
+#, elixir-autogen, elixir-format
+msgid "Biblioteca renombrada a «%{name}»."
+msgstr "Library renamed to “%{name}”."
