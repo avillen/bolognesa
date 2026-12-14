@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Updated Phoenix, Phoenix LiveView and ssl_verify_fun to fix three security advisories: excessive memory use when decoding socket messages, cross-site scripting in `dynamic_tag/1`, and certificate hostname matching across label boundaries.
 
+### Added
+
+- Administrators can delete a library from the Libraries screen after confirming. Its files, music and listening history, and the movies and series that are in no other library, with their watched history, are removed from Bolognesa; the original files on disk are not touched. Deletion is refused while a scan, analysis, identification, music refresh or playback of one of its files is in progress.
+
 ### Changed
 
 - On movie, episode and season pages, the watched action is now a short button next to the title (just a check icon on phones) (the movie and episode ones turn solid coral when watched, and the season one is a "Mark watched" button). On movie and episode pages a quiet "Try compatible playback" control sits under the video, followed by previous/next episode, spacing between blocks is even, and the video is as large as the screen allows: edge to edge on phones, and as wide as fits the window height on larger screens. Every detail page now shows the same path back (for example "← Series / Show name"), with the same look on phones and desktops.

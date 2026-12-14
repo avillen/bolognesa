@@ -32,6 +32,15 @@ defmodule Bolognesa.Music do
   def request_import_in_transaction!(repo, request),
     do: EctoImportRepository.request_in_transaction!(repo, request)
 
+  @doc """
+  Inside the caller's transaction, deletes every artist, album, track, play and import of a
+  library. Rolls the transaction back with `:music_refresh_in_progress` while an import is
+  pending or running.
+  """
+  @spec delete_library_in_transaction!(transaction_repository(), pos_integer()) :: :ok
+  def delete_library_in_transaction!(repo, library_id),
+    do: EctoMusicRepository.delete_library!(repo, library_id)
+
   @spec refresh_track(pos_integer(), pos_integer(), String.t() | nil, RefreshTrack.correlation()) ::
           RefreshTrack.result()
   def refresh_track(file_id, revision, token \\ nil, correlation \\ %{}),

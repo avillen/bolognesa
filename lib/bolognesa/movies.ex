@@ -121,5 +121,14 @@ defmodule Bolognesa.Movies do
   def request_batch_in_transaction!(repo, entries),
     do: EctoIdentificationRepository.request_batch!(repo, entries)
 
+  @doc """
+  Inside the caller's transaction, deletes the identifications of a library's files and the
+  movies left without a file. Rolls the transaction back with `:identification_in_progress`
+  while one of those identifications is pending.
+  """
+  @spec delete_library_in_transaction!(transaction_repository(), pos_integer()) :: :ok
+  def delete_library_in_transaction!(repo, library_id),
+    do: EctoIdentificationRepository.delete_library!(repo, library_id)
+
   defp provider, do: Application.get_env(:bolognesa, :movie_provider_adapter, TmdbMovieProvider)
 end

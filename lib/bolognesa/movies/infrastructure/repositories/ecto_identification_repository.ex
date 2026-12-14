@@ -24,6 +24,30 @@ defmodule Bolognesa.Movies.Infrastructure.Repositories.EctoIdentificationReposit
           non_neg_integer()
   def request_batch!(repo, entries), do: RequestWriter.request_batch!(repo, entries)
 
+  @spec delete_library!(Bolognesa.Movies.transaction_repository(), pos_integer()) :: :ok
+  def delete_library!(repo, library_id) do
+    files = from(file in MediaFileSchema, where: file.library_id == ^library_id, select: file.id)
+
+    decisions =
+      from(row in MovieIdentificationSchema, where: row.media_file_id in subquery(files))
+
+    if repo.exists?(where(decisions, [row], row.state == :pending)),
+      do: repo.rollback(:identification_in_progress)
+
+    movie_ids =
+      repo.all(
+        from(row in decisions,
+          where: not is_nil(row.movie_id),
+          distinct: true,
+          select: row.movie_id
+        ),
+        log: false
+      )
+
+    repo.delete_all(decisions, log: false)
+    IdentifiedMovieWriter.delete_orphaned!(movie_ids)
+  end
+
   @impl true
   def fetch_file(id) do
     Availability.run(fn ->

@@ -15,6 +15,51 @@ defmodule Bolognesa.Series.Infrastructure.Repositories.IdentifiedSeriesWriter do
     :ok
   end
 
+  @doc "Deletes each series, with its seasons and episodes, when no file links any episode."
+  @spec delete_orphaned_series!([pos_integer()]) :: :ok
+  def delete_orphaned_series!(ids) do
+    # Locks in id order, so concurrent cleanups cannot deadlock, before checking links.
+    Repo.all(
+      from(series in SeriesSchema,
+        where: series.id in ^ids,
+        order_by: series.id,
+        lock: "FOR UPDATE",
+        select: series.id
+      ),
+      log: false
+    )
+
+    linked =
+      from(link in SeriesIdentificationEpisodeSchema,
+        join: episode in EpisodeSchema,
+        on: episode.id == link.episode_id,
+        join: season in SeasonSchema,
+        on: season.id == episode.season_id,
+        select: season.series_id
+      )
+
+    orphans =
+      Repo.all(
+        from(series in SeriesSchema,
+          where: series.id in ^ids and series.id not in subquery(linked),
+          select: series.id
+        ),
+        log: false
+      )
+
+    seasons = from(season in SeasonSchema, where: season.series_id in ^orphans)
+    season_ids = select(seasons, [season], season.id)
+
+    Repo.delete_all(
+      from(row in EpisodeSchema, where: row.season_id in subquery(season_ids)),
+      log: false
+    )
+
+    Repo.delete_all(seasons, log: false)
+    Repo.delete_all(from(series in SeriesSchema, where: series.id in ^orphans), log: false)
+    :ok
+  end
+
   defp delete_orphaned_episode!(id) do
     case Repo.get(EpisodeSchema, id, log: false) do
       nil -> :ok

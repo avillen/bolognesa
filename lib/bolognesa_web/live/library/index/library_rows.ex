@@ -19,6 +19,13 @@ defmodule BolognesaWeb.Library.Index.LibraryRows do
     |> stream_insert(:libraries, row, at: at)
   end
 
+  @spec delete(Phoenix.LiveView.Socket.t(), pos_integer()) :: Phoenix.LiveView.Socket.t()
+  def delete(socket, id) do
+    socket
+    |> assign(:rendered_library_ids, MapSet.delete(socket.assigns.rendered_library_ids, id))
+    |> stream_delete(:libraries, %{id: id})
+  end
+
   @spec sync(Phoenix.LiveView.Socket.t(), [Library.t()]) :: Phoenix.LiveView.Socket.t()
   def sync(socket, rows) do
     current_ids = MapSet.new(rows, & &1.id)

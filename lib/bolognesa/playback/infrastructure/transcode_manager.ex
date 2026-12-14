@@ -98,6 +98,14 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
       when reason in @stop_reasons,
       do: stop_registered({:id, id}, reason)
 
+  @doc "Whether a session is open on any of the files."
+  @spec open_on_any?([pos_integer()]) :: boolean()
+  def open_on_any?(file_ids) do
+    @registry
+    |> Registry.select([{{{:actor, :_}, :_, :"$1"}, [], [:"$1"]}])
+    |> Enum.any?(&(&1 in file_ids))
+  end
+
   @spec stop_all() :: :ok
   def stop_all do
     for {_, pid, _, _} <- DynamicSupervisor.which_children(@sessions),

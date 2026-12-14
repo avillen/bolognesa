@@ -35,7 +35,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.SessionServer do
     Process.flag(:trap_exit, true)
     session = launch.session
 
-    with :ok <- register_actor(launch.registry, session.actor_id),
+    with :ok <- register_actor(launch.registry, session.actor_id, session.file_id),
          :ok <- Storage.create_session_directory(session.directory) do
       launch_session(launch)
     else
@@ -100,9 +100,10 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.SessionServer do
 
   def terminate(_reason, state), do: close(state, :shutdown, %{})
 
-  # A unique key makes concurrent starts for one actor fail atomically.
-  defp register_actor(registry, actor_id) do
-    case Registry.register(registry, {:actor, actor_id}, nil) do
+  # A unique key makes concurrent starts for one actor fail atomically. The value is the
+  # session's file, so open sessions can be found by file.
+  defp register_actor(registry, actor_id, file_id) do
+    case Registry.register(registry, {:actor, actor_id}, file_id) do
       {:ok, _owner} -> :ok
       {:error, {:already_registered, _pid}} -> {:error, :busy}
     end

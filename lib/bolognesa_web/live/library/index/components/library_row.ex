@@ -75,6 +75,17 @@ defmodule BolognesaWeb.Library.Index.Components.LibraryRow do
         >
           <.icon name="hero-arrow-path" class="size-4" />{@library.button_label}
         </Button.button>
+        <Button.button
+          id={"library-delete-#{@library.id}"}
+          type="button"
+          phx-click="prepare_delete"
+          phx-value-library_id={@library.id}
+          disabled={@library.active?}
+          variant="ghost"
+          aria-haspopup="dialog"
+        >
+          <.icon name="hero-trash" class="size-4" />{gettext("Borrar")}
+        </Button.button>
       </div>
       <.scan_details library={@library} />
       <Alert.alert

@@ -1,9 +1,10 @@
 defmodule Bolognesa.Music.Infrastructure.Repositories.EctoMusicRepository do
   @moduledoc false
   @behaviour Bolognesa.Music.Application.Ports.Repositories.MusicRepository
-  import Ecto.Query, only: [from: 2]
+  import Ecto.Query
 
   alias Bolognesa.Infrastructure.Persistence.Availability
+  alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
   alias Bolognesa.Infrastructure.Persistence.MusicAlbumSchema
   alias Bolognesa.Infrastructure.Persistence.MusicArtistSchema
   alias Bolognesa.Infrastructure.Persistence.MusicImportSchema
@@ -24,6 +25,24 @@ defmodule Bolognesa.Music.Infrastructure.Repositories.EctoMusicRepository do
       end,
       failures: [:connection, :query, :constraint]
     )
+  end
+
+  @spec delete_library!(Bolognesa.Music.transaction_repository(), pos_integer()) :: :ok
+  def delete_library!(repo, library_id) do
+    files = from(file in MediaFileSchema, where: file.library_id == ^library_id, select: file.id)
+    imports = from(row in MusicImportSchema, where: row.media_file_id in subquery(files))
+
+    if repo.exists?(where(imports, [row], row.state in [:pending, :running])),
+      do: repo.rollback(:music_refresh_in_progress)
+
+    repo.delete_all(imports, log: false)
+
+    # Plays go with their tracks; albums reference artists.
+    for schema <- [MusicTrackSchema, MusicAlbumSchema, MusicArtistSchema] do
+      repo.delete_all(from(row in schema, where: row.library_id == ^library_id), log: false)
+    end
+
+    :ok
   end
 
   defp transaction_result({:ok, result}), do: result

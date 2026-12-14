@@ -2609,3 +2609,73 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Marcar vista"
 msgstr ""
+
+#: lib/bolognesa_web/live/library/index/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Confirmar borrado de la biblioteca"
+msgstr ""
+
+#: lib/bolognesa_web/live/library/index/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Se borrarán de Bolognesa esta biblioteca, sus escaneos y la lista de sus archivos. Los archivos originales de la carpeta no se tocan."
+msgstr ""
+
+#: lib/bolognesa_web/live/library/index/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "También se borrarán sus artistas, álbumes y pistas, con el historial de escucha de todas las cuentas."
+msgstr ""
+
+#: lib/bolognesa_web/live/library/index/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "También se borrarán las películas que no estén en otra biblioteca, con el historial de visto de todas las cuentas."
+msgstr ""
+
+#: lib/bolognesa_web/live/library/index/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "También se borrarán las series que no estén en otra biblioteca, con el historial de visto de todas las cuentas."
+msgstr ""
+
+#: lib/bolognesa_web/live/library/index/live.html.heex
+#, elixir-autogen, elixir-format
+msgid "No se puede deshacer."
+msgstr ""
+
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#, elixir-autogen, elixir-format
+msgid "Biblioteca «%{name}» borrada."
+msgstr ""
+
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#, elixir-autogen, elixir-format
+msgid "No tienes permiso para borrar esta biblioteca."
+msgstr ""
+
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#, elixir-autogen, elixir-format
+msgid "No se puede borrar mientras hay un escaneo en curso. Espera a que termine."
+msgstr ""
+
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#, elixir-autogen, elixir-format
+msgid "No se puede borrar mientras se analizan archivos de esta biblioteca. Espera a que termine."
+msgstr ""
+
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#, elixir-autogen, elixir-format
+msgid "No se puede borrar mientras se identifican archivos de esta biblioteca. Espera a que termine."
+msgstr ""
+
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#, elixir-autogen, elixir-format
+msgid "No se puede borrar mientras se actualiza la música de esta biblioteca. Espera a que termine."
+msgstr ""
+
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#, elixir-autogen, elixir-format
+msgid "No se puede borrar mientras se reproduce un archivo de esta biblioteca. Espera a que termine."
+msgstr ""
+
+#: lib/bolognesa_web/live/library/index/reducer/confirm_delete_coordinator.ex
+#, elixir-autogen, elixir-format
+msgid "No se pudo borrar la biblioteca. Vuelve a intentarlo."
+msgstr ""

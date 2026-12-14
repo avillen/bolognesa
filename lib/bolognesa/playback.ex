@@ -176,6 +176,14 @@ defmodule Bolognesa.Playback do
           {:ok, LocalMediaFile.opened()} | {:error, LocalMediaFile.failure()}
   def open_source(source), do: LocalMediaFile.open(source)
 
+  @doc """
+  Whether a transcode session is open on any of the files. Direct playback opens no session:
+  each byte range request opens and closes the file. Sessions live in memory, so the answer
+  cannot be held by a database lock.
+  """
+  @spec video_sessions_open?([pos_integer()]) :: boolean()
+  def video_sessions_open?(file_ids), do: TranscodeManager.open_on_any?(file_ids)
+
   @spec video_transcode_status(String.t()) :: :ready | :waiting | :not_found
   def video_transcode_status(session_id), do: TranscodeManager.status(session_id)
 end

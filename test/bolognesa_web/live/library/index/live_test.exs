@@ -330,6 +330,59 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
     assert has_element?(reopened, "#library-reinspect-#{library.id}[disabled]")
   end
 
+  test "deletes a library after confirmation and removes it from the list and navigation", %{
+    conn: conn,
+    token: token,
+    path: path,
+    actor: actor
+  } do
+    {:ok, library} =
+      Libraries.create_library(actor, %{name: "Doomed", path: path, content_type: :movie})
+
+    {:ok, view, _} = live(init_test_session(conn, user_token: token), ~p"/libraries")
+    await_status_updates(view)
+    assert has_element?(view, "#nav-library-#{library.id}")
+
+    view |> element("#library-delete-#{library.id}") |> render_click()
+    dialog = "#library-delete-confirm-#{library.id}[role=dialog]"
+    assert has_element?(view, dialog, "Doomed")
+    assert has_element?(view, dialog, "historial de visto")
+    view |> element("#library-delete-cancel-button-#{library.id}") |> render_click()
+    refute has_element?(view, dialog)
+    assert has_element?(view, "#libraries-#{library.id}")
+
+    view |> element("#library-delete-#{library.id}") |> render_click()
+    view |> element("#library-delete-confirm-button-#{library.id}") |> render_click()
+
+    refute has_element?(view, dialog)
+    refute has_element?(view, "#libraries-#{library.id}")
+    refute has_element?(view, "#nav-library-#{library.id}")
+    assert has_element?(view, "#library-success", "Doomed")
+    await_status_updates(view)
+    refute has_element?(view, "#libraries-#{library.id}")
+    assert {:ok, []} = Libraries.list_libraries(actor)
+  end
+
+  test "deletion is refused with the running work named and the library kept", %{
+    conn: conn,
+    token: token,
+    path: path,
+    actor: actor
+  } do
+    {:ok, library} =
+      Libraries.create_library(actor, %{name: "Busy", path: path, content_type: :movie})
+
+    {:ok, view, _} = live(init_test_session(conn, user_token: token), ~p"/libraries")
+    await_status_updates(view)
+    view |> element("#library-delete-#{library.id}") |> render_click()
+    {:ok, _scan} = Libraries.start_scan(actor, library.id)
+    view |> element("#library-delete-confirm-button-#{library.id}") |> render_click()
+
+    assert has_element?(view, "#library-scan-feedback", "escaneo en curso")
+    assert has_element?(view, "#libraries-#{library.id}")
+    assert has_element?(view, "#nav-library-#{library.id}")
+  end
+
   test "refresh and reconnect show grouped technical failure reasons", %{
     conn: conn,
     token: token,
