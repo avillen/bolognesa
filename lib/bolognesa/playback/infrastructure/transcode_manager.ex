@@ -1,12 +1,12 @@
 defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
   @moduledoc "Supervise one process per transcode session, up to a concurrent session limit."
+  alias Bolognesa.Infrastructure.Services.FfmpegExecutable
   alias Bolognesa.Playback.Domain.ReadModels.Source
   alias Bolognesa.Playback.Domain.ReadModels.TranscodeSession
   alias Bolognesa.Playback.Domain.ValueObjects.ContentRef
   alias Bolognesa.Playback.Domain.ValueObjects.DeliveryPlan
   alias Bolognesa.Playback.Infrastructure.LocalMediaFile
   alias Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegArgs
-  alias Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegProcess
   alias Bolognesa.Playback.Infrastructure.TranscodeManager.SessionServer
   alias Bolognesa.Playback.Infrastructure.TranscodeManager.Storage
   alias Ecto.UUID
@@ -182,7 +182,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
     source = request.source
 
     with {:ok, root} <- Storage.root(),
-         {:ok, executable} <- FfmpegProcess.executable(),
+         {:ok, executable} <- FfmpegExecutable.find(),
          :ok <- LocalMediaFile.validate(source) do
       id = UUID.generate()
       directory = Storage.session_directory(root, id)

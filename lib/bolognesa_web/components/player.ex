@@ -365,10 +365,7 @@ defmodule BolognesaWeb.Player do
 
   # Codec and channels tell apart tracks that share a language, or have none.
   defp audio_label(track, number) do
-    name =
-      if track.language in [nil, "und"],
-        do: gettext("Pista %{number}", number: number),
-        else: String.upcase(track.language)
+    name = track_name(track, gettext("Pista %{number}", number: number))
 
     details = [track.codec && String.upcase(track.codec), channels_label(track.channels)]
     Enum.join([name | Enum.reject(details, &is_nil/1)], " · ")
@@ -395,18 +392,15 @@ defmodule BolognesaWeb.Player do
   end
 
   defp subtitle_label(track, number) do
-    name =
-      if track.language in [nil, "und"],
-        do: gettext("Subtítulos %{number}", number: number),
-        else: String.upcase(track.language)
-
-    details = [
-      track.forced? && gettext("forzados"),
-      !track.supported? && gettext("no compatible")
-    ]
-
-    Enum.join([name | Enum.filter(details, & &1)], " · ")
+    name = track_name(track, gettext("Subtítulos %{number}", number: number))
+    forced = track.forced? && gettext("forzados")
+    unsupported = !track.supported? && gettext("no compatible")
+    Enum.join([name | Enum.filter([forced, unsupported], & &1)], " · ")
   end
+
+  # The language when known, otherwise the numbered fallback.
+  defp track_name(%{language: language}, fallback) when language in [nil, "und"], do: fallback
+  defp track_name(%{language: language}, _fallback), do: String.upcase(language)
 
   defp subtitles_url(:movie, id, file, index),
     do: ~p"/movies/#{id}/media/#{file}/subtitles/#{index}"
