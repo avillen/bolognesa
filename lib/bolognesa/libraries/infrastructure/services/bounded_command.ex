@@ -1,31 +1,30 @@
 defmodule Bolognesa.Libraries.Infrastructure.Services.BoundedCommand do
   @moduledoc """
-  Runs a background tool without a shell at the lowest CPU and IO priority, bounding wall time
-  and captured output.
+  Runs a background tool at the lowest CPU and IO priority, bounding wall time and captured
+  output. No shell interprets the tool's arguments.
   """
 
-  # Each wrapper execs the next command, so the port's OS process ends up being the tool.
-  # `-t` runs the tool even if the kernel refuses the idle IO class.
-  @wrappers [{"nice", ["-n", "19"]}, {"ionice", ["-t", "-c", "3"]}]
+  # The shell lowers its own priority and then becomes the tool, so the port's OS process is the
+  # tool itself. The tool's arguments must not go through `nice`: the uutils one rejects paths
+  # that are not valid UTF-8. A missing `ionice` (macOS) or a refused class changes nothing.
+  @low_priority ~S(renice -n 19 -p $$ >/dev/null 2>&1; ionice -t -c 3 -p $$ >/dev/null 2>&1; exec "$@")
 
   @spec run(binary(), [binary()], pos_integer(), pos_integer()) ::
           {:ok, binary()} | {:error, :timeout | :too_large | :tool_unavailable | :failed}
   def run(executable, args, timeout_ms, max_bytes)
       when is_binary(executable) and is_list(args) and timeout_ms > 0 and max_bytes > 0 do
-    # Looked up here because a wrapper would report a missing tool as a failed run.
+    # Looked up here because the shell would report a missing tool as a failed run.
     case System.find_executable(executable) do
       nil ->
         {:error, :tool_unavailable}
 
       tool ->
-        [program | program_args] = low_priority([tool | args])
-
         port =
-          Port.open({:spawn_executable, program}, [
+          Port.open({:spawn_executable, "/bin/sh"}, [
             :binary,
             :exit_status,
             :stderr_to_stdout,
-            args: program_args
+            args: ["-c", @low_priority, "sh", tool | args]
           ])
 
         deadline = System.monotonic_time(:millisecond) + timeout_ms
@@ -34,16 +33,6 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.BoundedCommand do
   rescue
     ArgumentError -> {:error, :tool_unavailable}
     ErlangError -> {:error, :tool_unavailable}
-  end
-
-  # A wrapper the system lacks is skipped: macOS has no ionice.
-  defp low_priority(command) do
-    List.foldr(@wrappers, command, fn {name, options}, wrapped ->
-      case System.find_executable(name) do
-        nil -> wrapped
-        wrapper -> [wrapper | options] ++ wrapped
-      end
-    end)
   end
 
   defp collect(port, deadline, max_bytes, chunks, size) do
