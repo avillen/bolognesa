@@ -9,6 +9,7 @@ function fakeVideo() {
       attributes: {},
       loads: 0,
       getAttribute: name => element.attributes[name] ?? null,
+      track: {mode: "disabled"},
       remove: () => tracks.splice(tracks.indexOf(element), 1),
     }
     Object.defineProperty(element, "src", {
@@ -31,7 +32,7 @@ test("subtitle sources carry the session offset only when it is not zero", () =>
   assert.equal(subtitleSrc("/s", "90500"), "/s?offset_ms=90500")
 })
 
-test("tracks follow the frame and a new session only moves their sources", () => {
+test("tracks follow the frame and a new session recreates them with the shifted sources", () => {
   const video = fakeVideo()
   updateSubtitles(video, {fileId: "2", subtitleTracks})
   assert.deepEqual(video.tracks.map(({id, kind, label, srclang}) => ({id, kind, label, srclang})), [
@@ -47,10 +48,16 @@ test("tracks follow the frame and a new session only moves their sources", () =>
   updateSubtitles(video, {fileId: "2", subtitleTracks: undefined, offsetMs: "60000"})
   assert.equal(text.loads, 1)
 
+  text.track.mode = "showing"
   updateSubtitles(video, {fileId: "2", subtitleTracks, offsetMs: "60000"})
-  assert.deepEqual(video.tracks, [text, image])
-  assert.equal(text.src, "/movies/1/media/2/subtitles/3?offset_ms=60000")
-  assert.equal(text.loads, 2)
+  assert.equal(video.tracks.length, 2)
+  const [moved, movedImage] = video.tracks
+  assert.notEqual(moved, text)
+  assert.notEqual(movedImage, image)
+  assert.deepEqual([moved.id, moved.label, moved.srclang], [text.id, "SPA", "spa"])
+  assert.equal(moved.src, "/movies/1/media/2/subtitles/3?offset_ms=60000")
+  assert.equal(movedImage.getAttribute("src"), null)
+  assert.deepEqual([moved.track.mode, movedImage.track.mode], ["showing", "disabled"])
 
   // Another file starts without the previous file's tracks.
   updateSubtitles(video, {fileId: "5", subtitleTracks: undefined})

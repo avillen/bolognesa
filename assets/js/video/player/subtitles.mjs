@@ -47,7 +47,7 @@ export function disableUnsupportedSubtitles(registry) {
 
 /**
  * Keeps the video's `<track>` elements in step with the frame's `data-subtitle-tracks`. A new
- * session only moves the sources to its offset, so the chosen track stays on.
+ * session recreates them with its offset and keeps the showing track on.
  */
 export function updateSubtitles(video, {fileId, subtitleTracks, offsetMs}) {
   if (video.subtitlesFile !== fileId) {
@@ -59,15 +59,17 @@ export function updateSubtitles(video, {fileId, subtitleTracks, offsetMs}) {
   const key = subtitleTracks && `${subtitleTracks}:${offsetMs}`
   if (!key || video.subtitlesKey === key) return
   video.subtitlesKey = key
-  const elements = new Map([...video.querySelectorAll("track")].map(element => [element.id, element]))
+  // A new session replaces the elements: reloading the cues of a track leaves its displayed cue painted.
+  const showing = new Set()
+  for (const element of video.querySelectorAll("track")) {
+    if (element.track?.mode === "showing") showing.add(element.id)
+    element.remove()
+  }
   for (const {id, label, language, src} of JSON.parse(subtitleTracks)) {
-    let element = elements.get(id)
-    if (!element) {
-      element = Object.assign(video.ownerDocument.createElement("track"), {id, kind: "subtitles", label})
-      if (language) element.srclang = language
-      video.append(element)
-    }
-    const url = src && subtitleSrc(src, offsetMs)
-    if (url && element.getAttribute("src") !== url) element.src = url
+    const element = Object.assign(video.ownerDocument.createElement("track"), {id, kind: "subtitles", label})
+    if (language) element.srclang = language
+    if (src) element.src = subtitleSrc(src, offsetMs)
+    video.append(element)
+    if (showing.has(id)) element.track.mode = "showing"
   }
 }
