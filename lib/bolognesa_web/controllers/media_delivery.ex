@@ -36,9 +36,7 @@ defmodule BolognesaWeb.MediaDelivery do
     case Playback.open_source(source) do
       {:ok, opened} ->
         try do
-          conn
-          |> maybe_attachment(download?, source.relative_path)
-          |> serve_opened(opened, mime_type)
+          serve_opened(conn, opened, mime_type, disposition(download?, source.relative_path))
         after
           :file.close(opened.device)
         end
@@ -49,24 +47,20 @@ defmodule BolognesaWeb.MediaDelivery do
   end
 
   # RFC 6266: a quoted ASCII fallback plus the exact UTF-8 name (RFC 5987).
-  defp maybe_attachment(conn, false, _path), do: conn
+  defp disposition(false, _path), do: nil
 
-  defp maybe_attachment(conn, true, path) do
+  defp disposition(true, path) do
     name = Path.basename(path)
 
     fallback = String.replace(name, ~r/[^\x20-\x7E]|["\\%]/u, "_")
     encoded = URI.encode(name, &URI.char_unreserved?/1)
 
-    put_private(
-      conn,
-      :attachment,
-      ~s(attachment; filename="#{fallback}"; filename*=UTF-8''#{encoded})
-    )
+    ~s(attachment; filename="#{fallback}"; filename*=UTF-8''#{encoded})
   end
 
-  defp serve_opened(conn, %{device: device, size: size}, mime_type) do
+  defp serve_opened(conn, %{device: device, size: size}, mime_type, disposition) do
     case requested_range(conn) do
-      {:ok, range} -> send_range(conn, device, size, mime_type, range)
+      {:ok, range} -> send_range(conn, device, size, mime_type, range, disposition)
       {:error, :invalid} -> reject(conn, :invalid_range, :range)
     end
   end
@@ -79,7 +73,7 @@ defmodule BolognesaWeb.MediaDelivery do
     end
   end
 
-  defp send_range(conn, device, size, mime_type, range) do
+  defp send_range(conn, device, size, mime_type, range, disposition) do
     case ByteRange.parse(range, size) do
       {:ok, {offset, length, status}} ->
         conn =
@@ -87,7 +81,7 @@ defmodule BolognesaWeb.MediaDelivery do
           |> put_resp_header("cache-control", "private, no-store")
           |> put_resp_header("accept-ranges", "bytes")
           |> put_resp_header("content-type", mime_type)
-          |> put_attachment()
+          |> put_disposition(disposition)
           |> put_resp_header("content-length", Integer.to_string(length))
           |> maybe_content_range(status, offset, length, size)
 
@@ -107,12 +101,8 @@ defmodule BolognesaWeb.MediaDelivery do
     end
   end
 
-  defp put_attachment(conn) do
-    case conn.private[:attachment] do
-      nil -> conn
-      value -> put_resp_header(conn, "content-disposition", value)
-    end
-  end
+  defp put_disposition(conn, nil), do: conn
+  defp put_disposition(conn, value), do: put_resp_header(conn, "content-disposition", value)
 
   defp maybe_content_range(conn, 206, offset, length, size) do
     put_resp_header(conn, "content-range", "bytes #{offset}-#{offset + length - 1}/#{size}")

@@ -2,6 +2,7 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
   @moduledoc "A track and its available playback actions."
   use BolognesaWeb, :html
 
+  alias BolognesaWeb.MediaComponents
   alias BolognesaWeb.Music.Index.Paths
 
   attr :id, :string, required: true
@@ -177,11 +178,11 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
           patch={catalog_path(@track, :album)}
           class={[button_variant(%{variant: "ghost"}), "w-full justify-start"]}
         ><.icon name="hero-musical-note" class="size-5" />{gettext("Ir al álbum")}</.link>
-        <a
+        <MediaComponents.download_link
           href={~p"/music/tracks/#{@track.track_id}/media/#{@track.id}?download=1"}
-          download
-          class={[button_variant(%{variant: "ghost"}), "w-full justify-start"]}
-        ><.icon name="hero-arrow-down-tray" class="size-5" />{gettext("Descargar")}</a>
+          variant="ghost"
+          class="w-full justify-start"
+        >{gettext("Descargar")}</MediaComponents.download_link>
       </div>
     </details>
     """
