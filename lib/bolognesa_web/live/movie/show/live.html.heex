@@ -75,6 +75,7 @@
           <VersionCard.card
             :for={version <- @detail.versions}
             version={version}
+            movie_id={@detail.movie.id}
             selected_file_id={@playback.file_id}
             admin?={admin?(@current_scope)}
           />

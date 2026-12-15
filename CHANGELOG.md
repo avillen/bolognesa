@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Download the original file of a movie, episode or song to your device with the new "Descargar" link, to watch or listen offline in apps such as VLC or Infuse.
+
 ## [0.7.0] - 2026-12-15
 
 Manage your libraries, continue videos on any device, and turn on subtitles.

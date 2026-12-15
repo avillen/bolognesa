@@ -389,6 +389,13 @@ msgstr "Datos de películas"
 msgid "Dejar sin identificar"
 msgstr "Dejar sin identificar"
 
+#: lib/bolognesa_web/live/movie/show/components/version_card.ex:62
+#: lib/bolognesa_web/live/music/index/components/track_row.ex:184
+#: lib/bolognesa_web/live/series/episode/components/version_card.ex:79
+#, elixir-autogen, elixir-format
+msgid "Descargar"
+msgstr "Descargar"
+
 #: lib/bolognesa_web/live/movie/review/live.html.heex:56
 #: lib/bolognesa_web/live/movie/show/live.html.heex:118
 #: lib/bolognesa_web/live/music/index/state/track.ex:65

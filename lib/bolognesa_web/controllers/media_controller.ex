@@ -32,6 +32,7 @@ defmodule BolognesaWeb.MediaController do
     do: serve_entry(conn, :music, entry_text, file_text)
 
   defp serve_entry(conn, kind, entry_text, file_text) do
+    download? = conn.params["download"] == "1"
     conn = MediaDelivery.with_resource(conn, kind, file_text)
     actor = conn.assigns.current_scope.actor
 
@@ -39,7 +40,7 @@ defmodule BolognesaWeb.MediaController do
          {:ok, file_id} <- Params.fetch_positive(file_text),
          {:ok, source} <- start(actor, kind, entry_id, file_id),
          {:ok, mime_type} <- MediaMime.for_path(source.relative_path, media_kind(kind)) do
-      MediaDelivery.serve(conn, source, mime_type)
+      MediaDelivery.serve(conn, source, mime_type, download?)
     else
       {:error, reason} -> MediaDelivery.error_response(conn, reason)
     end

@@ -14,6 +14,8 @@ Playback must keep private libraries out of `Plug.Static`, support browser seeki
 - Support a full response and one byte range. Return `400` for invalid syntax, `416` for an unsatisfiable range, and no body for `HEAD`. Use separate closed video/audio MIME policies with shared descriptor and range delivery.
 - A preflight check may report a missing file, but every content request validates and authorizes again.
 
+Adding `?download=1` to any of these media URLs serves the same original bytes as an attachment (`content-disposition` with the file's base name), with the same authorization, ranges and `HEAD` behavior.
+
 The music extension uses `/music/tracks/:track_id/media/:file_id`, requires a current successful audio inspection and imported token, and remains direct-only. Browser audio errors are visible; music does not use the video HLS profile. Local identity and durable import ownership are recorded in [decision 0018](0018-local-music-catalog.md).
 
 ## Consequences

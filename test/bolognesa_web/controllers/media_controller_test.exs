@@ -3,6 +3,8 @@ defmodule BolognesaWeb.MediaControllerTest do
   alias Ecto.UUID
   use BolognesaWeb.ConnCase, async: false
 
+  import Ecto.Query
+
   alias Bolognesa.Accounts
   alias Bolognesa.Infrastructure.LocalSourcePath
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
@@ -114,6 +116,47 @@ defmodule BolognesaWeb.MediaControllerTest do
       |> get(path)
 
     assert response(open, 206) == "gh"
+  end
+
+  test "download=1 offers the original as an attachment and keeps ranges", %{
+    conn: conn,
+    token: token,
+    movie: movie,
+    media_file: file,
+    physical_file: physical_file
+  } do
+    path = ~p"/movies/#{movie.id}/media/#{file.id}"
+    session = init_test_session(conn, user_token: token)
+
+    plain = get(session, path)
+    assert get_resp_header(plain, "content-disposition") == []
+
+    download = get(session, path <> "?download=1")
+    assert response(download, 200) == "abcdefgh"
+    assert get_resp_header(download, "content-disposition") == [
+             ~s(attachment; filename="film.mp4"; filename*=UTF-8''film.mp4)
+           ]
+
+    ranged = session |> put_req_header("range", "bytes=2-4") |> get(path <> "?download=1")
+    assert response(ranged, 206) == "cde"
+    assert [_] = get_resp_header(ranged, "content-disposition")
+
+    head = head(session, path <> "?download=1")
+    assert [_] = get_resp_header(head, "content-disposition")
+
+    renamed = Path.join(Path.dirname(physical_file), ~s(Película "uno"\%.mp4))
+    File.rename!(physical_file, renamed)
+
+    Repo.update_all(
+      from(m in MediaFileSchema, where: m.id == ^file.id),
+      set: [relative_path: Path.basename(renamed)]
+    )
+
+    accented = get(session, path <> "?download=1")
+
+    assert get_resp_header(accented, "content-disposition") == [
+             ~s(attachment; filename="Pel_cula _uno___.mp4"; filename*=UTF-8''Pel%C3%ADcula%20%22uno%22%5C%25.mp4)
+           ]
   end
 
   test "HEAD returns headers without a body and invalid ranges return no bytes", %{

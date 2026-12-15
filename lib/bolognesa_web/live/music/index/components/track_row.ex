@@ -177,6 +177,11 @@ defmodule BolognesaWeb.Music.Index.Components.TrackRow do
           patch={catalog_path(@track, :album)}
           class={[button_variant(%{variant: "ghost"}), "w-full justify-start"]}
         ><.icon name="hero-musical-note" class="size-5" />{gettext("Ir al álbum")}</.link>
+        <a
+          href={~p"/music/tracks/#{@track.track_id}/media/#{@track.id}?download=1"}
+          download
+          class={[button_variant(%{variant: "ghost"}), "w-full justify-start"]}
+        ><.icon name="hero-arrow-down-tray" class="size-5" />{gettext("Descargar")}</a>
       </div>
     </details>
     """
