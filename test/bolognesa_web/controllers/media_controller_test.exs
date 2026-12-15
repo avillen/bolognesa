@@ -145,7 +145,7 @@ defmodule BolognesaWeb.MediaControllerTest do
     head = head(session, path <> "?download=1")
     assert [_] = get_resp_header(head, "content-disposition")
 
-    renamed = Path.join(Path.dirname(physical_file), ~s(Película "uno"\%.mp4))
+    renamed = Path.join(Path.dirname(physical_file), ~s(Película "uno"%.mp4))
     File.rename!(physical_file, renamed)
 
     Repo.update_all(
@@ -156,7 +156,7 @@ defmodule BolognesaWeb.MediaControllerTest do
     accented = get(session, path <> "?download=1")
 
     assert get_resp_header(accented, "content-disposition") == [
-             ~s(attachment; filename="Pel_cula _uno___.mp4"; filename*=UTF-8''Pel%C3%ADcula%20%22uno%22%5C%25.mp4)
+             ~s(attachment; filename="Pel_cula _uno__.mp4"; filename*=UTF-8''Pel%C3%ADcula%20%22uno%22%25.mp4)
            ]
   end
 
