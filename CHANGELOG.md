@@ -6,36 +6,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Added
+## [0.7.0] - 2026-12-15
 
-- Turn on the subtitles embedded in a movie or episode from the player's Captions menu or with the `c` key, also in fullscreen and on the TV. Text subtitles become available a while after a file is analysed; image subtitles (such as Blu-ray PGS) are listed as unsupported.
-- Every library is now scanned once a day, at 03:00 UTC by default, so new, changed and removed files show up without pressing Scan. Set `BOLOGNESA_LIBRARY_SCAN_SCHEDULE` to another cron expression, or leave it empty to turn this off.
-- Administrators can rename a library from the Libraries screen. Its folder, content type, scans and catalog stay as they are.
-- Stop a movie or episode and continue it later in another tab or on another device: opening it offers "Continue from 42:10" or "Start over". Each version keeps its own position, and watching to the end clears it. A reload now asks too, instead of resuming silently in the same tab.
-
-### Security
-
-- Updated Phoenix, Phoenix LiveView and ssl_verify_fun to fix three security advisories: excessive memory use when decoding socket messages, cross-site scripting in `dynamic_tag/1`, and certificate hostname matching across label boundaries.
+Manage your libraries, continue videos on any device, and turn on subtitles.
 
 ### Added
 
-- Administrators can delete a library from the Libraries screen after confirming. Its files, music and listening history, and the movies and series that are in no other library, with their watched history, are removed from Bolognesa; the original files on disk are not touched. Deletion is refused while a scan, analysis, identification, music refresh or playback of one of its files is in progress.
+- Continue a movie or episode on any tab or device: opening it offers "Continue from 42:10" or "Start over". Each version keeps its own position, and watching to the end clears it.
+- Turn on the subtitles embedded in a video from the Captions menu or with the `c` key. Image subtitles (such as Blu-ray PGS) are not supported.
+- Administrators can rename and delete libraries. Deleting removes the library and its catalog from Bolognesa, never the files on disk, and waits until none of its files is being scanned, analysed or played.
+- Every library is scanned once a day, at 03:00 UTC by default. Set `BOLOGNESA_LIBRARY_SCAN_SCHEDULE` to another cron expression, or leave it empty to turn it off.
 
 ### Changed
 
-- The server stays more responsive while a library is analysed: media analysis and subtitle extraction now run one at a time, analysis first, at the lowest CPU and disk priority.
-- On movie, episode and season pages, the watched action is now a short button next to the title (just a check icon on phones) (the movie and episode ones turn solid coral when watched, and the season one is a "Mark watched" button). On movie and episode pages a quiet "Try compatible playback" control sits under the video, followed by previous/next episode, spacing between blocks is even, and the video is as large as the screen allows: edge to edge on phones, and as wide as fits the window height on larger screens. Every detail page now shows the same path back (for example "← Series / Show name"), with the same look on phones and desktops.
-- The app now uses the Manrope typeface for titles and text, served by the app itself, so it looks the same on every device and reads better from the sofa. Titles are bold with tighter letter spacing, and text sizes, corner radii and shadows follow a fixed set of steps.
-- Updating no longer stops the app during the database backup when the new version has no pending migrations; it is only restarted at the end, so downtime drops to a few seconds.
+- Detail pages share one layout: a back link such as "← Series / Show name", the watched button next to the title, and a larger video with its actions underneath.
+- The app uses the Manrope typeface on every device, with consistent text sizes, corners and shadows.
+- The server stays responsive while a library is analysed: files are analysed one at a time, at the lowest priority.
+- Updates without pending migrations keep the app running during the backup, so downtime drops to a few seconds.
 
 ### Fixed
 
-- Switching the audio while a subtitle line is on screen no longer leaves that line painted over the new subtitles.
-- Albums stored with one subfolder per disc (such as `CD1`, `Disc 2`) now show up as a single album, with the disc number taken from the folder when the file has none. Albums left empty after a track moves are removed.
-- The browser tab now shows the name of the screen you are on (such as "Movies" or the title of a movie, series or episode) instead of repeating "Bolognesa".
-- The side menu now highlights your library when you open Movies, Series or Music directly, or one of their detail pages, as long as there is only one library of that kind.
-- Artists whose names have punctuation now get proper initials, so "AC/DC" shows "AD" and "Alarma!!" shows "A" instead of look-alike avatars.
-- The "Your cinema, at home" note at the bottom of the side menu is no longer hidden behind the music player.
+- Albums stored with one subfolder per disc (such as `CD1`, `Disc 2`) show up as a single album.
+- Browser tabs show the name of the current screen, and the side menu highlights the open library.
+- Artists whose names have punctuation get proper initials ("AC/DC" shows "AD").
+- Switching the audio no longer leaves an old subtitle line on screen, and the side menu's bottom note is no longer hidden behind the music player.
+
+### Security
+
+- Updated Phoenix, Phoenix LiveView and ssl_verify_fun to fix three security advisories.
 
 ## [0.6.0] - 2026-12-11
 
@@ -221,7 +219,8 @@ Playback depends on the browser, container, codecs, and hardware. Video recovery
 
 Database compatibility is not guaranteed during 0.x development. Before updating, keep a validated backup and its matching application image. Follow the [backup and recovery guide](deploy/compose/README.md#backup-update-and-recovery).
 
-[Unreleased]: https://github.com/avillen/bolognesa/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/avillen/bolognesa/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/avillen/bolognesa/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/avillen/bolognesa/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/avillen/bolognesa/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/avillen/bolognesa/compare/v0.3.0...v0.4.0
