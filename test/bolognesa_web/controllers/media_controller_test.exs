@@ -133,6 +133,7 @@ defmodule BolognesaWeb.MediaControllerTest do
 
     download = get(session, path <> "?download=1")
     assert response(download, 200) == "abcdefgh"
+
     assert get_resp_header(download, "content-disposition") == [
              ~s(attachment; filename="film.mp4"; filename*=UTF-8''film.mp4)
            ]
