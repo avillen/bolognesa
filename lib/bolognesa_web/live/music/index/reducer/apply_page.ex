@@ -33,6 +33,8 @@ defmodule BolognesaWeb.Music.Index.Reducer.ApplyPage do
     |> assign(:error, nil)
     # Only album pages are counted; their total feeds the detail heading.
     |> assign(:total, page.total || 0)
+    # shortcut: looks at the listed page only; ask the reader if an album's first 50 can all be unready
+    |> assign(:downloadable?, Enum.any?(page.items, &(&1.state == :ready)))
     |> assign(:has_next?, page.has_next?)
     |> assign(:empty?, empty?(page))
     |> assign(:page_size, page.page_size)

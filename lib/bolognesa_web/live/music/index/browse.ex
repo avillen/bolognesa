@@ -13,6 +13,7 @@ defmodule BolognesaWeb.Music.Index.Browse do
     |> assign(:query, "")
     |> assign(:page, 1)
     |> assign(:total, 0)
+    |> assign(:downloadable?, false)
     |> assign(:has_next?, false)
     |> assign(:empty?, false)
     |> assign(:page_size, 0)

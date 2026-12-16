@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Download the original file of a movie, episode or song to your device with the new "Descargar" link, to watch or listen offline in apps such as VLC or Infuse.
+- Download a whole album as one ZIP file with the new "Descargar álbum" button.
 
 ## [0.7.0] - 2026-12-15
 

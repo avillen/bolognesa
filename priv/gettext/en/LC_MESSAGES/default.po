@@ -396,6 +396,11 @@ msgstr "Leave unidentified"
 msgid "Descargar"
 msgstr "Download"
 
+#: lib/bolognesa_web/live/music/index/components/detail_heading.ex:98
+#, elixir-autogen, elixir-format
+msgid "Descargar álbum"
+msgstr "Download album"
+
 #: lib/bolognesa_web/live/movie/review/live.html.heex:56
 #: lib/bolognesa_web/live/movie/show/live.html.heex:118
 #: lib/bolognesa_web/live/music/index/state/track.ex:65

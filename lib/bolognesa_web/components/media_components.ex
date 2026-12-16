@@ -11,15 +11,22 @@ defmodule BolognesaWeb.MediaComponents do
 
   attr :href, :string, required: true
   attr :variant, :string, default: "outline"
+  attr :size, :string
+  attr :shape, :string
   attr :class, :any, default: nil
   attr :rest, :global
   slot :inner_block, required: true
 
-  @doc "Link that saves the original file (`?download=1` media URL) on the device."
+  @doc "Link to a media URL that saves a file on the device."
   @spec download_link(map()) :: Phoenix.LiveView.Rendered.t()
   def download_link(assigns) do
     ~H"""
-    <a href={@href} download class={[button_variant(%{variant: @variant}), @class]} {@rest}>
+    <a
+      href={@href}
+      download
+      class={[button_variant(Map.take(assigns, [:variant, :size, :shape])), @class]}
+      {@rest}
+    >
       <.icon name="hero-arrow-down-tray" class="size-5" />{render_slot(@inner_block)}
     </a>
     """
