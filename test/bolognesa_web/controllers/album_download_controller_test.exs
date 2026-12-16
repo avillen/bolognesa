@@ -1,4 +1,4 @@
-defmodule BolognesaWeb.MusicAlbumDownloadTest do
+defmodule BolognesaWeb.AlbumDownloadControllerTest do
   use BolognesaWeb.ConnCase, async: false
 
   import Bolognesa.MusicFixtures

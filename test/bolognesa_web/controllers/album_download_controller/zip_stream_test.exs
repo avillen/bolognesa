@@ -1,7 +1,7 @@
-defmodule BolognesaWeb.MusicPlaybackController.ZipStreamTest do
+defmodule BolognesaWeb.AlbumDownloadController.ZipStreamTest do
   use ExUnit.Case, async: true
 
-  alias BolognesaWeb.MusicPlaybackController.ZipStream
+  alias BolognesaWeb.AlbumDownloadController.ZipStream
 
   test "writes an archive of the predicted length that unzips to the original bytes" do
     files = [{"01 - Canción.mp3", "first bytes"}, {"02 - Ñandú.flac", <<0, 255, 1, 254>>}]

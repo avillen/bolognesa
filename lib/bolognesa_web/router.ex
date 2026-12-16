@@ -81,7 +81,7 @@ defmodule BolognesaWeb.Router do
 
     get "/music/tracks/:track_id/media/:file_id", MediaController, :track
 
-    get "/music/albums/:album_id/download", MusicPlaybackController, :download
+    get "/music/albums/:album_id/download", AlbumDownloadController, :download
 
     get "/episodes/:episode_id/media/:file_id", MediaController, :episode
 

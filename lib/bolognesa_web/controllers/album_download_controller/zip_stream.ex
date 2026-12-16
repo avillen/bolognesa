@@ -1,4 +1,4 @@
-defmodule BolognesaWeb.MusicPlaybackController.ZipStream do
+defmodule BolognesaWeb.AlbumDownloadController.ZipStream do
   @moduledoc """
   Records of an uncompressed (store) ZIP written front to back: each file is a local header, its
   bytes and a data descriptor with the CRC-32, followed at the end by the central directory.
