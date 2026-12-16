@@ -9,6 +9,22 @@ defmodule BolognesaWeb.MediaComponents do
   def tmdb_image_url(nil, _size), do: nil
   def tmdb_image_url(path, size), do: "https://image.tmdb.org/t/p/#{size}#{path}"
 
+  attr :href, :string, required: true
+  attr :variant, :string, default: "outline"
+  attr :class, :any, default: nil
+  attr :rest, :global
+  slot :inner_block, required: true
+
+  @doc "Link that saves the original file (`?download=1` media URL) on the device."
+  @spec download_link(map()) :: Phoenix.LiveView.Rendered.t()
+  def download_link(assigns) do
+    ~H"""
+    <a href={@href} download class={[button_variant(%{variant: @variant}), @class]} {@rest}>
+      <.icon name="hero-arrow-down-tray" class="size-5" />{render_slot(@inner_block)}
+    </a>
+    """
+  end
+
   attr :id, :string, required: true
   attr :text, :string, required: true
 

@@ -2,7 +2,10 @@ defmodule BolognesaWeb.Series.Episode.Components.VersionCard do
   @moduledoc false
   use BolognesaWeb, :html
 
+  alias BolognesaWeb.MediaComponents
+
   attr :version, :any, required: true
+  attr :episode_id, :integer, required: true
   attr :parts, :list, required: true
   attr :selected_file_id, :any, required: true
   attr :admin?, :boolean, required: true
@@ -69,6 +72,11 @@ defmodule BolognesaWeb.Series.Episode.Components.VersionCard do
       >
         {gettext("Elegir esta versión")}
       </Button.button>
+      <MediaComponents.download_link
+        :if={@version.availability == :available}
+        id={"episode-download-#{@version.id}"}
+        href={~p"/episodes/#{@episode_id}/media/#{@version.id}?download=1"}
+      >{gettext("Descargar")}</MediaComponents.download_link>
     </Card.card>
     """
   end

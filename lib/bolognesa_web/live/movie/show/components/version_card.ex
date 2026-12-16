@@ -2,6 +2,9 @@ defmodule BolognesaWeb.Movie.Show.Components.VersionCard do
   @moduledoc false
   use BolognesaWeb, :html
 
+  alias BolognesaWeb.MediaComponents
+
+  attr :movie_id, :integer, required: true
   attr :version, :map, required: true
   attr :selected_file_id, :any, required: true
   attr :admin?, :boolean, required: true
@@ -52,6 +55,11 @@ defmodule BolognesaWeb.Movie.Show.Components.VersionCard do
         >
           {gettext("Reproducir")}
         </Button.button>
+        <MediaComponents.download_link
+          :if={@version.availability == :available}
+          id={"movie-download-#{@version.id}"}
+          href={~p"/movies/#{@movie_id}/media/#{@version.id}?download=1"}
+        >{gettext("Descargar")}</MediaComponents.download_link>
         <.link
           :if={@admin?}
           navigate={~p"/movies/review?#{%{file_id: @version.id}}"}

@@ -173,6 +173,7 @@
           <VersionCard.version_card
             :for={version <- @playback_versions}
             version={version}
+            episode_id={@detail.episode.id}
             parts={@parts}
             selected_file_id={@playback.file_id}
             admin?={admin?(@current_scope)}

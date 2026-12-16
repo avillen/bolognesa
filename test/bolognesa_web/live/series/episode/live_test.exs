@@ -133,6 +133,11 @@ defmodule BolognesaWeb.Series.Episode.LiveTest do
              "#episode-video-frame[data-video-id='episode-video-#{ctx.media_file.id}'][data-autoplay='true'][data-src='/episodes/#{ctx.episode_id}/media/#{ctx.media_file.id}']"
            )
 
+    assert has_element?(
+             view,
+             "#episode-download-#{ctx.media_file.id}[download][href='/episodes/#{ctx.episode_id}/media/#{ctx.media_file.id}?download=1']"
+           )
+
     executable = Path.join(ctx.directory, "fake-ffmpeg")
     File.write!(executable, "#!/bin/sh\nexec tail -f /dev/null\n")
     File.chmod!(executable, 0o700)

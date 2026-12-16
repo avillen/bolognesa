@@ -337,6 +337,13 @@ defmodule BolognesaWeb.Movie.Show.LiveTest do
 
       assert has_element?(
                view,
+               "#movie-download-#{first.id}[download][href='/movies/#{movie.id}/media/#{first.id}?download=1']"
+             )
+
+      refute has_element?(view, "#movie-download-#{missing.id}")
+
+      assert has_element?(
+               view,
                "#movie-video-frame[data-autoplay='true'][data-src='/movies/#{movie.id}/media/#{first.id}']"
              )
 

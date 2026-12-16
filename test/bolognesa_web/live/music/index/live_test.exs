@@ -602,6 +602,11 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     assert has_element?(view, "#tracks-#{failed.file.id}[data-state=inspection_failed]")
     Repo.update!(Changeset.change(ready.file, revision: 2))
     assert has_element?(view, "#play-track-#{ready.track.id}[data-music-action=track]")
+
+    assert has_element?(
+             view,
+             "a[download][href='/music/tracks/#{ready.track.id}/media/#{ready.file.id}?download=1']"
+           )
   end
 
   test "only the administrator is offered import retry and reinspection", %{
