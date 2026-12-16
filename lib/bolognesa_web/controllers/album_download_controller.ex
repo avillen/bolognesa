@@ -41,21 +41,30 @@ defmodule BolognesaWeb.AlbumDownloadController do
   # Every file is authorized and opened once before the first byte, so a broken track is an
   # error response rather than a truncated archive.
   defp prepare_download(conn, actor, album, ready) do
-    ready
-    |> Enum.reduce_while([], fn {track, position}, entries ->
-      case open_track(actor, track, fn source, _device -> source end) do
-        {:ok, source} -> {:cont, [entry(track, position, source) | entries]}
-        {:error, reason} -> {:halt, {track, reason}}
-      end
-    end)
-    |> case do
-      {track, reason} ->
+    case authorized_entries(actor, ready) do
+      {:ok, entries} ->
+        send_archive(conn, actor, album, unique_names(entries))
+
+      {:error, track, reason} ->
         conn
         |> MediaDelivery.with_resource(:music, track.file_id)
         |> MediaDelivery.error_response(reason)
+    end
+  end
 
-      entries ->
-        send_archive(conn, actor, album, entries |> Enum.reverse() |> unique_names())
+  defp authorized_entries(_actor, []), do: {:ok, []}
+
+  defp authorized_entries(actor, [{track, position} | rest]) do
+    with {:ok, source} <- authorize_track(actor, track),
+         {:ok, entries} <- authorized_entries(actor, rest) do
+      {:ok, [entry(track, position, source) | entries]}
+    end
+  end
+
+  defp authorize_track(actor, track) do
+    case open_track(actor, track, fn source, _device -> source end) do
+      {:ok, source} -> {:ok, source}
+      {:error, reason} -> {:error, track, reason}
     end
   end
 
