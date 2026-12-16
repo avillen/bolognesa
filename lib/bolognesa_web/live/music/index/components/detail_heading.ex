@@ -2,6 +2,7 @@ defmodule BolognesaWeb.Music.Index.Components.DetailHeading do
   @moduledoc "Album and artist detail heading."
   use BolognesaWeb, :html
 
+  alias BolognesaWeb.MediaComponents
   alias BolognesaWeb.Music.Index.Components.Artwork
   alias BolognesaWeb.Music.Index.Paths
 
@@ -15,6 +16,7 @@ defmodule BolognesaWeb.Music.Index.Components.DetailHeading do
   attr :album_artist, :string, default: nil
   attr :album_year, :integer, default: nil
   attr :total, :integer, required: true
+  attr :downloadable?, :boolean, required: true
   attr :error, :any, default: nil
 
   @spec detail_heading(map()) :: Phoenix.LiveView.Rendered.t()
@@ -51,6 +53,7 @@ defmodule BolognesaWeb.Music.Index.Components.DetailHeading do
         :if={@browse_kind == :album && !@error && @total > 0}
         album_id={@album_id}
         active_library_id={@active_library_id}
+        downloadable?={@downloadable?}
       />
     </div>
     """
@@ -58,6 +61,7 @@ defmodule BolognesaWeb.Music.Index.Components.DetailHeading do
 
   attr :album_id, :integer, default: nil
   attr :active_library_id, :integer, default: nil
+  attr :downloadable?, :boolean, required: true
 
   defp album_actions(assigns) do
     ~H"""
@@ -83,6 +87,15 @@ defmodule BolognesaWeb.Music.Index.Components.DetailHeading do
         data-library-id={@active_library_id}
         aria-label={gettext("Añadir álbum a la cola")}
       ><.icon name="hero-plus" class="size-5" />{gettext("Añadir a la cola")}</Button.button>
+      <MediaComponents.download_link
+        :if={@downloadable?}
+        id="download-album"
+        href={
+          ~p"/music/albums/#{@album_id}/download?#{if @active_library_id, do: %{library_id: @active_library_id}, else: %{}}"
+        }
+        size="lg"
+        shape="pill"
+      >{gettext("Descargar álbum")}</MediaComponents.download_link>
     </div>
     """
   end

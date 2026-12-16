@@ -46,24 +46,26 @@ defmodule BolognesaWeb.MediaDelivery do
     end
   end
 
-  # RFC 6266: a quoted ASCII fallback plus the exact UTF-8 name (RFC 5987).
-  defp disposition(false, _path), do: nil
-
-  defp disposition(true, path) do
-    name = Path.basename(path)
-
-    fallback = String.replace(name, ~r/[^\x20-\x7E]|["\\%]/u, "_")
-    encoded = URI.encode(name, &URI.char_unreserved?/1)
-
-    ~s(attachment; filename="#{fallback}"; filename*=UTF-8''#{encoded})
-  end
-
   defp serve_opened(conn, %{device: device, size: size}, mime_type, disposition) do
     case requested_range(conn) do
       {:ok, range} -> send_range(conn, device, size, mime_type, range, disposition)
       {:error, :invalid} -> reject(conn, :invalid_range, :range)
     end
   end
+
+  @doc "`content-disposition` value offering a download as `name`."
+  @spec attachment(String.t()) :: String.t()
+  # RFC 6266: a quoted ASCII fallback plus the exact UTF-8 name (RFC 5987).
+  def attachment(name) do
+    fallback = String.replace(name, ~r/[^\x20-\x7E]|["\\%]/u, "_")
+    encoded = URI.encode(name, &URI.char_unreserved?/1)
+
+    ~s(attachment; filename="#{fallback}"; filename*=UTF-8''#{encoded})
+  end
+
+  defp disposition(false, _path), do: nil
+
+  defp disposition(true, path), do: path |> Path.basename() |> attachment()
 
   defp requested_range(conn) do
     case get_req_header(conn, "range") do
@@ -183,7 +185,9 @@ defmodule BolognesaWeb.MediaDelivery do
     |> send_resp(status, "")
   end
 
-  defp observe_failure(conn, stage, reason, status) do
+  @doc "Reports a delivery that failed with `status` already decided."
+  @spec observe_failure(PlugConn.t(), atom(), atom(), non_neg_integer()) :: :ok
+  def observe_failure(conn, stage, reason, status) do
     metadata =
       conn.private
       |> Map.get(:media_observation, %{})

@@ -558,6 +558,30 @@ defmodule BolognesaWeb.Music.Index.LiveTest do
     assert has_element?(view, "#tracks-#{fixture.file.id}", "Opening")
   end
 
+  test "offers the album download only when the album has a ready track", %{
+    conn: conn,
+    token: token
+  } do
+    ready = refresh_fixture(tags: %{"album" => "Record"})
+    session = init_test_session(conn, user_token: token)
+    album_id = ready.track.album_id
+    path = "/music?library_id=#{ready.library.id}&view=album&album_id=#{album_id}"
+
+    {:ok, view, _} = live(session, path)
+    render_async(view)
+
+    assert has_element?(
+             view,
+             "#download-album[download][href='/music/albums/#{album_id}/download?library_id=#{ready.library.id}']"
+           )
+
+    Repo.update!(Changeset.change(ready.file, revision: 2))
+    {:ok, view, _} = live(session, path)
+    render_async(view)
+    assert has_element?(view, "#play-album")
+    refute has_element?(view, "#download-album")
+  end
+
   test "translates the never played state to English", %{conn: conn, token: token} do
     fixture = refresh_fixture()
     Repo.query!("UPDATE accounts_users SET locale = 'en' WHERE email = $1", ["music@example.com"])

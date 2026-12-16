@@ -193,7 +193,7 @@
   .music-album-artist { margin-top: 8px; font-size: var(--text-sm); }
   .music-album-facts { font-size: var(--text-xs); }
   .music-album-actions { grid-column: 1 / -1; gap: 8px; margin-top: 20px; }
-  .app-content .music-album-actions button { flex: 1 1 auto; padding: 0 16px; font-size: var(--text-xs); white-space: nowrap; }
+  .app-content .music-album-actions :is(button, a) { flex: 1 1 auto; padding: 0 16px; font-size: var(--text-xs); white-space: nowrap; }
   .music-artist-heading { grid-template-columns: 88px minmax(0, 1fr); }
   .music-track-row, .music-track-list-album .music-track-row { grid-template-columns: 44px minmax(0, 1fr) 44px 44px; grid-template-areas: "play copy queue menu"; gap: 0 8px; min-height: 68px; padding: 8px 4px; }
   .music-track-row + .music-track-row::before { inset-inline: 4px; }
