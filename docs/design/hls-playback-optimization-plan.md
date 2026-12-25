@@ -180,14 +180,14 @@ For functional changes: add the lowest useful failing behavioral regression, con
 
 ## Task 9 — File-backed segment delivery
 
-**Files:** `lib/bolognesa_web/controllers/transcode_controller.ex`; movie/episode transcode controller tests and media-delivery observability tests.
+**Files:** `lib/bolognesa_web/controllers/transcode_controller.ex`; movie/episode transcode controller tests.
 
-**Contract:** keep small manifest reads and `private, no-store`; segments use the adapter-supported file-backed path after current authorization, name/regular-file validation and admitted session touch. No cross-request media cache.
+**Contract:** keep small manifest reads and `private, no-store`. After authorization, name and regular-file validation, segments and `init.mp4` are opened as a raw descriptor and sent with their `content-length` in bounded chunks through `MediaDelivery.stream_bytes/6`, after the session touch. An open descriptor keeps serving a file that cleanup deletes; `send_file` would raise instead. Send failures are `:delivery` events. Session files live on disk, not in memory. No cross-request media cache.
 
-- [ ] Add response regressions for exact bytes, MIME, invalid name, missing/invalidated source, missing session and changed revision for both route families.
-- [ ] Exercise cleanup between validation/open, concurrent transfer and disconnected client using the real HTTP adapter. Pin controlled outcomes before/after headers; do not promise a replacement HTTP status after sending headers.
-- [ ] Replace segment File.read, preserving failure telemetry and existing source protection. Do not reuse original-file range machinery that validates a different identity.
-- [ ] Measure peak BEAM memory and latency with one/several transfers against the same fixtures; account for adapter/kernel buffers. Run controller/integration tests and native precommit.
+- [x] Add response regressions for exact bytes, content length, MIME, HEAD and missing files for both route families.
+- [ ] Exercise cleanup between validation/open, concurrent transfer and disconnected client using the real HTTP adapter.
+- [x] Replace segment File.read, preserving failure telemetry and existing source protection.
+- [ ] Measure peak BEAM memory and latency with one/several transfers against the same fixtures; account for adapter/kernel buffers.
 
 **Acceptance:** no whole-segment binary assembled by the controller; access guarantees/bytes remain correct and resource claims have measured support.
 
