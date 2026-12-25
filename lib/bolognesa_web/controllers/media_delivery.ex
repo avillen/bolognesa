@@ -124,12 +124,14 @@ defmodule BolognesaWeb.MediaDelivery do
     if conn.private[:original_method] == "HEAD" do
       send_resp(conn, status, "")
     else
-      conn = send_chunked(conn, status)
+      conn |> send_chunked(status) |> stream_range(device, offset, length)
+    end
+  end
 
-      case stream_bytes(conn, device, offset, length, nil, fn _bytes, acc -> acc end) do
-        {:ok, conn, _} -> conn
-        {:error, _stage, conn} -> conn
-      end
+  defp stream_range(conn, device, offset, length) do
+    case stream_bytes(conn, device, offset, length, nil, fn _bytes, acc -> acc end) do
+      {:ok, conn, _} -> conn
+      {:error, _stage, conn} -> conn
     end
   end
 
