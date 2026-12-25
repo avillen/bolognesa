@@ -60,10 +60,10 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegArgs do
   defp seek_args(:mpegts), do: []
 
   defp planned_video_args(
-         %DeliveryPlan{video_action: :copy, configuration: %{container: :fmp4}},
+         %DeliveryPlan{video_action: :copy, configuration: %{container: :fmp4} = config},
          _threads
        ),
-       do: ["-c:v", "copy", "-tag:v", "hvc1", "-bsf:v", @drop_leading_frames]
+       do: ["-c:v", "copy"] ++ fmp4_tag_args(config.video) ++ ["-bsf:v", @drop_leading_frames]
 
   defp planned_video_args(%DeliveryPlan{video_action: :copy}, _threads),
     do: ["-c:v", "copy", "-bsf:v", @drop_leading_frames <> ",h264_mp4toannexb"]
@@ -87,6 +87,10 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegArgs do
         Float.to_string(video.frame_rate)
       ]
   end
+
+  # HEVC needs the hvc1 sample entry; the default tag for AV1 is already av01.
+  defp fmp4_tag_args(%{codec_string: "av01." <> _}), do: []
+  defp fmp4_tag_args(%{codec_string: "hvc1." <> _}), do: ["-tag:v", "hvc1"]
 
   defp planned_audio_args(:copy, _configuration), do: ["-c:a", "copy"]
   defp planned_audio_args(:absent, _configuration), do: ["-an"]

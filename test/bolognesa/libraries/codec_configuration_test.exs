@@ -38,6 +38,37 @@ defmodule Bolognesa.Libraries.CodecConfigurationTest do
     end
   end
 
+  test "AV1 derives profile, level, tier and bit depth from the av1C record" do
+    record = <<0x81, 0x0C, 0x4C, 0x00, 0x0A, 0x0B>>
+
+    for tag <- ["av01", nil, "[0][0][0][0]"] do
+      assert CodecConfiguration.identifier("av1", record, tag) == "av01.0.12M.10"
+    end
+
+    assert CodecConfiguration.identifier("av1", <<0x81, 0x0D, 0xCC, 0x00>>, "av01") ==
+             "av01.0.13H.10"
+
+    assert CodecConfiguration.identifier("av1", <<0x81, 0x08, 0x0C, 0x00>>, "av01") ==
+             "av01.0.08M.08"
+
+    assert CodecConfiguration.identifier("av1", <<0x81, 0x4D, 0x6C, 0x00>>, "av01") ==
+             "av01.2.13M.12"
+
+    assert CodecConfiguration.identifier("av1", record, "av02") == nil
+
+    # Missing marker, unknown version, reserved profile, twelve bits outside profile 2, reserved bits.
+    for invalid <- [
+          <<0x01, 0x0C, 0x4C, 0x00>>,
+          <<0x82, 0x0C, 0x4C, 0x00>>,
+          <<0x81, 0x6C, 0x4C, 0x00>>,
+          <<0x81, 0x0C, 0x6C, 0x00>>,
+          <<0x81, 0x0C, 0x4C, 0xE0>>,
+          <<0x81, 0x0C, 0x4C>>
+        ] do
+      assert CodecConfiguration.identifier("av1", invalid, "av01") == nil
+    end
+  end
+
   test "AAC requires an explicit supported AudioSpecificConfig" do
     assert CodecConfiguration.identifier("aac", <<0x11, 0x90, 0x56, 0xE5, 0>>, "mp4a") ==
              "mp4a.40.2"

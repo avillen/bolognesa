@@ -9,8 +9,11 @@ defmodule Bolognesa.Playback.Domain.Policies.CopyPolicy do
   @max_output_frame_rate OutputProfile.max_frame_rate()
   # general_level_idc is 30 x level: HEVC 5.1 covers 2160p up to ~64 fps.
   @max_hevc_copy_level 153
-  @max_hevc_copy_width 3840
-  @max_hevc_copy_height 2160
+  # ffprobe reports AV1 levels as seq_level_idx: 0 is level 2.0 and 13 is level 5.1.
+  @max_av1_copy_level 13
+  @av1_formats [{"Main", "yuv420p", 8}, {"Main", "yuv420p10le", 10}]
+  @max_uhd_copy_width 3840
+  @max_uhd_copy_height 2160
 
   @doc "Whether the track carries an exact codec string a browser can be asked about."
   @spec exact_codec?(TechnicalTrack.t()) :: boolean()
@@ -23,6 +26,9 @@ defmodule Bolognesa.Playback.Domain.Policies.CopyPolicy do
         ~r/^(hvc1|hev1)\.[ABC]?[0-9]{1,2}\.[0-9A-F]{1,8}\.[LH][0-9]{1,3}(\.[0-9A-F]{2}){0,6}$/,
         value
       )
+
+  def exact_codec?(%TechnicalTrack{codec: "av1", codec_string: value}) when is_binary(value),
+    do: Regex.match?(~r/^av01\.[0-2]\.[0-9]{2}[MH]\.(08|10|12)$/, value)
 
   def exact_codec?(%TechnicalTrack{codec: "aac", codec_string: "mp4a.40.2"}), do: true
   def exact_codec?(_), do: false
@@ -50,11 +56,20 @@ defmodule Bolognesa.Playback.Domain.Policies.CopyPolicy do
   defp video_format?(%TechnicalTrack{codec: "hevc"} = video) do
     exact_codec?(video) and SdrPolicy.hevc_format?(video) and
       (SdrPolicy.sdr_facts?(video) or SdrPolicy.hdr_facts?(video)) and
-      video.level in 1..@max_hevc_copy_level and
-      video.width <= @max_hevc_copy_width and video.height <= @max_hevc_copy_height
+      video.level in 1..@max_hevc_copy_level and within_uhd?(video)
+  end
+
+  defp video_format?(%TechnicalTrack{codec: "av1"} = video) do
+    exact_codec?(video) and
+      {video.profile, video.pixel_format, video.bit_depth} in @av1_formats and
+      (SdrPolicy.sdr_facts?(video) or SdrPolicy.hdr_facts?(video)) and
+      video.level in 0..@max_av1_copy_level and within_uhd?(video)
   end
 
   defp video_format?(_video), do: false
+
+  defp within_uhd?(video),
+    do: video.width <= @max_uhd_copy_width and video.height <= @max_uhd_copy_height
 
   defp bit_rate_within_cap?(video),
     do: is_nil(video.bit_rate) or video.bit_rate <= OutputProfile.video_bit_rate()
