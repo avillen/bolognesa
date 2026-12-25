@@ -4,12 +4,10 @@ defmodule BolognesaWeb.AlbumDownloadController do
 
   alias Bolognesa.Music
   alias Bolognesa.Playback
+  alias BolognesaWeb.AlbumDownloadController.EntryNames
   alias BolognesaWeb.AlbumDownloadController.ZipStream
   alias BolognesaWeb.MediaDelivery
   alias BolognesaWeb.Params
-
-  # Longest title kept in a ZIP entry, under the 255-byte file name limit of iOS and macOS.
-  @max_name_bytes 180
 
   # Errors found before a file is chosen; file errors are answered by `MediaDelivery`.
   @error_responses %{
@@ -43,7 +41,7 @@ defmodule BolognesaWeb.AlbumDownloadController do
   defp prepare_download(conn, actor, album, ready) do
     case authorized_entries(actor, ready) do
       {:ok, entries} ->
-        send_archive(conn, actor, album, unique_names(entries))
+        send_archive(conn, actor, album, EntryNames.put_names(entries))
 
       {:error, track, reason} ->
         conn
@@ -62,7 +60,7 @@ defmodule BolognesaWeb.AlbumDownloadController do
   end
 
   defp authorize_track(actor, track) do
-    case open_track(actor, track, fn source, _device -> source end) do
+    case open_track(actor, track, fn source, _device -> {:ok, source} end) do
       {:ok, source} -> {:ok, source}
       {:error, reason} -> {:error, track, reason}
     end
@@ -82,7 +80,7 @@ defmodule BolognesaWeb.AlbumDownloadController do
         |> put_resp_header("content-type", "application/zip")
         |> put_resp_header(
           "content-disposition",
-          MediaDelivery.attachment(safe_name(Enum.join(name, " - ")) <> ".zip")
+          MediaDelivery.attachment(EntryNames.safe_name(Enum.join(name, " - ")) <> ".zip")
         )
         |> put_resp_header("content-length", Integer.to_string(length))
 
@@ -121,24 +119,23 @@ defmodule BolognesaWeb.AlbumDownloadController do
   defp stream_entry(conn, actor, %{track: track, name: name, size: size}) do
     conn = MediaDelivery.with_resource(conn, :music, track.file_id)
 
-    result =
-      open_track(actor, track, fn
-        %{size_bytes: ^size}, device ->
-          with {:ok, conn} <- MediaDelivery.send_bytes(conn, ZipStream.local_header(name)),
-               {:ok, conn, crc} <-
-                 MediaDelivery.stream_bytes(conn, device, 0, size, 0, &:erlang.crc32(&2, &1)),
-               {:ok, conn} <- MediaDelivery.send_bytes(conn, ZipStream.data_descriptor(crc, size)) do
-            {:ok, conn, crc}
-          end
+    actor
+    |> open_track(track, fn
+      %{size_bytes: ^size}, device ->
+        with {:ok, conn} <- MediaDelivery.send_bytes(conn, ZipStream.local_header(name)),
+             {:ok, conn, crc} <-
+               MediaDelivery.stream_bytes(conn, device, 0, size, 0, &:erlang.crc32(&2, &1)),
+             {:ok, conn} <- MediaDelivery.send_bytes(conn, ZipStream.data_descriptor(crc, size)) do
+          {:ok, conn, crc}
+        end
 
-        _source, _device ->
-          {:error, :source_changed}
-      end)
-
-    case result do
-      {:ok, {:error, :source_changed}} -> abort(conn, :source_changed)
-      {:ok, sent} -> sent
+      _source, _device ->
+        {:error, :source_changed}
+    end)
+    |> case do
+      # Source errors only: delivery errors also carry `conn` and are already reported.
       {:error, reason} -> abort(conn, reason)
+      sent -> sent
     end
   end
 
@@ -151,7 +148,7 @@ defmodule BolognesaWeb.AlbumDownloadController do
     with {:ok, source} <- Playback.start_track(actor, track.id, track.file_id),
          {:ok, %{device: device}} <- Playback.open_source(source) do
       try do
-        {:ok, fun.(source, device)}
+        fun.(source, device)
       after
         :file.close(device)
       end
@@ -176,39 +173,13 @@ defmodule BolognesaWeb.AlbumDownloadController do
   end
 
   defp entry(track, position, source) do
-    number =
-      (track.track_number || position) |> Integer.to_string() |> String.pad_leading(2, "0")
-
     %{
       track: track,
+      position: position,
       size: source.size_bytes,
-      stem: "#{number} - #{safe_name(track.title)}",
       extension: Path.extname(source.relative_path)
     }
   end
-
-  defp safe_name(text), do: text |> String.replace(~r/[\/\\\p{Cc}]/u, "_") |> truncate()
-
-  defp truncate(text) when byte_size(text) <= @max_name_bytes, do: text
-  defp truncate(text), do: text |> String.slice(0, String.length(text) - 1) |> truncate()
-
-  # Case-insensitive, like the file systems the archive is extracted on.
-  defp unique_names(entries) do
-    {named, _used} =
-      Enum.map_reduce(entries, MapSet.new(), fn entry, used ->
-        name =
-          Stream.iterate(1, &(&1 + 1))
-          |> Stream.map(&candidate(entry, &1))
-          |> Enum.find(&(not MapSet.member?(used, String.downcase(&1))))
-
-        {Map.put(entry, :name, name), MapSet.put(used, String.downcase(name))}
-      end)
-
-    named
-  end
-
-  defp candidate(%{stem: stem, extension: extension}, 1), do: stem <> extension
-  defp candidate(%{stem: stem, extension: extension}, n), do: "#{stem} (#{n})#{extension}"
 
   defp error(conn, reason) do
     {status, code} = Map.get(@error_responses, reason, {503, :unavailable})
