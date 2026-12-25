@@ -212,9 +212,6 @@ defmodule Bolognesa.Playback do
     end
   end
 
-  @spec stop_actor_video_transcode(AuthenticatedUser.t()) :: :ok
-  def stop_actor_video_transcode(actor), do: TranscodeManager.stop_by_actor(actor.id)
-
   @doc "Confirm the actor's session is still alive before resuming it."
   @spec resume_video_transcode(AuthenticatedUser.t(), String.t()) :: :ok | {:error, :not_found}
   def resume_video_transcode(actor, session_id) do

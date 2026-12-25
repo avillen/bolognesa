@@ -3,10 +3,13 @@ defmodule BolognesaWeb.SessionControllerTest do
 
   alias Bolognesa.Accounts
   alias Bolognesa.Infrastructure.Persistence.SessionSchema
+  alias Bolognesa.Playback.Infrastructure.TranscodeManager
   alias Bolognesa.Repo
   alias BolognesaWeb.DevicePairing
   alias BolognesaWeb.Endpoint
   alias Phoenix.Token
+
+  import Bolognesa.TranscodeFixtures
 
   @password "correct horse battery staple"
 
@@ -54,6 +57,37 @@ defmodule BolognesaWeb.SessionControllerTest do
     assert {:error, :unauthenticated} = Accounts.fetch_authenticated_user(token)
     assert get_session(logout, :user_token) == nil
     assert redirected_to(login |> recycle() |> get(~p"/")) == ~p"/login"
+  end
+
+  describe "with a running conversion" do
+    setup :transcode_source
+
+    test "logout leaves the conversion of another session of the account running", %{
+      conn: conn,
+      actor: actor,
+      source: source
+    } do
+      {:ok, other_device} = Accounts.start_session("ada@example.com", @password)
+
+      {:ok, session} =
+        TranscodeManager.start(
+          actor.id,
+          {:movie, 2},
+          3,
+          source,
+          plan(source, :full_conversion),
+          0
+        )
+
+      login =
+        post(conn, ~p"/login", %{
+          "login" => %{"email" => "ada@example.com", "password" => @password}
+        })
+
+      assert redirected_to(login |> recycle() |> delete(~p"/logout")) == ~p"/login"
+      assert {:ok, _actor} = Accounts.fetch_authenticated_user(other_device)
+      assert {:ok, ^session} = TranscodeManager.lookup(session.id)
+    end
   end
 
   test "an approved pairing token signs the device in like a password session", %{
