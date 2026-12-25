@@ -10,7 +10,9 @@ defmodule BolognesaWeb.MediaControllerTest do
   alias Bolognesa.Infrastructure.Persistence.LibrarySchema
   alias Bolognesa.Infrastructure.Persistence.MediaFileSchema
   alias Bolognesa.Infrastructure.Persistence.MovieSchema
+  alias Bolognesa.Infrastructure.Persistence.SidecarSubtitleSchema
   alias Bolognesa.Infrastructure.Persistence.SubtitleTrackSchema
+  alias Bolognesa.Playback
   alias Bolognesa.PlaybackNegotiationFixtures
   alias Bolognesa.Repo
   alias Bolognesa.SeriesFixtures
@@ -321,6 +323,64 @@ defmodule BolognesaWeb.MediaControllerTest do
 
     other = ~p"/episodes/#{second.episode_id}/media/#{first.file.id}/subtitles/2"
     assert authenticated |> get(other) |> response(404) == ""
+  end
+
+  test "serves a video's own sidecar subtitles, with and without embedded ones", %{
+    conn: conn,
+    token: token,
+    movie: movie,
+    media_file: file
+  } do
+    webvtt = "WEBVTT\n\n01:00.000 --> 01:02.000\nHola\n"
+    sidecar = sidecar!(file.id, "film.es.srt", %{webvtt: webvtt})
+    pending = sidecar!(file.id, "film.en.srt", %{})
+    failed = sidecar!(file.id, "film.fr.srt", %{failure_reason: :invalid_output})
+
+    other_file =
+      Repo.insert!(%MediaFileSchema{
+        library_id: file.library_id,
+        relative_path: "other.mp4",
+        size_bytes: 8,
+        modified_at: ~U[2026-10-03 00:00:00.000000Z],
+        last_seen_generation: UUID.generate()
+      })
+
+    foreign = sidecar!(other_file.id, "other.es.srt", %{webvtt: webvtt})
+
+    url = fn id -> ~p"/movies/#{movie.id}/media/#{file.id}" <> "/subtitles/sidecar-#{id}" end
+    path = url.(sidecar.id)
+    authenticated = init_test_session(conn, user_token: token)
+
+    assert conn |> get(path) |> response(401) == ""
+    assert authenticated |> get(path) |> response(200) == webvtt
+
+    assert authenticated |> get(path <> "?offset_ms=30000") |> response(200) =~
+             "00:00:30.000 --> 00:00:32.000"
+
+    # Another file's sidecar, unconverted ones and invalid input read as absent.
+    for id <- [foreign.id, pending.id, failed.id, 0, "x"] do
+      assert authenticated |> get(url.(id)) |> response(404) == ""
+    end
+
+    PlaybackNegotiationFixtures.inspect!(file, "matroska", "aac", [
+      %{"kind" => "subtitle", "codec" => "hdmv_pgs_subtitle", "index" => 2}
+    ])
+
+    {:ok, actor} = Accounts.fetch_authenticated_user(token)
+    assert {:ok, source} = Playback.start_video(actor, {:movie, movie.id}, file.id)
+    assert Enum.map(source.subtitles, & &1.id) == [2, {:sidecar, sidecar.id}]
+    assert authenticated |> get(path) |> response(200) == webvtt
+  end
+
+  defp sidecar!(file_id, name, attrs) do
+    %SidecarSubtitleSchema{
+      media_file_id: file_id,
+      file_name: name,
+      size_bytes: 8,
+      modified_at: ~U[2026-10-03 00:00:00.000000Z]
+    }
+    |> struct!(attrs)
+    |> Repo.insert!()
   end
 
   defp movie_changeset(attrs),

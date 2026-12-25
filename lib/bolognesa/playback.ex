@@ -16,6 +16,7 @@ defmodule Bolognesa.Playback do
   alias Bolognesa.Playback.Application.UseCases.ValidateVideoSource
   alias Bolognesa.Playback.Domain.Policies.Negotiation
   alias Bolognesa.Playback.Domain.ReadModels.Source
+  alias Bolognesa.Playback.Domain.ReadModels.SubtitleTrack
   alias Bolognesa.Playback.Domain.ReadModels.TranscodeSession
   alias Bolognesa.Playback.Domain.ValueObjects.ContentRef
   alias Bolognesa.Playback.Domain.ValueObjects.DeliveryPlan
@@ -43,23 +44,23 @@ defmodule Bolognesa.Playback do
     do: StartVideoPlayback.call(actor, content_ref, file_id, EctoPlaybackRepository)
 
   @doc """
-  Read the WebVTT text of an extracted subtitle track of a video the actor can play. With an
-  `offset_ms`, its cues are moved to the time of a converted session starting there.
+  Read the WebVTT text of an extracted subtitle track, embedded or sidecar, of a video the
+  actor can play. With an `offset_ms`, its cues are moved to the time of a converted session starting there.
   """
   @spec fetch_subtitle(
           AuthenticatedUser.t() | nil,
           ContentRef.t(),
           integer(),
-          non_neg_integer(),
+          SubtitleTrack.id(),
           non_neg_integer()
         ) :: {:ok, String.t()} | {:error, reason()}
-  def fetch_subtitle(actor, content_ref, file_id, stream_index, offset_ms \\ 0),
+  def fetch_subtitle(actor, content_ref, file_id, track_id, offset_ms \\ 0),
     do:
       FetchSubtitle.call(
         actor,
         content_ref,
         file_id,
-        stream_index,
+        track_id,
         offset_ms,
         EctoPlaybackRepository,
         EctoSubtitleReader

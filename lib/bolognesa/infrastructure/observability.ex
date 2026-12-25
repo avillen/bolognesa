@@ -66,6 +66,7 @@ defmodule Bolognesa.Infrastructure.Observability do
                                   :user_id,
                                   :library_id,
                                   :scan_id,
+                                  :sidecar_id,
                                   :job_id,
                                   :attempt,
                                   :revision,

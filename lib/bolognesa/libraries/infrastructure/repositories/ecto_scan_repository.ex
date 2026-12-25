@@ -21,6 +21,7 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository do
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.ObanJobRecovery
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.ScanMapper
   alias Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository.ScanStore
+  alias Bolognesa.Libraries.Infrastructure.Repositories.EctoSidecarSubtitleRepository
   alias Bolognesa.Libraries.Infrastructure.Repositories.LibraryMapper
   alias Bolognesa.Libraries.Infrastructure.Repositories.MediaFileMapper
   alias Bolognesa.Libraries.Infrastructure.Repositories.Transaction
@@ -119,6 +120,10 @@ defmodule Bolognesa.Libraries.Infrastructure.Repositories.EctoScanRepository do
       saved = Map.new(stored, &{&1.relative_path, MediaFileMapper.to_media_file(&1)})
       schedule_inspections(entries, saved, inspections, existing, plans)
       schedule_identifications(scan.library_id, entries, saved, plans)
+
+      entries
+      |> Map.new(&{Map.fetch!(saved, &1.relative_path).id, &1.sidecars})
+      |> EctoSidecarSubtitleRepository.replace_in_transaction!()
 
       added = Enum.count(plans, fn {_path, plan} -> plan.new_discovery? end)
 

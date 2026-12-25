@@ -1,7 +1,7 @@
 defmodule Bolognesa.Libraries.Application.UseCases.ExtractSubtitles do
   @moduledoc """
-  Extracts the pending embedded text subtitle tracks of a file revision in one pass, storing
-  each track's outcome so it is never extracted again for that revision.
+  Extracts the pending text subtitle tracks of a file revision, or of a sidecar, in one pass,
+  storing each track's outcome so it is never extracted again for that version.
   """
 
   alias Bolognesa.Infrastructure.Observability.Events
@@ -11,25 +11,27 @@ defmodule Bolognesa.Libraries.Application.UseCases.ExtractSubtitles do
   alias Bolognesa.Libraries.Domain.Policies.SubtitleExtraction
 
   @permanent [:unreadable, :invalid_output]
-  @transient [:timeout, :tool_unavailable, :source_inaccessible]
-  # A rescan records the changed file as a new revision, which is extracted again.
+  @transient SubtitleExtraction.transient_failures()
+  # A rescan records the changed file as a new version, which is extracted again.
   @changed [:source_changed, :unsafe_entry]
 
   @type result :: :ok | {:error, SubtitleExtractor.failure() | :storage_unavailable}
 
   @spec call(
           MediaFile.id(),
-          SubtitleRepository.revision(),
+          SubtitleRepository.version(),
           pos_integer(),
           SubtitleRepository.adapter(),
           SubtitleExtractor.adapter(),
           integer() | nil
         ) :: result()
-  def call(file_id, revision, attempt, repository, extractor, job_id \\ nil) do
-    metadata = %{file_id: file_id, revision: revision, job_id: job_id, attempt: attempt}
+  def call(file_id, version, attempt, repository, extractor, job_id \\ nil) do
+    metadata =
+      Map.merge(version_id(version), %{file_id: file_id, job_id: job_id, attempt: attempt})
+
     started = Events.started_at()
 
-    case repository.begin_extraction(file_id, revision) do
+    case repository.begin_extraction(file_id, version) do
       {:ok, :stale} ->
         observe(:stale, metadata, started, :stale_attempt)
         :ok
@@ -40,7 +42,7 @@ defmodule Bolognesa.Libraries.Application.UseCases.ExtractSubtitles do
 
         context = %{
           file_id: file_id,
-          revision: revision,
+          version: version,
           indexes: indexes,
           attempt: attempt,
           repository: repository,
@@ -55,6 +57,9 @@ defmodule Bolognesa.Libraries.Application.UseCases.ExtractSubtitles do
         {:error, :storage_unavailable}
     end
   end
+
+  defp version_id({:sidecar, id}), do: %{sidecar_id: id}
+  defp version_id(revision), do: %{revision: revision}
 
   defp finish(context, {:ok, outcomes}), do: store(context, outcomes, :completed, nil, :ok)
 
@@ -78,7 +83,7 @@ defmodule Bolognesa.Libraries.Application.UseCases.ExtractSubtitles do
   defp failed(context, reason), do: Map.new(context.indexes, &{&1, {:error, reason}})
 
   defp store(context, outcomes, event, reason, result) do
-    case context.repository.store_extraction(context.file_id, context.revision, outcomes) do
+    case context.repository.store_extraction(context.file_id, context.version, outcomes) do
       :ok ->
         observe(event, context.metadata, context.started, reason)
         result

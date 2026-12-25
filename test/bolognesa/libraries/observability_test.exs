@@ -8,6 +8,7 @@ defmodule Bolognesa.Libraries.ObservabilityTest do
 
   alias Bolognesa.Libraries.Domain.ReadModels.ReconciliationResult
   alias Bolognesa.Libraries.Infrastructure.Jobs.Workers.InspectionWorker
+  alias Bolognesa.Libraries.Infrastructure.Jobs.Workers.SubtitleWorker
   alias Bolognesa.Libraries.Infrastructure.Services.LibraryStatusNotifications
 
   defmodule Repository do
@@ -101,6 +102,24 @@ defmodule Bolognesa.Libraries.ObservabilityTest do
 
     assert_receive {:event, [:bolognesa, :libraries, :subtitles, :stale], _,
                     %{reason: :stale_attempt}}
+  end
+
+  test "sidecar outcomes carry the sidecar instead of a revision" do
+    assert :ok = ExtractSubtitles.call(11, {:sidecar, 5}, 1, Repository, Extractor, 23)
+
+    assert_receive {:event, [:bolognesa, :libraries, :subtitles, :completed], _,
+                    %{file_id: 11, sidecar_id: 5, job_id: 23} = metadata}
+
+    refute Map.has_key?(metadata, :revision)
+
+    # Without adapters the use case raises.
+    job = %Oban.Job{id: 23, attempt: 1, args: %{"media_file_id" => 11, "sidecar_id" => 5}}
+    assert {:error, :unexpected_failure} = SubtitleWorker.perform(job, nil, nil)
+
+    assert_receive {:event, [:bolognesa, :libraries, :subtitles, :failed], _,
+                    %{file_id: 11, sidecar_id: 5, reason: :unexpected_failure} = metadata}
+
+    refute Map.has_key?(metadata, :revision)
   end
 
   test "stale completion does not announce success" do

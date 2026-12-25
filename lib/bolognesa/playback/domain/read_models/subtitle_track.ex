@@ -1,24 +1,28 @@
 defmodule Bolognesa.Playback.Domain.ReadModels.SubtitleTrack do
   @moduledoc """
-  An embedded subtitle track offered to the player. Text tracks are offered once their WebVTT
-  is extracted; image tracks are listed as unsupported, since they would need burning in.
+  A subtitle track offered to the player, embedded in the video or in a sidecar file next to it.
+  Text tracks are offered once their WebVTT is extracted; image tracks are listed as
+  unsupported, since they would need burning in.
   """
 
   alias Bolognesa.Playback.Domain.ReadModels.TechnicalTrack
 
+  @typedoc "The stream index of an embedded track, or a sidecar's ID."
+  @type id :: non_neg_integer() | {:sidecar, pos_integer()}
+
   @type t :: %__MODULE__{
-          index: non_neg_integer(),
+          id: id(),
           language: String.t() | nil,
           forced?: boolean(),
           supported?: boolean()
         }
 
-  @enforce_keys [:index, :supported?]
-  defstruct [:index, :language, :supported?, forced?: false]
+  @enforce_keys [:id, :supported?]
+  defstruct [:id, :language, :supported?, forced?: false]
 
   @image_codecs ["hdmv_pgs_subtitle", "dvd_subtitle", "dvb_subtitle"]
 
-  @doc "The offered tracks in stream order, given the indexes whose WebVTT is extracted."
+  @doc "The offered embedded tracks in stream order, given the indexes whose WebVTT is extracted."
   @spec offered([TechnicalTrack.t()], [non_neg_integer()]) :: [t()]
   def offered(tracks, extracted) do
     for %TechnicalTrack{kind: :subtitle, index: index} = track <- tracks,
@@ -26,7 +30,7 @@ defmodule Bolognesa.Playback.Domain.ReadModels.SubtitleTrack do
         supported? <- [offered_support(track, extracted)],
         supported? != nil do
       %__MODULE__{
-        index: index,
+        id: index,
         language: track.language,
         forced?: track.forced? == true,
         supported?: supported?

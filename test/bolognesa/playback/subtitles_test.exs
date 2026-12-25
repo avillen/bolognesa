@@ -47,8 +47,8 @@ defmodule Bolognesa.Playback.SubtitlesTest do
     ]
 
     assert SubtitleTrack.offered(tracks, [3]) == [
-             %SubtitleTrack{index: 3, language: nil, forced?: true, supported?: true},
-             %SubtitleTrack{index: 4, language: "eng", forced?: false, supported?: false}
+             %SubtitleTrack{id: 3, language: nil, forced?: true, supported?: true},
+             %SubtitleTrack{id: 4, language: "eng", forced?: false, supported?: false}
            ]
   end
 end

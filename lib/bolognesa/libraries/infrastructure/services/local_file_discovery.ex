@@ -6,13 +6,18 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.LocalFileDiscovery do
   directory and after each sink. Entries are read with lstat, so links are never
   followed. These checks detect replacements observed by the walk; File APIs do
   not provide an atomic snapshot against concurrent filesystem changes.
+
+  A video carries the subtitle files next to it, found by name and described by lstat. One that
+  cannot be read is left out, without failing the walk.
   """
   @behaviour Bolognesa.Libraries.Application.Ports.Services.FileDiscovery
 
   alias Bolognesa.Infrastructure.LocalSourcePath
   alias Bolognesa.Libraries.Domain.Policies.MediaExtensions
+  alias Bolognesa.Libraries.Domain.Policies.SidecarSubtitles
   alias Bolognesa.Libraries.Domain.ValueObjects.Files.DiscoveryRequest
   alias Bolognesa.Libraries.Domain.ValueObjects.Files.NewMediaFile
+  alias Bolognesa.Libraries.Domain.ValueObjects.Files.NewSidecarSubtitle
   alias Bolognesa.Libraries.Infrastructure.Jobs.Policies.ScanPolicy
 
   @batch_size ScanPolicy.batch_size()
@@ -25,25 +30,26 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.LocalFileDiscovery do
          source = %{
            root: root,
            identity: LocalSourcePath.identity(stat),
-           extensions: MediaExtensions.for_type(type)
+           extensions: MediaExtensions.for_type(type),
+           sidecars?: type != :music
          },
          {:ok, entries} <- list_directory(source, ""),
-         :ok <- traverse(source, [{"", entries}], [], 0, sink) do
+         :ok <- traverse(source, [frame(source, "", entries)], [], 0, sink) do
       revalidate_source(path, source)
     end
   end
 
   defp traverse(source, [], batch, _count, sink), do: emit_batch(source, batch, sink)
 
-  defp traverse(source, [{directory, []} | stack], batch, count, sink) do
+  defp traverse(source, [{directory, _sidecars, []} | stack], batch, count, sink) do
     with :ok <- check_directory(source, directory) do
       traverse(source, stack, batch, count, sink)
     end
   end
 
-  defp traverse(source, [{directory, [name | names]} | stack], batch, count, sink) do
+  defp traverse(source, [{directory, sidecars, [name | names]} | stack], batch, count, sink) do
     relative_path = join_relative(directory, name)
-    remaining = [{directory, names} | stack]
+    remaining = [{directory, sidecars, names} | stack]
 
     with {:ok, stat} <- entry_stat(absolute_path(source, relative_path)) do
       visit(source, relative_path, stat, remaining, batch, count, sink)
@@ -52,12 +58,12 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.LocalFileDiscovery do
 
   defp visit(source, path, %{type: :directory}, stack, batch, count, sink) do
     with {:ok, entries} <- list_directory(source, path) do
-      traverse(source, [{path, entries} | stack], batch, count, sink)
+      traverse(source, [frame(source, path, entries) | stack], batch, count, sink)
     end
   end
 
   defp visit(source, path, %{type: :regular} = stat, stack, batch, count, sink) do
-    if String.downcase(Path.extname(path), :ascii) in source.extensions,
+    if candidate?(source, path),
       do: add_candidate(source, path, stat, stack, batch, count, sink),
       else: traverse(source, stack, batch, count, sink)
   end
@@ -72,11 +78,50 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.LocalFileDiscovery do
            NewMediaFile.new(%{
              relative_path: path,
              size_bytes: stat.size,
-             modified_at: modified_at
+             modified_at: modified_at,
+             sidecars: sidecars(source, path, stack)
            }) do
       continue_batch(source, stack, [entry | batch], count + 1, sink)
     else
       _ -> {:error, :entry_unreadable}
+    end
+  end
+
+  # A pending directory: its path, its sidecars by video base and the names left to visit.
+  defp frame(%{sidecars?: false}, directory, names), do: {directory, %{}, names}
+
+  defp frame(source, directory, names) do
+    # Only folders with sidecars pay for telling videos from directories named like one.
+    videos =
+      if Enum.any?(names, &SidecarSubtitles.sidecar?/1),
+        do: Enum.filter(names, &(candidate?(source, &1) and regular?(source, directory, &1))),
+        else: []
+
+    {directory, SidecarSubtitles.by_video_base(names, videos), names}
+  end
+
+  defp regular?(source, directory, name) do
+    path = absolute_path(source, join_relative(directory, name))
+    match?({:ok, %{type: :regular}}, File.lstat(path))
+  end
+
+  defp candidate?(source, path),
+    do: String.downcase(Path.extname(path), :ascii) in source.extensions
+
+  # The directory of the file being visited is on top of the stack.
+  defp sidecars(source, path, [{directory, sidecars, _names} | _stack]) do
+    for sidecar <- Map.get(sidecars, path |> Path.basename() |> Path.rootname(), []),
+        sidecar_path = absolute_path(source, join_relative(directory, sidecar.name)),
+        {:ok, %{type: :regular} = stat} <- [File.lstat(sidecar_path, time: :posix)],
+        readable_entry(stat) == :ok,
+        {:ok, modified_at} <- [DateTime.from_unix(stat.mtime)] do
+      %NewSidecarSubtitle{
+        name: sidecar.name,
+        size_bytes: stat.size,
+        modified_at: modified_at,
+        language: sidecar.language,
+        forced?: sidecar.forced?
+      }
     end
   end
 

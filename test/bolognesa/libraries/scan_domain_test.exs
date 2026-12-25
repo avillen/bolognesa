@@ -13,7 +13,7 @@ defmodule Bolognesa.Libraries.ScanDomainTest do
   test "preserves subdirectories, case and whitespace without normalizing physical identity" do
     attrs = %{@attrs | relative_path: " Folder /MOVIE.MP4 "}
     assert {:ok, entry} = NewMediaFile.new(attrs)
-    assert Map.from_struct(entry) == attrs
+    assert Map.from_struct(entry) == Map.put(attrs, :sidecars, [])
   end
 
   test "preserves a non UTF-8 filename as physical identity" do

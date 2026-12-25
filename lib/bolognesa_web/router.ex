@@ -85,7 +85,7 @@ defmodule BolognesaWeb.Router do
 
     get "/episodes/:episode_id/media/:file_id", MediaController, :episode
 
-    get "/episodes/:episode_id/media/:file_id/subtitles/:stream_index",
+    get "/episodes/:episode_id/media/:file_id/subtitles/:track",
         MediaController,
         :episode_subtitles
 
@@ -99,7 +99,7 @@ defmodule BolognesaWeb.Router do
 
     get "/movies/:movie_id/media/:file_id", MediaController, :show
 
-    get "/movies/:movie_id/media/:file_id/subtitles/:stream_index",
+    get "/movies/:movie_id/media/:file_id/subtitles/:track",
         MediaController,
         :subtitles
 
