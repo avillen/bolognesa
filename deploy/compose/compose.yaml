@@ -51,7 +51,7 @@ services:
       BOLOGNESA_LIBRARY_ROOTS: ${BOLOGNESA_LIBRARY_ROOTS:-/media}
       # `-` rather than `:-`: an empty value must reach the app, where it disables the schedule.
       BOLOGNESA_LIBRARY_SCAN_SCHEDULE: ${BOLOGNESA_LIBRARY_SCAN_SCHEDULE-0 3 * * *}
-      BOLOGNESA_TRANSCODE_ROOT: /transcode
+      BOLOGNESA_TRANSCODE_ROOT: /tmp/bolognesa-transcode
       BOLOGNESA_TRANSCODE_THREADS: ${TRANSCODE_THREADS:-2}
       BOLOGNESA_TRANSCODE_MAX_SESSIONS: ${TRANSCODE_MAX_SESSIONS:-1}
       POOL_SIZE: "${POOL_SIZE:-10}"
@@ -65,8 +65,6 @@ services:
         read_only: true
         bind:
           create_host_path: false
-    tmpfs:
-      - /transcode:size=${TRANSCODE_TMPFS_SIZE:-512m},uid=65534,gid=65534,mode=0700
     command: ["/app/bin/server"]
 
 volumes:

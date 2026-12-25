@@ -44,10 +44,7 @@ if config_env() != :test do
          :transcode_root,
          System.get_env(
            "BOLOGNESA_TRANSCODE_ROOT",
-           if(config_env() == :prod,
-             do: "/transcode",
-             else: Path.join(System.tmp_dir!(), "bolognesa-transcode")
-           )
+           Path.join(System.tmp_dir!(), "bolognesa-transcode")
          )
 end
 

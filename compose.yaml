@@ -29,6 +29,7 @@ services:
       BIND_IP: 0.0.0.0
       BOLOGNESA_LAN_HTTP: "true"
       BOLOGNESA_LIBRARY_ROOTS: /media
+      BOLOGNESA_TRANSCODE_ROOT: /tmp/bolognesa-transcode
       TMDB_READ_TOKEN: ${TMDB_READ_TOKEN:-}
     ports:
       - "127.0.0.1:${BOLOGNESA_PORT:-4000}:4000"
@@ -37,8 +38,6 @@ services:
         source: ${MEDIA_PATH:-./media}
         target: /media
         read_only: true
-    tmpfs:
-      - /transcode:size=512m,uid=65534,gid=65534,mode=0700
     command: ["sh", "-c", "/app/bin/migrate && exec /app/bin/server"]
 
 volumes:
