@@ -394,6 +394,18 @@ defmodule BolognesaWeb.Movie.Review.LiveTest do
     refute has_element?(view, "#correction-file")
   end
 
+  test "retrying another file reports it outside the open panel", %{conn: conn} do
+    conn = admin_with_provider(conn)
+    [open, other] = queued(["Film.mkv", "Other.mkv"])
+    {:ok, view, _} = live(conn, ~p"/movies/review?#{%{file_id: open.id}}")
+    settle(view)
+
+    view |> element("#review-retry-#{other.id}") |> render_click()
+
+    assert has_element?(view, "#flash-info", "solicitada")
+    refute has_element?(view, "#correction-file", "solicitada")
+  end
+
   test "an unavailable file is explained and offers no actions", %{conn: conn} do
     conn = admin_with_provider(conn)
     [file] = queued(["Gone.mkv"])

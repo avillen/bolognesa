@@ -48,6 +48,31 @@ export async function verifySeriesUI(page, {baseUrl, ids, waitForStablePage}) {
         }
       }
     }
+    // Review screens with an open file: two columns on desktop, the panel first on phones.
+    const reviews = [
+      [`/series/review?file_id=${ids.series_review_file}`, "#series-file-correction", "#series-review-list"],
+      [`/movies/review?file_id=${ids.movie_review_file}`, "#correction-file", "#review-list"],
+    ];
+    for (const width of [320, 390, 1023, 1024, 1440]) {
+      await page.setViewportSize({width, height: 1000});
+      for (const [route, panelSelector, listSelector] of reviews) {
+        await page.goto(`${baseUrl}${route}`);
+        await page.locator(panelSelector).waitFor();
+        await page.locator(`${listSelector} [aria-current="true"]`).waitFor();
+        await waitForStablePage();
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false,
+          `Open review ${route} overflows at ${width}px`);
+        const panel = await page.locator(panelSelector).boundingBox();
+        const list = await page.locator(listSelector).boundingBox();
+        if (width >= 1024) {
+          assert(panel.x >= list.x + list.width, `Review is not in two columns at ${width}px`);
+        } else {
+          assert(panel.y + panel.height <= list.y, `Review panel is not before the list at ${width}px`);
+        }
+        assert(await page.locator(panelSelector).evaluate(el => el.scrollWidth <= el.clientWidth),
+          `Review panel content overflows at ${width}px`);
+      }
+    }
     // Both sides of the sidebar breakpoint keep four columns, so posters only shrink with the content.
     assert(Math.abs(catalogWidths.get(1024) - catalogWidths.get(1023)) < 60, "Sidebar causes an abrupt poster size change");
 

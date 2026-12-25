@@ -57,7 +57,44 @@ defmodule BolognesaWeb.Series.Review.LiveTest do
     {:ok, view, _} = live(ctx.conn, "/series/review")
     render_async(view)
     render_click(view, "retry", %{"file_id" => "bad"})
-    assert has_element?(view, "#series-review-feedback", "No se pudo")
+    assert has_element?(view, "#flash-error", "No se pudo")
+  end
+
+  test "retrying another file reports it outside the open panel", ctx do
+    other = queued(ctx, "Serie S01E01.mkv")
+    {:ok, view, _} = live(ctx.conn, "/series/review?file_id=#{ctx.media_file.id}")
+    render_async(view)
+
+    view |> element("#series-review-#{other.id} button", "Reintentar") |> render_click()
+
+    assert has_element?(view, "#flash-info", "solicitada")
+    refute has_element?(view, "#series-file-correction", "solicitada")
+  end
+
+  test "after saving in place, choosing again fills in what was just saved", ctx do
+    file = MediaFixtures.file(ctx.library.id, "Serie S01E01.mkv")
+    MediaFixtures.identify(file, 1, [1])
+    {:ok, view, _} = live(ctx.conn, "/series/review?file_id=#{file.id}")
+    render_async(view)
+    render_async(view)
+    view |> element("#series-candidate-201") |> render_click()
+    render_async(view)
+    view |> form("#series-season-form", season: %{number: "2"}) |> render_change()
+    render_async(view)
+
+    view
+    |> form("#series-correction-form", selection: %{episode_numbers: ["2"]})
+    |> render_submit()
+
+    # The correction, then the reload of the file that stays open.
+    render_async(view)
+    render_async(view)
+
+    view |> element("#series-candidate-201") |> render_click()
+    render_async(view)
+    assert has_element?(view, "#series-season-form input[value='2']")
+    assert has_element?(view, "#series-episode-selection input[value='2'][checked]")
+    refute has_element?(view, "#series-episode-selection input[value='1'][checked]")
   end
 
   test "a new search cancels the unfinished previous search", ctx do

@@ -86,12 +86,14 @@ defmodule BolognesaWeb.Movie.Review.Live do
       {:ok, _} ->
         {:noreply,
          socket
-         |> assign(:feedback, gettext("Identificación solicitada de nuevo."))
+         |> clear_flash()
+         |> put_flash(:info, gettext("Identificación solicitada de nuevo."))
          |> Load.call()
          |> LoadSelected.call()}
 
       _ ->
-        {:noreply, assign(socket, :feedback, gettext("No se pudo reintentar."))}
+        {:noreply,
+         socket |> clear_flash() |> put_flash(:error, gettext("No se pudo reintentar."))}
     end
   end
 

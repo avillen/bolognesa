@@ -5,7 +5,7 @@ defmodule BolognesaWeb.Movie.Review.Reducer.ApplyCorrectionResultCoordinator do
   """
   use Gettext, backend: BolognesaWeb.Gettext
   import Phoenix.Component, only: [assign: 3]
-  import Phoenix.LiveView, only: [put_flash: 3]
+  import Phoenix.LiveView, only: [put_flash: 3, clear_flash: 1]
   alias BolognesaWeb.LiveSupport.AsyncRequest
   alias BolognesaWeb.Movie.Review.Reducer.Load
   alias BolognesaWeb.Movie.Review.Reducer.LoadSelected
@@ -28,6 +28,7 @@ defmodule BolognesaWeb.Movie.Review.Reducer.ApplyCorrectionResultCoordinator do
   defp apply_result(socket, {:ok, {:ok, _}}) do
     socket
     |> assign(:saving?, false)
+    |> clear_flash()
     |> put_flash(:info, gettext("Identificación guardada."))
     |> Load.call()
     |> LoadSelected.call()

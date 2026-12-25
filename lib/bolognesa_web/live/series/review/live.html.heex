@@ -19,7 +19,7 @@
       </div>
     </div>
     <ReviewComponents.queue_nav queue={@queue} path={fn queue -> Paths.review(queue, 1) end} />
-    <p :if={@loading?} role="status">{gettext("Cargando archivos…")}</p>
+    <p :if={@loading?} id="series-review-loading" role="status">{gettext("Cargando archivos…")}</p>
     <MediaComponents.retry_alert
       :if={@error}
       patch={Paths.review(@queue, @page, @selected_file_id)}

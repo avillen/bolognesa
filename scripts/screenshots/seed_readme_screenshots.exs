@@ -51,10 +51,27 @@ defmodule ReadmeScreenshotSeed do
     })
   end
 
+  @doc "Seeds files waiting in the review queue and returns the first one's id."
+  def insert_review_files!(library_id, directory, files) do
+    [first | _] =
+      for {name, reason} <- files do
+        file = insert_media_file!(library_id, directory, name)
+
+        insert_identification!(file.id, :unmatched, nil, %{
+          needs_review: true,
+          failure_reason: reason
+        })
+
+        file.id
+      end
+
+    first
+  end
+
   @spec write_sample_audio!(String.t()) :: :ok
   def write_sample_audio!(path), do: DemoSupport.write_sine_wav!(path, 220)
 
-  def insert_identification!(media_file_id, state, content_id \\ nil) do
+  def insert_identification!(media_file_id, state, content_id \\ nil, overrides \\ %{}) do
     file = Repo.get!(MediaFileSchema, media_file_id)
     library = Repo.get!(LibrarySchema, file.library_id)
 
@@ -68,6 +85,8 @@ defmodule ReadmeScreenshotSeed do
       candidate_data: %{items: []},
       finished_at: if(state == :automatic, do: ~U[2025-01-15 12:00:00.000000Z])
     }
+
+    attrs = Map.merge(attrs, overrides)
 
     Repo.transaction(fn ->
       case library.content_type do
@@ -145,14 +164,12 @@ movie_file =
 
 ReadmeScreenshotSeed.insert_identification!(movie_file.id, :automatic, movie.id)
 
-review_file =
-  ReadmeScreenshotSeed.insert_media_file!(
-    movie_library.id,
-    movie_directory,
-    "Unidentified film.mkv"
-  )
-
-ReadmeScreenshotSeed.insert_identification!(review_file.id, :pending)
+movie_review_file =
+  ReadmeScreenshotSeed.insert_review_files!(movie_library.id, movie_directory, [
+    {"Unidentified film.mkv", "unusable_name"},
+    {"Harbour Lights (2019).mkv", "not_found"},
+    {"The Long Winter.mkv", "provider_unavailable"}
+  ])
 
 series =
   Repo.insert!(%SeriesSchema{
@@ -216,13 +233,11 @@ next_episode_id =
   end
 
 series_review_file =
-  ReadmeScreenshotSeed.insert_media_file!(
-    series_library.id,
-    series_directory,
-    "Unidentified episode.mkv"
-  )
-
-ReadmeScreenshotSeed.insert_identification!(series_review_file.id, :pending)
+  ReadmeScreenshotSeed.insert_review_files!(series_library.id, series_directory, [
+    {"Night Shift S01E01.mkv", "no_match"},
+    {"Night Shift S01E02.mkv", "ambiguous_series"},
+    {"Unidentified episode.mkv", "unusable_name"}
+  ])
 
 music_library =
   Repo.insert!(%LibrarySchema{name: "Music", path: music_directory, content_type: :music})
@@ -281,25 +296,46 @@ queue_middle_track =
   if System.get_env("BOLOGNESA_VERIFY_PERSISTENT_MUSIC") == "1" do
     middle_path = "Sample Ensemble/Night Signals/Quiet River.wav"
     ReadmeScreenshotSeed.write_sample_audio!(Path.join(music_directory, middle_path))
-    middle_file = ReadmeScreenshotSeed.insert_media_file!(music_library.id, music_directory, middle_path)
-    middle_tags = Bolognesa.Libraries.Domain.ValueObjects.Inspection.MusicTags.from_raw(%{
-      "title" => "Quiet River", "artist" => "Sample Ensemble", "album" => "Night Signals", "track" => "3"
-    })
-    Repo.insert!(%InspectionSchema{
-      media_file_id: middle_file.id, token: Ecto.UUID.generate(), observed_revision: 1,
-      state: :succeeded, format: "wav", duration_ms: 10_000,
-      tracks: %{"items" => [%{"kind" => "audio", "codec" => "pcm_s16le"}]},
-      music_tags: Map.from_struct(middle_tags)
-    }, log: false)
+
+    middle_file =
+      ReadmeScreenshotSeed.insert_media_file!(music_library.id, music_directory, middle_path)
+
+    middle_tags =
+      Bolognesa.Libraries.Domain.ValueObjects.Inspection.MusicTags.from_raw(%{
+        "title" => "Quiet River",
+        "artist" => "Sample Ensemble",
+        "album" => "Night Signals",
+        "track" => "3"
+      })
+
+    Repo.insert!(
+      %InspectionSchema{
+        media_file_id: middle_file.id,
+        token: Ecto.UUID.generate(),
+        observed_revision: 1,
+        state: :succeeded,
+        format: "wav",
+        duration_ms: 10_000,
+        tracks: %{"items" => [%{"kind" => "audio", "codec" => "pcm_s16le"}]},
+        music_tags: Map.from_struct(middle_tags)
+      },
+      log: false
+    )
+
     :ok = Music.refresh_track(middle_file.id, 1)
-    Repo.get_by!(Bolognesa.Infrastructure.Persistence.MusicTrackSchema, media_file_id: middle_file.id)
+
+    Repo.get_by!(Bolognesa.Infrastructure.Persistence.MusicTrackSchema,
+      media_file_id: middle_file.id
+    )
   end
 
 pending_queue_track =
   if System.get_env("BOLOGNESA_VERIFY_PERSISTENT_MUSIC") == "1" do
     pending_path = "Sample Ensemble/Night Signals/Queue Pending.wav"
     ReadmeScreenshotSeed.write_sample_audio!(Path.join(music_directory, pending_path))
-    pending_file = ReadmeScreenshotSeed.insert_media_file!(music_library.id, music_directory, pending_path)
+
+    pending_file =
+      ReadmeScreenshotSeed.insert_media_file!(music_library.id, music_directory, pending_path)
 
     inspection_tags =
       Bolognesa.Libraries.Domain.ValueObjects.Inspection.MusicTags.from_raw(%{
@@ -309,20 +345,26 @@ pending_queue_track =
         "track" => "4"
       })
 
-    Repo.insert!(%InspectionSchema{
-      media_file_id: pending_file.id,
-      token: Ecto.UUID.generate(),
-      observed_revision: 1,
-      state: :succeeded,
-      format: "wav",
-      duration_ms: 10_000,
-      tracks: %{"items" => [%{"kind" => "audio", "codec" => "pcm_s16le"}]},
-      music_tags: Map.from_struct(inspection_tags)
-    }, log: false)
+    Repo.insert!(
+      %InspectionSchema{
+        media_file_id: pending_file.id,
+        token: Ecto.UUID.generate(),
+        observed_revision: 1,
+        state: :succeeded,
+        format: "wav",
+        duration_ms: 10_000,
+        tracks: %{"items" => [%{"kind" => "audio", "codec" => "pcm_s16le"}]},
+        music_tags: Map.from_struct(inspection_tags)
+      },
+      log: false
+    )
 
     :ok = Music.refresh_track(pending_file.id, 1)
     Repo.update!(Ecto.Changeset.change(pending_file, revision: 2))
-    Repo.get_by!(Bolognesa.Infrastructure.Persistence.MusicTrackSchema, media_file_id: pending_file.id)
+
+    Repo.get_by!(Bolognesa.Infrastructure.Persistence.MusicTrackSchema,
+      media_file_id: pending_file.id
+    )
   end
 
 System.fetch_env!("BOLOGNESA_SCREENSHOT_IDS")
@@ -340,6 +382,8 @@ System.fetch_env!("BOLOGNESA_SCREENSHOT_IDS")
     music_middle_track: queue_middle_track && queue_middle_track.id,
     music_pending_track: pending_queue_track && pending_queue_track.id,
     movie: movie.id,
+    movie_review_file: movie_review_file,
+    series_review_file: series_review_file,
     series: series.id,
     season: season.id,
     episode: episode.id,

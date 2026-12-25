@@ -4,6 +4,7 @@ defmodule BolognesaWeb.Series.Review.Reducer.ApplySeasonResult do
   import Phoenix.Component, only: [assign: 2]
   import Phoenix.LiveView, only: [stream: 4]
   alias BolognesaWeb.LiveSupport.AsyncRequest
+  alias BolognesaWeb.Series.Review.Suggestion
 
   @spec call(Phoenix.LiveView.Socket.t(), reference(), {:ok, term()} | {:exit, term()}) ::
           Phoenix.LiveView.Socket.t()
@@ -15,7 +16,7 @@ defmodule BolognesaWeb.Series.Review.Reducer.ApplySeasonResult do
   end
 
   defp apply_result(socket, {:ok, {:ok, season}}) do
-    suggested = suggested_numbers(socket.assigns.suggestion, season.number)
+    suggested = suggested_numbers(Suggestion.of(socket.assigns.selected_item), season.number)
 
     episodes =
       Enum.map(season.episodes, fn episode ->

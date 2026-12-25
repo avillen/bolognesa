@@ -9,7 +9,6 @@ defmodule BolognesaWeb.Series.Review.Reducer.CloseFileCoordinator do
     |> ResetSelection.call()
     |> assign(
       selected_item: nil,
-      suggestion: nil,
       candidates: [],
       search_form: to_form(%{"query" => ""}, as: :search),
       season_form: to_form(%{"number" => "1"}, as: :season)

@@ -335,7 +335,8 @@ try {
     await page.setViewportSize({width: 1440, height: 1000});
     if (!librariesOnly) {
     await capture("library.png", `/movies?library_id=${ids.movie_library}`, "main h1", "#movies-loading");
-    await capture("movie-review.png", "/movies/review");
+    // The search has no TMDb token here, so its message marks the panel as settled.
+    await capture("movie-review.png", `/movies/review?file_id=${ids.movie_review_file}`, "#review-feedback", "#review-loading");
     await capture("movie.png", `/movies/${ids.movie}?library_id=${ids.movie_library}`);
     await page.locator("#movie-playback-options > summary").click();
     const previousAttempt = await page.locator("#movie-video-frame").getAttribute("data-attempt-id");
@@ -499,7 +500,7 @@ try {
     console.log("Verified music playback, refresh, album advance and navigation continuity with synthetic WAV audio.");
 
     await capture("series.png", `/series?library_id=${ids.series_library}`, "main h1", "#series-loading");
-    await capture("series-review.png", "/series/review");
+    await capture("series-review.png", `/series/review?file_id=${ids.series_review_file}`, "#series-review-feedback", "#series-review-loading");
     await capture("series-detail.png", `/series/${ids.series}?library_id=${ids.series_library}`);
     await capture("season.png", `/series/seasons/${ids.season}?library_id=${ids.series_library}`);
     await capture("episode.png", `/episodes/${ids.episode}?library_id=${ids.series_library}`);

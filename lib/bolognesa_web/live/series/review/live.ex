@@ -86,11 +86,12 @@ defmodule BolognesaWeb.Series.Review.Live do
       case result do
         {:ok, _} ->
           socket
-          |> assign(:feedback, gettext("Identificación solicitada de nuevo."))
+          |> clear_flash()
+          |> put_flash(:info, gettext("Identificación solicitada de nuevo."))
           |> Load.call(socket.assigns.page, socket.assigns.selected_file_id)
 
         _ ->
-          assign(socket, :feedback, gettext("No se pudo reintentar."))
+          socket |> clear_flash() |> put_flash(:error, gettext("No se pudo reintentar."))
       end
 
     {:noreply, socket}

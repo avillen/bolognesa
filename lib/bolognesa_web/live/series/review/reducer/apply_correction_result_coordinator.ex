@@ -5,7 +5,7 @@ defmodule BolognesaWeb.Series.Review.Reducer.ApplyCorrectionResultCoordinator do
   """
   use Gettext, backend: BolognesaWeb.Gettext
   import Phoenix.Component, only: [assign: 2]
-  import Phoenix.LiveView, only: [put_flash: 3]
+  import Phoenix.LiveView, only: [put_flash: 3, clear_flash: 1]
   alias BolognesaWeb.LiveSupport.AsyncRequest
   alias BolognesaWeb.Series.Review.Reducer.Load
 
@@ -27,6 +27,7 @@ defmodule BolognesaWeb.Series.Review.Reducer.ApplyCorrectionResultCoordinator do
         _ ->
           socket
           |> assign(saving?: false)
+          |> clear_flash()
           |> put_flash(:info, gettext("Identificación guardada."))
       end
 

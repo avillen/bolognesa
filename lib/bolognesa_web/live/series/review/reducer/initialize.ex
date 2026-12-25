@@ -18,7 +18,6 @@ defmodule BolognesaWeb.Series.Review.Reducer.Initialize do
       selected_item: nil,
       queue: :review,
       advance_from: nil,
-      suggestion: nil,
       candidates: [],
       series_id: nil,
       series_title: nil,

@@ -2,7 +2,7 @@ defmodule BolognesaWeb.Movie.Review.Reducer.AdvanceCoordinator do
   @moduledoc "After saving a queued file, opens the next one from the reloaded page."
   use Gettext, backend: BolognesaWeb.Gettext
   import Phoenix.Component, only: [assign: 2, assign: 3]
-  import Phoenix.LiveView, only: [push_patch: 2, put_flash: 3]
+  import Phoenix.LiveView, only: [push_patch: 2, put_flash: 3, clear_flash: 1]
   alias BolognesaWeb.Movie.Review.Paths
   alias BolognesaWeb.Movie.Review.Reducer.Load
 
@@ -30,6 +30,7 @@ defmodule BolognesaWeb.Movie.Review.Reducer.AdvanceCoordinator do
   defp finish(socket) do
     socket
     |> assign(saving?: false, advance_from: nil)
+    |> clear_flash()
     |> put_flash(:info, gettext("Identificación guardada."))
   end
 end
