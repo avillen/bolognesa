@@ -66,17 +66,22 @@ defmodule Bolognesa.Libraries.Infrastructure.Jobs.Workers.SubtitleWorker do
   end
 
   defp unexpected_failure(job, started) do
+    version =
+      case job.args do
+        %{"sidecar_id" => id} -> %{sidecar_id: id}
+        %{"revision" => revision} -> %{revision: revision}
+      end
+
     Events.emit(
       :libraries,
       :subtitles,
       :failed,
-      %{
+      Map.merge(version, %{
         file_id: job.args["media_file_id"],
-        revision: job.args["revision"],
         job_id: job.id,
         attempt: job.attempt,
         reason: :unexpected_failure
-      },
+      }),
       %{duration_ms: Events.elapsed(started)}
     )
 

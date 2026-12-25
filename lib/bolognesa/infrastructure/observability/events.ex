@@ -53,7 +53,7 @@ defmodule Bolognesa.Infrastructure.Observability.Events do
   @events for {{context, resource}, outcomes} <- @contracts,
               outcome <- outcomes,
               do: [:bolognesa, context, resource, outcome]
-  @ids [:user_id, :library_id, :scan_id, :file_id, :job_id, :attempt, :revision]
+  @ids [:user_id, :library_id, :scan_id, :file_id, :sidecar_id, :job_id, :attempt, :revision]
   @fields %{
     setup: [:user_id, :reason, :failure_stage, :result],
     session: [:user_id, :reason, :failure_stage, :operation, :result],
@@ -61,7 +61,16 @@ defmodule Bolognesa.Infrastructure.Observability.Events do
     member: [:user_id, :reason, :operation],
     scan: [:library_id, :scan_id, :job_id, :attempt, :reason, :failure_stage, :operation, :result],
     inspection: [:library_id, :file_id, :job_id, :attempt, :revision, :reason, :failure_stage],
-    subtitles: [:library_id, :file_id, :job_id, :attempt, :revision, :reason, :failure_stage],
+    subtitles: [
+      :library_id,
+      :file_id,
+      :sidecar_id,
+      :job_id,
+      :attempt,
+      :revision,
+      :reason,
+      :failure_stage
+    ],
     identification: [
       :user_id,
       :file_id,

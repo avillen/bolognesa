@@ -26,8 +26,9 @@ defmodule Bolognesa.Libraries.Application.UseCases.ExtractSubtitles do
           integer() | nil
         ) :: result()
   def call(file_id, version, attempt, repository, extractor, job_id \\ nil) do
-    # A sidecar has no revision: events drop the field.
-    metadata = %{file_id: file_id, revision: version, job_id: job_id, attempt: attempt}
+    metadata =
+      Map.merge(version_id(version), %{file_id: file_id, job_id: job_id, attempt: attempt})
+
     started = Events.started_at()
 
     case repository.begin_extraction(file_id, version) do
@@ -56,6 +57,9 @@ defmodule Bolognesa.Libraries.Application.UseCases.ExtractSubtitles do
         {:error, :storage_unavailable}
     end
   end
+
+  defp version_id({:sidecar, id}), do: %{sidecar_id: id}
+  defp version_id(revision), do: %{revision: revision}
 
   defp finish(context, {:ok, outcomes}), do: store(context, outcomes, :completed, nil, :ok)
 
