@@ -17,4 +17,14 @@ defmodule Bolognesa.Movies.TitleHintTest do
     assert {:error, :unusable_name} = TitleHint.from_path("private/1080p.WEB-DL.x265.mkv")
     assert {:error, :unusable_name} = TitleHint.from_path("carpeta/.mp4")
   end
+
+  test "the last year is the release year, earlier ones belong to the title" do
+    for {name, title, year} <- [
+          {"Blade.Runner.2049.2017.1080p.mkv", "Blade Runner 2049", 2017},
+          {"Wonder Woman 1984 (2020).mkv", "Wonder Woman 1984", 2020},
+          {"2001 A Space Odyssey (1968).mkv", "2001 A Space Odyssey", 1968}
+        ] do
+      assert {:ok, %{title: ^title, year: ^year}} = TitleHint.from_path(name)
+    end
+  end
 end

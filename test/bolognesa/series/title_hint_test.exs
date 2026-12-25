@@ -12,4 +12,9 @@ defmodule Bolognesa.Series.TitleHintTest do
     assert {:error, :unusable_name} = TitleHint.from_title(<<"serie-", 255>>)
     assert {:error, :unusable_name} = TitleHint.from_title("1080p.WEB-DL")
   end
+
+  test "the last year is the release year, earlier ones belong to the title" do
+    assert {:ok, %{title: "Class of 1999", year: 2024}} =
+             TitleHint.from_title("Class of 1999 (2024)")
+  end
 end

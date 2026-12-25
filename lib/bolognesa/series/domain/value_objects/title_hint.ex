@@ -41,7 +41,7 @@ defmodule Bolognesa.Series.Domain.ValueObjects.TitleHint do
   end
 
   defp split_year(stem) do
-    case Regex.run(~r/^(.*?)[._\s(\[]((?:19|20)\d{2})(?:[.)\]\s]|$)/u, stem) do
+    case Regex.run(~r/^(.*)[._\s(\[]((?:19|20)\d{2})(?:[.)\]\s]|$)/u, stem) do
       [_, prefix, year] -> {prefix, String.to_integer(year)}
       _ -> {stem, nil}
     end
