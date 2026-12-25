@@ -1,7 +1,7 @@
 defmodule BolognesaWeb.Series.Review.Components.CorrectionPanel do
   @moduledoc false
   use BolognesaWeb, :html
-  alias BolognesaWeb.MediaComponents
+  alias BolognesaWeb.ReviewComponents
 
   attr :selected_item, :any, required: true
   attr :search_form, :any, required: true
@@ -68,11 +68,14 @@ defmodule BolognesaWeb.Series.Review.Components.CorrectionPanel do
         </.form>
         <p :if={@searching?} role="status">{gettext("Buscando series…")}</p>
         <div id="series-candidates" class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          <.candidate
+          <ReviewComponents.candidate_card
             :for={candidate <- @candidates}
+            id={"series-candidate-#{candidate.provider_id}"}
             candidate={candidate}
+            icon="hero-tv"
+            event="choose"
             selected?={candidate.provider_id == @series_id}
-            saving?={@saving?}
+            disabled={@saving?}
           />
         </div>
         <div :if={@series_id} class="space-y-4">
@@ -145,42 +148,6 @@ defmodule BolognesaWeb.Series.Review.Components.CorrectionPanel do
         {gettext("Marcar sin identificar")}
       </Button.button>
     </Card.card>
-    """
-  end
-
-  attr :candidate, :any, required: true
-  attr :selected?, :boolean, required: true
-  attr :saving?, :boolean, required: true
-
-  defp candidate(assigns) do
-    ~H"""
-    <Button.button
-      id={"series-candidate-#{@candidate.provider_id}"}
-      type="button"
-      phx-click="choose"
-      phx-value-id={@candidate.provider_id}
-      aria-pressed={to_string(@selected?)}
-      disabled={@saving?}
-      variant="outline"
-      class="h-auto min-w-0 flex-col items-stretch justify-start whitespace-normal p-2 text-left font-normal aria-pressed:border-accent aria-pressed:bg-primary/10"
-    >
-      <div class="poster-art media-poster-art">
-        <div class="media-art-fallback" aria-hidden="true">
-          <.icon name="hero-tv" class="size-9" />
-        </div>
-        <img
-          :if={@candidate.poster_path}
-          id={"series-candidate-#{@candidate.provider_id}-poster"}
-          phx-hook="ImageFallback"
-          phx-update="ignore"
-          src={MediaComponents.tmdb_image_url(@candidate.poster_path, "w185")}
-          alt=""
-          loading="lazy"
-          class="absolute inset-0 size-full object-cover"
-        />
-      </div>
-      <span class="break-words">{@candidate.title} {@candidate.year}</span>
-    </Button.button>
     """
   end
 

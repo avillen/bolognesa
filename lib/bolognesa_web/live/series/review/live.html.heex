@@ -18,15 +18,7 @@
         <Badge.badge :if={!@loading? && !@error} id="series-review-total">{@total}</Badge.badge>
       </div>
     </div>
-    <nav aria-label={gettext("Vistas de revisión")} class="flex gap-2">
-      <.link
-        :for={{queue, label} <- [review: gettext("Por revisar"), other: gettext("Otros")]}
-        id={"series-queue-#{queue}"}
-        patch={Paths.review(queue, 1)}
-        aria-current={if @queue == queue, do: "page"}
-        class={button_variant(%{variant: "nav"})}
-      >{label}</.link>
-    </nav>
+    <ReviewComponents.queue_nav queue={@queue} path={fn queue -> Paths.review(queue, 1) end} />
     <p :if={@loading?} role="status">{gettext("Cargando archivos…")}</p>
     <MediaComponents.retry_alert
       :if={@error}
