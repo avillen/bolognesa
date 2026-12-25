@@ -85,7 +85,10 @@ export function createPlaybackRecovery(hook) {
       pending = null
       active = true
       if (restored) hook.diagnostics?.report("restored")
-      if (autoplay) video.play().catch(() => hook.diagnostics?.report("autoplay_blocked"))
+      // A reload aborts a pending play() (AbortError); only a refusal by the browser is a blocked autoplay.
+      if (autoplay) video.play().catch(error => {
+        if (error?.name === "NotAllowedError") hook.diagnostics?.report("autoplay_blocked")
+      })
       else video.pause()
     },
     save,

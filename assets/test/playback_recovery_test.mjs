@@ -77,11 +77,20 @@ test("rejected autoplay of a restored stream leaves controls usable", async () =
   const f = setup()
   interrupt(f, 400)
   Object.assign(f.el.dataset, {sessionId: "retry", offsetMs: "400000", durationMs: "1000000"})
-  f.video.play = () => Promise.reject(new Error("NotAllowedError"))
+  f.video.play = () => Promise.reject(new DOMException("blocked", "NotAllowedError"))
   f.recovery.source({retry: true})
   f.recovery.ready()
   await new Promise(setImmediate)
   assert.deepEqual(f.reports, ["restored", "autoplay_blocked"])
+  f.recovery.destroy()
+})
+
+test("a play() aborted by a reload is not reported as blocked autoplay", async () => {
+  const f = setup()
+  f.video.play = () => Promise.reject(new DOMException("aborted", "AbortError"))
+  f.recovery.source(); f.recovery.ready()
+  await new Promise(setImmediate)
+  assert.deepEqual(f.reports, [])
   f.recovery.destroy()
 })
 

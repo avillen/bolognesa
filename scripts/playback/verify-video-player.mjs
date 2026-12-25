@@ -463,7 +463,9 @@ try {
     (document.querySelector("video").currentTime > 18 && !document.querySelector("video").paused), null, {timeout: 60000})
   const damaged = await damagedPage.evaluate(() => window.events.map(([name, data]) =>
     name === "playback_diagnostic" ? data.diagnostic : name))
-  assert.ok(damaged.includes("error"), `The damaged fixture must fail to decode: ${JSON.stringify(damaged)}`)
+  assert.ok(damaged.filter(name => name === "error").length >= 2,
+    `The damaged fixture must fail to decode again after the first jump: ${JSON.stringify(damaged)}`)
+  assert.ok(!damaged.includes("autoplay_blocked"), `A jump is not a blocked autoplay: ${JSON.stringify(damaged)}`)
   assert.ok(!damaged.includes("playback_error"), `Direct playback must skip the damage: ${JSON.stringify(damaged)}`)
   await damagedPage.close()
   console.log("Damaged media: direct playback skipped a real decode error without asking for conversion.")
