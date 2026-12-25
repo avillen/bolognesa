@@ -28,4 +28,17 @@ defmodule Bolognesa.Movies.IdentificationPolicyTest do
     assert IdentificationPolicy.needs_review?(hint, %{candidate | year: 2002})
     assert IdentificationPolicy.needs_review?(hint, %{candidate | title: "Another"})
   end
+
+  test "non-Latin titles are compared by their letters" do
+    hint = %{title: "千と千尋の神隠し", year: nil}
+
+    candidate = %Bolognesa.Movies.Domain.ValueObjects.MovieCandidate{
+      provider_id: 1,
+      title: "千と千尋の神隠し",
+      year: nil
+    }
+
+    refute IdentificationPolicy.needs_review?(hint, candidate)
+    assert IdentificationPolicy.needs_review?(hint, %{candidate | title: "となりのトトロ"})
+  end
 end

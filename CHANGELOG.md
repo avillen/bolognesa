@@ -31,6 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A TMDb outage or rate limit no longer marks files as failed after about a minute: identification keeps retrying for about an hour.
 - Signing out on one device no longer stops the video that is being converted for the same account on another device.
 - Episode files with a resolution or an audio codec in their name, such as `[1920x1080]` or `DDP5.1x264`, are identified instead of being left for review.
+- Titles in non-Latin alphabets, such as Japanese, are no longer all treated as equal when matching TMDb results.
 
 ## [0.7.0] - 2026-12-15
 

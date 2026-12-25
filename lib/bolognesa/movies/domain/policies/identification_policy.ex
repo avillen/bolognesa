@@ -54,6 +54,6 @@ defmodule Bolognesa.Movies.Domain.Policies.IdentificationPolicy do
     |> String.downcase()
     |> String.normalize(:nfd)
     |> String.replace(~r/\p{Mn}/u, "")
-    |> String.replace(~r/[^a-z0-9]/u, "")
+    |> String.replace(~r/[^\p{L}\p{N}]/u, "")
   end
 end
