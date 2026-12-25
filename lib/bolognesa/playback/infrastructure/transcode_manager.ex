@@ -115,9 +115,6 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager do
     :ok
   end
 
-  @spec stop_by_actor(pos_integer()) :: :ok
-  def stop_by_actor(actor_id), do: stop_actor(actor_id, :logout)
-
   @impl true
   def init(opts) do
     # Each session is one FFmpeg producer; suspended sessions still hold a slot.

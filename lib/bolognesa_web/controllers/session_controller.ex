@@ -2,7 +2,6 @@ defmodule BolognesaWeb.SessionController do
   use BolognesaWeb, :controller
 
   alias Bolognesa.Accounts
-  alias Bolognesa.Playback
   alias BolognesaWeb.DevicePairing
   alias BolognesaWeb.UserAuth
 
@@ -70,8 +69,6 @@ defmodule BolognesaWeb.SessionController do
   def delete(conn, _params) do
     case Accounts.end_session(get_session(conn, :user_token)) do
       :ok ->
-        Playback.stop_actor_video_transcode(conn.assigns.current_scope.actor)
-
         conn
         |> delete_session(:user_token)
         |> configure_session(drop: true)

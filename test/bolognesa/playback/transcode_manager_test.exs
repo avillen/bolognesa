@@ -396,7 +396,7 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
     assert {:ok, ^next} = TranscodeManager.lookup(next.id)
     assert length(session_directories()) == 2
 
-    assert :ok = TranscodeManager.stop_by_actor(2)
+    assert :ok = TranscodeManager.stop(second.id)
     assert {:ok, _} = TranscodeManager.start(3, {:movie, 2}, 3, source, conversion, 0)
   end
 
@@ -545,16 +545,6 @@ defmodule Bolognesa.Playback.TranscodeManagerTest do
     assert :ok = PlaybackContext.resume_video_transcode(owner, session.id)
     assert {:error, :not_found} = PlaybackContext.resume_video_transcode(other, session.id)
     assert {:error, :not_found} = PlaybackContext.resume_video_transcode(owner, "unknown")
-  end
-
-  test "logout cleanup only stops the matching actor", %{source: source} do
-    assert {:ok, session} =
-             TranscodeManager.start(1, {:movie, 2}, 3, source, plan(source, :full_conversion), 0)
-
-    assert :ok = TranscodeManager.stop_by_actor(2)
-    assert {:ok, _} = TranscodeManager.lookup(session.id)
-    assert :ok = TranscodeManager.stop_by_actor(1)
-    assert {:error, :not_found} = TranscodeManager.lookup(session.id)
   end
 
   test "rejects a temporary directory inside a media library", %{source: source} do

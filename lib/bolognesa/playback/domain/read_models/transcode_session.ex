@@ -16,7 +16,6 @@ defmodule Bolognesa.Playback.Domain.ReadModels.TranscodeSession do
   ]
   @internal_close_reasons [
     :session_replaced,
-    :logout,
     :owner_terminated,
     :idle_timeout,
     :storage_limit,
@@ -41,7 +40,6 @@ defmodule Bolognesa.Playback.Domain.ReadModels.TranscodeSession do
   @type close_reason ::
           stop_reason()
           | :session_replaced
-          | :logout
           | :owner_terminated
           | :idle_timeout
           | :storage_limit

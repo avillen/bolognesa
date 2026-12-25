@@ -12,7 +12,7 @@ defmodule Bolognesa.Playback.TranscodeSessionTest do
   end
 
   test "closures the server decides itself are reportable but not accepted from callers" do
-    for reason <- [:session_replaced, :logout, :idle_timeout, :storage_limit, :ffmpeg_failed] do
+    for reason <- [:session_replaced, :idle_timeout, :storage_limit, :ffmpeg_failed] do
       assert reason in TranscodeSession.close_reasons()
       refute reason in TranscodeSession.stop_reasons()
     end

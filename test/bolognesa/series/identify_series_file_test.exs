@@ -183,7 +183,7 @@ defmodule Bolognesa.Series.IdentifySeriesFileTest do
     assert {:error, :provider_unavailable} =
              IdentifySeriesFile.call(file.id, token, 1, Repository, Provider)
 
-    assert :ok = IdentifySeriesFile.call(file.id, token, 3, Repository, Provider)
+    assert :ok = IdentifySeriesFile.call(file.id, token, 12, Repository, Provider)
 
     assert {:ok, %{state: :failed, failure_reason: "provider_unavailable"}} =
              Repository.get(file.id)

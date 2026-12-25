@@ -77,6 +77,21 @@ defmodule Bolognesa.Series.EpisodeHintTest do
     assert {:error, :unusable_name} = EpisodeHint.from_path("/private/Serie/S01E01.mkv")
   end
 
+  test "ignores video resolutions and codec names next to a marker" do
+    for name <- ["Serie S01E01 [1920x1080].mkv", "Serie S01E01 DDP5.1x264.mkv"] do
+      assert {:ok, %{title: "Serie", season_number: 1, episode_numbers: [1]}} =
+               EpisodeHint.from_path(name)
+    end
+
+    assert {:ok, %{title: "Serie", part_number: 2}} =
+             EpisodeHint.from_path("Serie 1920x1080 S01E01-part2.mkv")
+
+    assert {:ok, 2} = EpisodePart.from_path("Serie 1920x1080 S01E01-part2.mkv")
+
+    assert {:ok, %{season_number: 1, episode_numbers: [264]}} =
+             EpisodeHint.from_path("Serie 1x264.mkv")
+  end
+
   test "suggests the strict result when the name is identifiable" do
     assert %{title: "Serie Ejemplo", season_number: 1, episode_numbers: [2, 3]} =
              EpisodeSuggestion.from_path("Serie.Ejemplo.S01E02E03.mkv")

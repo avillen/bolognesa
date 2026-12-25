@@ -6,6 +6,9 @@ defmodule Bolognesa.Series.Domain.ValueObjects.EpisodeHint do
 
   @marker ~r/(?<![a-z0-9])(?:s\d+e\d+|\d+x\d+)/iu
   @parts ~r/\A(?:s(?<season>\d+)e|(?<alternate>\d+)x)(?<episodes>\d+(?:(?:e|x)\d+|-(?:e)?\d+)*)(?<remainder>.*)\z/iu
+  # Video resolutions and audio-channels-plus-codec names look like `season x episode` markers.
+  # No `u` flag: names that are not valid UTF-8 must pass through.
+  @noise ~r/(?<!\d)(?:\d{3,4}x\d{3,4}|\d\.\dx26[45])(?!\d)/i
   @folder ~r/\A(?:season[ ._-]*|temporada[ ._-]*|s)(\d+)\z/iu
 
   @type t :: %__MODULE__{
@@ -29,7 +32,7 @@ defmodule Bolognesa.Series.Domain.ValueObjects.EpisodeHint do
   def from_path(_), do: {:error, :unusable_name}
 
   defp parse(path) do
-    stem = path |> Path.basename() |> Path.rootname()
+    stem = path |> Path.basename() |> Path.rootname() |> strip_noise()
 
     with {:ok, offset} <- marker(stem),
          prefix = binary_part(stem, 0, offset),
@@ -49,6 +52,10 @@ defmodule Bolognesa.Series.Domain.ValueObjects.EpisodeHint do
        }}
     end
   end
+
+  @doc "Removes video resolutions and codec names that read as episode markers."
+  @spec strip_noise(binary()) :: binary()
+  def strip_noise(name), do: String.replace(name, @noise, "")
 
   defp valid_part_selection(nil, _), do: :ok
   defp valid_part_selection(_, [_]), do: :ok

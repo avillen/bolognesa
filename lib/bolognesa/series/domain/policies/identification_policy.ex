@@ -1,6 +1,8 @@
 defmodule Bolognesa.Series.Domain.Policies.IdentificationPolicy do
   @moduledoc "Classifies review outcomes and bounds automatic identification retries."
 
+  @max_attempts 12
+
   @review_reasons [
     :unusable_name,
     :ambiguous_name,
@@ -40,11 +42,15 @@ defmodule Bolognesa.Series.Domain.Policies.IdentificationPolicy do
           | {:retry, :rate_limited | :provider_unavailable}
           | {:fail, provider_reason()}
 
+  @doc "Attempts before a transient provider failure is final."
+  @spec max_attempts() :: pos_integer()
+  def max_attempts, do: @max_attempts
+
   @spec failure_action(reason(), pos_integer()) :: action()
   def failure_action(reason, _attempt) when reason in @review_reasons, do: {:review, reason}
 
   def failure_action(reason, attempt)
-      when reason in [:rate_limited, :provider_unavailable] and attempt < 3,
+      when reason in [:rate_limited, :provider_unavailable] and attempt < @max_attempts,
       do: {:retry, reason}
 
   def failure_action(reason, _attempt) when reason in @provider_reasons, do: {:fail, reason}

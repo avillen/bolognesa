@@ -1,9 +1,11 @@
 defmodule Bolognesa.Series.Domain.ValueObjects.EpisodePart do
   @moduledoc "An optional explicitly numbered physical part of an episode."
 
+  alias Bolognesa.Series.Domain.ValueObjects.EpisodeHint
+
   @spec from_path(binary()) :: {:ok, nil | pos_integer()} | {:error, :ambiguous_name}
   def from_path(path) do
-    stem = path |> Path.basename() |> Path.rootname()
+    stem = path |> Path.basename() |> Path.rootname() |> EpisodeHint.strip_noise()
 
     case Regex.run(~r/(?:s\d+e\d+|\d+x\d+)(.*)\z/i, stem) do
       [_, suffix] -> from_suffix(suffix)

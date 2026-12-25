@@ -14,8 +14,6 @@ defmodule Bolognesa.Series.Domain.ValueObjects.EpisodeSuggestion do
 
   defstruct [:title, :season_number, episode_numbers: []]
 
-  # Video resolutions and codec names look like `season x episode` markers.
-  @noise ~r/(?<!\d)(?:\d{3,4}x\d{3,4}|\d+x26[45])(?!\d)/iu
   @marker ~r/(?<!\d)(?:s\d+e\d+|\d{1,2}x\d{1,3}(?!\d))/iu
 
   @spec from_path(binary()) :: t() | nil
@@ -28,7 +26,7 @@ defmodule Bolognesa.Series.Domain.ValueObjects.EpisodeSuggestion do
     stem =
       path
       |> Path.basename(Path.extname(path))
-      |> String.replace(@noise, "")
+      |> EpisodeHint.strip_noise()
       |> String.trim_trailing()
 
     exact(path, stem) || tolerant(path, stem)

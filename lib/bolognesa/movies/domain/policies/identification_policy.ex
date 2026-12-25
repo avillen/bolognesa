@@ -3,6 +3,8 @@ defmodule Bolognesa.Movies.Domain.Policies.IdentificationPolicy do
 
   alias Bolognesa.Movies.Domain.ValueObjects.MovieCandidate
 
+  @max_attempts 12
+
   @type hint :: %{title: String.t(), year: integer() | nil}
   @type failure_reason ::
           :unusable_name
@@ -20,11 +22,15 @@ defmodule Bolognesa.Movies.Domain.Policies.IdentificationPolicy do
       (not is_nil(hint.year) and not is_nil(candidate.year) and hint.year != candidate.year)
   end
 
+  @doc "Attempts before a transient provider failure is final."
+  @spec max_attempts() :: pos_integer()
+  def max_attempts, do: @max_attempts
+
   @spec failure_action(failure_reason(), pos_integer()) :: failure_action()
   def failure_action(reason, attempt) do
     safe_reason = safe_reason(reason)
 
-    if safe_reason in [:rate_limited, :provider_unavailable] and attempt < 3,
+    if safe_reason in [:rate_limited, :provider_unavailable] and attempt < @max_attempts,
       do: {:retry, safe_reason},
       else: {:fail, safe_reason}
   end
@@ -48,6 +54,6 @@ defmodule Bolognesa.Movies.Domain.Policies.IdentificationPolicy do
     |> String.downcase()
     |> String.normalize(:nfd)
     |> String.replace(~r/\p{Mn}/u, "")
-    |> String.replace(~r/[^a-z0-9]/u, "")
+    |> String.replace(~r/[^\p{L}\p{N}]/u, "")
   end
 end

@@ -1,6 +1,8 @@
 defmodule Bolognesa.Movies.Infrastructure.Jobs.Workers.IdentificationWorker do
   @moduledoc "Runs a token-protected movie identification."
-  use Oban.Worker, queue: :identifications, max_attempts: 3
+  alias Bolognesa.Movies.Domain.Policies.IdentificationPolicy
+
+  use Oban.Worker, queue: :identifications, max_attempts: IdentificationPolicy.max_attempts()
   alias Bolognesa.Infrastructure.Jobs.IdentificationJob
   alias Bolognesa.Movies.Application.Ports.Providers.MovieProvider
   alias Bolognesa.Movies.Application.Ports.Repositories.IdentificationRepository
