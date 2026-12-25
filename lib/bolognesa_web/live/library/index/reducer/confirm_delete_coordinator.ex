@@ -5,6 +5,7 @@ defmodule BolognesaWeb.Library.Index.Reducer.ConfirmDeleteCoordinator do
 
   alias Bolognesa.Libraries
   alias BolognesaWeb.Library.Index.LibraryRows
+  alias BolognesaWeb.Library.Index.Reducer.FetchScanStatuses
   alias BolognesaWeb.Library.Index.ScanStatuses
   alias BolognesaWeb.LibraryNavigation
 
@@ -27,6 +28,7 @@ defmodule BolognesaWeb.Library.Index.Reducer.ConfirmDeleteCoordinator do
         |> LibraryNavigation.refresh()
         |> assign(:scan_feedback, nil)
         |> assign(:success, gettext("Biblioteca «%{name}» borrada.", name: target.name))
+        |> FetchScanStatuses.call()
 
       {:error, reason} ->
         socket

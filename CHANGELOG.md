@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Direct playback skips a briefly damaged spot in a video, losing a few seconds, instead of switching to conversion.
+- While a library is analysed, the Libraries page updates its counts at most once every 2 seconds, which reduces the load on the server.
 - Movie and series review work as an inbox. "Por revisar" lists only the files you can resolve (the rest are under "Otros"), an opened file searches its title on its own (series also fill in the season and episodes from the file name), results show posters, and saving moves on to the next file. Entering a TMDb ID for a movie is now a folded fallback.
 
 ### Fixed

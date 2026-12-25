@@ -14,6 +14,7 @@ defmodule BolognesaWeb.Library.Index.Live do
   alias BolognesaWeb.Library.Index.Reducer.InitializeCoordinator
   alias BolognesaWeb.Library.Index.Reducer.PrepareRename
   alias BolognesaWeb.Library.Index.Reducer.PrepareTarget
+  alias BolognesaWeb.Library.Index.Reducer.RefreshScanStatusesCoordinator
   alias BolognesaWeb.Library.Index.Reducer.RenameCoordinator
   alias BolognesaWeb.Library.Index.Reducer.SaveCoordinator
   alias BolognesaWeb.Library.Index.Reducer.StartScan
@@ -70,8 +71,15 @@ defmodule BolognesaWeb.Library.Index.Live do
     do: {:noreply, RenameCoordinator.call(socket, params)}
 
   @impl true
-  def handle_info({:library_status_changed, _library_id}, socket),
-    do: {:noreply, FetchScanStatuses.call(socket)}
+  def handle_info({:library_status_changed, _library_id}, socket) do
+    socket = assign(socket, :scan_refresh_pending?, true)
+    {:noreply, RefreshScanStatusesCoordinator.call(socket)}
+  end
+
+  def handle_info(:scan_refresh_interval_elapsed, socket) do
+    socket = assign(socket, :scan_throttled?, false)
+    {:noreply, RefreshScanStatusesCoordinator.call(socket)}
+  end
 
   @impl true
   def handle_async({:scan_statuses, request_id}, result, socket),

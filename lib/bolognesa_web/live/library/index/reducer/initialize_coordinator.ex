@@ -25,6 +25,7 @@ defmodule BolognesaWeb.Library.Index.Reducer.InitializeCoordinator do
       |> assign(:scan_request_id, make_ref())
       |> assign(:scan_loading?, false)
       |> assign(:scan_refresh_pending?, false)
+      |> assign(:scan_throttled?, false)
       |> assign(:scan_feedback, nil)
       |> assign(:reinspect_target, nil)
       |> assign(:delete_target, nil)
