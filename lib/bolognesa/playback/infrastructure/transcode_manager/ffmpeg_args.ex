@@ -90,7 +90,7 @@ defmodule Bolognesa.Playback.Infrastructure.TranscodeManager.FfmpegArgs do
 
   # HEVC needs the hvc1 sample entry; the default tag for AV1 is already av01.
   defp fmp4_tag_args(%{codec_string: "av01." <> _}), do: []
-  defp fmp4_tag_args(_hevc), do: ["-tag:v", "hvc1"]
+  defp fmp4_tag_args(%{codec_string: "hvc1." <> _}), do: ["-tag:v", "hvc1"]
 
   defp planned_audio_args(:copy, _configuration), do: ["-c:a", "copy"]
   defp planned_audio_args(:absent, _configuration), do: ["-an"]

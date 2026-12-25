@@ -89,7 +89,9 @@ defmodule Bolognesa.Playback.FfmpegArgsTest do
 
   test "copied HEVC is tagged hvc1 and published as fMP4 segments" do
     plan = plan(:audio_conversion)
-    plan = %{plan | configuration: %{plan.configuration | container: :fmp4, mime: "video/mp4"}}
+    video = %{plan.configuration.video | codec_string: "hvc1.2.4.L150.B0"}
+    configuration = %{plan.configuration | container: :fmp4, mime: "video/mp4", video: video}
+    plan = %{plan | configuration: configuration}
     args = FfmpegArgs.for(plan, "/movies/original.mkv", "/tmp/session", 12_000)
     pairs = Enum.chunk_every(args, 2, 1, :discard)
 
