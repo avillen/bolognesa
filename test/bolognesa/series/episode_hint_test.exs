@@ -2,6 +2,7 @@ defmodule Bolognesa.Series.EpisodeHintTest do
   use ExUnit.Case, async: true
   alias Bolognesa.Series.Domain.ValueObjects.EpisodeHint
   alias Bolognesa.Series.Domain.ValueObjects.EpisodePart
+  alias Bolognesa.Series.Domain.ValueObjects.EpisodeSuggestion
 
   test "manual part parsing preserves opaque filename bytes" do
     assert {:ok, 2} = EpisodePart.from_path(<<255>> <> " S01E01-part2.mp4")
@@ -74,5 +75,48 @@ defmodule Bolognesa.Series.EpisodeHintTest do
     assert {:error, :unusable_name} = EpisodeHint.from_path("Serie 123.mkv")
     assert {:error, :unusable_name} = EpisodeHint.from_path(<<255>>)
     assert {:error, :unusable_name} = EpisodeHint.from_path("/private/Serie/S01E01.mkv")
+  end
+
+  test "suggests the strict result when the name is identifiable" do
+    assert %{title: "Serie Ejemplo", season_number: 1, episode_numbers: [2, 3]} =
+             EpisodeSuggestion.from_path("Serie.Ejemplo.S01E02E03.mkv")
+  end
+
+  test "suggests a marker stuck to the title, which identification keeps rejecting" do
+    assert {:error, :unusable_name} = EpisodeHint.from_path("TitleWords5x14.mkv")
+
+    assert %{title: "Title Words", season_number: 5, episode_numbers: [14]} =
+             EpisodeSuggestion.from_path("TitleWords5x14.mkv")
+
+    for path <- [
+          "Serie Ejemplo/TitleWords5x14.mkv",
+          "Serie Ejemplo/Temporada 5/TitleWords5x14.mkv"
+        ] do
+      assert %{title: "Serie Ejemplo", season_number: 5, episode_numbers: [14]} =
+               EpisodeSuggestion.from_path(path)
+    end
+  end
+
+  test "does not read video resolutions or codecs as markers" do
+    for name <- ["Serie Ejemplo 1920x1080.mkv", "Serie Ejemplo 5.1x264.mkv"] do
+      assert %{season_number: nil, episode_numbers: []} = EpisodeSuggestion.from_path(name)
+    end
+
+    assert %{title: "Serie Ejemplo", season_number: 1, episode_numbers: [2]} =
+             EpisodeSuggestion.from_path("Serie Ejemplo S01E02 1920x1080.mkv")
+  end
+
+  test "suggests only the title without a usable selection, or nothing" do
+    assert %{title: "Serie Ejemplo", season_number: nil, episode_numbers: []} =
+             EpisodeSuggestion.from_path("Serie Ejemplo S01E01 S02E02 extra.mkv")
+
+    assert %{title: "Serie Ejemplo", episode_numbers: []} =
+             EpisodeSuggestion.from_path("Serie Ejemplo/Season 1/05.mkv")
+
+    assert %{title: "Serie Ejemplo", episode_numbers: []} =
+             EpisodeSuggestion.from_path("Serie Ejemplo.mkv")
+
+    assert EpisodeSuggestion.from_path("0001.mkv") == nil
+    assert EpisodeSuggestion.from_path(<<255>>) == nil
   end
 end

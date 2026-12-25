@@ -9,6 +9,9 @@ defmodule BolognesaWeb.Movie.Review.Reducer.Initialize do
     socket
     |> assign(:page_title, gettext("Revisar identificaciones"))
     |> assign(:page, 1)
+    |> assign(:queue, :review)
+    |> assign(:advance_from, nil)
+    |> assign(:choice, nil)
     |> assign(:page_size, 0)
     |> assign(:total, 0)
     |> assign(:loading?, true)

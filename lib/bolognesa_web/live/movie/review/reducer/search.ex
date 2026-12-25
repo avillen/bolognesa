@@ -10,10 +10,19 @@ defmodule BolognesaWeb.Movie.Review.Reducer.Search do
   def call(socket, query) do
     actor = socket.assigns.current_scope.actor
 
-    socket
-    |> assign(:searching?, true)
-    |> assign(:candidates, [])
-    |> assign(:form, to_form(%{"query" => query, "tmdb_id" => ""}, as: :correction))
-    |> AsyncRequest.start(:candidates, fn -> Movies.search_candidates(actor, query) end)
+    socket =
+      socket
+      |> assign(:candidates, [])
+      |> assign(:choice, nil)
+      |> assign(:feedback, nil)
+      |> assign(:form, to_form(%{"query" => query, "tmdb_id" => ""}, as: :correction))
+
+    if String.trim(query) == "" do
+      socket |> AsyncRequest.cancel(:candidates) |> assign(:searching?, false)
+    else
+      socket
+      |> assign(:searching?, true)
+      |> AsyncRequest.start(:candidates, fn -> Movies.search_candidates(actor, query) end)
+    end
   end
 end

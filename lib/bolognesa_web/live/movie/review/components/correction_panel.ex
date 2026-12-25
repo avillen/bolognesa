@@ -1,95 +1,132 @@
 defmodule BolognesaWeb.Movie.Review.Components.CorrectionPanel do
   @moduledoc false
   use BolognesaWeb, :html
+  alias BolognesaWeb.ReviewComponents
 
+  attr :selected_item, :any, required: true
   attr :form, :any, required: true
-  attr :selected_file_id, :any, required: true
-  attr :selected_item, :any, required: true, doc: "the selected file's review item, once read"
+  attr :candidates, :list, required: true
+  attr :choice, :any, required: true, doc: "`{:poster, candidate}`, `{:id, tmdb_id}` or `nil`"
   attr :searching?, :boolean, required: true
   attr :saving?, :boolean, required: true
-  attr :candidates, :list, required: true
+  attr :feedback, :string, default: nil
+  attr :class, :string, default: nil
 
+  @spec panel(map()) :: Phoenix.LiveView.Rendered.t()
   def panel(assigns) do
     ~H"""
-    <Card.card class="p-5 sm:p-7">
-      <h2 class="text-lg font-semibold text-ink">{gettext("Corrección manual")}</h2>
-      <p :if={is_nil(@selected_file_id)} class="mt-2 text-sm text-muted">
-        {gettext("Selecciona un archivo de la lista.")}
-      </p>
-      <p
-        :if={@selected_file_id && is_nil(@selected_item)}
-        id="correction-file-loading"
-        role="status"
-        class="mt-2 text-sm text-muted"
+    <Card.card id="correction-file" class={"space-y-4 p-5 #{@class}"}>
+      <h2
+        id={"correction-heading-#{@selected_item.file_id}"}
+        tabindex="-1"
+        phx-mounted={JS.focus()}
+        class="text-lg font-semibold break-all"
       >
-        {gettext("Cargando ficha…")}
+        {gettext("Corregir")} {@selected_item.filename}
+      </h2>
+      <p :if={@selected_item.movie_title} id="correction-current-movie">
+        {gettext("Actual:")} {@selected_item.movie_title}
       </p>
-      <div :if={@selected_item} id="correction-file" class="mt-2 space-y-1 text-sm text-muted">
-        <p>{gettext("Archivo seleccionado: %{value0}", value0: @selected_item.filename)}</p>
-        <p :if={@selected_item.movie_title} id="correction-current-movie">
-          {gettext("Actual:")} {@selected_item.movie_title}
+      <p :if={@selected_item.availability != :available} id="correction-unavailable">
+        {gettext(
+          "Este archivo no está disponible. Podrás corregirlo cuando vuelva a aparecer en un escaneo."
+        )}
+      </p>
+      <div :if={@selected_item.availability == :available} class="space-y-4">
+        <.form
+          for={@form}
+          id="correction-form"
+          phx-change="search"
+          phx-submit="search"
+          class="flex flex-wrap gap-2 items-end"
+        >
+          <div class="min-w-48 flex-1">
+            <.input
+              field={@form[:query]}
+              phx-debounce="300"
+              id="correction-query"
+              type="search"
+              label={gettext("Buscar en TMDb")}
+              disabled={@saving?}
+            />
+          </div>
+          <Button.button id="correction-search" disabled={@saving? || @searching?} class="mb-2">
+            {gettext("Buscar")}
+          </Button.button>
+        </.form>
+        <p :if={@searching?} role="status">{gettext("Buscando…")}</p>
+        <div
+          :if={@candidates != []}
+          id="correction-candidates"
+          class="grid grid-cols-2 gap-2 sm:grid-cols-3"
+        >
+          <ReviewComponents.candidate_card
+            :for={candidate <- @candidates}
+            id={"candidate-#{candidate.provider_id}"}
+            candidate={candidate}
+            icon="hero-film"
+            event="choose_candidate"
+            selected?={chosen?(@choice, candidate)}
+            disabled={@saving?}
+          />
+        </div>
+        <p :if={@choice} id="correction-choice" role="status">
+          {gettext("Se guardará: %{title}", title: choice_label(@choice))}
         </p>
-      </div>
-      <.form
-        for={@form}
-        id="correction-form"
-        phx-change="search"
-        phx-submit="search"
-        class="mt-5 space-y-4"
-      >
-        <.input
-          field={@form[:query]}
-          phx-debounce="300"
-          id="correction-query"
-          type="search"
-          label={gettext("Buscar en TMDb")}
-          class="w-full rounded-md border border-border-strong bg-raised px-4 py-3 text-ink outline-none focus:border-accent"
-        />
-        <Button.button
-          id="correction-search"
-          type="submit"
-          disabled={is_nil(@selected_file_id) || @searching?}
-          variant="outline"
-          class="w-full"
-        >{if @searching?, do: gettext("Buscando…"), else: gettext("Buscar")}</Button.button>
-      </.form>
-      <div id="correction-candidates" class="mt-5 space-y-2">
-        <Button.button
-          :for={candidate <- @candidates}
-          id={"candidate-#{candidate.provider_id}"}
-          type="button"
-          phx-click="choose_candidate"
-          phx-value-tmdb_id={candidate.provider_id}
-          variant="outline"
-          class="w-full justify-start whitespace-normal p-3 text-left font-normal"
-        >{candidate.title} {candidate.year}</Button.button>
-      </div>
-      <.form for={@form} id="correction-choice-form" phx-submit="correct" class="mt-5 space-y-3">
-        <.input
-          field={@form[:tmdb_id]}
-          id="correction-tmdb-id"
-          type="number"
-          label={gettext("ID de TMDb")}
-          min="1"
-          class="w-full rounded-md border border-border-strong bg-raised px-4 py-3 text-ink outline-none focus:border-accent"
-        />
         <Button.button
           id="correction-submit"
-          type="submit"
-          disabled={is_nil(@selected_file_id) || @saving?}
-          phx-disable-with={gettext("Guardando…")}
-          class="w-full"
-        >{gettext("Confirmar película")}</Button.button>
-      </.form>
+          type="button"
+          phx-click="correct"
+          disabled={@saving? || is_nil(@choice)}
+        >
+          {save_label(@saving?, @selected_item.reviewable?)}
+        </Button.button>
+        <details id="correction-by-id" phx-mounted={JS.ignore_attributes("open")}>
+          <summary class="min-h-11 cursor-pointer text-sm text-muted">
+            {gettext("¿No aparece? Indica su ID de TMDb")}
+          </summary>
+          <.form for={@form} id="correction-choice-form" phx-change="choose_id" phx-submit="correct">
+            <.input
+              field={@form[:tmdb_id]}
+              id="correction-tmdb-id"
+              type="number"
+              label={gettext("ID de TMDb")}
+              min="1"
+              disabled={@saving?}
+            />
+          </.form>
+        </details>
+      </div>
+      <p
+        :if={@feedback}
+        id="review-feedback"
+        role="status"
+        class="rounded-md border border-accent/30 p-4 text-accent-soft"
+      >
+        {@feedback}
+      </p>
       <Button.button
+        :if={@selected_item.availability == :available}
         id="correction-unidentified"
         type="button"
         phx-click="unidentified"
-        disabled={is_nil(@selected_file_id) || @saving?}
+        disabled={@saving?}
         variant="outline"
-        class="mt-3 w-full"
-      >{gettext("Dejar sin identificar")}</Button.button>
+      >
+        {gettext("Marcar sin identificar")}
+      </Button.button>
     </Card.card>
     """
   end
+
+  defp chosen?({:poster, chosen}, candidate), do: chosen.provider_id == candidate.provider_id
+  defp chosen?({:id, id}, candidate), do: id == candidate.provider_id
+  defp chosen?(nil, _), do: false
+
+  defp choice_label({:poster, candidate}), do: "#{candidate.title} #{candidate.year}"
+  defp choice_label({:id, id}), do: gettext("película con ID de TMDb %{id}", id: id)
+
+  defp save_label(true, _), do: gettext("Guardando…")
+  defp save_label(false, true), do: gettext("Guardar y siguiente")
+  defp save_label(false, false), do: gettext("Guardar")
 end

@@ -16,11 +16,14 @@ defmodule BolognesaWeb.Series.Review.Reducer.Initialize do
       feedback: nil,
       selected_file_id: nil,
       selected_item: nil,
-      candidate_titles: %{},
+      queue: :review,
+      advance_from: nil,
+      candidates: [],
       series_id: nil,
       series_title: nil,
       season_number: nil,
       episode_numbers: [],
+      missing_episodes: [],
       searching?: false,
       season_loading?: false,
       saving?: false,
@@ -30,10 +33,8 @@ defmodule BolognesaWeb.Series.Review.Reducer.Initialize do
       selection_form: to_form(%{"episode_numbers" => []}, as: :selection)
     )
     |> stream_configure(:reviews, dom_id: &"series-review-#{&1.file_id}")
-    |> stream_configure(:candidates, dom_id: &"series-candidate-#{&1.provider_id}")
     |> stream_configure(:episodes, dom_id: &"select-episode-#{&1.number}")
     |> stream(:reviews, [])
-    |> stream(:candidates, [])
     |> stream(:episodes, [])
   end
 end

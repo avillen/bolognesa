@@ -95,10 +95,10 @@ defmodule Bolognesa.Series do
         EctoWatchedEntriesReader
       )
 
-  @spec list_review_items(AuthenticatedUser.t(), pos_integer()) ::
+  @spec list_review_items(AuthenticatedUser.t(), pos_integer(), :review | :other) ::
           {:ok, SeriesReviewPage.t()} | {:error, reason()}
-  def list_review_items(actor, page),
-    do: ListSeriesReviewItems.call(actor, page, EctoSeriesReviewReader)
+  def list_review_items(actor, page, queue \\ :review),
+    do: ListSeriesReviewItems.call(actor, queue, page, EctoSeriesReviewReader)
 
   @spec search_candidates(AuthenticatedUser.t(), String.t()) ::
           {:ok, [Bolognesa.Series.Domain.ValueObjects.SeriesCandidate.t()]} | {:error, reason()}

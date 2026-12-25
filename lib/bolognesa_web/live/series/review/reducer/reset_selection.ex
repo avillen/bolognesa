@@ -13,6 +13,7 @@ defmodule BolognesaWeb.Series.Review.Reducer.ResetSelection do
       series_title: nil,
       season_number: nil,
       episode_numbers: [],
+      missing_episodes: [],
       season_loading?: false,
       searching?: false,
       feedback: nil,

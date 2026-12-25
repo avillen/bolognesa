@@ -2,7 +2,6 @@ defmodule BolognesaWeb.Series.Review.Reducer.ApplyCandidatesResult do
   @moduledoc false
   use Gettext, backend: BolognesaWeb.Gettext
   import Phoenix.Component, only: [assign: 2]
-  import Phoenix.LiveView, only: [stream: 4]
   alias BolognesaWeb.LiveSupport.AsyncRequest
 
   @spec call(Phoenix.LiveView.Socket.t(), reference(), {:ok, term()} | {:exit, term()}) ::
@@ -15,13 +14,11 @@ defmodule BolognesaWeb.Series.Review.Reducer.ApplyCandidatesResult do
   end
 
   defp apply_result(socket, {:ok, {:ok, items}}) do
-    socket
-    |> assign(
+    assign(socket,
       searching?: false,
-      candidate_titles: Map.new(items, &{&1.provider_id, &1.title}),
+      candidates: items,
       feedback: if(items == [], do: gettext("No se encontraron series."), else: nil)
     )
-    |> stream(:candidates, items, reset: true)
   end
 
   defp apply_result(socket, _),

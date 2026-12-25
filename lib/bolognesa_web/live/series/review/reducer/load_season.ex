@@ -20,6 +20,7 @@ defmodule BolognesaWeb.Series.Review.Reducer.LoadSeason do
       season_loading?: true,
       season_number: nil,
       episode_numbers: [],
+      missing_episodes: [],
       feedback: nil,
       season_form: to_form(%{"number" => number}, as: :season)
     )

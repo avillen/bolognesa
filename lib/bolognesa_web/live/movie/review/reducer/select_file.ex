@@ -12,6 +12,7 @@ defmodule BolognesaWeb.Movie.Review.Reducer.SelectFile do
     |> assign(:selected_file_id, file_id)
     |> assign(:selected_item, nil)
     |> assign(:candidates, [])
+    |> assign(:choice, nil)
     |> assign(:searching?, false)
     |> assign(:saving?, false)
     |> assign(:form, to_form(%{"query" => "", "tmdb_id" => ""}, as: :correction))

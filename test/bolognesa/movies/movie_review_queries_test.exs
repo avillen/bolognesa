@@ -1,5 +1,6 @@
 defmodule Bolognesa.Movies.MovieReviewQueriesTest do
   alias Bolognesa.MovieIdentificationFixtures
+  alias Ecto.Changeset
   alias Ecto.UUID
   use Bolognesa.DataCase, async: false
 
@@ -16,7 +17,7 @@ defmodule Bolognesa.Movies.MovieReviewQueriesTest do
   alias Bolognesa.Movies.Domain.ReadModels.ReviewMovieFile
   alias Bolognesa.Movies.Infrastructure.Readers.EctoMovieReviewReader
 
-  test "shows pending, failed and manually unidentified files to administrators only" do
+  test "splits the queue into what can be resolved and the rest, for administrators only" do
     library =
       Repo.insert!(LibrarySchema.changeset(%LibrarySchema{}, %{name: "Review", path: "/review"}))
 
@@ -79,29 +80,34 @@ defmodule Bolognesa.Movies.MovieReviewQueriesTest do
       movie.id
     )
 
+    admin = %AuthenticatedUser{id: 1, role: :admin}
     assert {:error, :forbidden} = Movies.list_review_items(nil, 1)
 
-    assert {:ok,
-            %MovieReviewPage{
-              items: [%MovieReviewItem{} | _] = items,
-              total: 4,
-              page_size: 24
-            }} =
-             Movies.list_review_items(%AuthenticatedUser{id: 1, role: :admin}, 1)
+    assert {:ok, %MovieReviewPage{items: items, total: 2, page_size: 24}} =
+             Movies.list_review_items(admin, 1)
 
-    assert Enum.map(items, & &1.filename) == ["a.mkv", "b.mkv", "c.mkv", "d.mkv"]
+    assert Enum.map(items, &{&1.filename, &1.reviewable?}) == [{"b.mkv", true}, {"d.mkv", true}]
     assert List.last(items).movie_title == "Película dudosa"
+    assert List.last(items).suggested_title == "Película dudosa"
+    assert hd(items).suggested_title == "b"
 
-    assert {:ok, {[{%IdentificationDecision{}, file, nil} | _] = entries, 4, 24}} =
-             EctoMovieReviewReader.list_review_items(1)
+    assert {:ok, %MovieReviewPage{items: others, total: 2}} =
+             Movies.list_review_items(admin, 1, :other)
+
+    assert Enum.map(others, &{&1.filename, &1.manual?}) == [{"a.mkv", false}, {"c.mkv", true}]
+
+    assert {:ok, {[{%IdentificationDecision{}, file, nil}, last], 2, 24}} =
+             EctoMovieReviewReader.list_review_items(:review, 1)
 
     assert file.__struct__ == ReviewMovieFile
-    assert file.relative_path == "a.mkv"
-
-    assert {_, _, %ReviewMovie{id: movie_id, title: "Película dudosa"}} =
-             List.last(entries)
-
+    assert file.relative_path == "b.mkv"
+    assert {_, _, %ReviewMovie{id: movie_id, title: "Película dudosa"}} = last
     assert movie_id == movie.id
+
+    missing = Repo.get!(MediaFileSchema, linked_file.id)
+    missing |> Changeset.change(availability: :missing) |> Repo.update!()
+    assert {:ok, %{total: 1}} = Movies.list_review_items(admin, 1)
+    assert {:ok, %{total: 3}} = Movies.list_review_items(admin, 1, :other)
   end
 
   test "fetches a confirmed movie file outside the review queue for correction" do

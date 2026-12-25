@@ -89,10 +89,10 @@ defmodule Bolognesa.Movies do
   def unmark_watched(actor, movie_id),
     do: UnmarkWatchedMovie.call(actor, movie_id, EctoWatchedMoviesRepository)
 
-  @spec list_review_items(AuthenticatedUser.t(), pos_integer()) ::
+  @spec list_review_items(AuthenticatedUser.t(), pos_integer(), :review | :other) ::
           {:ok, MovieReviewPage.t()} | {:error, reason()}
-  def list_review_items(actor, page),
-    do: ListMovieReviewItems.call(actor, page, EctoMovieReviewReader)
+  def list_review_items(actor, page, queue \\ :review),
+    do: ListMovieReviewItems.call(actor, queue, page, EctoMovieReviewReader)
 
   @doc "Read one movie file for correction, whether or not it is in the review queue."
   @spec fetch_review_item(AuthenticatedUser.t(), pos_integer()) ::

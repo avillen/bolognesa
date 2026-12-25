@@ -17,7 +17,7 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMovieReviewReader do
   @page_size 24
 
   @impl true
-  def list_review_items(page) do
+  def list_review_items(queue, page) do
     Availability.run(fn ->
       base =
         from [identification] in movie_files(),
@@ -25,6 +25,7 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMovieReviewReader do
             identification.state in [:pending, :failed, :unmatched, :manual_unidentified] or
               identification.needs_review == true
 
+      base = where(base, ^queue_filter(queue))
       total = Repo.aggregate(base, :count, :id, log: false)
 
       rows =
@@ -42,6 +43,22 @@ defmodule Bolognesa.Movies.Infrastructure.Readers.EctoMovieReviewReader do
 
       {:ok, {Enum.map(rows, &entry/1), total, @page_size}}
     end)
+  end
+
+  defp queue_filter(:review), do: reviewable()
+
+  defp queue_filter(:other) do
+    reviewable = reviewable()
+    dynamic(not (^reviewable))
+  end
+
+  defp reviewable do
+    dynamic(
+      [identification, file],
+      file.availability == :available and
+        identification.state not in [:pending, :manual_unidentified] and
+        (identification.state in [:unmatched, :failed] or identification.needs_review)
+    )
   end
 
   @impl true

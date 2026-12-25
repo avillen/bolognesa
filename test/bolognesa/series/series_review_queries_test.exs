@@ -45,7 +45,7 @@ defmodule Bolognesa.Series.SeriesReviewQueriesTest do
     assert length(page.items) == 2
     assert hd(page.items).episode_numbers == [1, 2]
     assert List.last(page.items).failure_reason == "unusable_name"
-    assert {:ok, %{total: 1}} = Movies.list_review_items(@actor, 1)
+    assert {:ok, %{total: 1}} = Movies.list_review_items(@actor, 1, :other)
     assert {:error, :forbidden} = Series.list_review_items(nil, 1)
     assert {:error, :invalid_page} = Series.list_review_items(@actor, 0)
   end
@@ -77,6 +77,44 @@ defmodule Bolognesa.Series.SeriesReviewQueriesTest do
     |> Repo.update!()
 
     file
+  end
+
+  test "separates what can be resolved from the rest of the queue, each with its total" do
+    library = SeriesFixtures.library()
+
+    decide = fn name, state, attrs ->
+      file = SeriesFixtures.file(library.id, name)
+
+      Repo.insert!(
+        struct(
+          %SeriesIdentificationSchema{
+            media_file_id: file.id,
+            observed_revision: 1,
+            token: UUID.generate(),
+            state: state,
+            needs_review: true
+          },
+          attrs
+        )
+      )
+
+      file
+    end
+
+    unmatched = decide.("unmatched.mkv", :unmatched, [])
+    failed = decide.("failed.mkv", :failed, [])
+    pending = decide.("pending.mkv", :pending, needs_review: false)
+    discarded = decide.("discarded.mkv", :manual_unidentified, needs_review: false)
+    missing = decide.("missing.mkv", :unmatched, [])
+    missing |> Changeset.change(availability: :missing) |> Repo.update!()
+
+    assert {:ok, %{total: 2, items: items}} = Series.list_review_items(@actor, 1)
+    assert Enum.map(items, & &1.file_id) == [unmatched.id, failed.id]
+    assert Enum.all?(items, & &1.reviewable?)
+
+    assert {:ok, %{total: 3, items: others}} = Series.list_review_items(@actor, 1, :other)
+    assert Enum.map(others, & &1.file_id) == [pending.id, discarded.id, missing.id]
+    refute Enum.any?(others, & &1.reviewable?)
   end
 
   test "reads an identified file for correction even outside the review queue" do

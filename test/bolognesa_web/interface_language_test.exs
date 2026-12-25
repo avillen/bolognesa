@@ -76,8 +76,8 @@ defmodule BolognesaWeb.InterfaceLanguageTest do
   end
 
   for {kind, path, selector} <- [
-        {:movie, "/movies/review", "#review-list"},
-        {:series, "/series/review", "#series-review-list"}
+        {:movie, "/movies/review?queue=other", "#review-list"},
+        {:series, "/series/review?queue=other", "#series-review-list"}
       ] do
     test "pending #{kind} review rows use English", %{conn: conn} do
       library =

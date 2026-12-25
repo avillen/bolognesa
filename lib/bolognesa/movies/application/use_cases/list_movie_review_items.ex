@@ -9,14 +9,15 @@ defmodule Bolognesa.Movies.Application.UseCases.ListMovieReviewItems do
 
   @spec call(
           Bolognesa.Accounts.Domain.Entities.AuthenticatedUser.t(),
+          MovieReviewReader.queue(),
           pos_integer(),
           MovieReviewReader.adapter()
         ) ::
           {:ok, MovieReviewPage.t()} | {:error, :forbidden | :invalid_page | :unavailable}
-  def call(actor, page, reader) do
+  def call(actor, queue, page, reader) do
     with :ok <- Accounts.authorize(actor, :admin),
          :ok <- ReadQuery.validate_page(page),
-         {:ok, {entries, total, page_size}} <- reader.list_review_items(page) do
+         {:ok, {entries, total, page_size}} <- reader.list_review_items(queue, page) do
       {:ok,
        %MovieReviewPage{
          items: Enum.map(entries, &MovieReviewItem.from_domain/1),

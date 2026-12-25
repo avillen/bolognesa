@@ -3,18 +3,10 @@ defmodule BolognesaWeb.Series.Review.Reducer.ApplyReviewsResult do
   use Gettext, backend: BolognesaWeb.Gettext
   import Phoenix.Component, only: [assign: 2]
   import Phoenix.LiveView, only: [stream: 4]
-  alias BolognesaWeb.LiveSupport.AsyncRequest
 
-  @spec call(Phoenix.LiveView.Socket.t(), reference(), {:ok, term()} | {:exit, term()}) ::
+  @spec call(Phoenix.LiveView.Socket.t(), {:ok, term()} | {:exit, term()}) ::
           Phoenix.LiveView.Socket.t()
-  def call(socket, ref, result) do
-    case AsyncRequest.complete(socket, :reviews, ref) do
-      {:ok, socket} -> apply_result(socket, result)
-      :stale -> socket
-    end
-  end
-
-  defp apply_result(socket, {:ok, {:ok, {page, item}}}) do
+  def call(socket, {:ok, {:ok, {page, item}}}) do
     socket
     |> assign(
       loading?: false,
@@ -26,7 +18,7 @@ defmodule BolognesaWeb.Series.Review.Reducer.ApplyReviewsResult do
     |> stream(:reviews, page.items, reset: true)
   end
 
-  defp apply_result(socket, _),
+  def call(socket, _),
     do:
       assign(socket,
         loading?: false,

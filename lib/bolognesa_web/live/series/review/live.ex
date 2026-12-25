@@ -5,13 +5,17 @@ defmodule BolognesaWeb.Series.Review.Live do
   alias Bolognesa.Series
   alias BolognesaWeb.MediaComponents
   alias BolognesaWeb.Params
+  alias BolognesaWeb.ReviewComponents
+  alias BolognesaWeb.Series.Review.Components.CorrectionPanel
   alias BolognesaWeb.Series.Review.Components.ReviewItem
+  alias BolognesaWeb.Series.Review.Paths
   alias BolognesaWeb.Series.Review.Reducer.ApplyCandidatesResult
   alias BolognesaWeb.Series.Review.Reducer.ApplyCorrectionResultCoordinator
-  alias BolognesaWeb.Series.Review.Reducer.ApplyReviewsResult
+  alias BolognesaWeb.Series.Review.Reducer.ApplyReviewsResultCoordinator
   alias BolognesaWeb.Series.Review.Reducer.ApplySeasonResult
   alias BolognesaWeb.Series.Review.Reducer.BeginCorrectionCoordinator
   alias BolognesaWeb.Series.Review.Reducer.ChooseSeriesCoordinator
+  alias BolognesaWeb.Series.Review.Reducer.CloseFileCoordinator
   alias BolognesaWeb.Series.Review.Reducer.Initialize
   alias BolognesaWeb.Series.Review.Reducer.Load
   alias BolognesaWeb.Series.Review.Reducer.LoadSeason
@@ -27,12 +31,14 @@ defmodule BolognesaWeb.Series.Review.Live do
     page = Params.page(params["page"])
     file_id = Params.positive_integer(params["file_id"])
 
+    queue = if params["queue"] == "other", do: :other, else: :review
+
     socket =
       if file_id != socket.assigns.selected_file_id,
-        do: socket |> ResetSelection.call() |> assign(:selected_item, nil),
+        do: CloseFileCoordinator.call(socket),
         else: socket
 
-    {:noreply, Load.call(socket, page, file_id)}
+    {:noreply, socket |> assign(:queue, queue) |> Load.call(page, file_id)}
   end
 
   @impl true
@@ -45,10 +51,19 @@ defmodule BolognesaWeb.Series.Review.Live do
   def handle_event("choose", %{"id" => id}, socket),
     do: {:noreply, ChooseSeriesCoordinator.call(socket, Params.positive_integer(id))}
 
+  # The field is briefly empty while the number is being retyped.
+  def handle_event("season", %{"season" => %{"number" => ""}}, socket), do: {:noreply, socket}
+
   def handle_event("season", %{"season" => %{"number" => number}}, socket) do
     case Params.integer(number, 0..100_000_000) do
-      nil -> {:noreply, assign(socket, :feedback, gettext("Temporada inválida."))}
-      value -> {:noreply, LoadSeason.call(socket, value)}
+      nil ->
+        {:noreply, assign(socket, :feedback, gettext("Temporada inválida."))}
+
+      value when value == socket.assigns.season_number ->
+        {:noreply, socket}
+
+      value ->
+        {:noreply, LoadSeason.call(socket, value)}
     end
   end
 
@@ -71,11 +86,12 @@ defmodule BolognesaWeb.Series.Review.Live do
       case result do
         {:ok, _} ->
           socket
-          |> assign(:feedback, gettext("Identificación solicitada de nuevo."))
+          |> clear_flash()
+          |> put_flash(:info, gettext("Identificación solicitada de nuevo."))
           |> Load.call(socket.assigns.page, socket.assigns.selected_file_id)
 
         _ ->
-          assign(socket, :feedback, gettext("No se pudo reintentar."))
+          socket |> clear_flash() |> put_flash(:error, gettext("No se pudo reintentar."))
       end
 
     {:noreply, socket}
@@ -83,7 +99,7 @@ defmodule BolognesaWeb.Series.Review.Live do
 
   @impl true
   def handle_async({:reviews, ref}, result, socket),
-    do: {:noreply, ApplyReviewsResult.call(socket, ref, result)}
+    do: {:noreply, ApplyReviewsResultCoordinator.call(socket, ref, result)}
 
   def handle_async({:candidates, ref}, result, socket),
     do: {:noreply, ApplyCandidatesResult.call(socket, ref, result)}
