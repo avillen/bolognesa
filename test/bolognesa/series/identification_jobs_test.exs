@@ -168,7 +168,7 @@ defmodule Bolognesa.Series.IdentificationJobsTest do
     job = Repo.get!(Oban.Job, request.job_id)
     assert job.args == %{"file_id" => request.media_file_id, "token" => request.token}
     assert job.queue == "identifications"
-    assert job.max_attempts == 3
+    assert job.max_attempts == 12
   end
 
   test "transaction-aware request writer refuses an unboxed call" do

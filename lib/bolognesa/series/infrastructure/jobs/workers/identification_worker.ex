@@ -1,6 +1,8 @@
 defmodule Bolognesa.Series.Infrastructure.Jobs.Workers.IdentificationWorker do
   @moduledoc "Runs a token-protected series identification."
-  use Oban.Worker, queue: :identifications, max_attempts: 3
+  alias Bolognesa.Series.Domain.Policies.IdentificationPolicy
+
+  use Oban.Worker, queue: :identifications, max_attempts: IdentificationPolicy.max_attempts()
   alias Bolognesa.Infrastructure.Jobs.IdentificationJob
   alias Bolognesa.Series.Application.Ports.Providers.SeriesProvider
   alias Bolognesa.Series.Application.Ports.Repositories.IdentificationRepository

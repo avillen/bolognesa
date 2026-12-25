@@ -91,7 +91,7 @@ defmodule Bolognesa.Movies.ObservabilityTest do
     assert_receive {:observation, [:bolognesa, :movies, :identification, :retryable], _,
                     %{reason: :rate_limited, failure_stage: :search}}
 
-    assert :ok = Identify.call(21, "secret request", 3, Repository, Provider, 33)
+    assert :ok = Identify.call(21, "secret request", 12, Repository, Provider, 33)
 
     assert_receive {:observation, [:bolognesa, :movies, :identification, :failed], _,
                     %{reason: :rate_limited}}
@@ -99,7 +99,7 @@ defmodule Bolognesa.Movies.ObservabilityTest do
     Process.put(:write_result, {:error, :unavailable})
 
     assert {:error, :unavailable} =
-             Identify.call(21, "secret request", 3, Repository, Provider, 33)
+             Identify.call(21, "secret request", 12, Repository, Provider, 33)
 
     assert_receive {:observation, [:bolognesa, :movies, :identification, :retryable], _,
                     %{reason: :storage_unavailable}}
