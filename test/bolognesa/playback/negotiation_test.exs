@@ -293,11 +293,68 @@ defmodule Bolognesa.Playback.NegotiationTest do
     {:ok, negative} = CapabilityReport.new(report(issued, full.id), issued, "generation")
 
     assert {:ok, %{mode: :full_conversion}} = Negotiation.select(source, issued, negative)
+  end
 
-    [video | rest] = source.tracks
+  test "4K HDR10 and HLG HEVC is copied while E-AC-3 5.1 becomes AAC, and is never encoded" do
+    [video, audio] = uhd_hdr_source().tracks
 
-    for changed <- [%{video | level: 150}, %{video | width: 2560, height: 1440}] do
-      {:ok, candidates} = Negotiation.candidates(%{source | tracks: [changed | rest]})
+    for transfer <- ["smpte2084", "arib-std-b67"] do
+      source = %{uhd_hdr_source() | tracks: [%{video | color_transfer: transfer}, audio]}
+
+      assert {:ok, issued} = Negotiation.candidates(source)
+      assert [copied] = Enum.reject(issued, &(&1.plan.mode == :direct))
+      assert copied.plan.mode == :audio_conversion
+      assert {copied.plan.video_action, copied.plan.audio_action} == {:copy, :aac}
+      assert copied.plan.configuration.container == :fmp4
+      assert copied.plan.configuration.video.codec_string == "hvc1.2.4.L150.B0"
+      assert copied.plan.configuration.video.width == 3840
+      assert copied.plan.configuration.video.height == 1740
+
+      {:ok, positive} = CapabilityReport.new(report(issued, copied.id), issued, "generation")
+      assert {:ok, %{mode: :audio_conversion}} = Negotiation.select(source, issued, positive)
+
+      {:ok, negative} = CapabilityReport.new(report(issued, nil), issued, "generation")
+      assert {:error, :unsupported_conversion} = Negotiation.select(source, issued, negative)
+
+      compatible = Map.put(report(issued, :all), "preference", "compatible")
+      {:ok, observations} = CapabilityReport.new(compatible, issued, "generation")
+
+      assert {:error, :unsupported_conversion} = Negotiation.select(source, issued, observations)
+    end
+  end
+
+  test "HEVC copy stops at level 5.1, 3840x2160 and fully declared Main 10 HDR" do
+    source = uhd_hdr_source()
+    [video, audio] = source.tracks
+
+    copied? = fn changed ->
+      {:ok, candidates} = Negotiation.candidates(%{source | tracks: [changed, audio]})
+      Enum.any?(candidates, &(&1.plan.video_action == :copy))
+    end
+
+    assert copied?.(%{video | level: 153, width: 3840, height: 2160})
+
+    for changed <- [
+          %{video | level: 156},
+          %{video | width: 3842},
+          %{video | height: 2162},
+          %{video | color_transfer: nil},
+          %{video | color_primaries: nil},
+          %{video | color_space: nil},
+          %{video | color_transfer: "bt709"},
+          %{video | profile: "Main", pixel_format: "yuv420p", bit_depth: 8}
+        ] do
+      refute copied?.(changed)
+    end
+  end
+
+  test "H.264 is not copied with HDR facts or above 1080p" do
+    source = source()
+    [video, audio] = source.tracks
+    hdr = %{color_transfer: "smpte2084", color_primaries: "bt2020", color_space: "bt2020nc"}
+
+    for changed <- [Map.merge(video, hdr), %{video | width: 3840, height: 2160}] do
+      {:ok, candidates} = Negotiation.candidates(%{source | tracks: [changed, audio]})
       refute Enum.any?(candidates, &(&1.plan.video_action == :copy))
     end
   end
@@ -816,6 +873,41 @@ defmodule Bolognesa.Playback.NegotiationTest do
           default?: true
         },
         %TechnicalTrack{kind: :subtitle, index: 2, codec: "subrip", default?: false}
+      ]
+    }
+  end
+
+  defp uhd_hdr_source do
+    %Source{
+      revision: 1,
+      format: "matroska,webm",
+      tracks: [
+        %TechnicalTrack{
+          kind: :video,
+          index: 0,
+          codec: "hevc",
+          codec_string: "hvc1.2.4.L150.B0",
+          profile: "Main 10",
+          level: 150,
+          width: 3840,
+          height: 1740,
+          frame_rate: "24000/1001",
+          pixel_format: "yuv420p10le",
+          bit_depth: 10,
+          color_transfer: "smpte2084",
+          color_primaries: "bt2020",
+          color_space: "bt2020nc",
+          attached_picture?: false,
+          default?: true
+        },
+        %TechnicalTrack{
+          kind: :audio,
+          index: 1,
+          codec: "eac3",
+          channels: 6,
+          sample_rate: 48_000,
+          default?: true
+        }
       ]
     }
   end

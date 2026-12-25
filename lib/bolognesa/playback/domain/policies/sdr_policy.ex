@@ -8,6 +8,7 @@ defmodule Bolognesa.Playback.Domain.Policies.SdrPolicy do
   @sdr_transfers [nil, "bt709", "smpte170m", "bt470m", "bt470bg", "iec61966-2-1"]
   @sdr_primaries [nil, "bt709", "smpte170m", "bt470bg", "bt470m"]
   @sdr_matrices [nil, "bt709", "smpte170m", "bt470bg", "fcc"]
+  @hdr_transfers ["smpte2084", "arib-std-b67"]
   @hevc_formats [{"Main", "yuv420p", 8}, {"Main 10", "yuv420p10le", 10}]
 
   @doc "Whether the video can be encoded as SDR: known SDR facts, or SDR by construction."
@@ -25,6 +26,13 @@ defmodule Bolognesa.Playback.Domain.Policies.SdrPolicy do
   @spec hevc_format?(TechnicalTrack.t()) :: boolean()
   def hevc_format?(video),
     do: {video.profile, video.pixel_format, video.bit_depth} in @hevc_formats
+
+  @doc "Whether the track is Main 10 with fully declared HDR10 or HLG color facts."
+  @spec hdr_facts?(TechnicalTrack.t()) :: boolean()
+  def hdr_facts?(video) do
+    hevc_format?(video) and video.bit_depth == 10 and video.color_transfer in @hdr_transfers and
+      video.color_primaries == "bt2020" and video.color_space == "bt2020nc"
+  end
 
   defp known_color_facts?(video) do
     video.profile != nil and video.pixel_format != nil and video.bit_depth in 8..16 and

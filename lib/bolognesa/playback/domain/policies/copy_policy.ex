@@ -7,8 +7,10 @@ defmodule Bolognesa.Playback.Domain.Policies.CopyPolicy do
   @copy_sample_rates [32_000, 44_100, 48_000]
   @copy_aac_profiles ["LC", "HE-AAC"]
   @max_output_frame_rate OutputProfile.max_frame_rate()
-  # general_level_idc is 30 x level: HEVC 4.1 covers 1080p up to ~68 fps.
-  @max_hevc_copy_level 123
+  # general_level_idc is 30 x level: HEVC 5.1 covers 2160p up to ~64 fps.
+  @max_hevc_copy_level 153
+  @max_hevc_copy_width 3840
+  @max_hevc_copy_height 2160
 
   @doc "Whether the track carries an exact codec string a browser can be asked about."
   @spec exact_codec?(TechnicalTrack.t()) :: boolean()
@@ -27,8 +29,7 @@ defmodule Bolognesa.Playback.Domain.Policies.CopyPolicy do
 
   @doc "Whether the video, with a known size and frame rate, can be copied."
   @spec video?(TechnicalTrack.t()) :: boolean()
-  def video?(video),
-    do: SdrPolicy.sdr_facts?(video) and video_format?(video) and video_bounds?(video)
+  def video?(video), do: video_format?(video) and bit_rate_within_cap?(video)
 
   # The browser still has to confirm each copied configuration; anything else becomes AAC-LC.
   @doc "Whether the audio can be copied."
@@ -40,22 +41,23 @@ defmodule Bolognesa.Playback.Domain.Policies.CopyPolicy do
   def audio?(_), do: false
 
   defp video_format?(%TechnicalTrack{codec: "h264"} = video) do
-    exact_codec?(video) and video.pixel_format == "yuv420p" and
+    exact_codec?(video) and SdrPolicy.sdr_facts?(video) and video.pixel_format == "yuv420p" and
       video.bit_depth == 8 and video.profile in ["Constrained Baseline", "Main", "High"] and
-      video.level in 1..41 and TechnicalTrack.frame_rate(video) <= @max_output_frame_rate
+      video.level in 1..41 and TechnicalTrack.frame_rate(video) <= @max_output_frame_rate and
+      video.width <= OutputProfile.max_width() and video.height <= OutputProfile.max_height()
   end
 
   defp video_format?(%TechnicalTrack{codec: "hevc"} = video) do
     exact_codec?(video) and SdrPolicy.hevc_format?(video) and
-      video.level in 1..@max_hevc_copy_level
+      (SdrPolicy.sdr_facts?(video) or SdrPolicy.hdr_facts?(video)) and
+      video.level in 1..@max_hevc_copy_level and
+      video.width <= @max_hevc_copy_width and video.height <= @max_hevc_copy_height
   end
 
   defp video_format?(_video), do: false
 
-  defp video_bounds?(video) do
-    video.width <= OutputProfile.max_width() and video.height <= OutputProfile.max_height() and
-      (is_nil(video.bit_rate) or video.bit_rate <= OutputProfile.video_bit_rate())
-  end
+  defp bit_rate_within_cap?(video),
+    do: is_nil(video.bit_rate) or video.bit_rate <= OutputProfile.video_bit_rate()
 
   defp audio_layout?(audio),
     do: audio.channels in [1, 2] and audio.sample_rate in @copy_sample_rates
