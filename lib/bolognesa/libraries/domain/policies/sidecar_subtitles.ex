@@ -9,6 +9,10 @@ defmodule Bolognesa.Libraries.Domain.Policies.SidecarSubtitles do
 
   @type sidecar :: %{name: binary(), language: String.t() | nil, forced?: boolean()}
 
+  @doc "Whether a file name has a sidecar's extension."
+  @spec sidecar?(binary()) :: boolean()
+  def sidecar?(name), do: String.downcase(Path.extname(name), :ascii) in @extensions
+
   @doc """
   Groups the sidecars among a folder's file names by the base of the video they belong to, the
   longest that fits. Names outside the convention, or without a video, are left out.
@@ -20,7 +24,7 @@ defmodule Bolognesa.Libraries.Domain.Policies.SidecarSubtitles do
     bases = MapSet.new(video_names, &Path.rootname/1)
 
     names
-    |> Enum.filter(&(String.downcase(Path.extname(&1), :ascii) in @extensions))
+    |> Enum.filter(&sidecar?/1)
     |> Enum.flat_map(&match(&1, bases))
     |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
   end

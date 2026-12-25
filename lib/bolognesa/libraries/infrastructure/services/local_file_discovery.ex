@@ -91,8 +91,18 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.LocalFileDiscovery do
   defp frame(%{sidecars?: false}, directory, names), do: {directory, %{}, names}
 
   defp frame(source, directory, names) do
-    videos = Enum.filter(names, &candidate?(source, &1))
+    # Only folders with sidecars pay for telling videos from directories named like one.
+    videos =
+      if Enum.any?(names, &SidecarSubtitles.sidecar?/1),
+        do: Enum.filter(names, &(candidate?(source, &1) and regular?(source, directory, &1))),
+        else: []
+
     {directory, SidecarSubtitles.by_video_base(names, videos), names}
+  end
+
+  defp regular?(source, directory, name) do
+    path = absolute_path(source, join_relative(directory, name))
+    match?({:ok, %{type: :regular}}, File.lstat(path))
   end
 
   defp candidate?(source, path),

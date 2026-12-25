@@ -107,6 +107,14 @@ defmodule Bolognesa.Libraries.LocalFileDiscoveryTest do
     assert modified_at == DateTime.from_unix!(stat.mtime)
   end
 
+  test "a directory named like a video does not take another video's sidecar", %{path: path} do
+    File.mkdir!(Path.join(path, "film.es.mkv"))
+    for name <- ~w(film.mkv film.es.srt), do: File.write!(Path.join(path, name), "bytes")
+    assert :ok = LocalFileDiscovery.walk(request(path), capture_sink())
+    assert_receive {:entries, [%{relative_path: "film.mkv", sidecars: [sidecar]}]}
+    assert %{name: "film.es.srt", language: "es"} = sidecar
+  end
+
   test "a linked sidecar still stops discovery", %{path: path} do
     File.write!(Path.join(path, "film.mkv"), "video")
     File.write!(Path.join(path, "original.txt"), "text")

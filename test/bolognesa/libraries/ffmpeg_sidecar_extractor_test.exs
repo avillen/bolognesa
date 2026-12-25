@@ -4,6 +4,7 @@ defmodule Bolognesa.Libraries.FfmpegSidecarExtractorTest do
   alias Bolognesa.Infrastructure.LocalSourcePath
   alias Bolognesa.Libraries.Domain.Entities.Library
   alias Bolognesa.Libraries.Domain.Entities.MediaFile
+  alias Bolognesa.Libraries.Domain.Policies.SubtitleExtraction
   alias Bolognesa.Libraries.Infrastructure.Services.FfmpegSidecarExtractor
 
   @cue "1\n00:00:01,000 --> 00:00:02,000\n¿Qué? “sí” 5 €\n"
@@ -66,6 +67,22 @@ defmodule Bolognesa.Libraries.FfmpegSidecarExtractorTest do
     end
   end
 
+  test "only a sidecar without permission fails for good when files cannot be used", context do
+    for {reason, expected} <- [
+          eacces: :unreadable,
+          eio: :source_inaccessible,
+          estale: :source_inaccessible
+        ] do
+      read = fn _path, _max_bytes -> {:error, reason} end
+      assert extract(context, "film.srt", @cue, read: read) == {:error, expected}
+    end
+
+    full = fn _path, _text -> {:error, :enospc} end
+    assert extract(context, "film.srt", @cue, write: full) == {:error, :tool_unavailable}
+    assert :tool_unavailable in SubtitleExtraction.transient_failures()
+    assert :source_inaccessible in SubtitleExtraction.transient_failures()
+  end
+
   test "reports a sidecar that no longer matches the scan", context do
     File.write!(Path.join(context.root, "film.srt"), @cue)
     file = %MediaFile{relative_path: "film.srt", size_bytes: 1, modified_at: DateTime.utc_now()}
@@ -79,7 +96,7 @@ defmodule Bolognesa.Libraries.FfmpegSidecarExtractorTest do
     :unicode.encoding_to_bom(encoding) <> :unicode.characters_to_binary(text, :utf8, encoding)
   end
 
-  defp extract(context, name, bytes) do
+  defp extract(context, name, bytes, opts \\ []) do
     path = Path.join(context.root, name)
     File.write!(path, bytes)
     stat = File.stat!(path, time: :posix)
@@ -90,7 +107,8 @@ defmodule Bolognesa.Libraries.FfmpegSidecarExtractorTest do
       modified_at: DateTime.from_unix!(stat.mtime)
     }
 
-    FfmpegSidecarExtractor.extract(library(context), file, [0], executable: context.executable)
+    opts = [executable: context.executable] ++ opts
+    FfmpegSidecarExtractor.extract(library(context), file, [0], opts)
   end
 
   defp library(context),
