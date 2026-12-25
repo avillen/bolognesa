@@ -90,7 +90,7 @@ defmodule BolognesaWeb.Series.Review.LiveTest do
     assert has_element?(view, "#series-review-#{first.id}[aria-current=true]")
     save(view)
 
-    assert_patch(view, "/series/review?page=1&file_id=#{second.id}")
+    assert_patch(view, "/series/review?file_id=#{second.id}&page=1")
     # The next file loads and then searches.
     render_async(view)
     render_async(view)
