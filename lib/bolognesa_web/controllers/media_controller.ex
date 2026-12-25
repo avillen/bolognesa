@@ -17,12 +17,12 @@ defmodule BolognesaWeb.MediaController do
   def episode(conn, %{"episode_id" => entry_text, "file_id" => file_text}),
     do: serve_entry(conn, :episode, entry_text, file_text)
 
-  @doc "Serves an extracted subtitle track of a movie file as WebVTT."
+  @doc "Serves a movie file's subtitle track, embedded or `sidecar-<id>`, as WebVTT."
   @spec subtitles(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def subtitles(conn, %{"movie_id" => entry_text} = params),
     do: serve_subtitles(conn, :movie, entry_text, params)
 
-  @doc "Serves an extracted subtitle track of an episode file as WebVTT."
+  @doc "Serves an episode file's subtitle track, embedded or `sidecar-<id>`, as WebVTT."
   @spec episode_subtitles(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def episode_subtitles(conn, %{"episode_id" => entry_text} = params),
     do: serve_subtitles(conn, :episode, entry_text, params)
@@ -54,10 +54,10 @@ defmodule BolognesaWeb.MediaController do
 
     with {:ok, entry_id} <- Params.fetch_positive(entry_text),
          {:ok, file_id} <- Params.fetch_positive(file_text),
-         {:ok, index} <- fetch_integer(params["stream_index"], 0..65_535),
+         {:ok, track_id} <- fetch_track_id(params["track"]),
          {:ok, offset_ms} <- fetch_integer(Map.get(params, "offset_ms", "0"), 0..@max_offset_ms),
          {:ok, webvtt} <-
-           Playback.fetch_subtitle(actor, {kind, entry_id}, file_id, index, offset_ms) do
+           Playback.fetch_subtitle(actor, {kind, entry_id}, file_id, track_id, offset_ms) do
       conn
       |> put_resp_header("cache-control", "private, no-store")
       |> put_resp_content_type("text/vtt")
@@ -66,6 +66,12 @@ defmodule BolognesaWeb.MediaController do
       {:error, reason} -> MediaDelivery.error_response(conn, reason)
     end
   end
+
+  defp fetch_track_id("sidecar-" <> id) do
+    with {:ok, id} <- Params.fetch_positive(id), do: {:ok, {:sidecar, id}}
+  end
+
+  defp fetch_track_id(index), do: fetch_integer(index, 0..65_535)
 
   defp fetch_integer(value, range) do
     case Params.integer(value, range) do

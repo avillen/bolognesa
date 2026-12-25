@@ -66,12 +66,36 @@ defmodule Bolognesa.Playback.Infrastructure.Repositories.EctoPlaybackRepository 
   defp video_result(nil), do: :not_found
   defp video_result({%{availability: :missing}, _, _}), do: {:error, :missing}
 
-  defp video_result({file, path, nil}), do: {:ok, source(file, path, nil, nil, [])}
+  defp video_result({file, path, nil}),
+    do: {:ok, file |> source(path, nil, nil, []) |> with_subtitles(file)}
 
   defp video_result({file, path, inspection}) do
     tracks = tracks(inspection.tracks)
     source = source(file, path, inspection.format, inspection.duration_ms, tracks)
-    {:ok, %{source | subtitles: SubtitleTrack.offered(tracks, extracted_subtitles(file, tracks))}}
+    {:ok, with_subtitles(source, file)}
+  end
+
+  defp with_subtitles(%{tracks: tracks} = source, file) do
+    embedded = SubtitleTrack.offered(tracks, extracted_subtitles(file, tracks))
+    %{source | subtitles: embedded ++ sidecar_subtitles(file)}
+  end
+
+  defp sidecar_subtitles(file) do
+    Repo.all(
+      from(sidecar in EctoSubtitleReader.converted_sidecars(file.id),
+        order_by: sidecar.file_name,
+        select: {sidecar.id, sidecar.language, sidecar.forced}
+      ),
+      log: false
+    )
+    |> Enum.map(fn {id, language, forced?} ->
+      %SubtitleTrack{
+        id: {:sidecar, id},
+        language: language,
+        forced?: forced?,
+        supported?: true
+      }
+    end)
   end
 
   # Only files with subtitle tracks pay for the lookup, which runs on every media request.

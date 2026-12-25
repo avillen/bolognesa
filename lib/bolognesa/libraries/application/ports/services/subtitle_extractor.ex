@@ -1,14 +1,14 @@
 defmodule Bolognesa.Libraries.Application.Ports.Services.SubtitleExtractor do
   @moduledoc """
-  Converts embedded text subtitle tracks of a physical media file to WebVTT, all in one read
-  of the file.
+  Converts the text subtitle tracks of a physical file, a video or a sidecar, to WebVTT, all in
+  one read of the file.
   """
   alias Bolognesa.Libraries.Domain.Entities.Library
   alias Bolognesa.Libraries.Domain.Entities.MediaFile
 
   @type adapter :: module()
   @type stream_index :: non_neg_integer()
-  @typedoc "Failures stored for the revision, so the tracks are not extracted again."
+  @typedoc "Failures stored for the version, so the tracks are not extracted again."
   @type failure ::
           :unreadable | :invalid_output | :timeout | :tool_unavailable | :source_inaccessible
   @type reason :: failure() | :source_changed | :unsafe_entry

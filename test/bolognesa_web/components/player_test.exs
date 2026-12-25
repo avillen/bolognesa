@@ -128,9 +128,10 @@ defmodule BolognesaWeb.PlayerTest do
 
     html =
       render.([
-        %SubtitleTrack{index: 3, language: "spa", supported?: true},
-        %SubtitleTrack{index: 4, language: "und", forced?: true, supported?: true},
-        %SubtitleTrack{index: 5, language: "eng", supported?: false}
+        %SubtitleTrack{id: 3, language: "spa", supported?: true},
+        %SubtitleTrack{id: 4, language: "und", forced?: true, supported?: true},
+        %SubtitleTrack{id: 5, language: "eng", supported?: false},
+        %SubtitleTrack{id: {:sidecar, 7}, language: "es", forced?: true, supported?: true}
       ])
 
     [encoded] =
@@ -157,6 +158,12 @@ defmodule BolognesaWeb.PlayerTest do
                "label" => "ENG · unsupported",
                "language" => "eng",
                "src" => nil
+             },
+             %{
+               "id" => "bolognesa-subtitles-sidecar-7",
+               "label" => "ES · forced",
+               "language" => "es",
+               "src" => "/episodes/1/media/2/subtitles/sidecar-7"
              }
            ]
 

@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The optional Transmission service publishes its peer port 51413 (TCP and UDP) so peers can connect; forward it on your router.
 - 4K and HDR (HDR10, HLG) HEVC videos whose audio your browser cannot play now play with converted audio, if the browser supports that HEVC.
 - AV1 videos whose audio your browser cannot play now play with converted audio, if the browser supports that AV1. Re-inspect files analysed before to use it.
+- Turn on subtitles from `.srt` and `.vtt` files next to a video, named like it: `Movie.srt`, `Movie.es.srt` or `Movie.es.forced.srt`. The next library scan finds them.
 
 ### Changed
 

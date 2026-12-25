@@ -382,14 +382,19 @@ defmodule BolognesaWeb.Player do
     attempt.subtitle_tracks
     |> Enum.with_index(1)
     |> Enum.map(fn {track, number} ->
+      key = track_key(track.id)
+
       %{
-        id: "bolognesa-subtitles-#{track.index}#{if !track.supported?, do: "-unsupported"}",
+        id: "bolognesa-subtitles-#{key}#{if !track.supported?, do: "-unsupported"}",
         label: subtitle_label(track, number),
         language: if(track.language not in [nil, "und"], do: track.language),
-        src: if(track.supported?, do: subtitles_url(kind, entry, attempt.file_id, track.index))
+        src: if(track.supported?, do: subtitles_url(kind, entry, attempt.file_id, key))
       }
     end)
   end
+
+  defp track_key({:sidecar, id}), do: "sidecar-#{id}"
+  defp track_key(index), do: to_string(index)
 
   defp subtitle_label(track, number) do
     name = track_name(track, gettext("Subtítulos %{number}", number: number))
@@ -402,11 +407,11 @@ defmodule BolognesaWeb.Player do
   defp track_name(%{language: language}, fallback) when language in [nil, "und"], do: fallback
   defp track_name(%{language: language}, _fallback), do: String.upcase(language)
 
-  defp subtitles_url(:movie, id, file, index),
-    do: ~p"/movies/#{id}/media/#{file}/subtitles/#{index}"
+  defp subtitles_url(:movie, id, file, key),
+    do: ~p"/movies/#{id}/media/#{file}/subtitles/#{key}"
 
-  defp subtitles_url(:episode, id, file, index),
-    do: ~p"/episodes/#{id}/media/#{file}/subtitles/#{index}"
+  defp subtitles_url(:episode, id, file, key),
+    do: ~p"/episodes/#{id}/media/#{file}/subtitles/#{key}"
 
   defp video_id(prefix, %{session: %{id: id}}), do: "#{prefix}-video-#{id}"
   defp video_id(prefix, attempt), do: "#{prefix}-video-#{attempt.file_id}"

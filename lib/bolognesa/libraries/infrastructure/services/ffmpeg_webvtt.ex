@@ -22,6 +22,9 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfmpegWebvtt do
           (path :: String.t(), directory :: String.t() ->
              {:ok, [binary()]} | {:error, SubtitleExtractor.reason()})
 
+  @spec max_track_bytes() :: pos_integer()
+  def max_track_bytes, do: @max_track_bytes
+
   @doc "Accepts `:executable`, `:timeout_ms` and `:max_track_bytes` overrides."
   @spec convert(
           Library.t(),

@@ -83,6 +83,45 @@ defmodule Bolognesa.Libraries.LocalFileDiscoveryTest do
     assert File.read!(Path.join(path, name)) == "original"
   end
 
+  test "a video carries the readable sidecars next to it without counting them", %{path: path} do
+    File.mkdir!(Path.join(path, "nested"))
+    for name <- ~w(film.mkv nested/film.mkv), do: File.write!(Path.join(path, name), "video")
+
+    for name <- ~w(film.srt film.ES.Forced.VTT film.txt film.en.srt nested/film.fr.srt),
+        do: File.write!(Path.join(path, name), "text")
+
+    unreadable = Path.join(path, "film.en.srt")
+    File.chmod!(unreadable, 0o000)
+    on_exit(fn -> File.chmod(unreadable, 0o600) end)
+
+    assert :ok = LocalFileDiscovery.walk(request(path), capture_sink())
+    assert_receive {:entries, [film, nested]}
+
+    assert Enum.map(film.sidecars, &{&1.name, &1.language, &1.forced?, &1.size_bytes}) == [
+             {"film.ES.Forced.VTT", "es", true, 4},
+             {"film.srt", nil, false, 4}
+           ]
+
+    assert [%{name: "film.fr.srt", modified_at: modified_at}] = nested.sidecars
+    stat = File.stat!(Path.join(path, "nested/film.fr.srt"), time: :posix)
+    assert modified_at == DateTime.from_unix!(stat.mtime)
+  end
+
+  test "a linked sidecar still stops discovery", %{path: path} do
+    File.write!(Path.join(path, "film.mkv"), "video")
+    File.write!(Path.join(path, "original.txt"), "text")
+    File.ln_s!(Path.join(path, "original.txt"), Path.join(path, "film.srt"))
+    assert {:error, :unsafe_entry} = LocalFileDiscovery.walk(request(path), capture_sink())
+    refute_receive {:entries, _}
+  end
+
+  test "music files carry no sidecars", %{path: path} do
+    for name <- ~w(song.mp3 song.srt), do: File.write!(Path.join(path, name), "bytes")
+    request = DiscoveryRequest.from_library(%Library{path: path, content_type: :music})
+    assert :ok = LocalFileDiscovery.walk(request, capture_sink())
+    assert_receive {:entries, [%{relative_path: "song.mp3", sidecars: []}]}
+  end
+
   test "rejects descendant links to directories inside and outside the source", %{path: path} do
     for target <- [path, System.tmp_dir!()] do
       link = Path.join(path, "link")

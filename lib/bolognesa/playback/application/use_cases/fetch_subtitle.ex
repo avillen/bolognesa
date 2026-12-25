@@ -6,6 +6,7 @@ defmodule Bolognesa.Playback.Application.UseCases.FetchSubtitle do
   alias Bolognesa.Playback.Application.Ports.Repositories.PlaybackRepository
   alias Bolognesa.Playback.Application.UseCases.AuthorizeSource
   alias Bolognesa.Playback.Application.UseCases.StartVideoPlayback
+  alias Bolognesa.Playback.Domain.ReadModels.SubtitleTrack
   alias Bolognesa.Playback.Domain.Services.SubtitleTiming
   alias Bolognesa.Playback.Domain.ValueObjects.ContentRef
 
@@ -13,15 +14,15 @@ defmodule Bolognesa.Playback.Application.UseCases.FetchSubtitle do
           AuthenticatedUser.t() | nil,
           ContentRef.t(),
           integer(),
-          non_neg_integer(),
+          SubtitleTrack.id(),
           non_neg_integer(),
           PlaybackRepository.adapter(),
           SubtitleReader.adapter()
         ) :: {:ok, String.t()} | {:error, AuthorizeSource.error()}
-  def call(actor, content_ref, file_id, stream_index, offset_ms, repository, reader) do
+  def call(actor, content_ref, file_id, track_id, offset_ms, repository, reader) do
     with {:ok, source} <- StartVideoPlayback.call(actor, content_ref, file_id, repository),
-         :ok <- offered(source, stream_index),
-         {:ok, webvtt} <- reader.fetch_webvtt(file_id, source.revision, stream_index) do
+         :ok <- offered(source, track_id),
+         {:ok, webvtt} <- reader.fetch_webvtt(file_id, source.revision, track_id) do
       {:ok, SubtitleTiming.shift(webvtt, offset_ms)}
     else
       :not_found -> {:error, :not_found}
@@ -29,8 +30,8 @@ defmodule Bolognesa.Playback.Application.UseCases.FetchSubtitle do
     end
   end
 
-  defp offered(source, stream_index) do
-    if Enum.any?(source.subtitles, &(&1.supported? and &1.index == stream_index)),
+  defp offered(source, track_id) do
+    if Enum.any?(source.subtitles, &(&1.supported? and &1.id == track_id)),
       do: :ok,
       else: {:error, :not_found}
   end
