@@ -327,12 +327,10 @@ defmodule Bolognesa.Playback.NegotiationTest do
     source = uhd_hdr_source()
     [video, audio] = source.tracks
 
-    copied? = fn changed ->
-      {:ok, candidates} = Negotiation.candidates(%{source | tracks: [changed, audio]})
-      Enum.any?(candidates, &(&1.plan.video_action == :copy))
-    end
+    limit = %{video | level: 153, width: 3840, height: 2160}
 
-    assert copied?.(%{video | level: 153, width: 3840, height: 2160})
+    assert {:ok, [%{plan: %{video_action: :copy}}]} =
+             Negotiation.candidates(%{source | tracks: [limit, audio]})
 
     for changed <- [
           %{video | level: 156},
@@ -344,7 +342,9 @@ defmodule Bolognesa.Playback.NegotiationTest do
           %{video | color_transfer: "bt709"},
           %{video | profile: "Main", pixel_format: "yuv420p", bit_depth: 8}
         ] do
-      refute copied?.(changed)
+      # E-AC-3 rules out the original and HDR is never encoded, so nothing is left.
+      assert {:error, :metadata_required} =
+               Negotiation.candidates(%{source | tracks: [changed, audio]})
     end
   end
 
