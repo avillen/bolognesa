@@ -717,7 +717,7 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
     socket = notify(socket)
     first_request = socket.assigns.scan_request_id
     refute first_request == initial_request
-    assert Process.read_timer(socket.assigns.scan_throttle_timer) in 1..2000
+    assert Process.read_timer(socket.assigns.scan_timer) in 1..2000
 
     socket = Enum.reduce(1..5, socket, fn _, socket -> notify(socket) end)
     socket = finish_read(socket, first_request)

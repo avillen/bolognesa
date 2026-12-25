@@ -77,7 +77,7 @@ defmodule BolognesaWeb.Library.Index.Live do
   end
 
   def handle_info(:scan_refresh_interval_elapsed, socket) do
-    socket = assign(socket, :scan_throttle_timer, nil)
+    socket = assign(socket, :scan_timer, nil)
     {:noreply, RefreshScanStatusesCoordinator.call(socket)}
   end
 
