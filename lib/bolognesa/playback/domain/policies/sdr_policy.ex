@@ -27,10 +27,10 @@ defmodule Bolognesa.Playback.Domain.Policies.SdrPolicy do
   def hevc_format?(video),
     do: {video.profile, video.pixel_format, video.bit_depth} in @hevc_formats
 
-  @doc "Whether the track is Main 10 with fully declared HDR10 or HLG color facts."
+  @doc "Whether the track is 10-bit with fully declared HDR10 or HLG color facts."
   @spec hdr_facts?(TechnicalTrack.t()) :: boolean()
   def hdr_facts?(video) do
-    hevc_format?(video) and video.bit_depth == 10 and video.color_transfer in @hdr_transfers and
+    video.bit_depth == 10 and video.color_transfer in @hdr_transfers and
       video.color_primaries == "bt2020" and video.color_space == "bt2020nc"
   end
 

@@ -9,8 +9,8 @@ defmodule Bolognesa.Playback.Domain.Policies.CopyPolicy do
   @max_output_frame_rate OutputProfile.max_frame_rate()
   # general_level_idc is 30 x level: HEVC 5.1 covers 2160p up to ~64 fps.
   @max_hevc_copy_level 153
-  @max_hevc_copy_width 3840
-  @max_hevc_copy_height 2160
+  @max_uhd_copy_width 3840
+  @max_uhd_copy_height 2160
 
   @doc "Whether the track carries an exact codec string a browser can be asked about."
   @spec exact_codec?(TechnicalTrack.t()) :: boolean()
@@ -50,11 +50,13 @@ defmodule Bolognesa.Playback.Domain.Policies.CopyPolicy do
   defp video_format?(%TechnicalTrack{codec: "hevc"} = video) do
     exact_codec?(video) and SdrPolicy.hevc_format?(video) and
       (SdrPolicy.sdr_facts?(video) or SdrPolicy.hdr_facts?(video)) and
-      video.level in 1..@max_hevc_copy_level and
-      video.width <= @max_hevc_copy_width and video.height <= @max_hevc_copy_height
+      video.level in 1..@max_hevc_copy_level and within_uhd?(video)
   end
 
   defp video_format?(_video), do: false
+
+  defp within_uhd?(video),
+    do: video.width <= @max_uhd_copy_width and video.height <= @max_uhd_copy_height
 
   defp bit_rate_within_cap?(video),
     do: is_nil(video.bit_rate) or video.bit_rate <= OutputProfile.video_bit_rate()
