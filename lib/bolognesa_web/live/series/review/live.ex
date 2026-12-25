@@ -5,6 +5,7 @@ defmodule BolognesaWeb.Series.Review.Live do
   alias Bolognesa.Series
   alias BolognesaWeb.MediaComponents
   alias BolognesaWeb.Params
+  alias BolognesaWeb.Series.Review.Components.CorrectionPanel
   alias BolognesaWeb.Series.Review.Components.ReviewItem
   alias BolognesaWeb.Series.Review.Reducer.ApplyCandidatesResult
   alias BolognesaWeb.Series.Review.Reducer.ApplyCorrectionResultCoordinator
