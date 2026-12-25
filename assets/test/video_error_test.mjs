@@ -137,6 +137,21 @@ test("never jumps to or past the end of the media", () => {
   assert.deepEqual(reportedAt(f), [["playback_error", "media", "10000"]])
 })
 
+test("never jumps when the duration is not finite", () => {
+  const f = playing(Infinity)
+  f.fail(10)
+  assert.deepEqual(f.skips, [])
+  assert.deepEqual(reportedAt(f), [["playback_error", "media", "10000"]])
+})
+
+test("decode errors before the reload has metadata still report after four jumps", () => {
+  const f = playing()
+  f.fail(10)
+  for (let i = 0; i < 4; i++) f.fail()
+  assert.deepEqual(f.skips, [12, 14, 18, 22])
+  assert.deepEqual(reportedAt(f), [["playback_error", "media", "22000"]])
+})
+
 test("other error kinds never jump", () => {
   for (const code of [1, 2, 4]) {
     const f = playing()

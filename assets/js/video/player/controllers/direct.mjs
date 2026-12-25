@@ -7,15 +7,17 @@ const healthySeconds = 5
 
 /** Direct-file source lifecycle; emits the existing LiveView media contract. */
 export function createDirectController({video, config, pushEvent, onReady, onSkip}) {
-  let reported = false, attempt = 0, playedFrom = 0, target = null, reloading = false, rate = 1
+  let reported = false, jumpIndex = 0, playedFrom = 0, target = null, reloading = false, rate = 1
   // Reloads the same source past localized damage; false when the failure belongs to the server.
   const skip = seconds => {
-    if (seconds - playedFrom >= healthySeconds) attempt = 0
-    else if (!attempt) return false
-    const next = seconds + jumps[attempt]
-    if (!(next < video.duration)) return false
-    attempt++
-    target = next
+    if (seconds - playedFrom >= healthySeconds) jumpIndex = 0
+    else if (!jumpIndex) return false
+    const next = seconds + jumps[jumpIndex]
+    // Recovery cannot restore a position without a finite duration: it would restart at zero.
+    if (!Number.isFinite(video.duration) || !(next < video.duration)) return false
+    jumpIndex++
+    // Also the start of the reload: it can fail before its seek.
+    target = playedFrom = next
     reloading = true
     rate = video.playbackRate
     onSkip(next)
@@ -37,7 +39,7 @@ export function createDirectController({video, config, pushEvent, onReady, onSki
   const onSeeking = () => {
     playedFrom = video.currentTime
     // A seek other than the jump's own starts over.
-    if (target === null || Math.abs(playedFrom - target) > 0.1) attempt = 0
+    if (target === null || Math.abs(playedFrom - target) > 0.1) jumpIndex = 0
   }
   const onLoaded = () => {
     if (reloading) video.playbackRate = rate

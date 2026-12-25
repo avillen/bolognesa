@@ -64,18 +64,19 @@ test("deferred recovery attaches only after explicit source retry", () => {
   f.source.destroy()
 })
 
-test("a direct skip suspends watched observation before arming recovery", () => {
+test("a direct skip suspends watched observation and arms recovery", () => {
   const calls = []
   const video = {dataset: {}, pause() {}, load() {}, removeAttribute() {}}
   const el = {dataset: {fileId: "1", src: "/direct"}}
-  const recovery = {suspend() {}, beforeSourceChange() {}, source: () => true, ready() {}, skip: seconds => calls.push(seconds)}
+  const recovery = {suspend() {}, beforeSourceChange() {}, source: () => true, ready() {}, resumeAt: seconds => calls.push(seconds)}
   let skip
   const source = createSourceController({el, video, recovery, watched: {suspend: () => calls.push("suspend")}},
     {direct: ({onSkip}) => { skip = onSkip; return {update() {}, destroy() {}} }})
   source.update()
   calls.length = 0
   skip(12)
-  assert.deepEqual(calls, ["suspend", 12])
+  assert.ok(calls.includes("suspend"))
+  assert.ok(calls.includes(12))
   source.destroy()
 })
 

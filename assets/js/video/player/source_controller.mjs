@@ -40,7 +40,7 @@ export function createSourceController(hook, {Hls, direct = createDirectControll
     const create = config.sessionId ? hls : direct
     controller = create({video, config, Hls, pushEvent: (...args) => hook.pushEvent(...args),
       reportPlaybackError: () => hook.diagnostics.reportError(), onReady: () => recovery.ready(),
-      onSkip: seconds => { hook.watched?.suspend(); recovery.skip(seconds) }})
+      onSkip: seconds => { hook.watched?.suspend(); recovery.resumeAt(seconds) }})
   }
   return {update, retry() { signature = null; update() }, destroy: clearSource}
 }

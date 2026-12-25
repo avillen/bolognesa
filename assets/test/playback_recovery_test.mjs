@@ -206,7 +206,7 @@ test("a skip resumes past the damage with the last play intent and ignores the r
     else f.video.dispatchEvent(new Event("timeupdate"))
     // A decode error leaves the element paused without a pause event.
     f.video.paused = true
-    f.recovery.skip(42)
+    f.recovery.resumeAt(42)
     f.video.currentTime = 0
     f.video.dispatchEvent(new Event("timeupdate"))
     assert.deepEqual(f.recovery.initial(), {position_ms: 42000, paused})
