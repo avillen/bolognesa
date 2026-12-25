@@ -11,56 +11,83 @@
       segments={[%{to: ~p"/series", label: gettext("Series")}]}
     />
     <div class="media-catalog-heading">
-      <h1 class="text-2xl font-bold text-ink tracking-title">{gettext("Revisión de series")}</h1>
+      <div class="flex items-center gap-3">
+        <h1 class="text-2xl font-bold text-ink tracking-title">{gettext("Revisión de series")}</h1>
+        <Badge.badge :if={!@loading? && !@error} id="series-review-total">{@total}</Badge.badge>
+      </div>
     </div>
+    <nav aria-label={gettext("Vistas de revisión")} class="flex gap-2">
+      <.link
+        :for={
+          {queue, label} <- [review: gettext("Por revisar"), other: gettext("Otros")]
+        }
+        id={"series-queue-#{queue}"}
+        patch={Paths.review(queue, 1)}
+        aria-current={if @queue == queue, do: "page"}
+        class={button_variant(%{variant: "nav"})}
+      >{label}</.link>
+    </nav>
     <p :if={@loading?} role="status">{gettext("Cargando archivos…")}</p>
     <MediaComponents.retry_alert
       :if={@error}
-      patch={~p"/series/review?page=#{@page}&file_id=#{@selected_file_id}"}
+      patch={Paths.review(@queue, @page, @selected_file_id)}
     >
       {@error}
     </MediaComponents.retry_alert>
-    <p :if={!@loading? && @total == 0}>{gettext("No hay archivos pendientes de revisión.")}</p>
-    <div id="series-review-list" phx-update="stream" class="space-y-3">
-      <ReviewItem.review_item
-        :for={{dom_id, item} <- @streams.reviews}
-        id={dom_id}
-        item={item}
-        page={@page}
-        saving?={@saving?}
-      />
-    </div>
-    <MediaComponents.pagination
-      id="series-review"
-      label={gettext("Paginación")}
-      page={@page}
-      page_size={@page_size}
-      total={@total}
-      path={fn page -> ~p"/series/review?#{%{page: page}}" end}
-    />
-    <CorrectionPanel.panel
-      :if={@selected_item}
-      selected_item={@selected_item}
-      search_form={@search_form}
-      season_form={@season_form}
-      selection_form={@selection_form}
-      candidates={@streams.candidates}
-      episodes={@streams.episodes}
-      series_id={@series_id}
-      series_title={@series_title}
-      season_number={@season_number}
-      episode_numbers={@episode_numbers}
-      searching?={@searching?}
-      season_loading?={@season_loading?}
-      saving?={@saving?}
-    />
     <p
-      :if={@feedback}
+      :if={@feedback && !@selected_item}
       id="series-review-feedback"
       role="status"
       class="rounded-md border border-accent/30 p-4 text-accent-soft"
     >
       {@feedback}
     </p>
+    <p :if={!@loading? && !@error && @total == 0} id="series-review-empty">
+      {if @queue == :review,
+        do: gettext("No queda nada por revisar."),
+        else: gettext("No hay otros archivos.")}
+    </p>
+    <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <CorrectionPanel.panel
+        :if={@selected_item}
+        class="min-w-0 lg:col-start-2 lg:row-start-1 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem-var(--music-player-height,0px))] lg:overflow-y-auto"
+        selected_item={@selected_item}
+        search_form={@search_form}
+        season_form={@season_form}
+        selection_form={@selection_form}
+        candidates={@candidates}
+        episodes={@streams.episodes}
+        series_id={@series_id}
+        series_title={@series_title}
+        season_number={@season_number}
+        episode_numbers={@episode_numbers}
+        missing_episodes={@missing_episodes}
+        searching?={@searching?}
+        season_loading?={@season_loading?}
+        saving?={@saving?}
+        feedback={@feedback}
+      />
+      <div class="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
+        <div id="series-review-list" phx-update="stream" class="space-y-3">
+          <ReviewItem.review_item
+            :for={{dom_id, item} <- @streams.reviews}
+            id={dom_id}
+            item={item}
+            page={@page}
+            queue={@queue}
+            active?={item.file_id == @selected_file_id}
+            saving?={@saving?}
+          />
+        </div>
+        <MediaComponents.pagination
+          id="series-review"
+          label={gettext("Paginación")}
+          page={@page}
+          page_size={@page_size}
+          total={@total}
+          path={fn page -> Paths.review(@queue, page) end}
+        />
+      </div>
+    </div>
   </div>
 </Layouts.app>

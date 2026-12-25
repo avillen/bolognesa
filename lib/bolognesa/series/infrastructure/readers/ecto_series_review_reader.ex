@@ -18,7 +18,7 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReviewReader do
   @page_size 24
 
   @impl true
-  def list_series_review_items(page) do
+  def list_series_review_items(queue, page) do
     Availability.run(fn ->
       base =
         from decision in SeriesIdentificationSchema,
@@ -31,6 +31,7 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReviewReader do
             decision.state in [:pending, :unmatched, :failed, :manual_unidentified] or
               decision.needs_review
 
+      base = where(base, ^queue_filter(queue))
       total = Repo.aggregate(base, :count, :id, log: false)
 
       rows =
@@ -53,6 +54,22 @@ defmodule Bolognesa.Series.Infrastructure.Readers.EctoSeriesReviewReader do
 
       {:ok, {values, total, @page_size}}
     end)
+  end
+
+  defp queue_filter(:review), do: reviewable()
+
+  defp queue_filter(:other) do
+    reviewable = reviewable()
+    dynamic(not (^reviewable))
+  end
+
+  defp reviewable do
+    dynamic(
+      [decision, file],
+      file.availability == :available and
+        decision.state not in [:pending, :manual_unidentified] and
+        (decision.state in [:unmatched, :failed] or decision.needs_review)
+    )
   end
 
   @impl true

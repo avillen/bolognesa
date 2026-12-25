@@ -15,17 +15,28 @@ defmodule BolognesaWeb.Series.Review.Reducer.ApplySeasonResult do
   end
 
   defp apply_result(socket, {:ok, {:ok, season}}) do
-    episodes = Enum.map(season.episodes, &Map.put(&1, :id, &1.number))
+    suggested = suggested_numbers(socket.assigns.suggestion, season.number)
+
+    episodes =
+      Enum.map(season.episodes, fn episode ->
+        Map.merge(episode, %{id: episode.number, checked: episode.number in suggested})
+      end)
+
+    numbers = Enum.map(episodes, & &1.number)
 
     socket
     |> assign(
       season_loading?: false,
       season_number: season.number,
-      episode_numbers: Enum.map(episodes, & &1.number),
+      episode_numbers: numbers,
+      missing_episodes: suggested -- numbers,
       feedback: if(episodes == [], do: gettext("La temporada no contiene episodios."), else: nil)
     )
     |> stream(:episodes, episodes, reset: true)
   end
+
+  defp suggested_numbers(%{season_number: season, episode_numbers: numbers}, season), do: numbers
+  defp suggested_numbers(_, _), do: []
 
   defp apply_result(socket, _),
     do:

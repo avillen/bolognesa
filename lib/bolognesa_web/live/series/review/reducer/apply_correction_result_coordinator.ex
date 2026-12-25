@@ -1,7 +1,11 @@
 defmodule BolognesaWeb.Series.Review.Reducer.ApplyCorrectionResultCoordinator do
-  @moduledoc "Applies a correction result and, once saved, reloads the review list."
+  @moduledoc """
+  Applies a correction result and, once saved, reloads the review list. A file from the
+  review queue stays locked until the next one is chosen.
+  """
   use Gettext, backend: BolognesaWeb.Gettext
   import Phoenix.Component, only: [assign: 2]
+  import Phoenix.LiveView, only: [put_flash: 3]
   alias BolognesaWeb.LiveSupport.AsyncRequest
   alias BolognesaWeb.Series.Review.Reducer.Load
 
@@ -15,9 +19,18 @@ defmodule BolognesaWeb.Series.Review.Reducer.ApplyCorrectionResultCoordinator do
   end
 
   defp apply_result(socket, {:ok, {:ok, _}}) do
-    socket
-    |> assign(saving?: false, feedback: gettext("Identificación guardada."))
-    |> Load.call(socket.assigns.page, socket.assigns.selected_file_id)
+    socket =
+      case socket.assigns.selected_item do
+        %{reviewable?: true} ->
+          assign(socket, advance_from: socket.assigns.selected_file_id, queue: :review)
+
+        _ ->
+          socket
+          |> assign(saving?: false)
+          |> put_flash(:info, gettext("Identificación guardada."))
+      end
+
+    Load.call(socket, socket.assigns.page, socket.assigns.selected_file_id)
   end
 
   defp apply_result(socket, {:ok, {:error, :source_changed}}),

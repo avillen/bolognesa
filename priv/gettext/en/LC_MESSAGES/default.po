@@ -70,7 +70,7 @@ msgstr "About"
 msgid "Actions"
 msgstr "Actions"
 
-#: lib/bolognesa_web/live/series/review/live.html.heex:72
+#: lib/bolognesa_web/live/series/review/components/correction_panel.ex:36
 #, elixir-autogen, elixir-format
 msgid "Actual:"
 msgstr "Current:"
@@ -87,7 +87,6 @@ msgstr "Storage unavailable"
 #: lib/bolognesa_web/live/music/index/live.html.heex:293
 #: lib/bolognesa_web/live/series/episode/live.html.heex:141
 #: lib/bolognesa_web/live/series/index/live.html.heex:129
-#: lib/bolognesa_web/live/series/review/live.html.heex:57
 #: lib/bolognesa_web/live/series/season/live.html.heex:135
 #, elixir-autogen, elixir-format
 msgid "Anterior"
@@ -98,7 +97,7 @@ msgstr "Previous"
 msgid "Archivo inválido."
 msgstr "Invalid file."
 
-#: lib/bolognesa_web/live/series/review/live.html.heex:41
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:35
 #, elixir-autogen, elixir-format
 msgid "Archivo no disponible"
 msgstr "File unavailable"
@@ -160,7 +159,7 @@ msgstr "Welcome back"
 msgid "Bolognesa"
 msgstr "Bolognesa"
 
-#: lib/bolognesa_web/live/series/review/live.html.heex:102
+#: lib/bolognesa_web/live/series/review/components/correction_panel.ex:69
 #, elixir-autogen, elixir-format
 msgid "Buscando series…"
 msgstr "Searching for series…"
@@ -174,7 +173,7 @@ msgstr "Searching…"
 #: lib/bolognesa_web/live/movie/review/live.html.heex:113
 #: lib/bolognesa_web/live/music/index/live.html.heex:122
 #: lib/bolognesa_web/live/series/index/live.html.heex:56
-#: lib/bolognesa_web/live/series/review/live.html.heex:100
+#: lib/bolognesa_web/live/series/review/components/correction_panel.ex:67
 #, elixir-autogen, elixir-format
 msgid "Buscar"
 msgstr "Search"
@@ -189,7 +188,7 @@ msgstr "Search TMDb"
 msgid "Buscar película"
 msgstr "Search movies"
 
-#: lib/bolognesa_web/live/series/review/live.html.heex:94
+#: lib/bolognesa_web/live/series/review/components/correction_panel.ex:64
 #, elixir-autogen, elixir-format
 msgid "Buscar serie en TMDb"
 msgstr "Search for a series on TMDb"
@@ -218,7 +217,7 @@ msgid "Candidato inválido."
 msgstr "Invalid candidate."
 
 #: lib/bolognesa_web/live/movie/review/live.html.heex:33
-#: lib/bolognesa_web/live/series/review/live.html.heex:17
+#: lib/bolognesa_web/live/series/review/live.html.heex:30
 #, elixir-autogen, elixir-format
 msgid "Cargando archivos…"
 msgstr "Loading files…"
@@ -249,15 +248,10 @@ msgstr "Loading series…"
 msgid "Cargando serie…"
 msgstr "Loading series…"
 
-#: lib/bolognesa_web/live/series/review/live.html.heex:133
+#: lib/bolognesa_web/live/series/review/components/correction_panel.ex:95
 #, elixir-autogen, elixir-format
 msgid "Cargando temporada…"
 msgstr "Loading season…"
-
-#: lib/bolognesa_web/live/series/review/live.html.heex:131
-#, elixir-autogen, elixir-format
-msgid "Cargar episodios"
-msgstr "Load episodes"
 
 #: lib/bolognesa_web/live/library/index/components/library_form.ex:77
 #: lib/bolognesa_web/live/library/index/components/library_list.ex:21
@@ -346,8 +340,8 @@ msgstr "Manual correction"
 
 #: lib/bolognesa_web/live/movie/review/live.html.heex:74
 #: lib/bolognesa_web/live/movie/show/live.html.heex:135
-#: lib/bolognesa_web/live/series/review/live.html.heex:47
-#: lib/bolognesa_web/live/series/review/live.html.heex:69
+#: lib/bolognesa_web/live/series/review/components/correction_panel.ex:33
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:41
 #, elixir-autogen, elixir-format
 msgid "Corregir"
 msgstr "Correct"
@@ -433,7 +427,7 @@ msgstr "Technical inspection did not finish for those files. This does not confi
 msgid "El archivo cambió desde el escaneo"
 msgstr "The file changed since the scan"
 
-#: lib/bolognesa_web/live/series/review/reducer/apply_result.ex:83
+#: lib/bolognesa_web/live/series/review/reducer/apply_correction_result_coordinator.ex:40
 #, elixir-autogen, elixir-format
 msgid "El archivo ha cambiado. Recarga antes de corregirlo."
 msgstr "The file has changed. Reload before correcting it."
@@ -447,6 +441,16 @@ msgstr "The file is no longer available. Check the library and scan again."
 #, elixir-autogen, elixir-format
 msgid "El escaneo superó el tiempo disponible."
 msgstr "The scan timed out."
+
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:69
+#, elixir-autogen, elixir-format
+msgid "El nombre indica demasiados episodios"
+msgstr "The name indicates too many episodes"
+
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:64
+#, elixir-autogen, elixir-format
+msgid "El nombre indica episodios de forma ambigua"
+msgstr "The name indicates episodes ambiguously"
 
 #: lib/bolognesa_web/live/movie/review/live.html.heex:19
 #, elixir-autogen, elixir-format
@@ -511,6 +515,11 @@ msgstr "Waiting to retry"
 msgid "Esta biblioteca ya tiene un escaneo activo."
 msgstr "This library already has an active scan."
 
+#: lib/bolognesa_web/live/series/review/components/correction_panel.ex:44
+#, elixir-autogen, elixir-format
+msgid "Este archivo no está disponible. Podrás corregirlo cuando vuelva a aparecer en un escaneo."
+msgstr "This file is not available. You can correct it once a scan finds it again."
+
 #: lib/bolognesa_web/live/library/index/state/library.ex:136
 #, elixir-autogen, elixir-format
 msgid "Formato no admitido"
@@ -526,13 +535,14 @@ msgstr "Saving correction…"
 #: lib/bolognesa_web/live/movie/review/live.html.heex:138
 #: lib/bolognesa_web/live/profile/live.html.heex
 #: lib/bolognesa_web/live/profile/live.html.heex:37
-#: lib/bolognesa_web/live/series/review/live.html.heex:160
+#: lib/bolognesa_web/live/series/review/components/correction_panel.ex:187
 #, elixir-autogen, elixir-format
 msgid "Guardando…"
 msgstr "Saving…"
 
 #: lib/bolognesa_web/live/library/index/components/rename_form.ex:58
 #: lib/bolognesa_web/live/profile/live.html.heex:40
+#: lib/bolognesa_web/live/series/review/components/correction_panel.ex:189
 #, elixir-autogen, elixir-format
 msgid "Guardar"
 msgstr "Save"
@@ -542,10 +552,10 @@ msgstr "Save"
 msgid "Guardar biblioteca"
 msgstr "Save library"
 
-#: lib/bolognesa_web/live/series/review/live.html.heex:160
+#: lib/bolognesa_web/live/series/review/components/correction_panel.ex:188
 #, elixir-autogen, elixir-format
-msgid "Guardar selección completa"
-msgstr "Save full selection"
+msgid "Guardar y siguiente"
+msgstr "Save and next"
 
 #: lib/bolognesa_web/live/library/index/state/library.ex:138
 #, elixir-autogen, elixir-format
@@ -568,7 +578,8 @@ msgstr "TMDb ID"
 msgid "Identificación automática"
 msgstr "Automatic identification"
 
-#: lib/bolognesa_web/live/series/review/reducer/apply_result.ex:75
+#: lib/bolognesa_web/live/series/review/reducer/advance_coordinator.ex:31
+#: lib/bolognesa_web/live/series/review/reducer/apply_correction_result_coordinator.ex:30
 #, elixir-autogen, elixir-format
 msgid "Identificación guardada."
 msgstr "Identification saved."
@@ -580,7 +591,7 @@ msgid "Identificación manual"
 msgstr "Manual identification"
 
 #: lib/bolognesa_web/live/movie/review/live.ex:104
-#: lib/bolognesa_web/live/series/review/live.ex:56
+#: lib/bolognesa_web/live/series/review/live.ex:88
 #, elixir-autogen, elixir-format
 msgid "Identificación solicitada de nuevo."
 msgstr "Identification requested again."
@@ -648,6 +659,16 @@ msgstr "The folder contains a link or entry that cannot be scanned."
 msgid "La carpeta está fuera de las ubicaciones permitidas."
 msgstr "The folder is outside the allowed locations."
 
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:81
+#, elixir-autogen, elixir-format
+msgid "La identificación falló de forma inesperada"
+msgstr "Identification failed unexpectedly"
+
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:67
+#, elixir-autogen, elixir-format
+msgid "La numeración de episodios no es válida"
+msgstr "The episode numbering is not valid"
+
 #: lib/bolognesa_web/live_support/playback_state.ex:71
 #, elixir-autogen, elixir-format
 msgid "La reproducción se ha interrumpido. Vuelve a intentarlo."
@@ -658,17 +679,17 @@ msgstr "Playback was interrupted. Try again."
 msgid "La entrada no se puede analizar de forma segura"
 msgstr "The entry cannot be inspected safely"
 
-#: lib/bolognesa_web/live/series/review/live.ex:90
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:83
 #, elixir-autogen, elixir-format
 msgid "La identificación necesita revisión"
 msgstr "Identification needs review"
 
-#: lib/bolognesa_web/live/series/review/live.html.heex:80
+#: lib/bolognesa_web/live/series/review/components/correction_panel.ex:50
 #, elixir-autogen, elixir-format
 msgid "La selección sustituye todos los episodios asociados a este archivo. Especiales: temporada 0."
 msgstr "The selection replaces all episodes associated with this file. Specials: season 0."
 
-#: lib/bolognesa_web/live/series/review/reducer/apply_result.ex:61
+#: lib/bolognesa_web/live/series/review/reducer/apply_season_result.ex:33
 #, elixir-autogen, elixir-format
 msgid "La temporada no contiene episodios."
 msgstr "The season has no episodes."
@@ -688,7 +709,7 @@ msgstr "Files containing multiple episodes play from the beginning of the comple
 msgid "Los metadatos de películas se obtienen de TMDB cuando la identificación está configurada."
 msgstr "Movie metadata comes from TMDB when identification is configured."
 
-#: lib/bolognesa_web/live/series/review/live.html.heex:167
+#: lib/bolognesa_web/live/series/review/components/correction_panel.ex:145
 #, elixir-autogen, elixir-format
 msgid "Marcar sin identificar"
 msgstr "Mark as unidentified"
@@ -707,11 +728,6 @@ msgstr "Main navigation"
 msgid "No disponible"
 msgstr "Unavailable"
 
-#: lib/bolognesa_web/live/series/review/live.html.heex:24
-#, elixir-autogen, elixir-format
-msgid "No hay archivos pendientes de revisión."
-msgstr "No files waiting for review."
-
 #: lib/bolognesa_web/live/movie/review/live.html.heex:156
 #, elixir-autogen, elixir-format
 msgid "No hay archivos que revisar."
@@ -721,6 +737,11 @@ msgstr "No files to review."
 #, elixir-autogen, elixir-format
 msgid "No hay episodios identificados."
 msgstr "No identified episodes."
+
+#: lib/bolognesa_web/live/series/review/live.html.heex:48
+#, elixir-autogen, elixir-format
+msgid "No hay otros archivos."
+msgstr "There are no other files."
 
 #: lib/bolognesa_web/live/series/index/live.html.heex:77
 #, elixir-autogen, elixir-format
@@ -738,7 +759,12 @@ msgstr "No identified seasons."
 msgid "No hay versiones vinculadas."
 msgstr "No linked versions."
 
-#: lib/bolognesa_web/live/series/review/reducer/apply_result.ex:41
+#: lib/bolognesa_web/live/series/review/live.html.heex:47
+#, elixir-autogen, elixir-format
+msgid "No queda nada por revisar."
+msgstr "Nothing left to review."
+
+#: lib/bolognesa_web/live/series/review/reducer/apply_candidates_result.ex:20
 #, elixir-autogen, elixir-format
 msgid "No se encontraron series."
 msgstr "No series found."
@@ -760,6 +786,11 @@ msgstr "Library not found."
 #, elixir-autogen, elixir-format
 msgid "No se encontró la película."
 msgstr "Movie not found."
+
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:71
+#, elixir-autogen, elixir-format
+msgid "No se encontró ninguna serie con ese nombre"
+msgstr "No series was found with that name"
 
 #: lib/bolognesa_web/live/profile/reducer/change_password.ex
 #, elixir-autogen, elixir-format
@@ -797,7 +828,7 @@ msgstr "The scan could not be updated. Try again."
 msgid "No se pudo buscar en TMDb."
 msgstr "TMDb search failed."
 
-#: lib/bolognesa_web/live/series/review/reducer/apply_result.ex:50
+#: lib/bolognesa_web/live/series/review/reducer/apply_candidates_result.ex:28
 #, elixir-autogen, elixir-format
 msgid "No se pudo buscar en TMDb. Vuelve a intentarlo."
 msgstr "TMDb search failed. Try again."
@@ -819,12 +850,12 @@ msgstr "These details could not be loaded. Try again."
 msgid "No se pudo cargar la revisión."
 msgstr "The review could not be loaded."
 
-#: lib/bolognesa_web/live/series/review/reducer/apply_result.ex:32
+#: lib/bolognesa_web/live/series/review/reducer/apply_reviews_result.ex:26
 #, elixir-autogen, elixir-format
 msgid "No se pudo cargar la revisión. Comprueba el archivo y vuelve a intentarlo."
 msgstr "The review could not be loaded. Check the file and try again."
 
-#: lib/bolognesa_web/live/series/review/reducer/apply_result.ex:70
+#: lib/bolognesa_web/live/series/review/reducer/apply_season_result.ex:45
 #, elixir-autogen, elixir-format
 msgid "No se pudo cargar la temporada. Vuelve a intentarlo."
 msgstr "The season could not be loaded. Try again."
@@ -844,7 +875,7 @@ msgstr "The scan could not be completed. You can try again."
 msgid "No se pudo guardar la corrección."
 msgstr "The correction could not be saved."
 
-#: lib/bolognesa_web/live/series/review/reducer/apply_result.ex:90
+#: lib/bolognesa_web/live/series/review/reducer/apply_correction_result_coordinator.ex:54
 #, elixir-autogen, elixir-format
 msgid "No se pudo guardar la selección completa. Vuelve a intentarlo."
 msgstr "The full selection could not be saved. Try again."
@@ -871,7 +902,7 @@ msgid "No se pudo preparar esta versión. Vuelve a intentarlo."
 msgstr "This version could not be prepared. Try again."
 
 #: lib/bolognesa_web/live/movie/review/live.ex:108
-#: lib/bolognesa_web/live/series/review/live.ex:60
+#: lib/bolognesa_web/live/series/review/live.ex:92
 #, elixir-autogen, elixir-format
 msgid "No se pudo reintentar."
 msgstr "Retry failed."
@@ -904,12 +935,17 @@ msgid "Nombre"
 msgstr "Name"
 
 #: lib/bolognesa_web/live/movie/review/live.ex:149
-#: lib/bolognesa_web/live/series/review/live.ex:87
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:63
 #, elixir-autogen, elixir-format
 msgid "Nombre de archivo no interpretable"
 msgstr "Filename could not be interpreted"
 
-#: lib/bolognesa_web/live/series/review/live.html.heex:56
+#: lib/bolognesa_web/live/series/review/live.html.heex:22
+#, elixir-autogen, elixir-format
+msgid "Otros"
+msgstr "Others"
+
+#: lib/bolognesa_web/live/series/review/live.html.heex:84
 #, elixir-autogen, elixir-format
 msgid "Paginación"
 msgstr "Pagination"
@@ -937,6 +973,11 @@ msgstr "Profile"
 msgid "Personaliza tu experiencia en boloñesa."
 msgstr "Customize your boloñesa experience."
 
+#: lib/bolognesa_web/live/series/review/live.html.heex:22
+#, elixir-autogen, elixir-format
+msgid "Por revisar"
+msgstr "To review"
+
 #: lib/bolognesa_web/live/setup/live.html.heex:10
 #, elixir-autogen, elixir-format
 msgid "Prepara tu biblioteca"
@@ -950,7 +991,6 @@ msgstr "First visit"
 #: lib/bolognesa_web/live/movie/index/live.html.heex:126
 #: lib/bolognesa_web/live/movie/review/live.html.heex:169
 #: lib/bolognesa_web/live/music/index/live.html.heex:294
-#: lib/bolognesa_web/live/series/review/live.html.heex:58
 #, elixir-autogen, elixir-format
 msgid "Página %{page}"
 msgstr "Page %{page}"
@@ -986,14 +1026,13 @@ msgstr "Inspect again"
 #: lib/bolognesa_web/live/music/index/components/home.ex:34
 #: lib/bolognesa_web/live/music/index/live.html.heex:137
 #: lib/bolognesa_web/live/series/index/live.html.heex:68
-#: lib/bolognesa_web/live/series/review/live.html.heex:22
 #: lib/bolognesa_web/live/series/season/live.html.heex:34
 #: lib/bolognesa_web/live/series/show/live.html.heex:24
 #, elixir-autogen, elixir-format
 msgid "Reintentar"
 msgstr "Retry"
 
-#: lib/bolognesa_web/live/series/review/live.html.heex:53
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:48
 #, elixir-autogen, elixir-format
 msgid "Reintentar identificación"
 msgstr "Retry identification"
@@ -1035,7 +1074,7 @@ msgstr "Review match"
 msgid "Revisar identificaciones"
 msgstr "Review identifications"
 
-#: lib/bolognesa_web/live/series/review/live.ex:82
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:58
 #, elixir-autogen, elixir-format
 msgid "Revisar identificación"
 msgstr "Review identification"
@@ -1045,7 +1084,8 @@ msgstr "Review identification"
 msgid "Revisión"
 msgstr "Review"
 
-#: lib/bolognesa_web/live/series/review/live.html.heex:11
+#: lib/bolognesa_web/live/series/review/live.html.heex:15
+#: lib/bolognesa_web/live/series/review/reducer/initialize.ex:10
 #, elixir-autogen, elixir-format
 msgid "Revisión de series"
 msgstr "Series review"
@@ -1057,6 +1097,7 @@ msgstr "Automatic attempts were exhausted. You can retry."
 
 #: lib/bolognesa_web/live/library/index/state/library.ex:144
 #: lib/bolognesa_web/live/movie/review/live.ex:150
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:78
 #, elixir-autogen, elixir-format
 msgid "Se agotaron los reintentos"
 msgstr "Retries exhausted"
@@ -1087,12 +1128,12 @@ msgstr "Select a file."
 msgid "Selecciona una película válida."
 msgstr "Select a valid movie."
 
-#: lib/bolognesa_web/live/series/review/reducer/choose_series.ex:15
+#: lib/bolognesa_web/live/series/review/reducer/choose_series_coordinator.ex:13
 #, elixir-autogen, elixir-format
 msgid "Selecciona una serie de los resultados."
 msgstr "Select a series from the results."
 
-#: lib/bolognesa_web/live/series/review/reducer/begin_correction.ex:25
+#: lib/bolognesa_web/live/series/review/reducer/begin_correction_coordinator.ex:26
 #, elixir-autogen, elixir-format
 msgid "Selecciona una serie, una temporada y al menos un episodio válido."
 msgstr "Select a series, a season and at least one valid episode."
@@ -1102,7 +1143,7 @@ msgstr "Select a series, a season and at least one valid episode."
 msgid "Selecciona una serie."
 msgstr "Select a series."
 
-#: lib/bolognesa_web/live/series/review/live.html.heex:114
+#: lib/bolognesa_web/live/series/review/components/correction_panel.ex:79
 #, elixir-autogen, elixir-format
 msgid "Serie seleccionada:"
 msgstr "Selected series:"
@@ -1112,6 +1153,7 @@ msgstr "Selected series:"
 #: lib/bolognesa_web/live/series/season/live.html.heex:22
 #: lib/bolognesa_web/live/series/show/live.html.heex:16
 #: lib/bolognesa_web/live/series/show/live.html.heex:54
+#: lib/bolognesa_web/live/series/review/live.html.heex:11
 #, elixir-autogen, elixir-format
 msgid "Series"
 msgstr "Series"
@@ -1135,20 +1177,19 @@ msgstr "Signed in as %{email}"
 #: lib/bolognesa_web/live/music/index/live.html.heex:299
 #: lib/bolognesa_web/live/series/episode/live.html.heex:154
 #: lib/bolognesa_web/live/series/index/live.html.heex:135
-#: lib/bolognesa_web/live/series/review/live.html.heex:59
 #: lib/bolognesa_web/live/series/season/live.html.heex:142
 #, elixir-autogen, elixir-format
 msgid "Siguiente"
 msgstr "Next"
 
 #: lib/bolognesa_web/live/movie/review/live.ex:140
-#: lib/bolognesa_web/live/series/review/live.ex:80
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:56
 #, elixir-autogen, elixir-format
 msgid "Sin coincidencia"
 msgstr "No match"
 
 #: lib/bolognesa_web/live/movie/review/live.ex:141
-#: lib/bolognesa_web/live/series/review/live.ex:81
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:57
 #, elixir-autogen, elixir-format
 msgid "Sin identificar manualmente"
 msgstr "Manually unidentified"
@@ -1163,24 +1204,40 @@ msgstr "Requesting…"
 msgid "Something went wrong!"
 msgstr "Something went wrong!"
 
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:76
+#, elixir-autogen, elixir-format
+msgid "TMDb devolvió una respuesta no válida"
+msgstr "TMDb returned an invalid response"
+
 #: lib/bolognesa_web/live/movie/review/live.ex:146
-#: lib/bolognesa_web/live/series/review/live.ex:89
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:73
 #, elixir-autogen, elixir-format
 msgid "TMDb limitó las solicitudes"
 msgstr "TMDb rate limit reached"
 
-#: lib/bolognesa_web/live/series/review/live.ex:85
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:61
 #, elixir-autogen, elixir-format
 msgid "TMDb no contiene todos los episodios indicados"
 msgstr "TMDb does not contain all selected episodes"
 
 #: lib/bolognesa_web/live/movie/review/live.ex:147
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:74
 #, elixir-autogen, elixir-format
 msgid "TMDb no disponible"
 msgstr "TMDb unavailable"
 
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:77
+#, elixir-autogen, elixir-format
+msgid "TMDb no encontró la serie o la temporada"
+msgstr "TMDb did not find the series or the season"
+
+#: lib/bolognesa_web/live/series/review/components/correction_panel.ex:97
+#, elixir-autogen, elixir-format
+msgid "TMDb no tiene estos episodios en esta temporada: %{numbers}"
+msgstr "TMDb does not have these episodes in this season: %{numbers}"
+
 #: lib/bolognesa_web/live/movie/review/live.ex:145
-#: lib/bolognesa_web/live/series/review/live.ex:88
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:72
 #, elixir-autogen, elixir-format
 msgid "TMDb sin configurar"
 msgstr "TMDb not configured"
@@ -1190,7 +1247,7 @@ msgstr "TMDb not configured"
 msgid "TMDb sin configurar. Añade TMDB_READ_TOKEN al servidor."
 msgstr "TMDb is not configured. Add TMDB_READ_TOKEN to the server."
 
-#: lib/bolognesa_web/live/series/review/live.html.heex:124
+#: lib/bolognesa_web/live/series/review/components/correction_panel.ex:89
 #, elixir-autogen, elixir-format
 msgid "Temporada"
 msgstr "Season"
@@ -1203,7 +1260,7 @@ msgstr "Season"
 msgid "Temporada %{value0}"
 msgstr "Season %{value0}"
 
-#: lib/bolognesa_web/live/series/review/live.ex:32
+#: lib/bolognesa_web/live/series/review/live.ex:59
 #, elixir-autogen, elixir-format
 msgid "Temporada inválida."
 msgstr "Invalid season."
@@ -1230,6 +1287,7 @@ msgid "Todavía no hay sinopsis."
 msgstr "No synopsis yet."
 
 #: lib/bolognesa_web/live/movie/review/live.ex:148
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:75
 #, elixir-autogen, elixir-format
 msgid "Token de TMDb rechazado"
 msgstr "TMDb token rejected"
@@ -1269,6 +1327,11 @@ msgstr "Use at least 8 characters. Changing it signs you out of other browsers a
 msgid "Usa la ruta visible para Bolognesa dentro del servidor."
 msgstr "Use the path visible to Bolognesa on the server."
 
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:70
+#, elixir-autogen, elixir-format
+msgid "Varias series coinciden con el nombre"
+msgstr "Several series match the name"
+
 #: lib/bolognesa_web/live/home/live.html.heex:36
 #, elixir-autogen, elixir-format
 msgid "Ver películas"
@@ -1294,6 +1357,11 @@ msgstr "Version"
 msgid "Visitar TMDB"
 msgstr "Visit TMDB"
 
+#: lib/bolognesa_web/live/series/review/live.html.heex:19
+#, elixir-autogen, elixir-format
+msgid "Vistas de revisión"
+msgstr "Review views"
+
 #: lib/bolognesa_web/components/layouts.ex:179
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
@@ -1304,14 +1372,14 @@ msgstr "We can't find the internet"
 msgid "close"
 msgstr "close"
 
-#: lib/bolognesa_web/live/series/review/live.html.heex:34
-#: lib/bolognesa_web/live/series/review/live.html.heex:72
+#: lib/bolognesa_web/live/series/review/components/correction_panel.ex:36
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:30
 #, elixir-autogen, elixir-format
 msgid "· episodios"
 msgstr "· episodes"
 
-#: lib/bolognesa_web/live/series/review/live.html.heex:34
-#: lib/bolognesa_web/live/series/review/live.html.heex:72
+#: lib/bolognesa_web/live/series/review/components/correction_panel.ex:36
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:30
 #, elixir-autogen, elixir-format
 msgid "· temporada"
 msgstr "· season"
@@ -1372,7 +1440,7 @@ msgid "Análisis: %{pending}, %{running}, %{succeeded}, %{failed}"
 msgstr "Inspection: %{pending}, %{running}, %{succeeded}, %{failed}"
 
 #: lib/bolognesa_web/live/movie/review/live.ex:138
-#: lib/bolognesa_web/live/series/review/live.ex:78
+#: lib/bolognesa_web/live/series/review/components/review_item.ex:54
 #, elixir-autogen, elixir-format
 msgid "Pendiente"
 msgstr "Pending"
@@ -2186,7 +2254,7 @@ msgstr "Video transcoding"
 msgid "Probar reproducción compatible"
 msgstr "Try compatible playback"
 
-#: lib/bolognesa_web/live/series/review/reducer/apply_result.ex:90
+#: lib/bolognesa_web/live/series/review/reducer/apply_correction_result_coordinator.ex:47
 #, elixir-autogen, elixir-format
 msgid "TMDb ha movido estos episodios a otra temporada o número."
 msgstr "TMDb has moved these episodes to another season or number."

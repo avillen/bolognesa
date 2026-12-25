@@ -143,6 +143,10 @@ defmodule Bolognesa.Series.Domain.ValueObjects.EpisodeHint do
     end
   end
 
+  @doc "Whether `folder` names a season, such as `Season 1` or `Specials`."
+  @spec season_folder?(binary()) :: boolean()
+  def season_folder?(folder), do: folder_number(folder) != nil
+
   defp folder_number(folder) do
     case Regex.run(@folder, folder) do
       [_, number] -> String.to_integer(number)
@@ -161,7 +165,9 @@ defmodule Bolognesa.Series.Domain.ValueObjects.EpisodeHint do
       else: TitleHint.from_title(cleaned)
   end
 
-  defp folder_title(path) do
+  @doc "Title of the series folder holding `path`, skipping a season folder."
+  @spec folder_title(binary()) :: TitleHint.result()
+  def folder_title(path) do
     parent = Path.dirname(path)
     folder = Path.basename(parent)
     directory = if is_nil(folder_number(folder)), do: parent, else: Path.dirname(parent)

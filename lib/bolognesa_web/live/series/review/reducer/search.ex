@@ -1,7 +1,6 @@
 defmodule BolognesaWeb.Series.Review.Reducer.Search do
   @moduledoc false
   import Phoenix.Component, only: [assign: 2, to_form: 2]
-  import Phoenix.LiveView, only: [stream: 4]
   alias Bolognesa.Series
   alias BolognesaWeb.LiveSupport.AsyncRequest
   @spec call(Phoenix.LiveView.Socket.t(), binary()) :: Phoenix.LiveView.Socket.t()
@@ -10,15 +9,15 @@ defmodule BolognesaWeb.Series.Review.Reducer.Search do
   def call(socket, query) do
     actor = socket.assigns.current_scope.actor
 
-    socket
-    |> assign(
-      searching?: true,
-      candidate_titles: %{},
-      search_form: to_form(%{"query" => query}, as: :search)
-    )
-    |> stream(:candidates, [], reset: true)
-    |> AsyncRequest.start(:candidates, fn ->
-      Series.search_candidates(actor, query)
-    end)
+    socket =
+      assign(socket, candidates: [], search_form: to_form(%{"query" => query}, as: :search))
+
+    if String.trim(query) == "" do
+      socket |> AsyncRequest.cancel(:candidates) |> assign(searching?: false)
+    else
+      socket
+      |> assign(searching?: true)
+      |> AsyncRequest.start(:candidates, fn -> Series.search_candidates(actor, query) end)
+    end
   end
 end

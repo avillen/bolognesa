@@ -11,6 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Download the original file of a movie, episode or song to your device with the new "Descargar" link, to watch or listen offline in apps such as VLC or Infuse.
 - Download a whole album as one ZIP file with the new "Descargar álbum" button.
 
+### Changed
+
+- Series review works as an inbox. "Por revisar" lists only the files you can resolve (the rest are under "Otros"), an opened file fills in the search, season and episodes from its name, results show posters, and saving moves on to the next file.
+
 ## [0.7.0] - 2026-12-15
 
 Manage your libraries, continue videos on any device, and turn on subtitles.
