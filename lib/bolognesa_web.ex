@@ -32,13 +32,6 @@ defmodule BolognesaWeb do
     end
   end
 
-  @spec channel() :: Macro.t()
-  def channel do
-    quote do
-      use Phoenix.Channel
-    end
-  end
-
   @spec controller() :: Macro.t()
   def controller do
     quote do
@@ -56,15 +49,6 @@ defmodule BolognesaWeb do
   def live_view(options \\ []) do
     quote do
       use Phoenix.LiveView, unquote(options)
-
-      unquote(html_helpers())
-    end
-  end
-
-  @spec live_component() :: Macro.t()
-  def live_component do
-    quote do
-      use Phoenix.LiveComponent
 
       unquote(html_helpers())
     end
