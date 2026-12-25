@@ -58,16 +58,24 @@ defmodule BolognesaWeb.Series.Review.Components.CorrectionPanel do
           phx-submit="search"
           class="flex flex-wrap gap-2 items-end"
         >
-          <.input
-            field={@search_form[:query]}
-            phx-debounce="300"
-            label={gettext("Buscar serie en TMDb")}
-            disabled={@saving?}
-          />
-          <Button.button disabled={@saving? || @searching?}>{gettext("Buscar")}</Button.button>
+          <div class="min-w-48 flex-1">
+            <.input
+              field={@search_form[:query]}
+              phx-debounce="300"
+              label={gettext("Buscar serie en TMDb")}
+              disabled={@saving?}
+            />
+          </div>
+          <Button.button disabled={@saving? || @searching?} class="mb-2">
+            {gettext("Buscar")}
+          </Button.button>
         </.form>
         <p :if={@searching?} role="status">{gettext("Buscando series…")}</p>
-        <div id="series-candidates" class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div
+          :if={@candidates != []}
+          id="series-candidates"
+          class="grid grid-cols-2 gap-2 sm:grid-cols-3"
+        >
           <ReviewComponents.candidate_card
             :for={candidate <- @candidates}
             id={"series-candidate-#{candidate.provider_id}"}

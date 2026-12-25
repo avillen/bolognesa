@@ -40,20 +40,26 @@ defmodule BolognesaWeb.Movie.Review.Components.CorrectionPanel do
           phx-submit="search"
           class="flex flex-wrap gap-2 items-end"
         >
-          <.input
-            field={@form[:query]}
-            phx-debounce="300"
-            id="correction-query"
-            type="search"
-            label={gettext("Buscar en TMDb")}
-            disabled={@saving?}
-          />
-          <Button.button id="correction-search" disabled={@saving? || @searching?}>
+          <div class="min-w-48 flex-1">
+            <.input
+              field={@form[:query]}
+              phx-debounce="300"
+              id="correction-query"
+              type="search"
+              label={gettext("Buscar en TMDb")}
+              disabled={@saving?}
+            />
+          </div>
+          <Button.button id="correction-search" disabled={@saving? || @searching?} class="mb-2">
             {gettext("Buscar")}
           </Button.button>
         </.form>
         <p :if={@searching?} role="status">{gettext("Buscando…")}</p>
-        <div id="correction-candidates" class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div
+          :if={@candidates != []}
+          id="correction-candidates"
+          class="grid grid-cols-2 gap-2 sm:grid-cols-3"
+        >
           <ReviewComponents.candidate_card
             :for={candidate <- @candidates}
             id={"candidate-#{candidate.provider_id}"}
