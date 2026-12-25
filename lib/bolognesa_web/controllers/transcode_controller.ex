@@ -103,36 +103,21 @@ defmodule BolognesaWeb.TranscodeController do
     path = Path.join(directory, name)
 
     case File.lstat(path) do
-      {:ok, %{type: :regular}} -> open_regular(path, name)
+      {:ok, %{type: :regular, size: size}} -> open_regular(path, name, size)
       _ -> {:error, :not_found}
     end
   end
 
-  defp open_regular(path, "index.m3u8"), do: File.read(path)
+  defp open_regular(path, "index.m3u8", _size), do: File.read(path)
 
-  defp open_regular(path, _name) do
-    with {:ok, device} <- :file.open(path, [:read, :raw, :binary]),
-         {:ok, size} <- :file.position(device, :eof) do
-      {:ok, {device, size}}
-    end
+  defp open_regular(path, _name, size) do
+    with {:ok, device} <- :file.open(path, [:read, :raw, :binary]), do: {:ok, {device, size}}
   end
 
   defp deliver(conn, manifest) when is_binary(manifest), do: send_resp(conn, 200, manifest)
 
-  defp deliver(conn, {device, size}) do
-    conn = put_resp_header(conn, "content-length", Integer.to_string(size))
-
-    if conn.private[:original_method] == "HEAD" do
-      send_resp(conn, 200, "")
-    else
-      case MediaDelivery.stream_bytes(send_chunked(conn, 200), device, 0, size, nil, &skip/2) do
-        {:ok, conn, _} -> conn
-        {:error, _stage, conn} -> conn
-      end
-    end
-  end
-
-  defp skip(_bytes, acc), do: acc
+  defp deliver(conn, {device, size}),
+    do: MediaDelivery.send_opened(conn, 200, device, 0, size)
 
   defp close({device, _size}), do: :file.close(device)
   defp close(_manifest), do: :ok

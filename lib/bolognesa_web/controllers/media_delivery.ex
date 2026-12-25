@@ -84,14 +84,9 @@ defmodule BolognesaWeb.MediaDelivery do
           |> put_resp_header("accept-ranges", "bytes")
           |> put_resp_header("content-type", mime_type)
           |> put_disposition(disposition)
-          |> put_resp_header("content-length", Integer.to_string(length))
           |> maybe_content_range(status, offset, length, size)
 
-        if conn.private[:original_method] == "HEAD" do
-          send_resp(conn, status, "")
-        else
-          conn |> send_chunked(status) |> stream_range(device, offset, length)
-        end
+        send_opened(conn, status, device, offset, length)
 
       {:error, :invalid} ->
         reject(conn, :invalid_range, :range)
@@ -103,13 +98,6 @@ defmodule BolognesaWeb.MediaDelivery do
     end
   end
 
-  defp stream_range(conn, device, offset, length) do
-    case stream_bytes(conn, device, offset, length, nil, fn _bytes, acc -> acc end) do
-      {:ok, conn, _} -> conn
-      {:error, _stage, conn} -> conn
-    end
-  end
-
   defp put_disposition(conn, nil), do: conn
   defp put_disposition(conn, value), do: put_resp_header(conn, "content-disposition", value)
 
@@ -118,6 +106,32 @@ defmodule BolognesaWeb.MediaDelivery do
   end
 
   defp maybe_content_range(conn, _, _, _, _), do: conn
+
+  @doc """
+  Responds with `status`, `content-length` and `length` bytes of an opened file from `offset`
+  in bounded chunks; a HEAD request gets no body. Failures are reported as in `stream_bytes/6`.
+  """
+  @spec send_opened(
+          PlugConn.t(),
+          non_neg_integer(),
+          IO.device(),
+          non_neg_integer(),
+          non_neg_integer()
+        ) :: PlugConn.t()
+  def send_opened(conn, status, device, offset, length) do
+    conn = put_resp_header(conn, "content-length", Integer.to_string(length))
+
+    if conn.private[:original_method] == "HEAD" do
+      send_resp(conn, status, "")
+    else
+      conn = send_chunked(conn, status)
+
+      case stream_bytes(conn, device, offset, length, nil, fn _bytes, acc -> acc end) do
+        {:ok, conn, _} -> conn
+        {:error, _stage, conn} -> conn
+      end
+    end
+  end
 
   @doc """
   Sends `length` bytes of an opened source from `offset` in bounded chunks, folding each sent
