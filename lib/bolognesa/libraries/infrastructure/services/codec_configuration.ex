@@ -55,6 +55,28 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.CodecConfiguration do
     end
   end
 
+  # av1C: marker and version, profile and level, tier, depth and chroma, presentation delay, OBUs.
+  defp codec_identifier(
+         "av1",
+         <<1::1, 1::7, profile::3, level::5, tier::1, high_depth::1, twelve_bit::1, _chroma::5,
+           0::3, _delay::5, _obus::binary>>,
+         tag
+       )
+       when tag in [nil, "av01", "[0][0][0][0]"] and profile <= 2 and
+              (twelve_bit == 0 or (profile == 2 and high_depth == 1)) do
+    depth =
+      cond do
+        twelve_bit == 1 -> "12"
+        high_depth == 1 -> "10"
+        true -> "08"
+      end
+
+    level = level |> Integer.to_string() |> String.pad_leading(2, "0")
+    tier_name = if tier == 0, do: "M", else: "H"
+
+    "av01.#{profile}.#{level}#{tier_name}.#{depth}"
+  end
+
   defp codec_identifier("aac", <<2::5, frequency::4, channels::4, _::bitstring>>, _tag)
        when frequency <= 12 and channels in 1..7, do: "mp4a.40.2"
 

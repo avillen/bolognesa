@@ -348,6 +348,70 @@ defmodule Bolognesa.Playback.NegotiationTest do
     end
   end
 
+  test "AV1 HDR10 is copied into fMP4 while AC-3 5.1 becomes AAC, and is never encoded" do
+    source = uhd_hdr_av1_source()
+
+    assert {:ok, issued} = Negotiation.candidates(source)
+    assert [copied] = Enum.reject(issued, &(&1.plan.mode == :direct))
+
+    assert {copied.id, copied.plan.mode, copied.plan.video_action, copied.plan.audio_action} ==
+             {"c2", :audio_conversion, :copy, :aac}
+
+    assert copied.plan.configuration.container == :fmp4
+    assert copied.plan.configuration.mime == "video/mp4"
+    assert copied.plan.configuration.video.codec_string == "av01.0.12M.10"
+
+    {:ok, positive} = CapabilityReport.new(report(issued, copied.id), issued, "generation")
+    assert {:ok, %{mode: :audio_conversion}} = Negotiation.select(source, issued, positive)
+
+    {:ok, negative} = CapabilityReport.new(report(issued, nil), issued, "generation")
+    assert {:error, :unsupported_conversion} = Negotiation.select(source, issued, negative)
+  end
+
+  test "SDR AV1 is copied in 8 and 10 bits, with MP3 converted to AAC" do
+    [video, audio] = uhd_hdr_av1_source().tracks
+    sdr = %{video | color_transfer: "bt709", color_primaries: "bt709", color_space: "bt709"}
+    eight_bit = %{sdr | codec_string: "av01.0.00M.08", level: 0, pixel_format: "yuv420p"}
+    mp3 = %{audio | codec: "mp3", channels: 2}
+
+    for changed <- [sdr, %{eight_bit | bit_depth: 8}] do
+      source = %{uhd_hdr_av1_source() | tracks: [changed, mp3]}
+      assert {:ok, candidates} = Negotiation.candidates(source)
+
+      assert [%{plan: %{audio_action: :aac, configuration: %{container: :fmp4}}}] =
+               Enum.filter(candidates, &(&1.plan.mode == :audio_conversion))
+    end
+  end
+
+  test "AV1 copy stops at level 5.1, 3840x2160, 8 Mbps and fully declared 10-bit HDR" do
+    source = uhd_hdr_av1_source()
+    [video, audio] = source.tracks
+
+    limit = %{video | level: 13, width: 3840, height: 2160, bit_rate: 8_000_000}
+
+    assert {:ok, [%{plan: %{video_action: :copy}}]} =
+             Negotiation.candidates(%{source | tracks: [limit, audio]})
+
+    for changed <- [
+          %{video | level: 14},
+          %{video | width: 3842},
+          %{video | height: 2162},
+          %{video | bit_rate: 8_000_001},
+          %{video | color_transfer: nil},
+          %{video | color_primaries: nil},
+          %{video | color_space: nil},
+          %{video | profile: "High"},
+          %{video | pixel_format: "yuv420p", bit_depth: 8}
+        ] do
+      assert {:error, :metadata_required} =
+               Negotiation.candidates(%{source | tracks: [changed, audio]})
+    end
+
+    # An inspection made before AV1 identifiers existed has no codec string.
+    assert {:error, :metadata_required} =
+             Negotiation.candidates(%{source | tracks: [%{video | codec_string: nil}, audio]})
+  end
+
   test "H.264 is not copied with HDR facts or above 1080p" do
     source = source()
     [video, audio] = source.tracks
@@ -910,6 +974,22 @@ defmodule Bolognesa.Playback.NegotiationTest do
         }
       ]
     }
+  end
+
+  defp uhd_hdr_av1_source do
+    source = uhd_hdr_source()
+    [video, audio] = source.tracks
+
+    av1 = %{
+      video
+      | codec: "av1",
+        codec_string: "av01.0.12M.10",
+        profile: "Main",
+        level: 12,
+        height: 1600
+    }
+
+    %{source | tracks: [av1, %{audio | codec: "ac3"}]}
   end
 
   defp source do

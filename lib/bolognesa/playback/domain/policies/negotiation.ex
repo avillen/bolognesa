@@ -22,7 +22,7 @@ defmodule Bolognesa.Playback.Domain.Policies.Negotiation do
   @mp3_codec_string "mp4a.40.34"
   @max_output_frame_rate OutputProfile.max_frame_rate()
   # Codecs that are only copied into fMP4 HLS segments.
-  @fmp4_codecs ~w(hevc)
+  @fmp4_codecs ~w(hevc av1)
 
   @doc """
   Builds the candidates for one audio track: the requested index when it names an

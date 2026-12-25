@@ -119,6 +119,21 @@ defmodule Bolognesa.Playback.FfmpegArgsTest do
            ] in pairs
   end
 
+  test "copied AV1 keeps the default av01 tag in fMP4 segments" do
+    plan = plan(:audio_conversion)
+    video = %{plan.configuration.video | codec_string: "av01.0.12M.10"}
+    configuration = %{plan.configuration | container: :fmp4, mime: "video/mp4", video: video}
+    plan = %{plan | configuration: configuration}
+    args = FfmpegArgs.for(plan, "/movies/original.mkv", "/tmp/session", 12_000)
+    pairs = Enum.chunk_every(args, 2, 1, :discard)
+
+    refute "-tag:v" in args
+    assert ["-c:v", "copy"] in pairs
+    assert ["-bsf:v", ~S"noise=drop=if(eq(n\,0)\,st(0\,pts)*0\,lt(pts\,ld(0)))"] in pairs
+    assert ["-hls_segment_type", "fmp4"] in pairs
+    assert "-noaccurate_seek" in args
+  end
+
   test "negotiated silent output has no audio map or encoder" do
     plan = plan(:video_conversion)
 
