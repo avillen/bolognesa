@@ -91,8 +91,9 @@ ssh -N -L 8989:127.0.0.1:8989 -L 7878:127.0.0.1:7878 -L 9696:127.0.0.1:9696 -L 8
 
 Open `http://localhost:8989`, `:7878`, `:9696`, `:8686` and `:5030` the same way.
 Alternatively, set `MEDIA_AUTOMATION_BIND_IP` to a private LAN/Tailscale interface.
-The exception is the Soulseek listen port (`SLSKD_LISTEN_PORT`, default 50300/TCP),
-published on all interfaces because peers must reach it: forward it on the router/NAS.
+The exceptions are the Soulseek listen port (`SLSKD_LISTEN_PORT`, default 50300/TCP)
+and the Transmission peer port (see [Optional Transmission](#optional-transmission)),
+published on all interfaces because peers must reach them: forward them on the router/NAS.
 
 To reach panels bound to a LAN IP from your tailnet, proxy them with
 [`tailscale serve`](https://tailscale.com/kb/1312/serve) on the server instead of
@@ -165,7 +166,8 @@ map `/media/` to `/data/` with Remote Path Mapping.
 Sonarr and Radarr reach it at `http://transmission:9091`. Containers from other Compose
 projects can do the same by joining the external network `bolognesa_transmission`.
 The web interface is published only on host loopback (`TRANSMISSION_RPC_PORT`, default
-9091); use an SSH tunnel. The peer port is not published.
+9091); use an SSH tunnel. The peer port 51413 (TCP and UDP) is published on all interfaces
+because peers must reach it: forward it on the router/NAS.
 
 ## Operate and back up
 

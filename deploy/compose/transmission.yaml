@@ -20,6 +20,9 @@ services:
       HOST_WHITELIST: transmission,localhost,127.0.0.1
     ports:
       - "127.0.0.1:${TRANSMISSION_RPC_PORT:-9091}:9091"
+      # Transmission peers connect here: publish on all interfaces and forward it on the router.
+      - "51413:51413/tcp"
+      - "51413:51413/udp"
     volumes:
       - type: bind
         source: ${TRANSMISSION_CONFIG_PATH:?Set TRANSMISSION_CONFIG_PATH to the Transmission configuration directory}

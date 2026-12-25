@@ -94,7 +94,8 @@ assert {m['target']: m['source'] for m in service['volumes']} == {
     '/config': '/srv/transmission config', '/media': '/srv/shared media',
     '/media/Peliculas': '/srv/movies', '/media/Series': '/srv/series'}
 assert all(m['bind']['create_host_path'] is False for m in service['volumes'])
-assert [(p['host_ip'], p['target'], str(p['published'])) for p in service['ports']] == [('127.0.0.1', 9091, '9091')]
+ports = {(p.get('host_ip'), p['target'], str(p['published']), p['protocol']) for p in service['ports']}
+assert ports == {('127.0.0.1', 9091, '9091', 'tcp'), (None, 51413, '51413', 'tcp'), (None, 51413, '51413', 'udp')}
 assert set(service['networks']) == {'default', 'transmission-clients'}
 assert data['networks']['transmission-clients']['name'] == 'bolognesa_transmission'
 mounted, = service['configs']
@@ -118,7 +119,7 @@ with tempfile.TemporaryDirectory() as directory:
         result = run_init()
         assert result.returncode == 0, result.stderr
         assert json.loads(settings.read_text()) == {'incomplete-dir-enabled': False, 'other': True}
-print('Optional Transmission configuration passed: container paths, loopback RPC, shared network and init script')
+print('Optional Transmission configuration passed: container paths, loopback RPC, published peer port, shared network and init script')
 
 # Exercise real operation dispatch at the Docker boundary without starting services.
 with tempfile.TemporaryDirectory() as directory:

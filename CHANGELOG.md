@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Download the original file of a movie, episode or song to your device with the new "Descargar" link, to watch or listen offline in apps such as VLC or Infuse.
 - Download a whole album as one ZIP file with the new "Descargar álbum" button.
+- The optional Transmission service publishes its peer port 51413 (TCP and UDP) so peers can connect; forward it on your router.
 
 ## [0.7.0] - 2026-12-15
 
