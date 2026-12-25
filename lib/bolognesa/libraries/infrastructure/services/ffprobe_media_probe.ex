@@ -55,8 +55,33 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
     deadline = System.monotonic_time(:millisecond) + Keyword.get(opts, :timeout_ms, @timeout_ms)
     opts = Keyword.put(opts, :probe_deadline_ms, deadline)
 
-    with {:ok, output} <- run_probe(path, content_type, opts, []) do
+    with {:ok, output} <- probe_all(path, content_type, opts) do
       parse_probe(output, path, content_type, opts)
+    end
+  end
+
+  # Embedded fonts are dumped as extradata; probing by stream type leaves attachments out.
+  defp probe_all(path, content_type, opts) do
+    with {:error, :too_large} <- run_probe(path, content_type, opts, []),
+         {:ok, video} <- probe_type(path, content_type, opts, "v"),
+         {:ok, audio} <- probe_type(path, content_type, opts, "a"),
+         {:ok, subtitle} <- probe_type(path, content_type, opts, "s") do
+      streams =
+        Enum.sort_by(video["streams"] ++ audio["streams"] ++ subtitle["streams"], & &1["index"])
+
+      {:ok, Jason.encode!(%{video | "streams" => streams})}
+    end
+  end
+
+  defp probe_type(path, content_type, opts, type) do
+    with {:ok, output} <- run_probe(path, content_type, opts, ["-select_streams", type]) do
+      case Jason.decode(output) do
+        {:ok, %{"format" => _, "streams" => streams} = probe} when is_list(streams) ->
+          {:ok, probe}
+
+        _ ->
+          {:error, :invalid_output}
+      end
     end
   end
 
@@ -72,7 +97,8 @@ defmodule Bolognesa.Libraries.Infrastructure.Services.FfprobeMediaProbe do
 
   defp retry_mp3(error, output, path, :music, opts) do
     with true <- String.downcase(Path.extname(path), :ascii) == ".mp3",
-         {:ok, %{"format" => %{"format_name" => "mpeg"}}} <- Jason.decode(output) do
+         {:ok, %{"format" => %{"format_name" => format}}} when format in ["mpeg", "flv"] <-
+           Jason.decode(output) do
       probe_mp3(path, opts)
     else
       _ -> error

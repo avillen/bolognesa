@@ -17,6 +17,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Movie and series review work as an inbox. "Por revisar" lists only the files you can resolve (the rest are under "Otros"), an opened file searches its title on its own (series also fill in the season and episodes from the file name), results show posters, and saving moves on to the next file. Entering a TMDb ID for a movie is now a folded fallback.
 
+### Fixed
+
+- Videos with many embedded subtitle fonts, and some MP3 files with ID3 tags, no longer fail technical analysis.
+
 ## [0.7.0] - 2026-12-15
 
 Manage your libraries, continue videos on any device, and turn on subtitles.

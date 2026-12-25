@@ -75,7 +75,7 @@ defmodule Bolognesa.Libraries.FfprobeMediaProbeTest do
              )
   end
 
-  test "recovers music MP3 misdetected as MPEG without accepting other invalid formats", %{
+  test "recovers music MP3 misdetected as MPEG or FLV without accepting other invalid formats", %{
     root: root
   } do
     path = Path.join(root, "misdetected.mp3")
@@ -96,6 +96,19 @@ defmodule Bolognesa.Libraries.FfprobeMediaProbeTest do
     assert {:ok, %{format: "mp3", duration_ms: 263_765, tracks: [%{channels: 2}]}} =
              FfprobeMediaProbe.inspect(library(root, :music), file(path, root),
                executable: executable
+             )
+
+    flv = String.replace(invalid, ~s("mpeg"), ~s("flv"))
+
+    flv_probe =
+      fake(
+        root,
+        "case \"$*\" in *'-f mp3'*) printf '%s' '#{valid}' ;; *) printf '%s' '#{flv}' ;; esac"
+      )
+
+    assert {:ok, %{format: "mp3", tracks: [%{channels: 2}]}} =
+             FfprobeMediaProbe.inspect(library(root, :music), file(path, root),
+               executable: flv_probe
              )
 
     mixed_case = Path.join(root, "misdetected.Mp3")
@@ -171,6 +184,44 @@ defmodule Bolognesa.Libraries.FfprobeMediaProbeTest do
              FfprobeMediaProbe.inspect(library(root, :music), file(path, root),
                executable: changed
              )
+  end
+
+  test "probes by stream type when embedded fonts make the output too large", %{root: root} do
+    path = Path.join(root, "fonts.mkv")
+    File.write!(path, "video")
+
+    aac = %{
+      index: 2,
+      codec_type: "audio",
+      codec_name: "aac",
+      channels: 2,
+      extradata: "\n00000000: 1190                                     ..\n"
+    }
+
+    video = probe_json([%{index: 0, codec_type: "video", codec_name: "h264"}])
+    audio = probe_json([aac])
+    subtitle = probe_json([%{index: 1, codec_type: "subtitle", codec_name: "ass"}])
+    executable = fake(root, by_type(video, "printf '%s' '#{audio}'", subtitle))
+
+    assert {:ok, %{format: "matroska", tracks: tracks}} =
+             FfprobeMediaProbe.inspect(library(root), file(path, root), executable: executable)
+
+    assert [
+             %{index: 0, kind: :video},
+             %{index: 1, kind: :subtitle},
+             %{index: 2, kind: :audio, codec_string: "mp4a.40.2"}
+           ] = tracks
+
+    for {audio_command, expected} <- [
+          {"exit 7", {:error, :unreadable, :ffprobe}},
+          {"head -c 262145 /dev/zero", {:error, :invalid_output}},
+          {"printf broken", {:error, :invalid_output}}
+        ] do
+      executable = fake(root, by_type(video, audio_command, subtitle))
+
+      assert FfprobeMediaProbe.inspect(library(root), file(path, root), executable: executable) ==
+               expected
+    end
   end
 
   test "reports an ancestor directory without read permission as unsafe", %{root: root} do
@@ -314,6 +365,20 @@ defmodule Bolognesa.Libraries.FfprobeMediaProbeTest do
 
     assert {:error, :source_changed} =
              FfprobeMediaProbe.inspect(library(source), observed, executable: executable)
+  end
+
+  defp probe_json(streams),
+    do: Jason.encode!(%{format: %{format_name: "matroska"}, streams: streams})
+
+  defp by_type(video, audio_command, subtitle) do
+    """
+    case "$*" in
+      *'-select_streams v'*) printf '%s' '#{video}' ;;
+      *'-select_streams a'*) #{audio_command} ;;
+      *'-select_streams s'*) printf '%s' '#{subtitle}' ;;
+      *) head -c 262145 /dev/zero ;;
+    esac
+    """
   end
 
   defp process_gone?(pid),
