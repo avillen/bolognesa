@@ -1,29 +1,40 @@
 #!/bin/sh
 # Run with: sh scripts/playback/verify-hevc-fmp4.sh tmp/hevc-fmp4
-# Copies synthetic untagged HEVC Main 10 + AC-3 5.1 Matroska into fMP4 HLS, as the
-# :audio_conversion plan for copied HEVC does, from the start and after a seek.
+# Copies synthetic untagged HEVC Main 10 and AV1 10-bit, each with AC-3 5.1, from Matroska into
+# fMP4 HLS, as the :audio_conversion plan does, from the start and after a seek.
 set -eu
 
 directory=${1:?Pass a disposable output directory under tmp/}
 mkdir -p "$directory"
-source="$directory/source.mkv"
+for codec in hevc av1; do
+source="$directory/$codec.mkv"
+case $codec in
+  hevc)
+    encoder='-c:v libx265 -preset ultrafast -x265-params pools=1:frame-threads=1:keyint=48:open-gop=1:bframes=3:scenecut=0:log-level=error'
+    tag_args='-tag:v hvc1'
+    video_stream='hevc|Main 10|hvc1' ;;
+  av1)
+    encoder='-c:v libsvtav1 -preset 12 -g 48'
+    tag_args=
+    video_stream='av1|Main|av01' ;;
+esac
 
+# $encoder and $tag_args are lists of options: expand them unquoted.
 ffmpeg -y -hide_banner -loglevel error \
   -f lavfi -i testsrc2=size=640x266:rate=24000/1001 \
   -f lavfi -i sine=frequency=440:sample_rate=48000 -t 12 \
-  -c:v libx265 -preset ultrafast -pix_fmt yuv420p10le \
-  -x265-params pools=1:frame-threads=1:keyint=48:open-gop=1:bframes=3:scenecut=0:log-level=error \
+  $encoder -pix_fmt yuv420p10le \
   -c:a ac3 -ac 6 -b:a 384k "$source"
 
 for seek in 0.000 5.000; do
-  output="$directory/seek-$seek"
+  output="$directory/$codec-seek-$seek"
   rm -rf "$output"
   mkdir -p "$output"
 
-  # Keep in sync with FfmpegArgs.for/5 for a copied-HEVC (:fmp4) plan; -re is dropped offline.
+  # Keep in sync with FfmpegArgs.for/5 for a copied (:fmp4) plan; -re is dropped offline.
   ffmpeg -hide_banner -nostdin -nostats -loglevel error -ss "$seek" -noaccurate_seek -i "$source" \
     -map 0:0 -map 0:1 -sn -dn \
-    -c:v copy -tag:v hvc1 \
+    -c:v copy $tag_args \
     -bsf:v 'noise=drop=if(eq(n\,0)\,st(0\,pts)*0\,lt(pts\,ld(0)))' \
     -c:a aac -profile:a aac_low -b:a 128k -ar 48000 -ac 2 \
     -f hls -hls_segment_type fmp4 -hls_segment_options movflags=+negative_cts_offsets \
@@ -34,7 +45,7 @@ for seek in 0.000 5.000; do
 
   streams=$(ffprobe -v error -show_entries stream=codec_name,codec_tag_string,profile \
     -of compact=p=0:nk=1 "$output/init.mp4")
-  echo "$streams" | grep -qx 'hevc|Main 10|hvc1' || { echo "init.mp4 video: $streams"; exit 1; }
+  echo "$streams" | grep -qx "$video_stream" || { echo "init.mp4 video: $streams"; exit 1; }
   echo "$streams" | grep -q '^aac|.*|mp4a$' || { echo "init.mp4 audio: $streams"; exit 1; }
   grep -qx '#EXT-X-MAP:URI="init.mp4"' "$output/index.m3u8"
   grep -qx 'seg-[0-9]\{6\}\.m4s' "$output/index.m3u8"
@@ -56,5 +67,8 @@ for seek in 0.000 5.000; do
   lowest_pts=$(echo "$first" | awk -F, '$1=="video"{print $2; exit}')
   first_pts=$(ffprobe -v error -select_streams v:0 -show_entries packet=pts_time -of csv=p=0 "$output/first.mp4" | head -n 1)
   [ "$first_pts" = "$lowest_pts" ] || { echo "seek $seek: leading frames before the keyframe ($first_pts > $lowest_pts)"; exit 1; }
-  echo "seek $seek: $(grep -c '^seg-' "$output/index.m3u8") fMP4 segments, hvc1 + AAC"
+  errors=$(ffmpeg -nostdin -v error -i "$output/index.m3u8" -f null - 2>&1) || { echo "$errors"; exit 1; }
+  [ -z "$errors" ] || { echo "$codec seek $seek: decode errors: $errors"; exit 1; }
+  echo "$codec seek $seek: $(grep -c '^seg-' "$output/index.m3u8") fMP4 segments, ${video_stream##*|} + AAC"
+done
 done
