@@ -78,7 +78,7 @@ Recent series returns at most three distinct series with watched state in the se
 
 ## Background work, events, and recovery
 
-Run long tasks outside web requests with durable jobs, bounded retries, and measured concurrency. Job uniqueness limits duplicate insertion; it does not guarantee idempotent execution or serialize workers. Workers call use cases; the domain does not depend on Oban. Delivery is at least once, so consumers tolerate duplicates. A generation or request token rejects stale results; do not promise exactly-once execution.
+Run long tasks outside web requests with durable jobs, bounded retries, and measured concurrency. Job uniqueness limits duplicate insertion; it does not guarantee idempotent execution or serialize workers. Workers call use cases; the domain does not depend on Oban. Delivery is at least once, so consumers tolerate duplicates. A generation or request token rejects stale results; do not promise exactly-once execution. Finished jobs are pruned after about seven days, so recovery must treat a missing job as finished.
 
 When durable work uses Oban in the same PostgreSQL database, insert its job and request state in the same transaction and link the job before commit. An additional outbox is unnecessary for this boundary; see [decision 0020](../decisions/0020-direct-durable-jobs.md). Retain an outbox when delivery has a separate consistency boundary or an explicit existing contract pending migration. PubSub may notify connected clients but is not a source of truth or a recovery mechanism. Notifications contain minimal references, never private paths or media content.
 

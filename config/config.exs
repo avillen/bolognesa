@@ -24,7 +24,8 @@ config :bolognesa, Oban,
     identifications: 1,
     music_imports: 1
   ],
-  plugins: [{Oban.Plugins.Lifeline, rescue_after: 900_000, interval: 60_000}]
+  plugins: [{Oban.Plugins.Lifeline, rescue_after: 900_000, interval: 60_000}],
+  pruner: [max_age: {7, :days}]
 
 config :bolognesa, :scan_reconciler, true
 config :bolognesa, :inspection_reconciler, true
