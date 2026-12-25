@@ -1,5 +1,5 @@
 defmodule Bolognesa.Playback.Application.Ports.Readers.SubtitleReader do
-  @moduledoc "Reads the extracted WebVTT text of one subtitle track of a file revision."
+  @moduledoc "Reads the extracted WebVTT text of one subtitle track, of a file revision or of a sidecar."
 
   alias Bolognesa.Playback.Domain.ReadModels.SubtitleTrack
 

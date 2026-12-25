@@ -75,6 +75,7 @@ defmodule Bolognesa.Playback.Infrastructure.Repositories.EctoPlaybackRepository 
     {:ok, with_subtitles(source, file)}
   end
 
+  # Runs on every media request; any video may have sidecars, so each pays their indexed read.
   defp with_subtitles(%{tracks: tracks} = source, file) do
     embedded = SubtitleTrack.offered(tracks, extracted_subtitles(file, tracks))
     %{source | subtitles: embedded ++ sidecar_subtitles(file)}
@@ -98,7 +99,7 @@ defmodule Bolognesa.Playback.Infrastructure.Repositories.EctoPlaybackRepository 
     end)
   end
 
-  # Only files with subtitle tracks pay for the lookup, which runs on every media request.
+  # Only files with embedded subtitle tracks pay for this lookup.
   defp extracted_subtitles(file, tracks) do
     if Enum.any?(tracks, &(&1.kind == :subtitle)) do
       Repo.all(
