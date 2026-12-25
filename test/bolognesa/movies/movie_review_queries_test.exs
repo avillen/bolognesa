@@ -1,5 +1,6 @@
 defmodule Bolognesa.Movies.MovieReviewQueriesTest do
   alias Bolognesa.MovieIdentificationFixtures
+  alias Ecto.Changeset
   alias Ecto.UUID
   use Bolognesa.DataCase, async: false
 
@@ -104,7 +105,7 @@ defmodule Bolognesa.Movies.MovieReviewQueriesTest do
     assert movie_id == movie.id
 
     missing = Repo.get!(MediaFileSchema, linked_file.id)
-    missing |> Ecto.Changeset.change(availability: :missing) |> Repo.update!()
+    missing |> Changeset.change(availability: :missing) |> Repo.update!()
     assert {:ok, %{total: 1}} = Movies.list_review_items(admin, 1)
     assert {:ok, %{total: 3}} = Movies.list_review_items(admin, 1, :other)
   end
