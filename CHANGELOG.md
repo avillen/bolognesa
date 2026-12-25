@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-25
+
+Download your media, use subtitle files, and review unidentified files faster.
+
 ### Added
 
 - Download the original file of a movie, episode or song to your device with the new "Descargar" link, to watch or listen offline in apps such as VLC or Infuse.
@@ -32,6 +36,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Signing out on one device no longer stops the video that is being converted for the same account on another device.
 - Episode files with a resolution or an audio codec in their name, such as `[1920x1080]` or `DDP5.1x264`, are identified instead of being left for review.
 - Titles in non-Latin alphabets, such as Japanese, are no longer all treated as equal when matching TMDb results.
+
+### Limitations
+
+When a converted video resumes mid-file or changes audio track, subtitles can run a few seconds late ([#251](https://github.com/avillen/bolognesa/issues/251)). Video compatibility remains experimental.
 
 ## [0.7.0] - 2026-12-15
 
@@ -246,7 +254,8 @@ Playback depends on the browser, container, codecs, and hardware. Video recovery
 
 Database compatibility is not guaranteed during 0.x development. Before updating, keep a validated backup and its matching application image. Follow the [backup and recovery guide](deploy/compose/README.md#backup-update-and-recovery).
 
-[Unreleased]: https://github.com/avillen/bolognesa/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/avillen/bolognesa/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/avillen/bolognesa/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/avillen/bolognesa/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/avillen/bolognesa/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/avillen/bolognesa/compare/v0.4.0...v0.5.0
