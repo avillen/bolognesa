@@ -12,6 +12,9 @@ defmodule BolognesaWeb.Movie.Review.Reducer.ApplyCandidatesResult do
     end
   end
 
+  defp apply_result(socket, {:ok, {:ok, []}}),
+    do: assign(socket, :feedback, gettext("No se encontraron películas."))
+
   defp apply_result(socket, {:ok, {:ok, candidates}}), do: assign(socket, :candidates, candidates)
 
   defp apply_result(socket, {:ok, {:error, :not_configured}}) do

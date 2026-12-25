@@ -45,7 +45,7 @@ defmodule Bolognesa.Series.SeriesReviewQueriesTest do
     assert length(page.items) == 2
     assert hd(page.items).episode_numbers == [1, 2]
     assert List.last(page.items).failure_reason == "unusable_name"
-    assert {:ok, %{total: 1}} = Movies.list_review_items(@actor, 1)
+    assert {:ok, %{total: 1}} = Movies.list_review_items(@actor, 1, :other)
     assert {:error, :forbidden} = Series.list_review_items(nil, 1)
     assert {:error, :invalid_page} = Series.list_review_items(@actor, 0)
   end

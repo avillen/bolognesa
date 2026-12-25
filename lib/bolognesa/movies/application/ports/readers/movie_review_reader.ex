@@ -6,10 +6,12 @@ defmodule Bolognesa.Movies.Application.Ports.Readers.MovieReviewReader do
   alias Bolognesa.Movies.Domain.ReadModels.ReviewMovieFile
 
   @type adapter :: atom()
+  @typedoc "`:review` holds the files that can be resolved now; `:other`, the rest of the queue."
+  @type queue :: :review | :other
   @type entry :: {Identification.t(), ReviewMovieFile.t(), ReviewMovie.t() | nil}
   @type result :: {[entry()], non_neg_integer(), page_size :: pos_integer()}
 
-  @callback list_review_items(pos_integer()) :: {:ok, result()} | {:error, :unavailable}
+  @callback list_review_items(queue(), pos_integer()) :: {:ok, result()} | {:error, :unavailable}
 
   @doc "Reads one movie file for correction, whether or not it is in the review queue."
   @callback fetch_review_item(file_id :: pos_integer()) ::

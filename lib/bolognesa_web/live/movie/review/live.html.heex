@@ -4,70 +4,75 @@
   current_scope={@current_scope}
   active_section={:movies}
 >
-  <section id="movie-review" class="mx-auto max-w-6xl space-y-8">
-    <header>
+  <section id="movie-review" class="mx-auto max-w-6xl space-y-6">
+    <header class="space-y-3">
       <MediaComponents.detail_trail
         id="movie-review-trail"
         back_id="movie-review-back"
         segments={[%{to: ~p"/movies", label: gettext("Películas")}]}
       />
-      <h1 class="mt-3 text-2xl font-bold text-ink tracking-title">
-        {gettext("Revisar identificaciones")}
-      </h1>
-      <p class="mt-3 max-w-2xl text-sm leading-6 text-muted">
-        {gettext(
-          "Elige otra película, marca el archivo sin identificar o vuelve a solicitar la búsqueda automática."
-        )}
-      </p>
+      <div class="flex items-center gap-3">
+        <h1 class="text-2xl font-bold text-ink tracking-title">
+          {gettext("Revisar identificaciones")}
+        </h1>
+        <Badge.badge :if={!@loading? && !@error} id="review-total">{@total}</Badge.badge>
+      </div>
     </header>
+    <ReviewComponents.queue_nav queue={@queue} path={fn queue -> Paths.review(queue, 1) end} />
+    <p :if={@loading?} id="review-loading" role="status">{gettext("Cargando archivos…")}</p>
+    <MediaComponents.retry_alert
+      :if={@error}
+      id="review-error"
+      patch={Paths.review(@queue, @page, @selected_file_id)}
+    >
+      {@error}
+    </MediaComponents.retry_alert>
     <p
-      :if={@feedback}
+      :if={@feedback && !@selected_item}
       id="review-feedback"
       role="status"
-      class="rounded-md border border-accent/30 bg-accent/10 p-4 text-sm text-accent-soft"
+      class="rounded-md border border-accent/30 p-4 text-accent-soft"
     >
       {@feedback}
     </p>
-    <p :if={@loading?} id="review-loading" role="status" class="text-sm text-muted">
-      {gettext("Cargando archivos…")}
+    <p :if={!@loading? && !@error && @total == 0} id="review-empty">
+      {if @queue == :review,
+        do: gettext("No queda nada por revisar."),
+        else: gettext("No hay otros archivos.")}
     </p>
-    <p :if={@saving?} id="correction-saving" role="status" class="text-sm text-muted">
-      {gettext("Guardando corrección…")}
-    </p>
-    <Alert.alert :if={@error} id="review-error" variant="destructive">
-      {@error}
-    </Alert.alert>
-    <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.8fr)]">
-      <div id="review-list" phx-update="stream" class="space-y-3">
-        <ReviewItem.item
-          :for={{dom_id, item} <- @streams.reviews}
-          dom_id={dom_id}
-          item={item}
-        />
-      </div>
+    <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <CorrectionPanel.panel
-        form={@form}
-        selected_file_id={@selected_file_id}
+        :if={@selected_item}
+        class="min-w-0 lg:col-start-2 lg:row-start-1 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem-var(--music-player-height,0px))] lg:overflow-y-auto"
         selected_item={@selected_item}
+        form={@form}
+        candidates={@candidates}
+        choice={@choice}
         searching?={@searching?}
         saving?={@saving?}
-        candidates={@candidates}
+        feedback={@feedback}
       />
+      <div class="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
+        <div id="review-list" phx-update="stream" class="space-y-3">
+          <ReviewItem.item
+            :for={{dom_id, item} <- @streams.reviews}
+            dom_id={dom_id}
+            item={item}
+            page={@page}
+            queue={@queue}
+            active?={item.file_id == @selected_file_id}
+            saving?={@saving?}
+          />
+        </div>
+        <MediaComponents.pagination
+          id="review"
+          label={gettext("Páginas de revisión")}
+          page={@page}
+          page_size={@page_size}
+          total={@total}
+          path={fn page -> Paths.review(@queue, page) end}
+        />
+      </div>
     </div>
-    <p
-      :if={!@loading? && @total == 0}
-      id="review-empty"
-      class="rounded-md border border-dashed border-border p-8 text-center text-muted"
-    >
-      {gettext("No hay archivos que revisar.")}
-    </p>
-    <MediaComponents.pagination
-      id="review"
-      label={gettext("Páginas de revisión")}
-      page={@page}
-      page_size={@page_size}
-      total={@total}
-      path={fn page -> ~p"/movies/review?#{%{page: page}}" end}
-    />
   </section>
 </Layouts.app>

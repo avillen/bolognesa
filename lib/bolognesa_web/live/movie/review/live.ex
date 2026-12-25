@@ -6,10 +6,11 @@ defmodule BolognesaWeb.Movie.Review.Live do
   alias BolognesaWeb.MediaComponents
   alias BolognesaWeb.Movie.Review.Components.CorrectionPanel
   alias BolognesaWeb.Movie.Review.Components.ReviewItem
+  alias BolognesaWeb.Movie.Review.Paths
   alias BolognesaWeb.Movie.Review.Reducer.ApplyCandidatesResult
   alias BolognesaWeb.Movie.Review.Reducer.ApplyCorrectionResultCoordinator
-  alias BolognesaWeb.Movie.Review.Reducer.ApplyReviewsResult
-  alias BolognesaWeb.Movie.Review.Reducer.ApplySelectedResult
+  alias BolognesaWeb.Movie.Review.Reducer.ApplyReviewsResultCoordinator
+  alias BolognesaWeb.Movie.Review.Reducer.ApplySelectedResultCoordinator
   alias BolognesaWeb.Movie.Review.Reducer.BeginCorrection
   alias BolognesaWeb.Movie.Review.Reducer.Initialize
   alias BolognesaWeb.Movie.Review.Reducer.Load
@@ -17,6 +18,7 @@ defmodule BolognesaWeb.Movie.Review.Live do
   alias BolognesaWeb.Movie.Review.Reducer.Search
   alias BolognesaWeb.Movie.Review.Reducer.SelectFile
   alias BolognesaWeb.Params
+  alias BolognesaWeb.ReviewComponents
 
   @impl true
   def mount(_params, _session, socket) do
@@ -29,66 +31,49 @@ defmodule BolognesaWeb.Movie.Review.Live do
 
   def handle_params(params, _uri, socket) do
     page = Params.page(params["page"])
-
-    selected_file_id =
-      Params.positive_integer(params["file_id"]) || socket.assigns.selected_file_id
+    queue = if params["queue"] == "other", do: :other, else: :review
+    file_id = Params.positive_integer(params["file_id"])
 
     socket =
-      if selected_file_id != socket.assigns.selected_file_id,
-        do: socket |> SelectFile.call(selected_file_id) |> LoadSelected.call(),
+      if file_id != socket.assigns.selected_file_id,
+        do: socket |> SelectFile.call(file_id) |> LoadSelected.call(),
         else: socket
 
-    {:noreply, socket |> assign(:page, page) |> Load.call()}
+    {:noreply, socket |> assign(page: page, queue: queue) |> Load.call()}
   end
 
   @impl true
-  def handle_event(event, _params, %{assigns: %{saving?: true}} = socket)
-      when event in ["select", "retry"],
-      do: {:noreply, socket}
-
-  def handle_event("select", %{"file_id" => id}, socket) do
-    case Params.fetch_positive(id) do
-      {:ok, file_id} ->
-        {:noreply, socket |> SelectFile.call(file_id) |> LoadSelected.call()}
-
-      {:error, _} ->
-        {:noreply, assign(socket, :feedback, gettext("Archivo inválido."))}
-    end
-  end
+  def handle_event(_event, _params, %{assigns: %{saving?: true}} = socket),
+    do: {:noreply, socket}
 
   def handle_event("search", %{"correction" => %{"query" => query}}, socket),
     do: {:noreply, Search.call(socket, query)}
 
-  def handle_event("choose_candidate", %{"tmdb_id" => id}, socket) do
-    case Params.fetch_positive(id) do
-      {:ok, _} ->
-        query = socket.assigns.form[:query].value || ""
+  def handle_event("choose_candidate", %{"id" => id}, socket) do
+    id = Params.positive_integer(id)
 
-        {:noreply,
-         assign(socket, :form, to_form(%{"query" => query, "tmdb_id" => id}, as: :correction))}
-
-      {:error, _} ->
-        {:noreply, assign(socket, :feedback, gettext("Candidato inválido."))}
+    case Enum.find(socket.assigns.candidates, &(&1.provider_id == id)) do
+      nil -> {:noreply, assign(socket, :feedback, gettext("Candidato inválido."))}
+      candidate -> {:noreply, choose(socket, {:poster, candidate}, "")}
     end
   end
 
-  def handle_event("correct", %{"correction" => %{"tmdb_id" => id}}, socket) do
-    case {socket.assigns.selected_file_id, Params.fetch_positive(id)} do
-      {file_id, {:ok, tmdb_id}} when is_integer(file_id) ->
-        {:noreply, BeginCorrection.call(socket, file_id, {:tmdb, tmdb_id})}
+  def handle_event("choose_id", %{"correction" => %{"tmdb_id" => value}}, socket),
+    do: {:noreply, choose_id(socket, value)}
 
-      _ ->
-        {:noreply, assign(socket, :feedback, gettext("Selecciona una película válida."))}
-    end
-  end
+  # Pressing Enter in the ID field is the latest action, so that ID is what gets saved.
+  def handle_event("correct", %{"correction" => %{"tmdb_id" => value}}, socket),
+    do: {:noreply, socket |> choose_id(value) |> correct()}
+
+  def handle_event("correct", _params, socket), do: {:noreply, correct(socket)}
 
   def handle_event("unidentified", _params, socket) do
-    case socket.assigns.selected_file_id do
+    case socket.assigns.selected_item do
       nil ->
         {:noreply, assign(socket, :feedback, gettext("Selecciona un archivo."))}
 
-      file_id ->
-        {:noreply, BeginCorrection.call(socket, file_id, :unidentified)}
+      item ->
+        {:noreply, BeginCorrection.call(socket, item.file_id, :unidentified)}
     end
   end
 
@@ -102,7 +87,8 @@ defmodule BolognesaWeb.Movie.Review.Live do
         {:noreply,
          socket
          |> assign(:feedback, gettext("Identificación solicitada de nuevo."))
-         |> Load.call()}
+         |> Load.call()
+         |> LoadSelected.call()}
 
       _ ->
         {:noreply, assign(socket, :feedback, gettext("No se pudo reintentar."))}
@@ -111,14 +97,44 @@ defmodule BolognesaWeb.Movie.Review.Live do
 
   @impl true
   def handle_async({:reviews, ref}, result, socket),
-    do: {:noreply, ApplyReviewsResult.call(socket, ref, result)}
+    do: {:noreply, ApplyReviewsResultCoordinator.call(socket, ref, result)}
 
   def handle_async({:selected, ref}, result, socket),
-    do: {:noreply, ApplySelectedResult.call(socket, ref, result)}
+    do: {:noreply, ApplySelectedResultCoordinator.call(socket, ref, result)}
 
   def handle_async({:candidates, ref}, result, socket),
     do: {:noreply, ApplyCandidatesResult.call(socket, ref, result)}
 
   def handle_async({:correction, ref}, result, socket),
     do: {:noreply, ApplyCorrectionResultCoordinator.call(socket, ref, result)}
+
+  defp choose_id(socket, value) do
+    choice =
+      case Params.positive_integer(value) do
+        nil -> nil
+        id -> {:id, id}
+      end
+
+    choose(socket, choice, value)
+  end
+
+  defp choose(socket, choice, tmdb_id) do
+    query = socket.assigns.form[:query].value || ""
+
+    assign(socket,
+      choice: choice,
+      feedback: nil,
+      form: to_form(%{"query" => query, "tmdb_id" => tmdb_id}, as: :correction)
+    )
+  end
+
+  defp correct(%{assigns: %{selected_item: item, choice: choice}} = socket)
+       when is_nil(item) or is_nil(choice),
+       do: assign(socket, :feedback, gettext("Selecciona una película válida."))
+
+  defp correct(%{assigns: %{selected_item: item, choice: choice}} = socket),
+    do: BeginCorrection.call(socket, item.file_id, {:tmdb, choice_id(choice)})
+
+  defp choice_id({:id, id}), do: id
+  defp choice_id({:poster, candidate}), do: candidate.provider_id
 end

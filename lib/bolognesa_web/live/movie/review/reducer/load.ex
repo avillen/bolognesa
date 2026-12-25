@@ -8,9 +8,11 @@ defmodule BolognesaWeb.Movie.Review.Reducer.Load do
   def call(socket) do
     actor = socket.assigns.current_scope.actor
     page = socket.assigns.page
+    queue = socket.assigns.queue
 
     socket
     |> assign(:loading?, true)
-    |> AsyncRequest.start(:reviews, fn -> Movies.list_review_items(actor, page) end)
+    |> assign(:error, nil)
+    |> AsyncRequest.start(:reviews, fn -> Movies.list_review_items(actor, page, queue) end)
   end
 end
