@@ -31,6 +31,10 @@ ffmpeg -y -f lavfi -i color=c=black:size=320x180:rate=24 -t 20 -an \
   tmp/videojs-fixtures/sample.mp4
 ffmpeg -y -i tmp/videojs-fixtures/sample.mp4 -c copy -hls_time 2 -hls_list_size 0 \
   -hls_segment_filename 'tmp/videojs-fixtures/segment%03d.ts' tmp/videojs-fixtures/index.m3u8
+# One corrupt audio packet at 12 s, for the damaged-media check.
+ffmpeg -y -f lavfi -i color=c=black:size=320x180:rate=24 -f lavfi -i sine=frequency=440:sample_rate=44100 -t 30 \
+  -c:v libx264 -preset ultrafast -g 120 -pix_fmt yuv420p -c:a aac \
+  -bsf:a "noise=amount='if(eq(n,520),1,0)'" -f matroska tmp/videojs-fixtures/damaged.mkv
 BOLOGNESA_TEST_BROWSER_CHANNEL=chrome npm run test-video-player -- tmp/videojs-fixtures
 ```
 

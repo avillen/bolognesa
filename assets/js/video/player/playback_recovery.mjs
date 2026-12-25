@@ -63,6 +63,12 @@ export function createPlaybackRecovery(hook) {
       }
       return true
     },
+    /** Before reloading this source: ready() then resumes at `seconds` with the last observed play intent. */
+    skip(seconds) {
+      const paused = remembered()?.paused ?? el.dataset.autoplay !== "true"
+      pending = last = {scope, fileId, positionMs: Math.floor(seconds * 1000), paused}
+      active = false
+    },
     ready() {
       const point = pending
       let restored = false

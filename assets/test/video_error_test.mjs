@@ -58,3 +58,107 @@ for (const [code, kind] of [[1, "aborted"], [2, "network"], [3, "media"], [4, "u
     assert.equal(events[0][1].error_kind, kind)
   })
 }
+
+// A direct source whose reload and seeks behave as the media element's do, driven by hand.
+function playing(duration = 100) {
+  const video = new EventTarget()
+  Object.assign(video, {currentTime: 0, duration, playbackRate: 1, error: null, loads: 0,
+    load() { this.loads++; this.error = null; this.currentTime = 0; this.playbackRate = 1 }})
+  const events = [], skips = []
+  let readies = 0
+  const emit = name => video.dispatchEvent(new Event(name))
+  const controller = createDirectController({video, config: {fileId: "1", attemptId: "a"},
+    pushEvent: (...event) => events.push(event), onSkip: seconds => skips.push(seconds),
+    onReady: () => {
+      readies++
+      if (skips.length) f.seek(skips.at(-1))
+    }})
+  const f = {video, events, skips, controller, emit, readies: () => readies,
+    seek(seconds) { video.currentTime = seconds; emit("seeking") },
+    fail(seconds = video.currentTime, code = 3) {
+      video.currentTime = seconds; video.error = {code}; emit("error")
+    },
+  }
+  emit("loadedmetadata")
+  return f
+}
+const reportedAt = f => f.events.map(([name, data]) => [name, data.error_kind, data.position_ms])
+
+test("jumps 2, 2, 4 and 4 seconds past a damaged spot, then reports the failure", () => {
+  const f = playing()
+  f.video.playbackRate = 1.5
+  f.fail(10)
+  for (let i = 0; i < 3; i++) { f.emit("loadedmetadata"); f.fail() }
+  assert.deepEqual(f.skips, [12, 14, 18, 22])
+  assert.equal(f.video.loads, 4)
+  assert.deepEqual(f.events, [])
+  f.emit("loadedmetadata")
+  assert.equal(f.video.playbackRate, 1.5)
+  assert.equal(f.readies(), 5)
+  f.fail()
+  assert.deepEqual(reportedAt(f), [["playback_error", "media", "22000"]])
+})
+
+test("an early failure reports at once", () => {
+  const f = playing()
+  f.fail(4.9)
+  assert.deepEqual(f.skips, [])
+  assert.deepEqual(reportedAt(f), [["playback_error", "media", "4900"]])
+})
+
+test("five healthy seconds after a jump renew the sequence", () => {
+  const f = playing()
+  f.fail(10); f.emit("loadedmetadata")
+  f.fail(); f.emit("loadedmetadata")
+  f.fail(19); f.emit("loadedmetadata")
+  assert.deepEqual(f.skips, [12, 14, 21])
+})
+
+test("a seek straight into damage reports before it completes", () => {
+  const f = playing()
+  f.fail(10); f.emit("loadedmetadata")
+  f.seek(60)
+  f.fail()
+  assert.deepEqual(f.skips, [12])
+  assert.deepEqual(reportedAt(f), [["playback_error", "media", "60000"]])
+})
+
+test("healthy playback is measured from the latest seek", () => {
+  const f = playing()
+  f.seek(50)
+  f.fail(54)
+  assert.deepEqual(f.skips, [])
+})
+
+test("never jumps to or past the end of the media", () => {
+  const f = playing(12)
+  f.fail(10)
+  assert.deepEqual(f.skips, [])
+  assert.deepEqual(reportedAt(f), [["playback_error", "media", "10000"]])
+})
+
+test("other error kinds never jump", () => {
+  for (const code of [1, 2, 4]) {
+    const f = playing()
+    f.fail(10, code)
+    assert.deepEqual([f.skips, f.events.length], [[], 1])
+  }
+})
+
+test("a reload that fails reports the jump target, not the reset position", () => {
+  const f = playing()
+  f.fail(10)
+  f.video.error = {code: 2}
+  f.emit("error")
+  assert.deepEqual(reportedAt(f), [["playback_error", "network", "12000"]])
+})
+
+test("destroying during a reload leaves no late effect", () => {
+  const f = playing()
+  f.fail(10)
+  f.controller.destroy()
+  f.emit("loadedmetadata")
+  f.fail()
+  assert.equal(f.readies(), 1)
+  assert.deepEqual([f.skips, f.events], [[12], []])
+})

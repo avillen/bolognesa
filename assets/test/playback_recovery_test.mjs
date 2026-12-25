@@ -187,3 +187,24 @@ test("a failing save never interrupts playback", () => {
   assert.deepEqual(recovery.initial(), {position_ms: 400000, paused: false})
   recovery.destroy(); f.recovery.destroy()
 })
+
+test("a skip resumes past the damage with the last play intent and ignores the reload", () => {
+  for (const paused of [false, true]) {
+    const f = setup()
+    f.recovery.source(); f.recovery.ready()
+    f.video.currentTime = 40
+    if (paused) f.video.pause()
+    else f.video.dispatchEvent(new Event("timeupdate"))
+    // A decode error leaves the element paused without a pause event.
+    f.video.paused = true
+    f.recovery.skip(42)
+    f.video.currentTime = 0
+    f.video.dispatchEvent(new Event("timeupdate"))
+    assert.deepEqual(f.recovery.initial(), {position_ms: 42000, paused})
+    f.recovery.ready()
+    assert.equal(f.video.currentTime, 42)
+    assert.equal(f.video.paused, paused)
+    assert.deepEqual(f.reports, ["restored"])
+    f.recovery.destroy()
+  }
+})

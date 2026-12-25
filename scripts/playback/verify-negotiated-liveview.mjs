@@ -146,6 +146,7 @@ try {
   await select(ids.fixtures["direct.mp4"])
   await ready("movie")
   // Keep the injected failure well before EOF and separate from checkpoint restoration.
+  // Under 5 s after a seek, direct playback reports it instead of skipping ahead.
   await page.locator("video").evaluate(video => {video.currentTime = 1})
   await page.waitForFunction(() => !document.querySelector("video").seeking && document.querySelector("video").currentTime < 3)
   const decodeFailure = () => page.locator("video").evaluate(video => {

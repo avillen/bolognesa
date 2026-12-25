@@ -1,4 +1,4 @@
-// Run with a directory containing synthetic sample.mp4 and index.m3u8 + its segments.
+// Run with a directory containing synthetic sample.mp4, damaged.mkv and index.m3u8 + its segments.
 // The browser loads the production hook and Video.js bundle; server events are captured at the LiveView boundary.
 import assert from "node:assert/strict"
 import {createServer} from "node:http"
@@ -44,11 +44,11 @@ const server = createServer(async (request, response) => {
     const name = new URL(request.url, "http://localhost").pathname.slice(1)
     const files = {"player.js": bundle, "images/bolognesa-cat.svg": resolve("priv/static/images/bolognesa-cat.svg")}
     const path = files[name] ?? resolve(mediaDirectory, name)
-    if (name && !files[name] && !/^(sample\.mp4|index\.m3u8|segment\d+\.ts|seg-\d{6}\.ts)$/.test(name)) {
+    if (name && !files[name] && !/^(sample\.mp4|damaged\.mkv|index\.m3u8|segment\d+\.ts|seg-\d{6}\.ts)$/.test(name)) {
       response.writeHead(404).end()
       return
     }
-    const types = {svg: "image/svg+xml", js: "text/javascript", mp4: "video/mp4", m3u8: "application/vnd.apple.mpegurl", ts: "video/mp2t"}
+    const types = {svg: "image/svg+xml", js: "text/javascript", mp4: "video/mp4", mkv: "video/x-matroska", m3u8: "application/vnd.apple.mpegurl", ts: "video/mp2t"}
     let document = html
     const recovery = new URL(request.url, "http://localhost").searchParams.get("recovery")
     if (recovery) document = document.replace('data-file-id="1"', 'data-file-id="1" data-recovery-scope="1:movie:1"')
@@ -70,6 +70,9 @@ const server = createServer(async (request, response) => {
           sample_rate: 48000, channels: 2, bit_rate: 128000}}}]}
       document = document.replace('data-src="/sample.mp4" data-autoplay="true"',
         `data-playback-phase="checking" data-autoplay="false" data-playback-probe="${JSON.stringify(probe).replaceAll('"', '&quot;')}"`)
+    }
+    if (new URL(request.url, "http://localhost").searchParams.has("damaged")) {
+      document = document.replace('data-src="/sample.mp4"', 'data-src="/damaged.mkv"')
     }
     const content = name ? await readFile(path) : Buffer.from(document)
     const headers = {"Content-Type": types[name.split(".").pop()] ?? "text/html", "Accept-Ranges": "bytes"}
@@ -452,6 +455,18 @@ try {
     }
     await partsPage.close()
   }
+  // One corrupt audio packet at 12 s: a real decode error that only a reload past it survives.
+  const damagedPage = await browser.newPage()
+  damagedPage.on("pageerror", error => errors.push(error.message))
+  await damagedPage.goto(`http://127.0.0.1:${server.address().port}/?recovery=direct&damaged&start=5000`)
+  await damagedPage.waitForFunction(() => window.events?.some(([name]) => name === "playback_error") ||
+    (document.querySelector("video").currentTime > 18 && !document.querySelector("video").paused), null, {timeout: 60000})
+  const damaged = await damagedPage.evaluate(() => window.events.map(([name, data]) =>
+    name === "playback_diagnostic" ? data.diagnostic : name))
+  assert.ok(damaged.includes("error"), `The damaged fixture must fail to decode: ${JSON.stringify(damaged)}`)
+  assert.ok(!damaged.includes("playback_error"), `Direct playback must skip the damage: ${JSON.stringify(damaged)}`)
+  await damagedPage.close()
+  console.log("Damaged media: direct playback skipped a real decode error without asking for conversion.")
   const errorPage = await browser.newPage()
   errorPage.setDefaultTimeout(15000)
   await errorPage.goto(`http://127.0.0.1:${server.address().port}/?recovery=direct`)
