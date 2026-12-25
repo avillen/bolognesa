@@ -22,7 +22,7 @@ defmodule Bolognesa.Movies.Domain.Policies.IdentificationPolicy do
       (not is_nil(hint.year) and not is_nil(candidate.year) and hint.year != candidate.year)
   end
 
-  @doc "Attempts per job: with Oban's default backoff, about an hour of provider outage."
+  @doc "Attempts before a transient provider failure is final."
   @spec max_attempts() :: pos_integer()
   def max_attempts, do: @max_attempts
 

@@ -42,7 +42,7 @@ defmodule Bolognesa.Series.Domain.Policies.IdentificationPolicy do
           | {:retry, :rate_limited | :provider_unavailable}
           | {:fail, provider_reason()}
 
-  @doc "Attempts per job: with Oban's default backoff, about an hour of provider outage."
+  @doc "Attempts before a transient provider failure is final."
   @spec max_attempts() :: pos_integer()
   def max_attempts, do: @max_attempts
 

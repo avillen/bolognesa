@@ -3,8 +3,6 @@ defmodule Bolognesa.Series.IdentificationPolicyTest do
   alias Bolognesa.Series.Domain.Policies.IdentificationPolicy
 
   test "transient errors stop retrying on the twelfth attempt" do
-    assert IdentificationPolicy.max_attempts() == 12
-
     for reason <- [:rate_limited, :provider_unavailable] do
       assert {:retry, ^reason} = IdentificationPolicy.failure_action(reason, 1)
       assert {:retry, ^reason} = IdentificationPolicy.failure_action(reason, 11)

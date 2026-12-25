@@ -22,7 +22,9 @@ defmodule Bolognesa.Movies.TitleHintTest do
     for {name, title, year} <- [
           {"Blade.Runner.2049.2017.1080p.mkv", "Blade Runner 2049", 2017},
           {"Wonder Woman 1984 (2020).mkv", "Wonder Woman 1984", 2020},
-          {"2001 A Space Odyssey (1968).mkv", "2001 A Space Odyssey", 1968}
+          {"2001 A Space Odyssey (1968).mkv", "2001 A Space Odyssey", 1968},
+          {"Heat (1995) [Remastered 2022].mkv", "Heat", 1995},
+          {"Metropolis (1927) (2010 Restoration).mkv", "Metropolis", 1927}
         ] do
       assert {:ok, %{title: ^title, year: ^year}} = TitleHint.from_path(name)
     end

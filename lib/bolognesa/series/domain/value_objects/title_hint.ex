@@ -41,7 +41,12 @@ defmodule Bolognesa.Series.Domain.ValueObjects.TitleHint do
   end
 
   defp split_year(stem) do
-    case Regex.run(~r/^(.*)[._\s(\[]((?:19|20)\d{2})(?:[.)\]\s]|$)/u, stem) do
+    # A year alone in brackets beats a later one inside a tag, such as `[Remastered 2022]`.
+    match =
+      Regex.run(~r/^(.*)[(\[]((?:19|20)\d{2})[)\]]/u, stem) ||
+        Regex.run(~r/^(.*)[._\s(\[]((?:19|20)\d{2})(?:[.)\]\s]|$)/u, stem)
+
+    case match do
       [_, prefix, year] -> {prefix, String.to_integer(year)}
       _ -> {stem, nil}
     end
