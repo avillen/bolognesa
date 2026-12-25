@@ -39,7 +39,8 @@ export function createSourceController(hook, {Hls, direct = createDirectControll
     if (!config.src || config.playbackError || !recovery.source({retry: retrying})) return
     const create = config.sessionId ? hls : direct
     controller = create({video, config, Hls, pushEvent: (...args) => hook.pushEvent(...args),
-      reportPlaybackError: () => hook.diagnostics.reportError(), onReady: () => recovery.ready()})
+      reportPlaybackError: () => hook.diagnostics.reportError(), onReady: () => recovery.ready(),
+      onSkip: seconds => { hook.watched?.suspend(); recovery.resumeAt(seconds) }})
   }
   return {update, retry() { signature = null; update() }, destroy: clearSource}
 }

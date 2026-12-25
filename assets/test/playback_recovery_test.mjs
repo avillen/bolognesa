@@ -77,11 +77,20 @@ test("rejected autoplay of a restored stream leaves controls usable", async () =
   const f = setup()
   interrupt(f, 400)
   Object.assign(f.el.dataset, {sessionId: "retry", offsetMs: "400000", durationMs: "1000000"})
-  f.video.play = () => Promise.reject(new Error("NotAllowedError"))
+  f.video.play = () => Promise.reject(new DOMException("blocked", "NotAllowedError"))
   f.recovery.source({retry: true})
   f.recovery.ready()
   await new Promise(setImmediate)
   assert.deepEqual(f.reports, ["restored", "autoplay_blocked"])
+  f.recovery.destroy()
+})
+
+test("a play() aborted by a reload is not reported as blocked autoplay", async () => {
+  const f = setup()
+  f.video.play = () => Promise.reject(new DOMException("aborted", "AbortError"))
+  f.recovery.source(); f.recovery.ready()
+  await new Promise(setImmediate)
+  assert.deepEqual(f.reports, [])
   f.recovery.destroy()
 })
 
@@ -186,4 +195,25 @@ test("a failing save never interrupts playback", () => {
   f.video.dispatchEvent(new Event("pause"))
   assert.deepEqual(recovery.initial(), {position_ms: 400000, paused: false})
   recovery.destroy(); f.recovery.destroy()
+})
+
+test("a skip resumes past the damage with the last play intent and ignores the reload", () => {
+  for (const paused of [false, true]) {
+    const f = setup()
+    f.recovery.source(); f.recovery.ready()
+    f.video.currentTime = 40
+    if (paused) f.video.pause()
+    else f.video.dispatchEvent(new Event("timeupdate"))
+    // A decode error leaves the element paused without a pause event.
+    f.video.paused = true
+    f.recovery.resumeAt(42)
+    f.video.currentTime = 0
+    f.video.dispatchEvent(new Event("timeupdate"))
+    assert.deepEqual(f.recovery.initial(), {position_ms: 42000, paused})
+    f.recovery.ready()
+    assert.equal(f.video.currentTime, 42)
+    assert.equal(f.video.paused, paused)
+    assert.deepEqual(f.reports, ["restored"])
+    f.recovery.destroy()
+  }
 })
