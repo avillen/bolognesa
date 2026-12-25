@@ -1,5 +1,5 @@
 defmodule BolognesaWeb.Library.Index.Reducer.ConfirmDeleteCoordinator do
-  @moduledoc "Deletes the prepared library only when the confirmed one matches it."
+  @moduledoc "Deletes the prepared library only when the confirmed one matches it, then reloads the statuses."
   use Gettext, backend: BolognesaWeb.Gettext
   import Phoenix.Component, only: [assign: 3]
 

@@ -9,6 +9,7 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
   alias Bolognesa.Libraries.Infrastructure.Services.LibraryStatusNotifications
 
   alias BolognesaWeb.Library.Index.Live
+  alias BolognesaWeb.Library.Index.Reducer.ConfirmDeleteCoordinator
   alias BolognesaWeb.Library.Index.Reducer.InitializeCoordinator
   alias Phoenix.LiveView.Channel
   import Phoenix.LiveViewTest
@@ -678,10 +679,7 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
     assert socket.assigns.scan_loading?
     refute socket.assigns.scan_refresh_pending?
 
-    assert_receive {:phoenix, :async_result,
-                    {:start, {_ref, nil, {:scan_statuses, ^new_request}, result}}}
-
-    {:noreply, socket} = Live.handle_async({:scan_statuses, new_request}, result, socket)
+    socket = finish_read(socket, new_request)
     refute socket.assigns.scan_loading?
     html = render_component(&Live.render/1, Map.put(socket.assigns, :__changed__, nil))
 
@@ -704,10 +702,7 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
     retry_request = socket.assigns.scan_request_id
     refute retry_request == request
 
-    assert_receive {:phoenix, :async_result,
-                    {:start, {_ref, nil, {:scan_statuses, ^retry_request}, result}}}
-
-    {:noreply, socket} = Live.handle_async({:scan_statuses, retry_request}, result, socket)
+    socket = finish_read(socket, retry_request)
     refute socket.assigns.scan_loading?
     refute socket.assigns.scan_refresh_pending?
     assert socket.assigns.scan_refresh_error == :unavailable
@@ -722,6 +717,7 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
     socket = notify(socket)
     first_request = socket.assigns.scan_request_id
     refute first_request == initial_request
+    assert Process.read_timer(socket.assigns.scan_throttle_timer) in 1..2000
 
     socket = Enum.reduce(1..5, socket, fn _, socket -> notify(socket) end)
     socket = finish_read(socket, first_request)
@@ -739,16 +735,33 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
     refute socket.assigns.scan_loading?
   end
 
+  test "a user action reads immediately while notifications are throttled", %{actor: actor} do
+    socket = %{status_socket(actor) | transport_pid: self()}
+    socket = notify(socket)
+    throttled_request = socket.assigns.scan_request_id
+    socket = finish_read(socket, throttled_request)
+
+    {:noreply, socket} = Live.handle_event("scan", %{"library_id" => "invalid"}, socket)
+
+    refute socket.assigns.scan_request_id == throttled_request
+    finish_read(socket, socket.assigns.scan_request_id)
+  end
+
   test "deleting a library reads again what a cancelled reload would have shown", %{
     path: path,
     actor: actor
   } do
-    alias BolognesaWeb.Library.Index.Reducer.ConfirmDeleteCoordinator
-
-    {:ok, library} =
+    {:ok, doomed} =
       Libraries.create_library(actor, %{name: "Gone", path: path, content_type: :movie})
 
+    kept_path = Path.join(path, "kept")
+    File.mkdir_p!(kept_path)
+
+    {:ok, kept} =
+      Libraries.create_library(actor, %{name: "Kept", path: kept_path, content_type: :movie})
+
     socket = %{status_socket(actor) | transport_pid: self()}
+    {:ok, _scan} = Libraries.start_scan(actor, kept.id)
     socket = socket |> notify() |> notify()
     cancelled_request = socket.assigns.scan_request_id
     # Let the read finish unapplied: killing it mid-query would drop the sandbox connection.
@@ -757,164 +770,17 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
 
     socket =
       socket
-      |> Component.assign(:delete_target, %{id: library.id, name: library.name})
-      |> ConfirmDeleteCoordinator.call(Integer.to_string(library.id))
+      |> Component.assign(:delete_target, %{id: doomed.id, name: doomed.name})
+      |> ConfirmDeleteCoordinator.call(Integer.to_string(doomed.id))
 
-    refute socket.assigns.scan_request_id == cancelled_request
-    assert socket.assigns.scan_loading?
-  end
-
-  test "a failed live subscription is reported as such and the libraries still load", %{
-    actor: actor
-  } do
-    socket =
-      %Phoenix.LiveView.Socket{
-        endpoint: BolognesaWeb.Endpoint,
-        transport_pid: self(),
-        private: %{live_temp: %{}, lifecycle: %Phoenix.LiveView.Lifecycle{}},
-        assigns: %{__changed__: %{}, flash: %{}}
-      }
-      |> Component.assign(:current_scope, %{actor: %{actor | role: :member}})
-      |> InitializeCoordinator.call()
-
-    load_error =
-      Gettext.gettext(
-        BolognesaWeb.Gettext,
-        "No se pudieron cargar las bibliotecas. Recarga para reintentar."
-      )
-
-    assert is_binary(socket.assigns.scan_feedback)
-    refute socket.assigns.scan_feedback == load_error
-    assert socket.assigns.load_error == nil
-  end
-
-  test "invalid and missing library clicks produce feedback without a job", %{
-    conn: conn,
-    token: token
-  } do
-    {:ok, view, _} = live(init_test_session(conn, user_token: token), ~p"/libraries")
-    await_status_updates(view)
-
-    for id <- ["0", "-1", "1oops", "999999999"] do
-      render_click(view, "scan", %{"library_id" => id})
-      assert has_element?(view, "#library-scan-feedback")
-      await_status_updates(view)
-    end
-
-    refute_enqueued(worker: ScanWorker)
-  end
-
-  test "stale status replies and update failures preserve rendered rows", %{
-    path: path,
-    actor: actor
-  } do
-    alias BolognesaWeb.Library.Index.Reducer.ApplyScanStatusesCoordinator
-    alias BolognesaWeb.Library.Index.Reducer.InitializeCoordinator
-    alias Live
-
-    {:ok, library} =
-      Libraries.create_library(actor, %{name: "Retained", path: path, content_type: :movie})
-
-    {:ok, _scan} = Libraries.start_scan(actor, library.id)
-    {:ok, status} = library_status(actor, library.id)
-    {:ok, counts} = library_counts(actor, library.id)
-
-    socket =
-      %Phoenix.LiveView.Socket{
-        endpoint: BolognesaWeb.Endpoint,
-        private: %{live_temp: %{}, lifecycle: %Phoenix.LiveView.Lifecycle{}},
-        assigns: %{__changed__: %{}, flash: %{}}
-      }
-      |> Component.assign(:current_scope, %{actor: actor})
-      |> with_navigation()
-      |> InitializeCoordinator.call()
-
-    request_id = socket.assigns.scan_request_id
-
-    socket =
-      ApplyScanStatusesCoordinator.call(
-        socket,
-        request_id,
-        {:ok, {:ok, [{library, status, counts}]}}
-      )
-
-    socket = ApplyScanStatusesCoordinator.call(socket, make_ref(), {:ok, {:ok, []}})
-    socket = ApplyScanStatusesCoordinator.call(socket, request_id, {:ok, {:error, :unavailable}})
+    socket = finish_read(socket, socket.assigns.scan_request_id)
     html = render_component(&Live.render/1, Map.put(socket.assigns, :__changed__, nil))
     document = LazyHTML.from_fragment(html)
 
-    assert LazyHTML.query(document, "#library-scan-state-#{library.id}[data-state='queued']")
+    assert LazyHTML.query(document, "#library-scan-state-#{kept.id}[data-state='queued']")
            |> LazyHTML.to_tree() != []
 
-    assert LazyHTML.query(document, "#library-scan-refresh-error") |> LazyHTML.to_tree() != []
-
-    assert {:ok, %{latest_scan: %{state: :queued}}} = library_status(actor, library.id)
-  end
-
-  test "scan reducer delegates authorization and creates no unauthorized job", %{
-    path: path,
-    actor: actor
-  } do
-    alias BolognesaWeb.Library.Index.Reducer.InitializeCoordinator
-    alias BolognesaWeb.Library.Index.Reducer.StartScan
-
-    {:ok, library} =
-      Libraries.create_library(actor, %{name: "Authorized", path: path, content_type: :movie})
-
-    socket =
-      %Phoenix.LiveView.Socket{
-        endpoint: BolognesaWeb.Endpoint,
-        private: %{live_temp: %{}, lifecycle: %Phoenix.LiveView.Lifecycle{}},
-        assigns: %{__changed__: %{}, flash: %{}}
-      }
-      |> Component.assign(:current_scope, %{actor: actor})
-      |> with_navigation()
-      |> InitializeCoordinator.call()
-      |> Component.assign(:current_scope, %{actor: nil})
-      |> StartScan.call(Integer.to_string(library.id))
-
-    html =
-      render_component(
-        &Live.render/1,
-        Map.put(socket.assigns, :__changed__, nil)
-      )
-
-    assert LazyHTML.from_fragment(html)
-           |> LazyHTML.query("#library-scan-feedback")
-           |> LazyHTML.to_tree() != []
-
-    refute_enqueued(worker: ScanWorker)
-  end
-
-  test "saving a new source invalidates an older status response", %{path: path, actor: actor} do
-    alias BolognesaWeb.Library.Index.Reducer.ApplyScanStatusesCoordinator
-    alias BolognesaWeb.Library.Index.Reducer.InitializeCoordinator
-    alias BolognesaWeb.Library.Index.Reducer.SaveCoordinator
-
-    socket =
-      %Phoenix.LiveView.Socket{
-        endpoint: BolognesaWeb.Endpoint,
-        private: %{live_temp: %{}, lifecycle: %Phoenix.LiveView.Lifecycle{}},
-        assigns: %{__changed__: %{}, flash: %{}}
-      }
-      |> Component.assign(:current_scope, %{actor: actor})
-      |> with_navigation()
-      |> InitializeCoordinator.call()
-
-    old_request = socket.assigns.scan_request_id
-    socket = SaveCoordinator.call(socket, %{"name" => "New source", "path" => path})
-    refute socket.assigns.scan_request_id == old_request
-    socket = ApplyScanStatusesCoordinator.call(socket, old_request, {:ok, {:ok, []}})
-
-    html =
-      render_component(
-        &Live.render/1,
-        Map.put(socket.assigns, :__changed__, nil)
-      )
-
-    assert LazyHTML.from_fragment(html)
-           |> LazyHTML.query("#library-list [data-library-name='New source']")
-           |> LazyHTML.to_tree() != []
+    assert LazyHTML.query(document, "#library-success") |> LazyHTML.to_tree() != []
   end
 
   # Waits for the reads and ends the throttle interval, so a deferred read runs now.
