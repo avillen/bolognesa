@@ -12,7 +12,7 @@
 
 ## Evidence and scope
 
-Confirmed by code review: restored HLS playback first prepares offset zero and then replaces the session; compatible-action availability repeats source selection; every committed HLS seek requests replacement; segments are read into binaries; pause does not stop hls.js loading; browser coordination shares mutable pending/resume state; readiness requires four seconds of published output within a sixty-second preparation deadline. An initial numeric FFmpeg progress report and publication milestones now provide separate startup observations; they do not identify input-read or CPU delay by themselves.
+Confirmed by code review: restored HLS playback first prepares offset zero and then replaces the session; compatible-action availability repeats source selection; every committed HLS seek requests replacement; pause does not stop hls.js loading; browser coordination shares mutable pending/resume state; readiness requires four seconds of published output within a sixty-second preparation deadline. An initial numeric FFmpeg progress report and publication milestones now provide separate startup observations; they do not identify input-read or CPU delay by themselves.
 
 The previous local synthetic measurement is retained as evidence: commit `d5aee51`, Chrome 156.0.8078.49, hls.js 1.7.0, 120-second phases. Frozen-playlist polling reproduced and teardown stopped requests. The [monitoring guide](../../deploy/compose/monitoring.md#local-synthetic-baseline) records the comparison. The latest review ran 140 Node tests successfully. Neither establishes target-server costs or universal browser support.
 
@@ -185,7 +185,8 @@ For functional changes: add the lowest useful failing behavioral regression, con
 **Contract:** keep small manifest reads and `private, no-store`. After authorization, name and regular-file validation, segments and `init.mp4` are opened as a raw descriptor and sent with their `content-length` in bounded chunks through `MediaDelivery.stream_bytes/6`, after the session touch. An open descriptor keeps serving a file that cleanup deletes; `send_file` would raise instead. Send failures are `:delivery` events. Session files live on disk, not in memory. No cross-request media cache.
 
 - [x] Add response regressions for exact bytes, content length, MIME, HEAD and missing files for both route families.
-- [ ] Exercise cleanup between validation/open, concurrent transfer and disconnected client using the real HTTP adapter.
+- [ ] Add HTTP regressions still missing: invalid name on the episode route and, for both route families, a missing source file, a missing session and the response to a changed revision.
+- [ ] Exercise cleanup between validation/open, concurrent transfer and disconnected client using the real HTTP adapter. Pin controlled outcomes before/after headers; do not promise a replacement HTTP status after sending headers.
 - [x] Replace segment File.read, preserving failure telemetry and existing source protection.
 - [ ] Measure peak BEAM memory and latency with one/several transfers against the same fixtures; account for adapter/kernel buffers.
 
