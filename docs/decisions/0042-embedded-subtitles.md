@@ -21,7 +21,7 @@ stored per file, revision and stream index; a stored track is not extracted agai
 revision, and only a new inspection retries a failure. Scanning and playback never wait for it.
 
 The text lives in PostgreSQL: a few kilobytes per track, deleted with its file. The
-transcoding directory is a small tmpfs that does not survive a restart.
+transcoding directory holds temporary files that are removed with their session.
 
 Playback reads the stored tracks. A video offers its extracted text tracks and lists image
 tracks as unsupported; tracks not extracted yet are left out. Each track is served as WebVTT

@@ -174,13 +174,27 @@ defmodule BolognesaWeb.TranscodeControllerTest do
     assert get_resp_header(manifest, "cache-control") == ["private, no-store"]
     segment = get(init_test_session(conn, user_token: token), path <> "/seg-000000.ts")
     assert response(segment, 200) == "synthetic segment"
+    assert get_resp_header(segment, "content-length") == ["17"]
+    assert get_resp_header(segment, "cache-control") == ["private, no-store"]
     assert [<<"video/mp2t", _::binary>>] = get_resp_header(segment, "content-type")
+
+    probe = head(init_test_session(conn, user_token: token), path <> "/seg-000000.ts")
+    assert response(probe, 200) == ""
+    assert get_resp_header(probe, "content-length") == ["17"]
+
+    # Larger than one delivery chunk.
+    large = :binary.copy("0123456789", 20_000)
+    File.write!(Path.join(session.directory, "seg-000002.ts"), large)
+    chunked = get(init_test_session(conn, user_token: token), path <> "/seg-000002.ts")
+    assert response(chunked, 200) == large
+    assert get_resp_header(chunked, "content-length") == ["200000"]
 
     # Copied HEVC is published as fMP4: an initialization segment and .m4s fragments.
     for name <- ["init.mp4", "seg-000001.m4s"] do
       File.write!(Path.join(session.directory, name), "synthetic fragment")
       fragment = get(init_test_session(conn, user_token: token), path <> "/" <> name)
       assert response(fragment, 200) == "synthetic fragment"
+      assert get_resp_header(fragment, "content-length") == ["18"]
       assert [<<"video/mp4", _::binary>>] = get_resp_header(fragment, "content-type")
     end
 

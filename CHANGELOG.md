@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Converted video is kept on disk and sent in small pieces, so conversions no longer reserve memory for the video files. `TRANSCODE_TMPFS_SIZE` is no longer used.
 - Direct playback skips a briefly damaged spot in a video, losing a few seconds, instead of switching to conversion.
 - Movie and series review work as an inbox. "Por revisar" lists only the files you can resolve (the rest are under "Otros"), an opened file searches its title on its own (series also fill in the season and episodes from the file name), results show posters, and saving moves on to the next file. Entering a TMDb ID for a movie is now a folded fallback.
 

@@ -58,7 +58,20 @@ defmodule BolognesaWeb.EpisodeTranscodeControllerTest do
     write_hls(session)
     path = "/episodes/#{first}/media/#{file.id}/hls/#{session.id}"
     assert response(get(ctx.conn, path <> "/index.m3u8"), 200) =~ "seg-000000.ts"
-    assert response(get(ctx.conn, path <> "/seg-000000.ts"), 200) == "synthetic segment"
+    segment = get(ctx.conn, path <> "/seg-000000.ts")
+    assert response(segment, 200) == "synthetic segment"
+    assert get_resp_header(segment, "content-length") == ["17"]
+    assert [<<"video/mp2t", _::binary>>] = get_resp_header(segment, "content-type")
+    probe = head(ctx.conn, path <> "/seg-000000.ts")
+    assert response(probe, 200) == ""
+    assert get_resp_header(probe, "content-length") == ["17"]
+    assert response(get(ctx.conn, path <> "/seg-000999.ts"), 404) == ""
+
+    File.write!(Path.join(session.directory, "init.mp4"), "synthetic init")
+    init = get(ctx.conn, path <> "/init.mp4")
+    assert response(init, 200) == "synthetic init"
+    assert [<<"video/mp4", _::binary>>] = get_resp_header(init, "content-type")
+
     assert response(get(build_conn(), path <> "/index.m3u8"), 401) == ""
 
     assert {:ok, _} =

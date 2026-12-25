@@ -4,6 +4,7 @@ defmodule BolognesaWeb.TranscodeController do
 
   alias Bolognesa.Infrastructure.Observability.PlaybackEvents
   alias Bolognesa.Playback
+  alias BolognesaWeb.MediaDelivery
   alias BolognesaWeb.Params
 
   @segment ~r/\Aseg-[0-9]{6,12}\.(ts|m4s)\z/
@@ -35,20 +36,32 @@ defmodule BolognesaWeb.TranscodeController do
              conn.path_params["session_id"]
            )
            |> stage(:session_validation),
-         {:ok, bytes} <- stage(read(session.directory, name), :resource_read),
-         :ok <- stage(touch_segment(session.id, name), :session_touch) do
-      conn
-      |> put_resp_header("cache-control", "private, no-store")
-      |> put_resp_content_type(mime_type)
-      |> send_resp(200, bytes)
-    else
-      {:error, stage, reason} ->
-        reject_with_event(conn, resource_type(name), stage, reason, status(reason))
+         {:ok, resource} <- stage(open(session.directory, name), :resource_read) do
+      try do
+        case stage(touch_segment(session.id, name), :session_touch) do
+          :ok ->
+            conn
+            |> MediaDelivery.with_resource(entry_kind(conn.path_params), file_id)
+            |> put_resp_header("cache-control", "private, no-store")
+            |> put_resp_content_type(mime_type)
+            |> deliver(resource)
 
-      _ ->
-        reject_with_event(conn, resource_type(name), :request_validation, :invalid_reference, 404)
+          error ->
+            fail(conn, name, error)
+        end
+      after
+        close(resource)
+      end
+    else
+      error -> fail(conn, name, error)
     end
   end
+
+  defp fail(conn, name, {:error, stage, reason}),
+    do: reject_with_event(conn, resource_type(name), stage, reason, status(reason))
+
+  defp fail(conn, name, _),
+    do: reject_with_event(conn, resource_type(name), :request_validation, :invalid_reference, 404)
 
   defp stage({:error, reason}, stage), do: {:error, stage, reason}
   defp stage(result, _stage), do: result
@@ -84,14 +97,30 @@ defmodule BolognesaWeb.TranscodeController do
   defp touch_segment(id, "seg-" <> name),
     do: Playback.touch_video_transcode(id, String.to_integer(Path.rootname(name)))
 
-  defp read(directory, name) do
+  # The playlist is small; segments are sent from an open descriptor, which stays readable
+  # if FFmpeg or a session replacement deletes the file mid-request.
+  defp open(directory, name) do
     path = Path.join(directory, name)
 
     case File.lstat(path) do
-      {:ok, %{type: :regular}} -> File.read(path)
+      {:ok, %{type: :regular, size: size}} -> open_regular(path, name, size)
       _ -> {:error, :not_found}
     end
   end
+
+  defp open_regular(path, "index.m3u8", _size), do: File.read(path)
+
+  defp open_regular(path, _name, size) do
+    with {:ok, device} <- :file.open(path, [:read, :raw, :binary]), do: {:ok, {device, size}}
+  end
+
+  defp deliver(conn, manifest) when is_binary(manifest), do: send_resp(conn, 200, manifest)
+
+  defp deliver(conn, {device, size}),
+    do: MediaDelivery.send_opened(conn, 200, device, 0, size)
+
+  defp close({device, _size}), do: :file.close(device)
+  defp close(_manifest), do: :ok
 
   defp entry_kind(%{"movie_id" => _}), do: :movie
   defp entry_kind(%{"episode_id" => _}), do: :episode
