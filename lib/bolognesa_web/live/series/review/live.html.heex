@@ -12,15 +12,15 @@
     />
     <div class="media-catalog-heading">
       <div class="flex items-center gap-3">
-        <h1 class="text-2xl font-bold text-ink tracking-title">{gettext("Revisión de series")}</h1>
+        <h1 class="text-2xl font-bold text-ink tracking-title">
+          {gettext("Revisión de series")}
+        </h1>
         <Badge.badge :if={!@loading? && !@error} id="series-review-total">{@total}</Badge.badge>
       </div>
     </div>
     <nav aria-label={gettext("Vistas de revisión")} class="flex gap-2">
       <.link
-        :for={
-          {queue, label} <- [review: gettext("Por revisar"), other: gettext("Otros")]
-        }
+        :for={{queue, label} <- [review: gettext("Por revisar"), other: gettext("Otros")]}
         id={"series-queue-#{queue}"}
         patch={Paths.review(queue, 1)}
         aria-current={if @queue == queue, do: "page"}

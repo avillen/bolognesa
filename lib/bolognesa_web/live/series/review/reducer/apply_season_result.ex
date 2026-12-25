@@ -35,13 +35,13 @@ defmodule BolognesaWeb.Series.Review.Reducer.ApplySeasonResult do
     |> stream(:episodes, episodes, reset: true)
   end
 
-  defp suggested_numbers(%{season_number: season, episode_numbers: numbers}, season), do: numbers
-  defp suggested_numbers(_, _), do: []
-
   defp apply_result(socket, _),
     do:
       assign(socket,
         season_loading?: false,
         feedback: gettext("No se pudo cargar la temporada. Vuelve a intentarlo.")
       )
+
+  defp suggested_numbers(%{season_number: season, episode_numbers: numbers}, season), do: numbers
+  defp suggested_numbers(_, _), do: []
 end
