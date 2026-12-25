@@ -3,7 +3,11 @@ defmodule BolognesaWeb.Library.Index.ScanStatuses do
   import Phoenix.Component, only: [assign: 3]
   import Phoenix.LiveView, only: [cancel_async: 2]
 
-  @doc "Cancels the pending status reload so a newer one can start."
+  @doc """
+  Cancels the running status reload and drops the pending one.
+
+  The caller must start a new reload, or a change already notified would be lost.
+  """
   @spec cancel(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
   def cancel(socket) do
     socket

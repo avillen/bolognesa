@@ -9,6 +9,7 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
   alias Bolognesa.Libraries.Infrastructure.Services.LibraryStatusNotifications
 
   alias BolognesaWeb.Library.Index.Live
+  alias BolognesaWeb.Library.Index.Reducer.ConfirmDeleteCoordinator
   alias BolognesaWeb.Library.Index.Reducer.InitializeCoordinator
   alias Phoenix.LiveView.Channel
   import Phoenix.LiveViewTest
@@ -639,7 +640,7 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
     assert has_element?(view, "#library-inspection-failure-#{library.id}-attempts_exhausted")
   end
 
-  test "hints received during a status read cause a following read of completion", %{
+  test "the last notification is followed by a read of the final state", %{
     path: path,
     actor: actor
   } do
@@ -653,10 +654,11 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
     {:ok, counts} = library_counts(actor, library.id)
     socket = status_socket(actor)
     socket = %{socket | transport_pid: self()}
-    socket = Component.assign(socket, :scan_loading?, true)
+    {:noreply, socket} = Live.handle_info({:library_status_changed, library.id}, socket)
     old_request = socket.assigns.scan_request_id
     {:noreply, socket} = Live.handle_info({:library_status_changed, library.id}, socket)
-    {:noreply, socket} = Live.handle_info({:library_status_changed, library.id}, socket)
+    {:noreply, socket} = Live.handle_info(:scan_refresh_interval_elapsed, socket)
+    assert socket.assigns.scan_request_id == old_request
     assert socket.assigns.scan_refresh_pending?
     socket = ApplyScanStatusesCoordinator.call(socket, make_ref(), {:ok, {:ok, []}})
     assert socket.assigns.scan_refresh_pending?
@@ -677,10 +679,7 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
     assert socket.assigns.scan_loading?
     refute socket.assigns.scan_refresh_pending?
 
-    assert_receive {:phoenix, :async_result,
-                    {:start, {_ref, nil, {:scan_statuses, ^new_request}, result}}}
-
-    {:noreply, socket} = Live.handle_async({:scan_statuses, new_request}, result, socket)
+    socket = finish_read(socket, new_request)
     refute socket.assigns.scan_loading?
     html = render_component(&Live.render/1, Map.put(socket.assigns, :__changed__, nil))
 
@@ -703,14 +702,85 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
     retry_request = socket.assigns.scan_request_id
     refute retry_request == request
 
-    assert_receive {:phoenix, :async_result,
-                    {:start, {_ref, nil, {:scan_statuses, ^retry_request}, result}}}
-
-    {:noreply, socket} = Live.handle_async({:scan_statuses, retry_request}, result, socket)
+    socket = finish_read(socket, retry_request)
     refute socket.assigns.scan_loading?
     refute socket.assigns.scan_refresh_pending?
     assert socket.assigns.scan_refresh_error == :unavailable
+    {:noreply, socket} = Live.handle_info(:scan_refresh_interval_elapsed, socket)
     assert socket.assigns.scan_request_id == retry_request
+  end
+
+  test "a burst of notifications gives one immediate and one trailing read", %{actor: actor} do
+    socket = %{status_socket(actor) | transport_pid: self()}
+    initial_request = socket.assigns.scan_request_id
+
+    socket = notify(socket)
+    first_request = socket.assigns.scan_request_id
+    refute first_request == initial_request
+    assert Process.read_timer(socket.assigns.scan_timer) in 1..2000
+
+    socket = Enum.reduce(1..5, socket, fn _, socket -> notify(socket) end)
+    socket = finish_read(socket, first_request)
+    socket = notify(socket)
+    assert socket.assigns.scan_request_id == first_request
+    refute socket.assigns.scan_loading?
+
+    {:noreply, socket} = Live.handle_info(:scan_refresh_interval_elapsed, socket)
+    trailing_request = socket.assigns.scan_request_id
+    refute trailing_request == first_request
+
+    socket = finish_read(socket, trailing_request)
+    {:noreply, socket} = Live.handle_info(:scan_refresh_interval_elapsed, socket)
+    assert socket.assigns.scan_request_id == trailing_request
+    refute socket.assigns.scan_loading?
+  end
+
+  test "a user action reads immediately while notifications are throttled", %{actor: actor} do
+    socket = %{status_socket(actor) | transport_pid: self()}
+    socket = notify(socket)
+    throttled_request = socket.assigns.scan_request_id
+    socket = finish_read(socket, throttled_request)
+
+    {:noreply, socket} = Live.handle_event("scan", %{"library_id" => "invalid"}, socket)
+
+    refute socket.assigns.scan_request_id == throttled_request
+    finish_read(socket, socket.assigns.scan_request_id)
+  end
+
+  test "deleting a library reads again what a cancelled reload would have shown", %{
+    path: path,
+    actor: actor
+  } do
+    {:ok, doomed} =
+      Libraries.create_library(actor, %{name: "Gone", path: path, content_type: :movie})
+
+    kept_path = Path.join(path, "kept")
+    File.mkdir_p!(kept_path)
+
+    {:ok, kept} =
+      Libraries.create_library(actor, %{name: "Kept", path: kept_path, content_type: :movie})
+
+    socket = %{status_socket(actor) | transport_pid: self()}
+    {:ok, _scan} = Libraries.start_scan(actor, kept.id)
+    socket = socket |> notify() |> notify()
+    cancelled_request = socket.assigns.scan_request_id
+    # Let the read finish unapplied: killing it mid-query would drop the sandbox connection.
+    assert_receive {:phoenix, :async_result,
+                    {:start, {_ref, nil, {:scan_statuses, ^cancelled_request}, _result}}}
+
+    socket =
+      socket
+      |> Component.assign(:delete_target, %{id: doomed.id, name: doomed.name})
+      |> ConfirmDeleteCoordinator.call(Integer.to_string(doomed.id))
+
+    socket = finish_read(socket, socket.assigns.scan_request_id)
+    html = render_component(&Live.render/1, Map.put(socket.assigns, :__changed__, nil))
+    document = LazyHTML.from_fragment(html)
+
+    assert LazyHTML.query(document, "#library-scan-state-#{kept.id}[data-state='queued']")
+           |> LazyHTML.to_tree() != []
+
+    assert LazyHTML.query(document, "#library-success") |> LazyHTML.to_tree() != []
   end
 
   test "a failed live subscription is reported as such and the libraries still load", %{
@@ -866,14 +936,29 @@ defmodule BolognesaWeb.Library.Index.LiveTest do
            |> LazyHTML.to_tree() != []
   end
 
-  # render_async/1 waits for a snapshot; an incoming hint can start a following read.
+  # Waits for the reads and ends the throttle interval, so a deferred read runs now.
   defp await_status_updates(view) do
-    html = LiveViewTest.render_async(view)
+    LiveViewTest.render_async(view)
+    send(view.pid, :scan_refresh_interval_elapsed)
+    html = render(view)
 
     case Channel.async_pids(view.pid) do
       {:ok, []} -> html
       {:ok, [_ | _]} -> await_status_updates(view)
     end
+  end
+
+  defp notify(socket) do
+    {:noreply, socket} = Live.handle_info({:library_status_changed, 1}, socket)
+    socket
+  end
+
+  defp finish_read(socket, request) do
+    assert_receive {:phoenix, :async_result,
+                    {:start, {_ref, nil, {:scan_statuses, ^request}, result}}}
+
+    {:noreply, socket} = Live.handle_async({:scan_statuses, request}, result, socket)
+    socket
   end
 
   defp library_status(actor, library_id) do

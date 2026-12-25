@@ -6,9 +6,6 @@ defmodule BolognesaWeb.Library.Index.Reducer.FetchScanStatuses do
   alias Bolognesa.Libraries
 
   @spec call(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
-  def call(%{assigns: %{scan_loading?: true}} = socket),
-    do: assign(socket, :scan_refresh_pending?, true)
-
   def call(socket) do
     if connected?(socket), do: fetch(socket), else: socket
   end
